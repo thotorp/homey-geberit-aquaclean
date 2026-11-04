@@ -56,9 +56,9 @@ Three behaviours worth knowing:
   remote is dead while anyone is connected. The app connects briefly (~2 s),
   does its work and disconnects. Poll and keep-warm intervals are configurable.
 - **Verified writes.** Every setting is read back before it is reported as saved.
-- **Self-healing.** After repeated failures a three-stage circuit breaker works
-  through cache clear, restart, then transport reset, and resets on the next
-  success.
+- **Self-healing.** After repeated failures a circuit breaker restarts the proxy,
+  then does a full transport reset if that does not help, and resets on the next
+  success. It never factory-resets the proxy on its own.
 
 ## Requirements
 
@@ -109,6 +109,19 @@ unless the *Max Free Block* sensor stays above ~40 KB.
 
 Give the board a fixed IP (a DHCP reservation in your router) so the app does
 not lose it.
+
+## FAQ
+
+**The Bluetooth connection drops and reconnects about every 30 seconds. Is
+something wrong?**
+
+No, that is the normal idle behaviour. When nothing is running, the app connects
+roughly every 30 seconds, reads the status in about two seconds, and disconnects
+again so the toilet's own remote (and the Geberit app) can connect in between.
+The AquaClean accepts only one Bluetooth connection at a time. During actual use
+it switches to fast polling and holds the connection. If you want fewer
+reconnects, raise **Status interval when idle** in the device's advanced
+settings.
 
 ## What was learned about the protocol
 
