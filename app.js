@@ -3,17 +3,22 @@
 const Homey = require('homey');
 const { version } = require('./app.json');
 const { EsphomeBle } = require('./lib/esphome-ble');
-const { resolveProxyConfig, SETTING_HOST, SETTING_PORT } = require('./lib/proxy-config');
+const {
+  resolveProxyConfig, resolveDeviceProxyConfig, SETTING_HOST, SETTING_PORT, DEFAULT_PORT
+} = require('./lib/proxy-config');
 
 class GeberitAquaCleanApp extends Homey.App {
   async onInit() {
-    this._ble = null;
+    this._bleClients = new Map();
     this.registerFlowCards();
 
     // Endrer brukeren proxy-adressen, rives den gamle klienten ned slik at
     // neste kall bygger en ny mot riktig vert.
     this.homey.settings.on('set', (key) => {
-      if (key === SETTING_HOST || key === SETTING_PORT) this.resetBle();
+      // The app-wide default moved. Drop only the clients no device needs any
+      // more (the old default, if every device that used it now resolves
+      // elsewhere), leaving per-device dedicated clients untouched.
+      if (key === SETTING_HOST || key === SETTING_PORT) this.pruneBleClients();
     });
 
     const { host, port, source } = resolveProxyConfig(this.homey.settings);
@@ -22,31 +27,96 @@ class GeberitAquaCleanApp extends Homey.App {
 
   // All BLE går gjennom ESPHome-proxyen, ikke Homeys egen radio.
   // Flaten er identisk med homey.ble for det driveren bruker.
-  getBle() {
-    if (!this._ble) {
-      const { host, port } = resolveProxyConfig(this.homey.settings);
-      // Fresh installs have no proxy address yet. The device page shows this
-      // message as the connection error until the app settings are filled in.
-      if (!host) {
-        throw new Error(this.homey.__('error.no_proxy'));
-      }
-      this._ble = new EsphomeBle({
+  // One client per distinct proxy. Called with no arguments it uses the
+  // app-wide default address; called with a host/port — a device's own proxy,
+  // or a pairing scan — it returns the client for exactly that endpoint,
+  // creating it once and caching it. Several toilets on different proxies
+  // therefore each get their own connection, with no shared slot to fight over.
+  getBle(host, port) {
+    if (host === undefined && port === undefined) {
+      ({ host, port } = resolveProxyConfig(this.homey.settings));
+    }
+    // Fresh installs have no proxy address yet. The device page shows this
+    // message as the connection error until the app settings are filled in.
+    if (!host) {
+      throw new Error(this.homey.__('error.no_proxy'));
+    }
+    // A caller may pass a host without a port; fall back to the default rather
+    // than key a client on "host:undefined".
+    if (!Number.isInteger(port)) port = DEFAULT_PORT;
+    const key = `${host}:${port}`;
+    let client = this._bleClients.get(key);
+    if (!client) {
+      client = new EsphomeBle({
         host,
         port,
-        log: (...args) => this.log('[proxy]', ...args),
+        log: (...args) => this.log('[proxy]', key, ...args),
       });
-      this.log(`ESPHome BLE-proxy klient opprettet mot ${host}:${port}`);
+      this._bleClients.set(key, client);
+      this.log(`ESPHome BLE-proxy klient opprettet mot ${key}`);
     }
-    return this._ble;
+    return client;
   }
 
-  resetBle() {
-    if (!this._ble) return;
-    const previous = this._ble;
-    this._ble = null;
-    this.log('Proxy-innstilling endret — kobler ned eksisterende klient');
-    Promise.resolve(previous.destroy()).catch((error) =>
+  // With no arguments, tears down every client (used when the app-wide default
+  // changes, so each device rebuilds against its effective address). With a
+  // host/port, drops just that one client.
+  resetBle(host, port) {
+    const destroy = (client) => Promise.resolve(client.destroy()).catch((error) =>
       this.error('Nedkobling av proxy-klient feilet', error));
+
+    if (host === undefined && port === undefined) {
+      if (this._bleClients.size === 0) return;
+      this.log('Proxy-innstilling endret — kobler ned alle klienter');
+      for (const client of this._bleClients.values()) destroy(client);
+      this._bleClients.clear();
+      return;
+    }
+
+    const key = `${host}:${port}`;
+    const client = this._bleClients.get(key);
+    if (!client) return;
+    this._bleClients.delete(key);
+    this.log(`Kobler ned proxy-klient ${key}`);
+    destroy(client);
+  }
+
+  // Destroys every cached client that no device needs any more. Clients are
+  // keyed by host:port, so one shared by a sibling device or serving as the
+  // app-wide default is kept; a client left over from a pairing scan of a
+  // mistyped or cancelled address, or from a proxy a device just moved off, is
+  // dropped. Rebuilds are lazy, so pruning a still-wanted endpoint by mistake
+  // would only cost a reconnect — but the guard keeps everything on any error.
+  pruneBleClients() {
+    const needed = new Set();
+    try {
+      const driver = this.homey.drivers.getDriver('mera_comfort');
+      const devices = driver ? driver.getDevices() : [];
+      let anyFallback = devices.length === 0;
+      for (const device of devices) {
+        const { host, port, source } = resolveDeviceProxyConfig(device, this.homey.settings);
+        if (host) needed.add(`${host}:${port}`);
+        if (source !== 'device') anyFallback = true;
+      }
+      // The app-wide default endpoint is needed only if some device falls back
+      // to it (or there are no devices yet, e.g. mid-first-pairing).
+      if (anyFallback) {
+        const { host, port } = resolveProxyConfig(this.homey.settings);
+        if (host) needed.add(`${host}:${port}`);
+      }
+    } catch (error) {
+      this.error('Pruning proxy clients failed; keeping all', error);
+      return;
+    }
+
+    for (const key of [...this._bleClients.keys()]) {
+      if (needed.has(key)) continue;
+      const client = this._bleClients.get(key);
+      this._bleClients.delete(key);
+      this.log(`Kobler ned ubrukt proxy-klient ${key}`);
+      Promise.resolve(client.destroy()).catch((error) =>
+        this.error('Nedkobling av proxy-klient feilet', error));
+    }
   }
 
   async onUninit() {

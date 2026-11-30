@@ -27,6 +27,14 @@ class MeraComfortDriver extends Homey.Driver {
   // Overriding onPair means the list_devices template no longer finds
   // onPairListDevices by itself — it is wired up explicitly below.
   async onPair(session) {
+    // The proxy entered on the pairing screen. It is always what the scan dials.
+    // Whether it also becomes the app-wide default, and whether it is pinned
+    // onto the paired device, depends on how it relates to the existing default
+    // (see saveProxy): a single-proxy install keeps tracking the app-wide
+    // address, and only a genuinely different proxy produces a per-device pin.
+    let scanProxy = null;
+    let pinDevice = false;
+
     session.setHandler('getProxy', async () => {
       const { host, port } = resolveProxyConfig(this.homey.settings);
       return { host: host || '', port };
@@ -40,11 +48,27 @@ class MeraComfortDriver extends Homey.Driver {
       const number = Number(port);
       if (!isValidHost(address)) throw new Error('invalid_host');
       if (!isValidPort(number)) throw new Error('invalid_port');
-      // Writing these two settings makes app.js drop its cached client, so the
-      // scan that follows goes to the address just entered.
-      await this.homey.settings.set(SETTING_HOST, address);
-      await this.homey.settings.set(SETTING_PORT, number);
-      this.log('Proxy address set during pairing', { host: address, port: number });
+
+      // The scan always dials exactly what was entered.
+      scanProxy = { host: address, port: number };
+
+      const prior = resolveProxyConfig(this.homey.settings);
+      if (!prior.host) {
+        // Fresh install: this becomes the app-wide default and the device
+        // tracks it (no pin), so a later change in app settings still moves it.
+        await this.homey.settings.set(SETTING_HOST, address);
+        await this.homey.settings.set(SETTING_PORT, number);
+        pinDevice = false;
+      } else if (prior.host === address && prior.port === number) {
+        // Same as the existing default: the device tracks the default, unpinned.
+        pinDevice = false;
+      } else {
+        // A different proxy — a second toilet behind its own ESP32. Pin this
+        // device to it and leave the app-wide default alone so the first toilet
+        // keeps its address.
+        pinDevice = true;
+      }
+      this.log('Proxy address set during pairing', { host: address, port: number, pinned: pinDevice });
       return true;
     });
 
@@ -52,12 +76,20 @@ class MeraComfortDriver extends Homey.Driver {
     // usable is answered on a page that still has the address field and the
     // buttons — rather than in Homey's device list, which offers only "Close".
     session.setHandler('probe', async () => {
-      const result = await this.scanForAquaCleans();
+      const result = await this.scanForAquaCleans(scanProxy);
       this.log('Pairing probe', { outcome: result.outcome, fresh: result.fresh.length });
       return { outcome: result.outcome, message: result.message };
     });
 
-    session.setHandler('list_devices', () => this.onPairListDevices());
+    session.setHandler('list_devices', () => this.onPairListDevices(scanProxy, pinDevice));
+
+    // A scan builds a client for the entered address. If the pairing is
+    // cancelled, or the address was a typo, no device ends up on that endpoint,
+    // so clean up any client no device needs once the pairing view closes.
+    session.setHandler('disconnect', () => {
+      const app = this.homey.app;
+      if (app && typeof app.pruneBleClients === 'function') app.pruneBleClients();
+    });
   }
 
   // Unlike onPair, this one is handed the paired device, so the calibration
@@ -129,8 +161,11 @@ class MeraComfortDriver extends Homey.Driver {
 
   // Returns what the scan saw, without deciding what to do about it — probe()
   // reports it inside the pairing step, onPairListDevices() throws.
-  async scanForAquaCleans() {
-    const advertisements = await this.homey.app.getBle().discover();
+  async scanForAquaCleans(proxy) {
+    const ble = proxy && proxy.host
+      ? this.homey.app.getBle(proxy.host, proxy.port)
+      : this.homey.app.getBle();
+    const advertisements = await ble.discover();
     const devices = advertisements.filter(isAquaClean);
     const paired = new Set(this.getDevices().map(device => device.getData().id));
     const fresh = devices.filter(advertisement => !paired.has(advertisement.uuid));
@@ -157,8 +192,11 @@ class MeraComfortDriver extends Homey.Driver {
     return { outcome: 'ok', message: null, fresh };
   }
 
-  async onPairListDevices() {
-    const advertisements = await this.homey.app.getBle().discover();
+  async onPairListDevices(proxy, pin = false) {
+    const ble = proxy && proxy.host
+      ? this.homey.app.getBle(proxy.host, proxy.port)
+      : this.homey.app.getBle();
+    const advertisements = await ble.discover();
     const devices = advertisements.filter(isAquaClean);
 
     this.log(
@@ -212,7 +250,13 @@ class MeraComfortDriver extends Homey.Driver {
       settings: {
         advertisedName: advertisement.localName || '',
         serviceUuids: (advertisement.serviceUuids || []).join(', '),
-        anal_status_parameter: '1'
+        anal_status_parameter: '1',
+        // Pin this toilet to the proxy it was found through only when it is a
+        // genuinely different proxy (a second toilet). A single-proxy install is
+        // left unpinned so it keeps tracking the app-wide address.
+        ...(pin && proxy && proxy.host
+          ? { proxy_host: proxy.host, proxy_port: proxy.port }
+          : {})
       }
     }));
   }
