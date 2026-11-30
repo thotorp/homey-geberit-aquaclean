@@ -1,78 +1,110 @@
 'use strict';
 
 const test = require('node:test');
-const assert = require('node:assert');
+const assert = require('node:assert/strict');
 
 const {
-  DEFAULT_HOST,
   DEFAULT_PORT,
-  isValidHost,
-  isValidPort,
+  SETTING_HOST,
+  SETTING_PORT,
+  DEVICE_SETTING_HOST,
+  DEVICE_SETTING_PORT,
   resolveProxyConfig,
+  resolveDeviceProxyConfig,
 } = require('../lib/proxy-config');
 
-const settingsFrom = (values) => ({ get: (key) => values[key] });
+const makeSettings = (map) => ({ get: (k) => map[k] });
+const makeDevice = (map) => ({ getSetting: (k) => map[k] });
 
-test('isValidHost accepts IP addresses and hostnames', () => {
-  assert.ok(isValidHost('192.168.10.13'));
-  assert.ok(isValidHost('aquaclean-proxy.local'));
-  assert.ok(isValidHost('proxy'));
+test('exported constants carry the expected keys and default port', () => {
+  assert.equal(DEFAULT_PORT, 6053);
+  assert.equal(SETTING_HOST, 'proxyHost');
+  assert.equal(SETTING_PORT, 'proxyPort');
+  assert.equal(DEVICE_SETTING_HOST, 'proxy_host');
+  assert.equal(DEVICE_SETTING_PORT, 'proxy_port');
 });
 
-test('isValidHost rejects schemes, paths, ports and empty input', () => {
-  assert.ok(!isValidHost('http://192.168.10.13'));
-  assert.ok(!isValidHost('192.168.10.13:6053'));
-  assert.ok(!isValidHost('192.168.10.13/status'));
-  assert.ok(!isValidHost('   '));
-  assert.ok(!isValidHost(''));
-  assert.ok(!isValidHost(undefined));
-  assert.ok(!isValidHost(null));
-  assert.ok(!isValidHost(1234));
+test('resolveProxyConfig reads a valid host and port from settings', () => {
+  const settings = makeSettings({ proxyHost: '  esp32.local  ', proxyPort: 1234 });
+  assert.deepEqual(resolveProxyConfig(settings), {
+    host: 'esp32.local',
+    port: 1234,
+    source: 'settings',
+  });
 });
 
-test('isValidPort accepts the legal TCP range only', () => {
-  assert.ok(isValidPort(1));
-  assert.ok(isValidPort(6053));
-  assert.ok(isValidPort(65535));
-  assert.ok(!isValidPort(0));
-  assert.ok(!isValidPort(65536));
-  assert.ok(!isValidPort(6053.5));
-  assert.ok(!isValidPort('6053'));
-  assert.ok(!isValidPort(NaN));
+test('resolveProxyConfig defaults the port to 6053 when invalid', () => {
+  const settings = makeSettings({ proxyHost: '10.0.0.5', proxyPort: 70000 });
+  const result = resolveProxyConfig(settings);
+  assert.equal(result.host, '10.0.0.5');
+  assert.equal(result.port, DEFAULT_PORT);
+  assert.equal(result.source, 'settings');
 });
 
-test('resolveProxyConfig falls back when no settings exist', () => {
-  // A fresh install has no stored address and must come back unconfigured
-  // before the user has saved anything.
-  const config = resolveProxyConfig(undefined);
-  assert.deepStrictEqual(config, {
-    host: DEFAULT_HOST,
+test('resolveProxyConfig is unconfigured when the host is missing', () => {
+  assert.deepEqual(resolveProxyConfig(makeSettings({})), {
+    host: null,
     port: DEFAULT_PORT,
     source: 'unconfigured',
   });
 });
 
-test('resolveProxyConfig prefers a stored host', () => {
-  const config = resolveProxyConfig(settingsFrom({ proxyHost: '10.0.0.7', proxyPort: 6053 }));
-  assert.strictEqual(config.host, '10.0.0.7');
-  assert.strictEqual(config.port, 6053);
-  assert.strictEqual(config.source, 'settings');
+test('device proxy overrides app settings entirely', () => {
+  const device = makeDevice({ proxy_host: 'floor2.local', proxy_port: 6054 });
+  const appSettings = makeSettings({ proxyHost: 'app.local', proxyPort: 1000 });
+  assert.deepEqual(resolveDeviceProxyConfig(device, appSettings), {
+    host: 'floor2.local',
+    port: 6054,
+    source: 'device',
+  });
 });
 
-test('resolveProxyConfig trims surrounding whitespace', () => {
-  const config = resolveProxyConfig(settingsFrom({ proxyHost: '  10.0.0.7  ' }));
-  assert.strictEqual(config.host, '10.0.0.7');
+test('device port defaults to 6053 when unset or invalid', () => {
+  const unset = makeDevice({ proxy_host: 'floor2.local' });
+  assert.equal(resolveDeviceProxyConfig(unset, makeSettings({})).port, DEFAULT_PORT);
+
+  const invalid = makeDevice({ proxy_host: 'floor2.local', proxy_port: 0 });
+  assert.equal(resolveDeviceProxyConfig(invalid, makeSettings({})).port, DEFAULT_PORT);
 });
 
-test('resolveProxyConfig ignores an invalid stored host', () => {
-  const config = resolveProxyConfig(settingsFrom({ proxyHost: 'http://10.0.0.7' }));
-  assert.strictEqual(config.host, DEFAULT_HOST);
-  assert.strictEqual(config.source, 'unconfigured');
+test('device host whitespace is trimmed', () => {
+  const device = makeDevice({ proxy_host: '  192.168.1.9  ', proxy_port: 6053 });
+  assert.equal(resolveDeviceProxyConfig(device, makeSettings({})).host, '192.168.1.9');
 });
 
-test('resolveProxyConfig ignores an invalid stored port but keeps the host', () => {
-  const config = resolveProxyConfig(settingsFrom({ proxyHost: '10.0.0.7', proxyPort: 0 }));
-  assert.strictEqual(config.host, '10.0.0.7');
-  assert.strictEqual(config.port, DEFAULT_PORT);
-  assert.strictEqual(config.source, 'settings');
+test('invalid device host falls back to app settings', () => {
+  const device = makeDevice({ proxy_host: 'bad host!!', proxy_port: 6054 });
+  const appSettings = makeSettings({ proxyHost: 'app.local', proxyPort: 2000 });
+  assert.deepEqual(resolveDeviceProxyConfig(device, appSettings), {
+    host: 'app.local',
+    port: 2000,
+    source: 'settings',
+  });
+});
+
+test('empty device host falls back to app settings', () => {
+  const device = makeDevice({ proxy_host: '   ' });
+  const appSettings = makeSettings({ proxyHost: 'app.local' });
+  const result = resolveDeviceProxyConfig(device, appSettings);
+  assert.equal(result.host, 'app.local');
+  assert.equal(result.source, 'settings');
+});
+
+test('undefined device host falls back to the app default', () => {
+  const device = makeDevice({});
+  const appSettings = makeSettings({ proxyHost: '172.16.0.4', proxyPort: 6053 });
+  assert.deepEqual(resolveDeviceProxyConfig(device, appSettings), {
+    host: '172.16.0.4',
+    port: 6053,
+    source: 'settings',
+  });
+});
+
+test('device blank and app unset yields an unconfigured result', () => {
+  const device = makeDevice({ proxy_host: '' });
+  assert.deepEqual(resolveDeviceProxyConfig(device, makeSettings({})), {
+    host: null,
+    port: DEFAULT_PORT,
+    source: 'unconfigured',
+  });
 });

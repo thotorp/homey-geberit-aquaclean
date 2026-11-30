@@ -1,6 +1,6 @@
 {
   "id": "com.thomastorp.geberit-aquaclean",
-  "version": "1.13.2",
+  "version": "1.14.0",
   "compatibility": ">=12.2.0",
   "sdk": 3,
   "platforms": [
@@ -3047,6 +3047,44 @@
                 "no": "Avlest"
               },
               "value": ""
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Bluetooth proxy",
+            "no": "Bluetooth-proxy"
+          },
+          "children": [
+            {
+              "id": "proxy_host",
+              "type": "text",
+              "label": {
+                "en": "Proxy address for this toilet",
+                "no": "Proxy-adresse for dette toalettet"
+              },
+              "hint": {
+                "en": "Leave blank to use the app-wide proxy address. Set a dedicated proxy here when this toilet has its own ESP32 (for example a second toilet on another floor): enter that proxy's IP or geberit-aquaclean-proxy.local. One proxy serves one toilet at a time.",
+                "no": "La stå tom for å bruke den app-felles proxy-adressen. Sett en egen proxy her når dette toalettet har sin egen ESP32 (for eksempel toalett nr. 2 i en annen etasje): skriv inn proxyens IP eller geberit-aquaclean-proxy.local. Én proxy betjener ett toalett om gangen."
+              },
+              "value": ""
+            },
+            {
+              "id": "proxy_port",
+              "type": "number",
+              "label": {
+                "en": "Proxy port",
+                "no": "Proxy-port"
+              },
+              "hint": {
+                "en": "Native API port, normally 6053. Only used when a proxy address is set above.",
+                "no": "Native API-port, vanligvis 6053. Brukes bare når en proxy-adresse er satt over."
+              },
+              "value": 6053,
+              "min": 1,
+              "max": 65535,
+              "step": 1
             }
           ]
         },

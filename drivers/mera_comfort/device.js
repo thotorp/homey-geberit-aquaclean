@@ -10,6 +10,7 @@ const {
   PROFILE_SETTINGS,
   SYSTEM_PARAMETER_IDS
 } = require('../../lib/aquaclean-protocol');
+const { resolveDeviceProxyConfig, isValidHost } = require('../../lib/proxy-config');
 
 const AQUACLEAN_SERVICE_UUID = '00003ea000001000800000805f9b34fb';
 const GEBERIT_GATT_SERVICE_UUID = '3334429d90f34c41a02d5cb3a03e0000';
@@ -2412,7 +2413,10 @@ class MeraComfortDevice extends Homey.Device {
     this._reconnectFailures = 0;
     this._nextReconnectAt = 0;
     const app = this.homey.app;
-    if (app && typeof app.resetBle === 'function') app.resetBle();
+    if (app && typeof app.resetBle === 'function') {
+      const { host, port } = resolveDeviceProxyConfig(this, this.homey.settings);
+      app.resetBle(host, port);
+    }
   }
 
   async setConnectionState(state) {
@@ -2476,7 +2480,8 @@ class MeraComfortDevice extends Homey.Device {
   // BLE går via ESPHome-proxyen, ikke Homeys radio. Flaten er den samme som
   // homey.ble, så all logikken under er uendret fra BLE-versjonen av appen.
   bleManager() {
-    return this.homey.app.getBle();
+    const { host, port } = resolveDeviceProxyConfig(this, this.homey.settings);
+    return this.homey.app.getBle(host, port);
   }
 
   async findFreshAdvertisement(peripheralUuid, { forceScan = false } = {}) {
@@ -2637,7 +2642,50 @@ class MeraComfortDevice extends Homey.Device {
     await this.cleanup();
   }
 
-  async onSettings({ changedKeys = [], newSettings = {} } = {}) {
+  async onSettings({ changedKeys = [], newSettings = {}, oldSettings = {} } = {}) {
+    if (changedKeys.includes('proxy_host') || changedKeys.includes('proxy_port')) {
+      const newHost = String(newSettings.proxy_host || '').trim();
+      // Blank host is allowed and means "use the app-wide proxy". A non-empty
+      // value must be a bare host or IP; throwing here rolls the page back.
+      if (newHost && !isValidHost(newHost)) {
+        throw new Error('Invalid proxy address. Use a bare IP or hostname (e.g. 192.168.1.50 or geberit-aquaclean-proxy.local), or leave it blank to use the app-wide proxy.');
+      }
+
+      // Resolve the endpoint this device used before and after the change, via
+      // the same resolver it uses live (a tiny getSetting() shim over each
+      // snapshot). Only act when the endpoint actually moved: a port edit on a
+      // device that falls back to the app default is a no-op and must not
+      // disturb the shared client every other fallback device is using.
+      const appSettings = this.homey.settings;
+      const oldEff = resolveDeviceProxyConfig({ getSetting: k => oldSettings[k] }, appSettings);
+      const newEff = resolveDeviceProxyConfig({ getSetting: k => newSettings[k] }, appSettings);
+      if (oldEff.host !== newEff.host || oldEff.port !== newEff.port) {
+        // Runs after onSettings returns, so bleManager() then resolves the
+        // just-saved value — getSetting() still reports the pre-save value here.
+        this.homey.setTimeout(async () => {
+          try {
+            // Drop this device's current session so the next operation connects
+            // through the new endpoint, then let the app garbage-collect any
+            // client no device needs any more. Pruning (not resetTransport, and
+            // not a blind drop) spares a client a sibling device or the app-wide
+            // default still uses.
+            await this.closeProtocolSession().catch(() => {});
+            this._forceFreshScan = true;
+            this._reconnectFailures = 0;
+            this._nextReconnectAt = 0;
+            const app = this.homey.app;
+            if (app && typeof app.pruneBleClients === 'function') app.pruneBleClients();
+            this.log('AquaClean per-device proxy changed; reconnecting', {
+              from: oldEff.host || '(app default)',
+              to: newEff.host || '(app default)'
+            });
+          } catch (error) {
+            this.error('Reconnect after proxy change failed', error);
+          }
+        }, 0);
+      }
+    }
+
     if (changedKeys.includes('anal_status_parameter')) {
       const storedState = this.getStoreValue('lastLiveState')
         || this.getStoreValue('lastSystemState');

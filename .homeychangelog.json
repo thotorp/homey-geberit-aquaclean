@@ -1,4 +1,8 @@
 {
+  "1.14.0": {
+    "en": "You can now give each toilet its own Bluetooth proxy. If you have more than one AquaClean, for example on different floors, put an ESP32 near each one and set that proxy's address per toilet under the device's advanced settings (Bluetooth proxy). Installs with a single proxy are unaffected and need no changes.",
+    "no": "Du kan nå gi hvert toalett sin egen Bluetooth-proxy. Har du flere AquaClean, for eksempel i ulike etasjer, setter du en ESP32 ved hvert og angir den proxy-adressen per toalett under enhetens avanserte innstillinger (Bluetooth-proxy). Oppsett med én proxy påvirkes ikke og trenger ingen endring."
+  },
   "1.13.2": {
     "en": "Fixed the Start calibration button in the repair screen, which did nothing because the two repair screens clashed over a shared script. Automatic recovery is now safer: the Bluetooth proxy is only restarted, never factory reset on its own.",
     "no": "Rettet Start kalibrering-knappen i reparasjonsskjermen, som ikke gjorde noe fordi de to reparasjonsskjermene kolliderte om et delt skript. Automatisk gjenoppretting er nå tryggere: Bluetooth-proxyen startes bare på nytt, aldri tilbakestilt til fabrikk av seg selv."

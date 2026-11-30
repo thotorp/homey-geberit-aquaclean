@@ -110,6 +110,17 @@ unless the *Max Free Block* sensor stays above ~40 KB.
 Give the board a fixed IP (a DHCP reservation in your router) so the app does
 not lose it.
 
+### Multiple toilets
+
+One proxy serves one toilet. If you have more than one AquaClean, give each its
+own ESP32: a toilet accepts a single Bluetooth connection at a time, and
+Bluetooth does not pass through a floor well, so two toilets sharing one proxy
+fight over the connection and one is usually out of range anyway. Flash a board
+per toilet, then set each toilet's proxy address in its device settings under
+**Bluetooth proxy**. Leave that field blank to use the app-wide proxy, so the
+first toilet can keep the app-wide address and the others point at their own
+board.
+
 ## FAQ
 
 **The Bluetooth connection drops and reconnects about every 30 seconds. Is
