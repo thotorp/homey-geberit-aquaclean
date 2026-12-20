@@ -1,0 +1,124 @@
+<style>
+  .field { margin: 0 0 14px; }
+  .field label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .field input, .field select { width: 100%; box-sizing: border-box; padding: 8px; }
+  .hint { color: var(--homey-text-color-light, #888); font-size: 12px; margin-top: 4px; }
+  .row { display: flex; gap: 10px; }
+  .row .field { flex: 1; }
+  #error { color: #c0392b; margin: 10px 0; min-height: 18px; }
+  button { margin-top: 6px; }
+  .info { background: var(--homey-su-50, #f3f5f7); border-radius: 8px; padding: 12px 14px; margin: 0 0 16px; font-size: 13px; line-height: 1.5; }
+  .info b { font-weight: 600; }
+  .info ul { margin: 6px 0 0; padding-left: 18px; }
+</style>
+
+<h1 class="homey-title">Connect to your AquaClean bridge</h1>
+<p class="homey-subtitle">
+  Pick a discovered bridge, or type its address. The API encryption key is the
+  base64 key shown by the bridge's web installer (leave blank if the firmware was
+  built without encryption).
+</p>
+
+<div class="info">
+  <b>What this needs (experimental):</b>
+  <ul>
+    <li>A dedicated <b>ESP32-S3</b> with at least 8 MB flash (4 MB boards do not fit),
+      flashed with the <b>geberit-aquaclean-bridge</b> firmware by Barry Loewer and
+      paired to the toilet.</li>
+    <li>Supported models: validated on AquaClean <b>Sela</b>; Mera, Tuma and Cama are
+      supported through feature discovery but not individually hardware-verified;
+      Alba (series 250) is not supported.</li>
+    <li>This is the <b>bridge</b> path. For an ESP32-C3 / C6 / classic ESP32 running as
+      a Bluetooth proxy, add the <b>ESPHome proxy</b> device type instead.</li>
+    <li>Not yet tested against real hardware with this app - treat it as a trial.</li>
+    <li>Flash the firmware from the browser installer:
+      <a href="https://barloew.github.io/geberit-aquaclean-bridge-for-esp/" target="_blank" rel="noopener">barloew.github.io/geberit-aquaclean-bridge-for-esp</a></li>
+  </ul>
+</div>
+
+<div class="field">
+  <label for="found">Discovered bridges</label>
+  <select id="found"><option value="">Type address manually</option></select>
+  <div class="hint"><a href="#" id="rescan">Scan again</a></div>
+</div>
+
+<div class="row">
+  <div class="field">
+    <label for="host">Bridge address</label>
+    <input type="text" id="host" placeholder="aquaclean-xxxxxx.local" />
+  </div>
+  <div class="field" style="max-width: 110px;">
+    <label for="port">Port</label>
+    <input type="number" id="port" value="6053" />
+  </div>
+</div>
+
+<div class="field">
+  <label for="key">API encryption key</label>
+  <input type="password" id="key" placeholder="base64 key (optional)" autocomplete="off" />
+</div>
+
+<div id="error"></div>
+<button id="save" class="homey-button-primary-full">Connect</button>
+
+<script type="application/javascript">
+  const $ = (id) => document.getElementById(id);
+
+  function setError(msg) { $('error').textContent = msg || ''; }
+
+  async function rescan() {
+    setError('Scanning the network...');
+    try {
+      const list = await Homey.emit('discover');
+      const sel = $('found');
+      sel.innerHTML = '<option value="">Type address manually</option>';
+      (list || []).forEach((d, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = d.name + ' (' + d.host + ')';
+        opt.dataset.host = d.host;
+        opt.dataset.port = d.port;
+        sel.appendChild(opt);
+      });
+      if (list && list.length) {
+        sel.selectedIndex = 1;
+        sel.dispatchEvent(new Event('change'));
+        setError('');
+      } else {
+        setError('No bridge found automatically. Enter the address manually.');
+      }
+    } catch (err) {
+      setError('');
+    }
+  }
+
+  $('found').addEventListener('change', (e) => {
+    const opt = e.target.selectedOptions[0];
+    if (opt && opt.dataset.host) {
+      $('host').value = opt.dataset.host;
+      $('port').value = opt.dataset.port || 6053;
+    }
+  });
+
+  $('rescan').addEventListener('click', (e) => { e.preventDefault(); rescan(); });
+
+  $('save').addEventListener('click', async () => {
+    const host = $('host').value.trim();
+    const port = parseInt($('port').value, 10) || 6053;
+    const key = $('key').value.trim();
+    if (!host) { setError('Please enter the bridge address.'); return; }
+
+    setError('Connecting...');
+    $('save').disabled = true;
+    try {
+      const device = await Homey.emit('connect', { host, port, key });
+      await Homey.createDevice(device);
+      Homey.done();
+    } catch (err) {
+      setError((err && err.message) ? err.message : 'Could not connect to the bridge.');
+      $('save').disabled = false;
+    }
+  });
+
+  rescan();
+</script>
