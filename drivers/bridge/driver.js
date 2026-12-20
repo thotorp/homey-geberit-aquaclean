@@ -34,7 +34,12 @@ class BridgeDriver extends Homey.Driver {
         const host = d.address || d.host;
         if (!host) return;
         const label = String(d.host || host);
-        if (/aquaclean/i.test(label) || /aquaclean/i.test(String(d.project_name || ''))) {
+        const haystack = `${label} ${d.project_name || ''}`.toLowerCase();
+        // Only list actual bridges. Exclude the ESPHome Bluetooth proxy (the other
+        // device type): connecting the bridge driver to a proxy would find no entities.
+        const isAquaClean = haystack.includes('aquaclean');
+        const isProxy = haystack.includes('proxy');
+        if (isAquaClean && !isProxy) {
           found.set(host, { name: label, host, port: Number(d.port) || 6053 });
         }
       });
