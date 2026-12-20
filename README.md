@@ -60,6 +60,28 @@ Three behaviours worth knowing:
   then does a full transport reset if that does not help, and resets on the next
   success. It never factory-resets the proxy on its own.
 
+## Two ways to connect
+
+When you add a device, you pick how the app reaches the toilet:
+
+- **AquaClean Mera Comfort (ESPHome proxy)** - the default and this app's own work.
+  An ESP32-C3 / C6 / classic ESP32 runs ESPHome as a `bluetooth_proxy`; the app does
+  the Geberit BLE protocol itself. This is what the rest of this README describes.
+- **AquaClean Mera Comfort (Bridge)** - an optional, experimental alternative. A
+  dedicated **ESP32-S3** runs the
+  [geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
+  firmware by Barry Loewer, which speaks the Geberit protocol itself and holds one
+  permanent connection, so Homey, the physical remote, the Geberit Home app and Apple
+  HomeKit can run at once. The app then just reads its entities over the ESPHome native
+  API, which unlocks extras the proxy path cannot reach (per-user recognition, remote
+  button events, app-connected, live comfort values and statistics).
+
+Flash the bridge firmware from the browser installer:
+**https://barloew.github.io/geberit-aquaclean-bridge-for-esp/** - see
+[`firmware/README.md`](firmware/README.md) for the full guide, and
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for licensing and attribution. The
+Bridge path needs an ESP32-S3 (>=8 MB flash) and is not yet verified on real hardware.
+
 ## Requirements
 
 - Homey Pro (tested on Homey Pro 2023, firmware ≥ 12.2.0)

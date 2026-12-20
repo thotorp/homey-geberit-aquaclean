@@ -683,6 +683,1483 @@
       "min": 0,
       "uiComponent": "sensor",
       "icon": "/assets/capability-icons/odour.svg"
+    },
+    "aqc_shower": {
+      "type": "boolean",
+      "title": {
+        "en": "Shower",
+        "no": "Dusj"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/capabilities/shower.svg"
+    },
+    "aqc_lady_shower": {
+      "type": "boolean",
+      "title": {
+        "en": "Lady shower",
+        "no": "Ladydusj"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/capabilities/lady_shower.svg"
+    },
+    "aqc_stop": {
+      "type": "boolean",
+      "title": {
+        "en": "Stop",
+        "no": "Stopp"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button"
+    },
+    "aqc_flush": {
+      "type": "boolean",
+      "title": {
+        "en": "Flush",
+        "no": "Spyling"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/capabilities/system_flush.svg"
+    },
+    "aqc_lid_toggle": {
+      "type": "boolean",
+      "title": {
+        "en": "Open or close lid",
+        "no": "Åpne eller lukke lokk"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/capabilities/lid_opens.svg"
+    },
+    "aqc_dryer": {
+      "type": "boolean",
+      "title": {
+        "en": "Dryer",
+        "no": "Tørker"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true,
+      "icon": "/assets/capabilities/dryer.svg"
+    },
+    "aqc_odor": {
+      "type": "boolean",
+      "title": {
+        "en": "Odor extraction",
+        "no": "Luktavsug"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true,
+      "icon": "/assets/capabilities/odour_extraction.svg"
+    },
+    "aqc_odor_run_on": {
+      "type": "boolean",
+      "title": {
+        "en": "Odor run-on",
+        "no": "Luktavsug etterløp"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true,
+      "icon": "/assets/capabilities/odour_run_on.svg"
+    },
+    "aqc_oscillation": {
+      "type": "boolean",
+      "title": {
+        "en": "Oscillating spray",
+        "no": "Oscillerende dusj"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "aqc_seat_heating_on": {
+      "type": "boolean",
+      "title": {
+        "en": "Seat heating on",
+        "no": "Setevarme på"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true,
+      "icon": "/assets/capabilities/seat_heating.svg"
+    },
+    "aqc_wc_water_heating": {
+      "type": "boolean",
+      "title": {
+        "en": "WC water heating",
+        "no": "WC vannvarme"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "aqc_preflush": {
+      "type": "boolean",
+      "title": {
+        "en": "Pre-flush",
+        "no": "Forspyling"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "aqc_lid_auto_open": {
+      "type": "boolean",
+      "title": {
+        "en": "Auto open lid",
+        "no": "Auto åpne lokk"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true,
+      "icon": "/assets/capabilities/lid_opens.svg"
+    },
+    "aqc_lid_auto_close": {
+      "type": "boolean",
+      "title": {
+        "en": "Auto close lid",
+        "no": "Auto lukke lokk"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true,
+      "icon": "/assets/capabilities/lid_closes.svg"
+    },
+    "aqc_accessibility": {
+      "type": "boolean",
+      "title": {
+        "en": "Accessibility mode",
+        "no": "Tilgjengelighetsmodus"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "aqc_spray_intensity": {
+      "type": "number",
+      "title": {
+        "en": "Spray intensity",
+        "no": "Dusjstyrke"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "decimals": 0,
+      "icon": "/assets/capabilities/spray_intensity.svg"
+    },
+    "aqc_spray_arm_position": {
+      "type": "number",
+      "title": {
+        "en": "Spray arm position",
+        "no": "Dusjarm posisjon"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "decimals": 0
+    },
+    "aqc_lady_spray_intensity": {
+      "type": "number",
+      "title": {
+        "en": "Lady spray intensity",
+        "no": "Ladydusj styrke"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "decimals": 0,
+      "icon": "/assets/capabilities/lady_spray_intensity.svg"
+    },
+    "aqc_lady_spray_arm_position": {
+      "type": "number",
+      "title": {
+        "en": "Lady spray arm position",
+        "no": "Ladydusj armposisjon"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "decimals": 0
+    },
+    "aqc_water_temperature": {
+      "type": "number",
+      "title": {
+        "en": "Water temperature",
+        "no": "Vanntemperatur"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "decimals": 0
+    },
+    "aqc_seat_heating": {
+      "type": "number",
+      "title": {
+        "en": "Seat heating level",
+        "no": "Setevarme nivå"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "decimals": 0,
+      "icon": "/assets/capabilities/seat_heating.svg"
+    },
+    "aqc_dryer_temperature": {
+      "type": "number",
+      "title": {
+        "en": "Dryer temperature",
+        "no": "Tørketemperatur"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "decimals": 0,
+      "icon": "/assets/capabilities/dryer_heating.svg"
+    },
+    "aqc_dryer_intensity": {
+      "type": "number",
+      "title": {
+        "en": "Dryer intensity",
+        "no": "Tørkestyrke"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "decimals": 0,
+      "icon": "/assets/capabilities/dryer_intensity.svg"
+    },
+    "aqc_lid_sensor_range": {
+      "type": "number",
+      "title": {
+        "en": "Lid sensor range",
+        "no": "Lokksensor rekkevidde"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "decimals": 0,
+      "icon": "/assets/capabilities/lid_sensor_range.svg"
+    },
+    "aqc_light_brightness": {
+      "type": "number",
+      "title": {
+        "en": "Light brightness",
+        "no": "Lysstyrke orienteringslys"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "decimals": 0,
+      "icon": "/assets/capabilities/bulb.svg"
+    },
+    "aqc_light_sensitivity": {
+      "type": "number",
+      "title": {
+        "en": "Light sensor sensitivity",
+        "no": "Lyssensor følsomhet"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": true,
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "decimals": 0
+    },
+    "aqc_light_activation": {
+      "type": "enum",
+      "title": {
+        "en": "Light activation",
+        "no": "Orienteringslys aktivering"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "Off",
+          "title": {
+            "en": "Off",
+            "no": "Off"
+          }
+        },
+        {
+          "id": "On",
+          "title": {
+            "en": "On",
+            "no": "On"
+          }
+        },
+        {
+          "id": "Automatic",
+          "title": {
+            "en": "Automatic",
+            "no": "Automatic"
+          }
+        },
+        {
+          "id": "Time-controlled",
+          "title": {
+            "en": "Time-controlled",
+            "no": "Time-controlled"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/bulb.svg"
+    },
+    "aqc_light_color": {
+      "type": "enum",
+      "title": {
+        "en": "Light color",
+        "no": "Orienteringslys farge"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "Blue",
+          "title": {
+            "en": "Blue",
+            "no": "Blue"
+          }
+        },
+        {
+          "id": "Turquoise",
+          "title": {
+            "en": "Turquoise",
+            "no": "Turquoise"
+          }
+        },
+        {
+          "id": "Magenta",
+          "title": {
+            "en": "Magenta",
+            "no": "Magenta"
+          }
+        },
+        {
+          "id": "Orange",
+          "title": {
+            "en": "Orange",
+            "no": "Orange"
+          }
+        },
+        {
+          "id": "Yellow",
+          "title": {
+            "en": "Yellow",
+            "no": "Yellow"
+          }
+        },
+        {
+          "id": "Warm white",
+          "title": {
+            "en": "Warm white",
+            "no": "Warm white"
+          }
+        },
+        {
+          "id": "White",
+          "title": {
+            "en": "White",
+            "no": "White"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/bulb.svg"
+    },
+    "aqc_light_run_on": {
+      "type": "enum",
+      "title": {
+        "en": "Light run-on time",
+        "no": "Orienteringslys etterløp"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "5 min",
+          "title": {
+            "en": "5 min",
+            "no": "5 min"
+          }
+        },
+        {
+          "id": "10 min",
+          "title": {
+            "en": "10 min",
+            "no": "10 min"
+          }
+        },
+        {
+          "id": "20 min",
+          "title": {
+            "en": "20 min",
+            "no": "20 min"
+          }
+        },
+        {
+          "id": "30 min",
+          "title": {
+            "en": "30 min",
+            "no": "30 min"
+          }
+        },
+        {
+          "id": "60 min",
+          "title": {
+            "en": "60 min",
+            "no": "60 min"
+          }
+        }
+      ]
+    },
+    "aqc_auto_flush": {
+      "type": "enum",
+      "title": {
+        "en": "Automatic flush",
+        "no": "Automatisk spyling"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "Off",
+          "title": {
+            "en": "Off",
+            "no": "Off"
+          }
+        },
+        {
+          "id": "On",
+          "title": {
+            "en": "On",
+            "no": "On"
+          }
+        },
+        {
+          "id": "Pre-flush",
+          "title": {
+            "en": "Pre-flush",
+            "no": "Pre-flush"
+          }
+        }
+      ],
+      "icon": "/assets/capabilities/auto_flush.svg"
+    },
+    "aqc_water_hardness": {
+      "type": "enum",
+      "title": {
+        "en": "Water hardness",
+        "no": "Vannhardhet"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "Soft",
+          "title": {
+            "en": "Soft",
+            "no": "Soft"
+          }
+        },
+        {
+          "id": "Medium",
+          "title": {
+            "en": "Medium",
+            "no": "Medium"
+          }
+        },
+        {
+          "id": "Hard",
+          "title": {
+            "en": "Hard",
+            "no": "Hard"
+          }
+        }
+      ]
+    },
+    "aqc_user_present": {
+      "type": "boolean",
+      "title": {
+        "en": "User detected",
+        "no": "Bruker registrert"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/user.svg"
+    },
+    "aqc_shower_active": {
+      "type": "boolean",
+      "title": {
+        "en": "Shower active",
+        "no": "Dusj aktiv"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/shower.svg"
+    },
+    "aqc_lady_shower_active": {
+      "type": "boolean",
+      "title": {
+        "en": "Lady shower active",
+        "no": "Ladydusj aktiv"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/lady_shower.svg"
+    },
+    "aqc_dryer_active": {
+      "type": "boolean",
+      "title": {
+        "en": "Dryer running",
+        "no": "Tørker går"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/dryer.svg"
+    },
+    "aqc_remote_connected": {
+      "type": "boolean",
+      "title": {
+        "en": "Remote connected",
+        "no": "Fjernkontroll tilkoblet"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/remote.svg"
+    },
+    "aqc_app_connected": {
+      "type": "boolean",
+      "title": {
+        "en": "Geberit app connected",
+        "no": "Geberit-app tilkoblet"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/phone.svg"
+    },
+    "aqc_spray_calibration": {
+      "type": "boolean",
+      "title": {
+        "en": "Spray calibration running",
+        "no": "Dysekalibrering pågår"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "aqc_toilet_connected": {
+      "type": "boolean",
+      "title": {
+        "en": "Toilet connected",
+        "no": "Toalett tilkoblet"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/wifi.svg"
+    },
+    "aqc_bridge_problem": {
+      "type": "boolean",
+      "title": {
+        "en": "Bridge problem",
+        "no": "Bridge-problem"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "aqc_recognized_user": {
+      "type": "string",
+      "title": {
+        "en": "Recognized user",
+        "no": "Gjenkjent bruker"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/user.svg"
+    },
+    "aqc_active_user": {
+      "type": "string",
+      "title": {
+        "en": "Active user",
+        "no": "Aktiv bruker"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/user.svg"
+    },
+    "aqc_remote_last_button": {
+      "type": "string",
+      "title": {
+        "en": "Last remote button",
+        "no": "Siste fjernkontrollknapp"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/remote.svg"
+    },
+    "aqc_descaling_status": {
+      "type": "string",
+      "title": {
+        "en": "Descaling status",
+        "no": "Avkalkingsstatus"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "aqc_arm_cleaning_status": {
+      "type": "string",
+      "title": {
+        "en": "Arm cleaning status",
+        "no": "Armrengjøring status"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "aqc_last_error": {
+      "type": "string",
+      "title": {
+        "en": "Last error",
+        "no": "Siste feil"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "aqc_model": {
+      "type": "string",
+      "title": {
+        "en": "Model",
+        "no": "Modell"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "aqc_firmware": {
+      "type": "string",
+      "title": {
+        "en": "Toilet firmware",
+        "no": "Toalett-firmware"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "aqc_serial": {
+      "type": "string",
+      "title": {
+        "en": "Serial number",
+        "no": "Serienummer"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "aqc_article": {
+      "type": "string",
+      "title": {
+        "en": "Article number",
+        "no": "Artikkelnummer"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "aqc_registration": {
+      "type": "string",
+      "title": {
+        "en": "Registration",
+        "no": "Registrering"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "aqc_descaling_days": {
+      "type": "number",
+      "title": {
+        "en": "Days until descaling",
+        "no": "Dager til avkalking"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "days",
+        "no": "dager"
+      }
+    },
+    "aqc_descaling_time_left": {
+      "type": "number",
+      "title": {
+        "en": "Descaling time left",
+        "no": "Avkalking tid igjen"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "min",
+        "no": "min"
+      }
+    },
+    "aqc_filter_days": {
+      "type": "number",
+      "title": {
+        "en": "Days until filter change",
+        "no": "Dager til filterbytte"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "days",
+        "no": "dager"
+      },
+      "icon": "/assets/capabilities/filter.svg"
+    },
+    "aqc_showers_until_unlock": {
+      "type": "number",
+      "title": {
+        "en": "Showers until unlock",
+        "no": "Dusjer til opplåsing"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0
+    },
+    "aqc_descaling_count": {
+      "type": "number",
+      "title": {
+        "en": "Number of descalings",
+        "no": "Antall avkalkinger"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0
+    },
+    "aqc_showers_today": {
+      "type": "number",
+      "title": {
+        "en": "Showers today",
+        "no": "Dusjer i dag"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "icon": "/assets/capabilities/shower.svg"
+    },
+    "aqc_signal": {
+      "type": "number",
+      "title": {
+        "en": "Toilet signal",
+        "no": "Signalstyrke toalett"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "dBm",
+        "no": "dBm"
+      },
+      "icon": "/assets/capabilities/wifi.svg"
+    },
+    "aqc_stat_uptime": {
+      "type": "number",
+      "title": {
+        "en": "Operating time",
+        "no": "Driftstid"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "h",
+        "no": "t"
+      }
+    },
+    "aqc_stat_run_time": {
+      "type": "number",
+      "title": {
+        "en": "Active operating time",
+        "no": "Aktiv driftstid"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "h",
+        "no": "t"
+      }
+    },
+    "aqc_stat_showers": {
+      "type": "number",
+      "title": {
+        "en": "Showers total",
+        "no": "Dusjer totalt"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "icon": "/assets/capabilities/shower.svg"
+    },
+    "aqc_stat_lady_showers": {
+      "type": "number",
+      "title": {
+        "en": "Lady showers total",
+        "no": "Ladydusjer totalt"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "icon": "/assets/capabilities/lady_shower.svg"
+    },
+    "aqc_stat_dryer": {
+      "type": "number",
+      "title": {
+        "en": "Dryer uses total",
+        "no": "Tørkerbruk totalt"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "icon": "/assets/capabilities/dryer.svg"
+    },
+    "aqc_stat_odor": {
+      "type": "number",
+      "title": {
+        "en": "Odor extraction uses",
+        "no": "Luktavsug bruk"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "icon": "/assets/capabilities/odour_extraction.svg"
+    },
+    "aqc_stat_seat_heating": {
+      "type": "number",
+      "title": {
+        "en": "Seat heating uses",
+        "no": "Setevarme bruk"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "icon": "/assets/capabilities/seat_heating.svg"
+    },
+    "aqc_stat_users": {
+      "type": "number",
+      "title": {
+        "en": "Toilet visits total",
+        "no": "Toalettbesøk totalt"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "icon": "/assets/capabilities/users.svg"
+    },
+    "aqc_stat_last_shower": {
+      "type": "number",
+      "title": {
+        "en": "Last shower duration",
+        "no": "Siste dusjvarighet"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "s",
+        "no": "s"
+      }
+    },
+    "aqc_stat_avg_shower": {
+      "type": "number",
+      "title": {
+        "en": "Average shower duration",
+        "no": "Gj.sn. dusjvarighet"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "s",
+        "no": "s"
+      }
+    },
+    "aqc_stat_last_sitting": {
+      "type": "number",
+      "title": {
+        "en": "Last visit duration",
+        "no": "Siste besøksvarighet"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "s",
+        "no": "s"
+      }
+    },
+    "aqc_stat_avg_sitting": {
+      "type": "number",
+      "title": {
+        "en": "Average visit duration",
+        "no": "Gj.sn. besøksvarighet"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "s",
+        "no": "s"
+      }
+    },
+    "aqc_reconnects": {
+      "type": "number",
+      "title": {
+        "en": "Reconnections",
+        "no": "Gjentilkoblinger"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0
+    },
+    "aqc_free_heap": {
+      "type": "number",
+      "title": {
+        "en": "Bridge free memory",
+        "no": "Bridge ledig minne"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "B",
+        "no": "B"
+      }
+    },
+    "aqc_descaling_start": {
+      "type": "boolean",
+      "title": {
+        "en": "Start descaling",
+        "no": "Start avkalking"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button"
+    },
+    "aqc_descaling_continue": {
+      "type": "boolean",
+      "title": {
+        "en": "Continue descaling",
+        "no": "Fortsett avkalking"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button"
+    },
+    "aqc_descaling_cancel": {
+      "type": "boolean",
+      "title": {
+        "en": "Cancel descaling",
+        "no": "Avbryt avkalking"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button"
+    },
+    "aqc_filter_reset": {
+      "type": "boolean",
+      "title": {
+        "en": "Filter replaced",
+        "no": "Filter byttet"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button",
+      "icon": "/assets/capabilities/filter.svg"
+    },
+    "aqc_shower_unlock": {
+      "type": "boolean",
+      "title": {
+        "en": "Unlock shower",
+        "no": "Lås opp dusj"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button"
+    },
+    "aqc_arm_cleaning_start": {
+      "type": "boolean",
+      "title": {
+        "en": "Start arm cleaning",
+        "no": "Start armrengjøring"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button"
+    },
+    "aqc_arm_cleaning_next": {
+      "type": "boolean",
+      "title": {
+        "en": "Arm cleaning next step",
+        "no": "Armrengjøring neste steg"
+      },
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button"
+    },
+    "aqc_homekit": {
+      "type": "boolean",
+      "title": {
+        "en": "Apple Home (HomeKit)",
+        "no": "Apple Home (HomeKit)"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "insights": true
+    },
+    "aqc_profile_1_name": {
+      "type": "string",
+      "title": {
+        "en": "Profile 1 name",
+        "no": "Profil 1 navn"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/user.svg"
+    },
+    "aqc_profile_1_recognized": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 1 recognized",
+        "no": "Profil 1 gjenkjent"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile1_recognized.svg"
+    },
+    "aqc_profile_1_seated": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 1 seated",
+        "no": "Profil 1 sitter"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile1_seated.svg"
+    },
+    "aqc_profile_1_rssi": {
+      "type": "number",
+      "title": {
+        "en": "Profile 1 signal",
+        "no": "Profil 1 signal"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "dBm",
+        "no": "dBm"
+      },
+      "icon": "/assets/capabilities/profile1_signal.svg"
+    },
+    "aqc_profile_2_name": {
+      "type": "string",
+      "title": {
+        "en": "Profile 2 name",
+        "no": "Profil 2 navn"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/user.svg"
+    },
+    "aqc_profile_2_recognized": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 2 recognized",
+        "no": "Profil 2 gjenkjent"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile2_recognized.svg"
+    },
+    "aqc_profile_2_seated": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 2 seated",
+        "no": "Profil 2 sitter"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile2_seated.svg"
+    },
+    "aqc_profile_2_rssi": {
+      "type": "number",
+      "title": {
+        "en": "Profile 2 signal",
+        "no": "Profil 2 signal"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "dBm",
+        "no": "dBm"
+      },
+      "icon": "/assets/capabilities/profile2_signal.svg"
+    },
+    "aqc_profile_3_name": {
+      "type": "string",
+      "title": {
+        "en": "Profile 3 name",
+        "no": "Profil 3 navn"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/user.svg"
+    },
+    "aqc_profile_3_recognized": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 3 recognized",
+        "no": "Profil 3 gjenkjent"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile3_recognized.svg"
+    },
+    "aqc_profile_3_seated": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 3 seated",
+        "no": "Profil 3 sitter"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile3_seated.svg"
+    },
+    "aqc_profile_3_rssi": {
+      "type": "number",
+      "title": {
+        "en": "Profile 3 signal",
+        "no": "Profil 3 signal"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "dBm",
+        "no": "dBm"
+      },
+      "icon": "/assets/capabilities/profile3_signal.svg"
+    },
+    "aqc_profile_4_name": {
+      "type": "string",
+      "title": {
+        "en": "Profile 4 name",
+        "no": "Profil 4 navn"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/user.svg"
+    },
+    "aqc_profile_4_recognized": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 4 recognized",
+        "no": "Profil 4 gjenkjent"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile4_recognized.svg"
+    },
+    "aqc_profile_4_seated": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 4 seated",
+        "no": "Profil 4 sitter"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile4_seated.svg"
+    },
+    "aqc_profile_4_rssi": {
+      "type": "number",
+      "title": {
+        "en": "Profile 4 signal",
+        "no": "Profil 4 signal"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "dBm",
+        "no": "dBm"
+      },
+      "icon": "/assets/capabilities/profile4_signal.svg"
+    },
+    "aqc_profile_5_name": {
+      "type": "string",
+      "title": {
+        "en": "Profile 5 name",
+        "no": "Profil 5 navn"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/user.svg"
+    },
+    "aqc_profile_5_recognized": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 5 recognized",
+        "no": "Profil 5 gjenkjent"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile5_recognized.svg"
+    },
+    "aqc_profile_5_seated": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 5 seated",
+        "no": "Profil 5 sitter"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile5_seated.svg"
+    },
+    "aqc_profile_5_rssi": {
+      "type": "number",
+      "title": {
+        "en": "Profile 5 signal",
+        "no": "Profil 5 signal"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "dBm",
+        "no": "dBm"
+      },
+      "icon": "/assets/capabilities/profile5_signal.svg"
+    },
+    "aqc_profile_6_name": {
+      "type": "string",
+      "title": {
+        "en": "Profile 6 name",
+        "no": "Profil 6 navn"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/user.svg"
+    },
+    "aqc_profile_6_recognized": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 6 recognized",
+        "no": "Profil 6 gjenkjent"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile6_recognized.svg"
+    },
+    "aqc_profile_6_seated": {
+      "type": "boolean",
+      "title": {
+        "en": "Profile 6 seated",
+        "no": "Profil 6 sitter"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/profile6_seated.svg"
+    },
+    "aqc_profile_6_rssi": {
+      "type": "number",
+      "title": {
+        "en": "Profile 6 signal",
+        "no": "Profil 6 signal"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "dBm",
+        "no": "dBm"
+      },
+      "icon": "/assets/capabilities/profile6_signal.svg"
     }
   },
   "images": {
@@ -2163,8 +3640,8 @@
     {
       "id": "mera_comfort",
       "name": {
-        "en": "AquaClean Mera Comfort",
-        "no": "AquaClean Mera Comfort"
+        "en": "AquaClean Mera Comfort (ESPHome proxy)",
+        "no": "AquaClean Mera Comfort (ESPHome proxy)"
       },
       "class": "other",
       "platforms": [
@@ -3187,6 +4664,189 @@
         "small": "/drivers/mera_comfort/assets/images/small.png",
         "large": "/drivers/mera_comfort/assets/images/large.png",
         "xlarge": "/drivers/mera_comfort/assets/images/xlarge.png"
+      }
+    },
+    {
+      "id": "bridge",
+      "name": {
+        "en": "AquaClean Mera Comfort (Bridge)",
+        "no": "AquaClean Mera Comfort (Bridge)"
+      },
+      "class": "other",
+      "platforms": [
+        "local"
+      ],
+      "capabilities": [
+        "aqc_shower",
+        "aqc_lady_shower",
+        "aqc_stop",
+        "aqc_flush",
+        "aqc_lid_toggle",
+        "aqc_dryer",
+        "aqc_odor",
+        "aqc_odor_run_on",
+        "aqc_oscillation",
+        "aqc_seat_heating_on",
+        "aqc_wc_water_heating",
+        "aqc_preflush",
+        "aqc_lid_auto_open",
+        "aqc_lid_auto_close",
+        "aqc_accessibility",
+        "aqc_spray_intensity",
+        "aqc_spray_arm_position",
+        "aqc_lady_spray_intensity",
+        "aqc_lady_spray_arm_position",
+        "aqc_water_temperature",
+        "aqc_seat_heating",
+        "aqc_dryer_temperature",
+        "aqc_dryer_intensity",
+        "aqc_lid_sensor_range",
+        "aqc_light_brightness",
+        "aqc_light_sensitivity",
+        "aqc_light_activation",
+        "aqc_light_color",
+        "aqc_light_run_on",
+        "aqc_auto_flush",
+        "aqc_water_hardness",
+        "aqc_user_present",
+        "aqc_shower_active",
+        "aqc_lady_shower_active",
+        "aqc_dryer_active",
+        "aqc_remote_connected",
+        "aqc_app_connected",
+        "aqc_spray_calibration",
+        "aqc_toilet_connected",
+        "aqc_bridge_problem",
+        "aqc_recognized_user",
+        "aqc_active_user",
+        "aqc_remote_last_button",
+        "aqc_descaling_status",
+        "aqc_arm_cleaning_status",
+        "aqc_last_error",
+        "aqc_model",
+        "aqc_firmware",
+        "aqc_serial",
+        "aqc_article",
+        "aqc_registration",
+        "aqc_descaling_days",
+        "aqc_descaling_time_left",
+        "aqc_filter_days",
+        "aqc_showers_until_unlock",
+        "aqc_descaling_count",
+        "aqc_showers_today",
+        "aqc_signal",
+        "aqc_stat_uptime",
+        "aqc_stat_run_time",
+        "aqc_stat_showers",
+        "aqc_stat_lady_showers",
+        "aqc_stat_dryer",
+        "aqc_stat_odor",
+        "aqc_stat_seat_heating",
+        "aqc_stat_users",
+        "aqc_stat_last_shower",
+        "aqc_stat_avg_shower",
+        "aqc_stat_last_sitting",
+        "aqc_stat_avg_sitting",
+        "aqc_reconnects",
+        "aqc_free_heap",
+        "aqc_descaling_start",
+        "aqc_descaling_continue",
+        "aqc_descaling_cancel",
+        "aqc_filter_reset",
+        "aqc_shower_unlock",
+        "aqc_arm_cleaning_start",
+        "aqc_arm_cleaning_next",
+        "aqc_homekit",
+        "alarm_problem",
+        "aqc_profile_1_name",
+        "aqc_profile_1_recognized",
+        "aqc_profile_1_seated",
+        "aqc_profile_1_rssi",
+        "aqc_profile_2_name",
+        "aqc_profile_2_recognized",
+        "aqc_profile_2_seated",
+        "aqc_profile_2_rssi",
+        "aqc_profile_3_name",
+        "aqc_profile_3_recognized",
+        "aqc_profile_3_seated",
+        "aqc_profile_3_rssi",
+        "aqc_profile_4_name",
+        "aqc_profile_4_recognized",
+        "aqc_profile_4_seated",
+        "aqc_profile_4_rssi",
+        "aqc_profile_5_name",
+        "aqc_profile_5_recognized",
+        "aqc_profile_5_seated",
+        "aqc_profile_5_rssi",
+        "aqc_profile_6_name",
+        "aqc_profile_6_recognized",
+        "aqc_profile_6_seated",
+        "aqc_profile_6_rssi"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "pair": [
+        {
+          "id": "connect"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Bridge connection",
+            "no": "Bridge-tilkobling"
+          },
+          "children": [
+            {
+              "id": "host",
+              "type": "text",
+              "label": {
+                "en": "Bridge address",
+                "no": "Bridge-adresse"
+              },
+              "value": "",
+              "hint": {
+                "en": "IP address or hostname of the ESP32-S3 bridge, e.g. aquaclean-xxxxxx.local.",
+                "no": "IP-adresse eller vertsnavn til ESP32-S3-bridgen, f.eks. aquaclean-xxxxxx.local."
+              }
+            },
+            {
+              "id": "port",
+              "type": "number",
+              "label": {
+                "en": "Port",
+                "no": "Port"
+              },
+              "value": 6053,
+              "min": 1,
+              "max": 65535,
+              "hint": {
+                "en": "ESPHome native API port (default 6053).",
+                "no": "ESPHome native API-port (standard 6053)."
+              }
+            },
+            {
+              "id": "encryption_key",
+              "type": "text",
+              "label": {
+                "en": "API encryption key",
+                "no": "API-krypteringsnøkkel"
+              },
+              "value": "",
+              "hint": {
+                "en": "Base64 Noise key from the bridge /setup page. Leave blank for a plaintext firmware build.",
+                "no": "Base64 Noise-nøkkel fra bridgens /setup-side. La stå tom for en plaintext firmware-build."
+              }
+            }
+          ]
+        }
+      ],
+      "images": {
+        "small": "/drivers/bridge/assets/images/small.png",
+        "large": "/drivers/bridge/assets/images/large.png",
+        "xlarge": "/drivers/bridge/assets/images/xlarge.png"
       }
     }
   ],

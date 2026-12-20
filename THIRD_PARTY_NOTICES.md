@@ -70,3 +70,44 @@ original licence applies. One file (`user-seat.svg`) carries metadata naming
 file's inclusion, it will be replaced on request — each icon is a separate,
 drop-in-replaceable file, and a hand-drawn clean-licence alternative for
 `user-seat.svg` exists and can be swapped in immediately.
+
+## Bridge device type (optional)
+
+The **ESPHome proxy** device type above is this app's own work and bundles no
+third-party runtime code. The optional **Bridge** device type (ESP32-S3) is a client
+for a third-party project and reuses some of its material under the terms below.
+
+### @2colors/esphome-native-api
+
+The Bridge driver talks to the ESP32-S3 over the ESPHome native API using
+[`@2colors/esphome-native-api`](https://github.com/Nafaya/esphome-native-api) (MIT).
+This is the one runtime dependency the app has, and it is only used by the Bridge driver.
+
+### geberit-aquaclean-bridge-for-esp (Barry Loewer)
+
+The Bridge device type is a Homey client for the ESP32-S3 bridge firmware
+**geberit-aquaclean-bridge-for-esp** by **Barry Loewer**
+(<https://github.com/barloew/geberit-aquaclean-bridge-for-esp>), MIT License
+(Copyright (c) 2026 the geberit-aquaclean-bridge-for-esp authors).
+
+All Bluetooth and Geberit-protocol work for this path is done by that firmware; the app
+only consumes the entities it exposes. The entity names, object ids and capability
+layout in `lib/bridge-entities.js` were derived from that project. `firmware/` holds
+Barry Loewer's reference ESPHome config (MIT) for convenience; the firmware itself is
+built with ESPHome (GPL-3.0 core) and is not vendored here - users flash it from his web
+installer (<https://barloew.github.io/geberit-aquaclean-bridge-for-esp/>).
+
+### Bridge capability icons
+
+The glyphs in `assets/capabilities/` are taken from that project's `images/ui/` (MIT)
+and are used only by the Bridge device type. Per the project's own notes, its AquaClean
+function/profile glyphs are derived (redrawn) from Geberit's app icons. The `aquaclean_*`
+capabilities of the ESPHome proxy device type keep their own Material Design icons
+described above, unchanged.
+
+### Trademarks
+
+Geberit, AquaClean, Sela, Mera, Tuma, Cama and Alba are trademarks of Geberit AG; Apple,
+HomeKit and Siri belong to Apple Inc.; other names (Bluetooth, Wi-Fi, Espressif, ESP32,
+ESPHome, Home Assistant, Homey) belong to their respective owners. This app is
+independent and not affiliated with or endorsed by Geberit AG.
