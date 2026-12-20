@@ -66,6 +66,15 @@
 
   function setError(msg) { $('error').textContent = msg || ''; }
 
+  // External links are not clickable by default in the Homey pairing webview;
+  // route them through the Homey SDK so they open in the phone's browser.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="http"]');
+    if (!a) return;
+    e.preventDefault();
+    try { Homey.openURL(a.href); } catch (_) { window.open(a.href, '_blank'); }
+  });
+
   async function rescan() {
     setError('Scanning the network...');
     try {
