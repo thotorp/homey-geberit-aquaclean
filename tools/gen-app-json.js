@@ -38,8 +38,11 @@ function mergeI18n(generated, existing) {
   return { ...existing, ...generated };
 }
 
-function buildCapability(spec, existing) {
-  const c = { type: 'boolean', title: mergeI18n(spec.title, existing && existing.title) };
+// borrowed: the capability named by spec.i18nFrom (a proxy capability with the same
+// meaning); its title in every language is reused, so it needs no translation of its own.
+function buildCapability(spec, existing, borrowed) {
+  const title = borrowed && borrowed.title ? borrowed.title : existing && existing.title;
+  const c = { type: 'boolean', title: mergeI18n(spec.title, title) };
   const icon = iconPath(spec);
 
   switch (spec.kind) {
@@ -72,6 +75,12 @@ function buildCapability(spec, existing) {
       Object.assign(c, { type: 'number', getable: true, setable: false, uiComponent: 'sensor', insights: true, decimals: 0 });
       if (spec.unit) c.units = mergeI18n(spec.unit, existing && existing.units);
       break;
+    case 'daycount': // derived by the device, no ESPHome entity; charted like the proxy's counters
+      Object.assign(c, {
+        type: 'number', getable: true, setable: false, uiComponent: 'sensor', insights: true,
+        chartType: 'stepLine', decimals: 0, min: 0,
+      });
+      break;
     case 'textsensor':
     case 'text': // a writable ESPHome Text, but read-only in the Homey UI (written from Flow)
       Object.assign(c, { type: 'string', getable: true, setable: false, uiComponent: 'sensor' });
@@ -95,7 +104,12 @@ function main() {
   for (const spec of SPECS) {
     driverCaps.push(spec.cap);
     if (spec.system) continue; // built-in capability, not redefined
-    generated[spec.cap] = buildCapability(spec, app.capabilities[spec.cap]);
+    let borrowed;
+    if (spec.i18nFrom) {
+      borrowed = app.capabilities[spec.i18nFrom];
+      if (!borrowed) throw new Error(`${spec.cap}: i18nFrom capability ${spec.i18nFrom} not found`);
+    }
+    generated[spec.cap] = buildCapability(spec, app.capabilities[spec.cap], borrowed);
     if (spec.icon) {
       const abs = path.join(__dirname, '..', 'assets', 'capabilities', spec.icon);
       if (!fs.existsSync(abs)) missingIcons.push(spec.icon);

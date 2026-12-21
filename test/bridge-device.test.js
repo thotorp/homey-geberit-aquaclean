@@ -30,6 +30,7 @@ function device() {
   dev.error = (...args) => dev.errors.push(args.join(' '));
   dev.values = {};
   dev.setCapabilityValue = async (cap, value) => { dev.values[cap] = value; };
+  dev.getCapabilityValue = (cap) => (cap in dev.values ? dev.values[cap] : null);
   return dev;
 }
 
@@ -119,4 +120,170 @@ test('_applyState stores the English id for a translated select state', () => {
   dev._entityByCapability.set('aqc_water_hardness', entity({ optionsList: ['Mykt', 'Middels', 'Hardt'] }, []));
   dev._applyState(spec('aqc_water_hardness'), { state: 'Hardt' });
   assert.equal(dev.values.aqc_water_hardness, 'Hard');
+});
+
+// --- Day counters --------------------------------------------------------------------
+
+function dayDevice(date, stored) {
+  const dev = device();
+  dev._localDate = () => date.value;
+  dev.store = stored ? { dayCounts: stored } : {};
+  dev.getStoreValue = (k) => dev.store[k];
+  dev.setStoreValue = async (k, v) => { dev.store[k] = JSON.parse(JSON.stringify(v)); };
+  dev.hasCapability = () => true;
+  dev.getCapabilityValue = (cap) => dev.values[cap];
+  const s = dev.store.dayCounts || {};
+  dev._day = { date: s.date || null, base: { ...(s.base || {}) }, last: { ...(s.last || {}) } };
+  return dev;
+}
+
+test('a day counter is the total now minus the total at the start of the day', () => {
+  const date = { value: '2026-12-21' };
+  const dev = dayDevice(date);
+  dev._rollDay();
+  dev._countToday('aqc_stat_users', 500);   // first reading of the day: counts from here
+  assert.equal(dev.values.aqc_visits_today, 0);
+  dev._countToday('aqc_stat_users', 503);
+  dev._countToday('aqc_stat_showers', 40);
+  dev._countToday('aqc_stat_showers', 41);
+  assert.equal(dev.values.aqc_visits_today, 3);
+  assert.equal(dev.values.aqc_anal_today, 1);
+  assert.equal(dev.store.dayCounts.last.aqc_stat_users, 503);
+});
+
+test('at a new day the counters start from the last total of the day before', () => {
+  const date = { value: '2026-12-21' };
+  const dev = dayDevice(date, { date: '2026-12-21', base: { aqc_stat_users: 500 }, last: { aqc_stat_users: 507 } });
+  dev._rollDay();
+  assert.equal(dev.values.aqc_visits_today, 7);
+  date.value = '2026-12-22';
+  dev._rollDay();                         // the 5-minute check passes midnight
+  assert.equal(dev.values.aqc_visits_today, 0);
+  dev._countToday('aqc_stat_users', 509); // visits made after midnight, read later
+  assert.equal(dev.values.aqc_visits_today, 2);
+  assert.equal(dev.store.dayCounts.date, '2026-12-22');
+});
+
+test('visits while Homey was off over one midnight count on the new day', () => {
+  const date = { value: '2026-12-22' };
+  const dev = dayDevice(date, { date: '2026-12-21', base: { aqc_stat_users: 500 }, last: { aqc_stat_users: 507 } });
+  dev._rollDay();
+  dev._countToday('aqc_stat_users', 510);
+  assert.equal(dev.values.aqc_visits_today, 3);
+});
+
+test('after several days away, a day starts from its first reading, not the whole gap', () => {
+  const date = { value: '2026-12-28' };
+  const dev = dayDevice(date, { date: '2026-12-21', base: { aqc_stat_users: 500 }, last: { aqc_stat_users: 507 } });
+  dev._rollDay();
+  assert.equal(dev.values.aqc_visits_today, null);
+  dev._countToday('aqc_stat_users', 560);
+  assert.equal(dev.values.aqc_visits_today, 0);
+  dev._countToday('aqc_stat_users', 561);
+  assert.equal(dev.values.aqc_visits_today, 1);
+});
+
+test('a total that goes down (the toilet was reset) keeps the count and goes on from there', () => {
+  const date = { value: '2026-12-21' };
+  const dev = dayDevice(date, { date: '2026-12-21', base: { aqc_stat_users: 500 }, last: { aqc_stat_users: 503 } });
+  dev._countToday('aqc_stat_users', 2);
+  assert.equal(dev.values.aqc_visits_today, 3);
+  dev._countToday('aqc_stat_users', 4);
+  assert.equal(dev.values.aqc_visits_today, 5);
+  dev._countToday('aqc_stat_users', 5);
+  assert.equal(dev.values.aqc_visits_today, 6);
+});
+
+test('one bad low reading does not add the lifetime total to today', () => {
+  const date = { value: '2026-12-21' };
+  const dev = dayDevice(date, { date: '2026-12-21', base: { aqc_stat_users: 500 }, last: { aqc_stat_users: 503 } });
+  dev._countToday('aqc_stat_users', 0);   // glitch
+  assert.equal(dev.values.aqc_visits_today, 3);
+  dev._countToday('aqc_stat_users', 503); // back to normal
+  assert.equal(dev.values.aqc_visits_today, 3);
+  dev._countToday('aqc_stat_users', 504);
+  assert.equal(dev.values.aqc_visits_today, 4);
+});
+
+test('a counter whose total never arrived shows no value, not 0', () => {
+  const date = { value: '2026-12-21' };
+  const dev = dayDevice(date, { date: '2026-12-21', base: { aqc_stat_users: 500 }, last: { aqc_stat_users: 501 } });
+  dev._rollDay();
+  assert.equal(dev.values.aqc_visits_today, 1);
+  assert.equal(dev.values.aqc_odour_today, null);
+});
+
+test('_initDayCounters restores the stored day, reads the timezone and starts the day check', async () => {
+  const dev = device();
+  const stored = { date: null, base: {}, last: {} };
+  dev.getStoreValue = (k) => (k === 'dayCounts' ? { date: '2000-01-01', base: { aqc_stat_dryer: 10 }, last: { aqc_stat_dryer: 12 } } : undefined);
+  dev.setStoreValue = async (k, v) => { Object.assign(stored, JSON.parse(JSON.stringify(v))); };
+  dev.hasCapability = () => true;
+  dev.getCapabilityValue = (cap) => dev.values[cap];
+  const timers = [];
+  dev.homey.clock = { getTimezone: async () => 'Pacific/Auckland' };
+  dev.homey.setInterval = (fn, ms) => { timers.push(ms); return 1; };
+  await dev._initDayCounters();
+  assert.equal(dev._timeZone, 'Pacific/Auckland');
+  assert.deepEqual(timers, [5 * 60 * 1000]);
+  assert.equal(stored.date, dev._localDate(), 'an old stored day is rolled to today');
+  assert.deepEqual(stored.base, {}, 'a gap of years starts the day from its first reading');
+  assert.deepEqual(stored.last, { aqc_stat_dryer: 12 });
+});
+
+test('_localDate follows the Homey timezone across local midnight', (t) => {
+  const dev = device();
+  dev._timeZone = 'Europe/Oslo';
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-21T22:59:00Z') }); // 23:59 in Oslo
+  assert.equal(dev._localDate(), '2026-12-21');
+  t.mock.timers.tick(2 * 60 * 1000);                                                  // 00:01 in Oslo
+  assert.equal(dev._localDate(), '2026-12-22');
+});
+
+// --- Visit duration -------------------------------------------------------------------
+
+function visitDevice() {
+  const dev = device();
+  dev.visits = [];
+  dev.homey.app.bridgeFlows = { onState() {}, fireVisit: (d, s) => dev.visits.push(s) };
+  return dev;
+}
+
+test('a visit seen from start to end fires with its length', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  const dev = visitDevice();
+  dev._trackVisit('aqc_user_present', true, false, false);
+  t.mock.timers.tick(7 * 60 * 1000);
+  dev._trackVisit('aqc_user_present', false, true, false);
+  assert.deepEqual(dev.visits, [420]);
+});
+
+test('a visit under way at start, or one that ended while the bridge was away, fires nothing', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  const dev = visitDevice();
+  dev._trackVisit('aqc_user_present', true, undefined, true);  // already seated at start
+  dev._trackVisit('aqc_user_present', false, true, false);
+  dev._trackVisit('aqc_user_present', true, false, false);     // a live start
+  dev._droppedAt = Date.now();
+  dev._trackVisit('aqc_user_present', false, true, true);      // its end missed in a drop
+  assert.deepEqual(dev.visits, []);
+});
+
+test('a short drop mid-visit keeps the timing; a long one drops it', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  const dev = visitDevice();
+  dev._trackVisit('aqc_user_present', true, false, false);     // live start
+  dev._droppedAt = Date.now();
+  t.mock.timers.tick(20 * 1000);
+  dev._trackVisit('aqc_user_present', true, true, true);       // back after 20 s, still seated
+  t.mock.timers.tick(40 * 1000);
+  dev._trackVisit('aqc_user_present', false, true, false);
+  assert.deepEqual(dev.visits, [60]);
+
+  dev._trackVisit('aqc_user_present', true, false, false);     // next visit, live start
+  dev._droppedAt = Date.now();
+  t.mock.timers.tick(10 * 60 * 1000);
+  dev._trackVisit('aqc_user_present', true, true, true);       // back after 10 min: may be someone else
+  dev._trackVisit('aqc_user_present', false, true, false);
+  assert.deepEqual(dev.visits, [60]);
 });

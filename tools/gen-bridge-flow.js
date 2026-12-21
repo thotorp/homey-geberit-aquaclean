@@ -14,7 +14,9 @@
 //   - writes the condition inversion as Homey's !{{a|b}} (the source uses !{a|b});
 //   - gives a capability the source has no card item for "changed"/"equals" cards built
 //     from a template card of the same kind, with the source's localized entity name
-//     swapped for our capability title (taken from app.json, all 13 languages).
+//     swapped for our capability title (taken from app.json, all 13 languages);
+//   - adds this app's own threshold and visit-length cards, cloned from the ESPHome
+//     proxy's cards in app.json (FROM_PROXY). Re-run after changing those proxy cards.
 // It replaces only the bridge_* cards in app.json, leaving the proxy's aquaclean_* cards
 // alone, and writes lib/bridge-flow.json, the card -> capability map lib/bridge-flows.js
 // registers its listeners from.
@@ -30,7 +32,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { SPECS } = require('../lib/bridge-entities');
+const { SPECS, DERIVED_KINDS } = require('../lib/bridge-entities');
 
 const ROOT = path.join(__dirname, '..');
 const APP_JSON = path.join(ROOT, 'app.json');
@@ -38,7 +40,16 @@ const MAP_JSON = path.join(ROOT, 'lib', 'bridge-flow.json');
 const PREFIX = 'bridge_';
 const LANGS = ['en', 'no', 'nl', 'de', 'fr', 'it', 'es', 'pl', 'da', 'sv', 'ru', 'ko', 'ar'];
 
-const TRIGGER_KINDS = new Set(['on', 'off', 'changed']);
+const TRIGGER_KINDS = new Set(['on', 'off', 'changed', 'below', 'visit']);
+
+// This app's own cards, which the source has no equivalent of: cloned from the ESPHome
+// proxy's cards in app.json (all 13 languages, hints and tokens included) and pointed at
+// the bridge's capability with the same meaning. lib/bridge-flows.js knows these kinds.
+const FROM_PROXY = [
+  { from: 'aquaclean_visit_longer_than', id: 'visit_longer_than', kind: 'visit', cap: 'aqc_user_present' },
+  { from: 'aquaclean_days_until_descaling_below', id: 'days_until_descaling_below', kind: 'below', cap: 'aqc_descaling_days' },
+  { from: 'aquaclean_days_until_filter_below', id: 'days_until_filter_below', kind: 'below', cap: 'aqc_filter_days' },
+];
 const CONDITION_KINDS = new Set(['is_on', 'above', 'equals']);
 const ACTION_KINDS = new Set(['press', 'turn_on', 'turn_off', 'toggle', 'set']);
 
@@ -154,7 +165,8 @@ function main() {
 
   // 2. Capabilities the source has no card item for: build from a template card.
   for (const spec of SPECS) {
-    if (covered.has(spec.cap) || !spec.bridgeKey || spec.system) continue;
+    if (covered.has(spec.cap) || DERIVED_KINDS.has(spec.kind) || spec.system) continue;
+    if (!spec.bridgeKey) fail(`${spec.cap} has no bridgeKey`);
     const templateId = TEMPLATE_BY_KIND[spec.kind];
     if (!templateId) fail(`${spec.cap} (${spec.kind}) has no source card item and no template`);
     const template = items.find((i) => i.id === templateId);
@@ -192,6 +204,18 @@ function main() {
     covered.add(spec.cap);
   }
 
+  // 2b. This app's own cards, cloned from the proxy's.
+  const proxyTriggers = (app.flow.triggers || []).filter((c) => !c.id.startsWith(PREFIX));
+  for (const own of FROM_PROXY) {
+    const source = proxyTriggers.find((c) => c.id === own.from);
+    if (!source) fail(`proxy card ${own.from} not found in app.json`);
+    const spec = SPECS.find((s) => s.cap === own.cap);
+    if (!spec) fail(`${own.id}: capability ${own.cap} is not a bridge capability`);
+    const card = clone(source);
+    card.args = (card.args || []).filter((a) => a.type !== 'device');
+    addCard(card, own.id, own.kind, { cap: own.cap }, spec);
+  }
+
   // 3. Checks before writing.
   const ids = new Set();
   for (const section of Object.keys(out)) {
@@ -221,7 +245,7 @@ function main() {
       if (!c.id.startsWith(PREFIX) && ids.has(c.id)) fail(`id clash with existing card ${c.id}`);
     }
   }
-  const uncovered = SPECS.filter((s) => s.bridgeKey && !s.system && !covered.has(s.cap)).map((s) => s.cap);
+  const uncovered = SPECS.filter((s) => !DERIVED_KINDS.has(s.kind) && !s.system && !covered.has(s.cap)).map((s) => s.cap);
   if (uncovered.length) fail(`capabilities without cards: ${uncovered.join(', ')}`);
 
   // 4. Write: replace only our own cards.

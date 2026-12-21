@@ -1318,5 +1318,23 @@
     "id": "bridge_remote_last_button_equals",
     "kind": "equals",
     "cap": "aqc_remote_last_button"
+  },
+  {
+    "id": "bridge_visit_longer_than",
+    "kind": "visit",
+    "cap": "aqc_user_present",
+    "token": "number"
+  },
+  {
+    "id": "bridge_days_until_descaling_below",
+    "kind": "below",
+    "cap": "aqc_descaling_days",
+    "token": "number"
+  },
+  {
+    "id": "bridge_days_until_filter_below",
+    "kind": "below",
+    "cap": "aqc_filter_days",
+    "token": "number"
   }
 ]
