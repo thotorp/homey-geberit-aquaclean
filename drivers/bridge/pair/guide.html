@@ -53,11 +53,12 @@
     // The English markup stands on its own.
   }
 
-  // Links are not clickable by default in the pairing webview; route through Homey.
+  // Open links in Homey's in-app popup. The pairing front-end has no openURL;
+  // Homey.popup(url) is the documented way to show a remote website.
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href^="http"]');
     if (!a) return;
     e.preventDefault();
-    try { Homey.openURL(a.href); } catch (_) { /* ignore */ }
+    try { Homey.popup(a.href); } catch (_) { /* ignore */ }
   });
 </script>
