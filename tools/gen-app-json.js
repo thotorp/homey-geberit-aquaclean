@@ -1,7 +1,7 @@
 'use strict';
 
 // Generates the bridge driver's capabilities in app.json from lib/bridge-entities.js
-// (the single source of truth for the ESP32-bridge path by Barry Loewer).
+// (the single source of truth for the ESP32-bridge path by barloew).
 //
 //   node tools/gen-app-json.js
 //

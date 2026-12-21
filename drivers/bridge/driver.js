@@ -1,6 +1,6 @@
 'use strict';
 
-// Pairs with the Geberit AquaClean bridge by Barry Loewer:
+// Pairs with the Geberit AquaClean bridge by barloew:
 // https://github.com/barloew/geberit-aquaclean-bridge-for-esp (MIT).
 
 const Homey = require('homey');

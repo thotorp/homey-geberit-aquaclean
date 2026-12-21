@@ -83,20 +83,20 @@ The Bridge driver talks to the ESP32-S3 over the ESPHome native API using
 [`@2colors/esphome-native-api`](https://github.com/Nafaya/esphome-native-api) (MIT).
 This is the one runtime dependency the app has, and it is only used by the Bridge driver.
 
-### geberit-aquaclean-bridge-for-esp (Barry Loewer)
+### geberit-aquaclean-bridge-for-esp (barloew)
 
 The Bridge device type is a Homey client for the ESP32-S3 bridge firmware
-**geberit-aquaclean-bridge-for-esp** by **Barry Loewer**
+**geberit-aquaclean-bridge-for-esp** by **barloew**
 (<https://github.com/barloew/geberit-aquaclean-bridge-for-esp>), MIT License
 (Copyright (c) 2026 the geberit-aquaclean-bridge-for-esp authors).
 
 All Bluetooth and Geberit-protocol work for this path is done by that firmware; the app
 only consumes the entities it exposes. The entity names, object ids and capability
 layout in `lib/bridge-entities.js` were derived from that project. `firmware/` holds
-Barry Loewer's reference ESPHome config (MIT) for convenience; the firmware itself is
+barloew's reference ESPHome config (MIT) for convenience; the firmware itself is
 built with ESPHome (GPL-3.0 core) and is not vendored here. Users flash it from our own
 fork's web installer (<https://torp93.github.io/geberit-aquaclean-bridge-for-esp/>), a
-fork of Barry Loewer's upstream project kept pinned and under our control; all
+fork of barloew's upstream project kept pinned and under our control; all
 Bluetooth and Geberit-protocol work remains his.
 
 ### Bridge capability icons

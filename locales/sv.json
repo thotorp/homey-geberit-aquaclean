@@ -84,7 +84,8 @@
       "step_proxy_hint": "Använder du en ESP32-C3 / C6 eller klassisk ESP32 som Bluetooth-proxy i stället? Gå tillbaka och välj enhetstypen ESPHome-proxy.",
       "note": "Den här vägen är experimentell och ännu inte verifierad på riktig hårdvara. Fortsätt så ansluter Homey till bridgen.",
       "link_installer": "Öppna installationsprogrammet för firmware",
-      "link_repo": "Firmware-projekt och guide"
+      "link_repo": "Firmware-projekt och guide",
+      "link_upstream": "Ursprunglig bryggfirmware av barloew (MIT)"
     },
     "proxy": {
       "title": "Bluetooth-proxy",

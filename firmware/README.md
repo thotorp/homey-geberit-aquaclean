@@ -2,7 +2,7 @@
 
 The **Bridge** device type (ESP32-S3) is an optional alternative to the **ESPHome
 proxy** device type. It talks to a small ESP32-S3 box that runs the
-**geberit-aquaclean-bridge-for-esp** firmware by Barry Loewer. That firmware holds one
+**geberit-aquaclean-bridge-for-esp** firmware by barloew. That firmware holds one
 permanent Bluetooth connection to the toilet and re-serves it over the ESPHome native
 API, so Homey, the physical remote, the Geberit Home app and Apple HomeKit can all work
 at once.
@@ -19,7 +19,7 @@ Flash the bridge straight from the browser (Chrome or Edge), no ESPHome or CLI n
 This installer is served from our own fork,
 https://github.com/torp93/geberit-aquaclean-bridge-for-esp, so the firmware this app is
 tested against stays pinned and under our control. The fork tracks the upstream project
-by **Barry Loewer**, https://github.com/barloew/geberit-aquaclean-bridge-for-esp (MIT),
+by **barloew**, https://github.com/barloew/geberit-aquaclean-bridge-for-esp (MIT),
 whose firmware does all the Bluetooth and Geberit-protocol work.
 
 ## Hardware
@@ -51,7 +51,7 @@ does not have simply stay empty. Alba (series 250) is not supported by the main 
 
 ## Reference config
 
-`aquaclean-bridge-atoms3-lite.yaml` is Barry Loewer's example ESPHome config (MIT),
+`aquaclean-bridge-atoms3-lite.yaml` is barloew's example ESPHome config (MIT),
 included only as a reference for building the firmware by hand. The actual component is
 pulled from his repository at build time; see the project link above. Apple HomeKit is a
 compile-time option in that firmware (`geberit_aquaclean: homekit:`), independent of this

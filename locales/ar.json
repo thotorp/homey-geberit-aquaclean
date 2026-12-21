@@ -84,7 +84,8 @@
       "step_proxy_hint": "هل تستخدم ESP32-C3 / C6 أو ESP32 الكلاسيكي كـ Bluetooth proxy بدلاً من ذلك؟ ارجع واختر نوع جهاز ESPHome proxy.",
       "note": "هذا المسار تجريبي ولم يُتحقق منه بعد على أجهزة حقيقية. تابِع وسيتصل Homey بالجسر.",
       "link_installer": "افتح مثبِّت البرنامج الثابت",
-      "link_repo": "مشروع البرنامج الثابت والدليل"
+      "link_repo": "مشروع البرنامج الثابت والدليل",
+      "link_upstream": "البرنامج الثابت الأصلي للجسر بواسطة barloew (MIT)"
     },
     "proxy": {
       "title": "Bluetooth proxy",

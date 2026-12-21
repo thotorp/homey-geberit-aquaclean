@@ -1,4 +1,8 @@
 {
+  "1.15.1": {
+    "en": "Credit barloew, author of the upstream bridge firmware the ESP32-S3 path builds on, in the app's contributors and the bridge pairing guide.",
+    "no": "Krediterer barloew, forfatteren av den opprinnelige bridge-firmwaren ESP32-S3-veien bygger på, i appens bidragsytere og i bridge-paringsguiden."
+  },
   "1.15.0": {
     "en": "New device type: an ESP32-S3 bridge. Alongside the existing ESPHome Bluetooth proxy, you can now add an AquaClean through a dedicated ESP32-S3 running the bridge firmware, which speaks the Geberit protocol itself and exposes the toilet over the ESPHome native API — so Homey, the physical remote, the Geberit Home app and Apple HomeKit can all work at once. Every function maps to a Homey capability with Insights. Choose the connection method when adding a device; a guide and a one-click browser installer are built into pairing. Experimental and not yet verified on real hardware.",
     "no": "Ny enhetstype: en ESP32-S3-bridge. Ved siden av den eksisterende ESPHome Bluetooth-proxyen kan du nå legge til en AquaClean via en dedikert ESP32-S3 som kjører bridge-firmwaren, som snakker Geberit-protokollen selv og eksponerer toalettet over ESPHome native API — slik at Homey, den fysiske fjernkontrollen, Geberit Home-appen og Apple HomeKit kan virke samtidig. Hver funksjon mappes til en Homey-kapabilitet med Innsikt. Velg tilkoblingsmetode når du legger til en enhet; en guide og en ett-klikks nettleser-installer er innebygd i paringen. Eksperimentell og ikke verifisert mot ekte hardware enda."

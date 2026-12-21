@@ -84,7 +84,8 @@
       "step_proxy_hint": "Using an ESP32-C3 / C6 or classic ESP32 as a Bluetooth proxy instead? Go back and choose the ESPHome proxy device type.",
       "note": "This path is experimental and not yet verified on real hardware. Continue and Homey will connect to the bridge.",
       "link_installer": "Open the firmware installer",
-      "link_repo": "Firmware project and guide"
+      "link_repo": "Firmware project and guide",
+      "link_upstream": "Original bridge firmware by barloew (MIT)"
     },
     "bridge_connect": {
       "title": "Connect to your AquaClean bridge",
