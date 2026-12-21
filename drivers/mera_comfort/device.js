@@ -1135,9 +1135,9 @@ class MeraComfortDevice extends Homey.Device {
       ? this.formatLocalTime(new Date(seconds * 1000), {
         day: '2-digit', month: '2-digit', year: 'numeric'
       })
-      : '—');
+      : '-');
     const text = value => (value === null || value === undefined || value === ''
-      ? '—'
+      ? '-'
       : String(value));
 
     const labels = {
@@ -1181,8 +1181,8 @@ class MeraComfortDevice extends Homey.Device {
       : translate(this.homey, 'state.profile_n', { n: profileId });
     await this.setSettings({
       profile_values_read: ok
-        ? `${label} — ${this.homey.__('state.read')} ${time}`
-        : `${label} — ${this.homey.__('state.read_failed')} ${time}, ${this.homey.__('state.do_not_trust')}`
+        ? `${label}: ${this.homey.__('state.read')} ${time}`
+        : `${label}: ${this.homey.__('state.read_failed')} ${time}, ${this.homey.__('state.do_not_trust')}`
     }).catch(error => {
       this.error('Could not store which profile the sliders show', error.message);
     });
@@ -2450,7 +2450,7 @@ class MeraComfortDevice extends Homey.Device {
     if (!this.hasCapability(capabilityId)) return;
     const value = error
       ? String(error.message || error)
-      : '—';
+      : '-';
     if (this.getCapabilityValue(capabilityId) === value) return;
     await this.setCapabilityValue(capabilityId, value);
   }

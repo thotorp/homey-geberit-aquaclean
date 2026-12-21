@@ -46,8 +46,26 @@ function walkI18n(node, fn) {
   for (const k of Object.keys(node)) walkI18n(node[k], fn);
 }
 
+// The Bridge device type's Flow cards (ids bridge_*) carry the bridge firmware project's
+// own translations and are rewritten by tools/gen-bridge-flow.js. Leave them out of
+// extract and apply, so neither re-translates nor overwrites them.
+const isGeneratedBridgeCard = (card) => card && typeof card.id === 'string' && card.id.startsWith('bridge_');
+
+function walkAppI18n(app, fn) {
+  for (const [key, value] of Object.entries(app)) {
+    if (key === 'flow' && value && typeof value === 'object') {
+      for (const section of Object.values(value)) {
+        if (Array.isArray(section)) section.filter((c) => !isGeneratedBridgeCard(c)).forEach((c) => walkI18n(c, fn));
+        else walkI18n(section, fn);
+      }
+    } else {
+      walkI18n(value, fn);
+    }
+  }
+}
+
 function collectAppStrings(app, out) {
-  walkI18n(app, (obj) => {
+  walkAppI18n(app, (obj) => {
     if (Array.isArray(obj.en)) obj.en.forEach((s) => out.push(s));
     else out.push(obj.en);
   });
@@ -125,12 +143,18 @@ function doApply(inDir) {
     fs.writeFileSync(path.join(ROOT, 'locales', `${lang}.json`), `${JSON.stringify(localized, null, 2)}\n`);
   }
 
-  // 2. app.json inline i18n objects/arrays
+  // 2. app.json inline i18n objects/arrays. A string the translation set does not know
+  //    keeps the translation it already has, rather than turning into English.
   const app = JSON.parse(fs.readFileSync(APP_JSON, 'utf8'));
-  walkI18n(app, (obj) => {
+  const known = (lang, s) => maps[lang].has(s) && maps[lang].get(s);
+  walkAppI18n(app, (obj) => {
     for (const lang of langs) {
-      if (Array.isArray(obj.en)) obj[lang] = obj.en.map((s) => tr(lang, s));
-      else obj[lang] = tr(lang, obj.en);
+      if (Array.isArray(obj.en)) {
+        const keep = Array.isArray(obj[lang]) && obj[lang].length === obj.en.length;
+        obj[lang] = obj.en.map((s, i) => known(lang, s) || (keep ? obj[lang][i] : s));
+      } else {
+        obj[lang] = known(lang, obj.en) || (typeof obj[lang] === 'string' ? obj[lang] : obj.en);
+      }
     }
   });
   fs.writeFileSync(APP_JSON, `${JSON.stringify(app, null, 2)}\n`);
@@ -140,10 +164,14 @@ function doApply(inDir) {
 
 // --- cli --------------------------------------------------------------------
 
-const [cmd, dir] = process.argv.slice(2);
-if (cmd === 'extract' && dir) doExtract(dir);
-else if (cmd === 'apply' && dir) doApply(dir);
-else {
-  console.error('usage: node tools/i18n.js extract <out-dir> | apply <in-dir>');
-  process.exit(1);
+if (require.main === module) {
+  const [cmd, dir] = process.argv.slice(2);
+  if (cmd === 'extract' && dir) doExtract(dir);
+  else if (cmd === 'apply' && dir) doApply(dir);
+  else {
+    console.error('usage: node tools/i18n.js extract <out-dir> | apply <in-dir>');
+    process.exit(1);
+  }
 }
+
+module.exports = { walkAppI18n, collectAppStrings };

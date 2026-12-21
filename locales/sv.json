@@ -1,9 +1,9 @@
 {
   "error": {
-    "busy_homey": "Homeys Bluetooth är upptagen. Kommandot skickades inte – försök igen om en stund.",
+    "busy_homey": "Homeys Bluetooth är upptagen. Kommandot skickades inte. Försök igen om en stund.",
     "busy_device": "AquaClean hanterar en annan begäran. Försök igen om en stund.",
     "timeout": "AquaClean anslöt men svarade inte. Stäng Geberit Home-appen, flytta proxyn närmare och försök igen.",
-    "command_uncertain": "Kommandot skickades men AquaClean bekräftade det inte. Det har troligen utförts – kontrollera toaletten innan du trycker igen, eftersom ett nytt tryck ångrar det.",
+    "command_uncertain": "Kommandot skickades men AquaClean bekräftade det inte. Det har troligen utförts. Kontrollera toaletten innan du trycker igen, eftersom ett nytt tryck ångrar det.",
     "unreachable": "Kunde inte nå AquaClean.",
     "no_proxy": "Ingen Bluetooth-proxy konfigurerad. Öppna appinställningarna och ange adressen till din ESPHome-proxy.",
     "unsupported_control": "Den här kontrollen är inte tillgänglig på AquaClean.",
@@ -19,13 +19,13 @@
     "bridge": {
       "no_address": "Ingen bridge-adress har konfigurerats.",
       "connecting": "Ansluter till bridgen …",
-      "disconnected": "Förlorade anslutningen till bridgen — ansluter igen …",
+      "disconnected": "Förlorade anslutningen till bridgen, ansluter igen …",
       "connect_failed": "Det gick inte att ansluta till bridgen: {{message}}",
       "command_failed": "Det gick inte att skicka kommandot till bridgen: {{message}}",
       "address_required": "Du måste ange en bridge-adress.",
       "connection_failed": "Det gick inte att ansluta till bridgen.",
-      "timeout": "Tidsgränsen överskreds — bridgen svarade inte.",
-      "entity_unavailable": "Bridgen är inte redo ännu — försök igen om en stund."
+      "timeout": "Tidsgränsen överskreds. Bridgen svarade inte.",
+      "entity_unavailable": "Bridgen är inte redo ännu. Försök igen om en stund."
     }
   },
   "unavailable": {
@@ -99,7 +99,7 @@
       "invalidPort": "Porten måste vara mellan 1 och 65535.",
       "noProxy": "Ansluten, men den här enheten har ingen bluetooth_proxy aktiverad. Lägg till bluetooth_proxy och esp32_ble_tracker i dess ESPHome-konfiguration.",
       "failed": "Kunde inte nå proxyn",
-      "untested": "Sparad utan ett lyckat test – sökningen kanske inte hittar något.",
+      "untested": "Sparad utan ett lyckat test. Sökningen kanske inte hittar något.",
       "searching": "Letar efter AquaClean…"
     },
     "result": {
@@ -131,11 +131,11 @@
   "repair": {
     "calibrate": {
       "title": "Kalibrera sits- och lockposition",
-      "intro": "Justerar viloläget för lock och sits. Håll ögonen på toaletten medan du gör detta – inget här rapporteras tillbaka av enheten.",
+      "intro": "Justerar viloläget för lock och sits. Håll ögonen på toaletten medan du gör detta. Inget här rapporteras tillbaka av enheten.",
       "warning": "Att starta detta sätter toaletten i ett serviceläge: normal drift stoppas och dess egen fjärrkontroll låses ute tills rutinen är klar. Stäng den här skärmen så slutför appen den åt dig och behåller positionen som visas just nu.",
-      "step1": "Steg 1 – starta",
-      "step2": "Steg 2 – justera medan du ser på locket",
-      "step3": "Steg 3 – behåll positionen",
+      "step1": "Steg 1: starta",
+      "step2": "Steg 2: justera medan du ser på locket",
+      "step3": "Steg 3: behåll positionen",
       "start": "Starta kalibrering",
       "up": "Höj",
       "down": "Sänk",
@@ -151,8 +151,8 @@
       "ok": "Inget fel",
       "okWhat": "Toaletten rapporterar inget fel.",
       "unreachable": "Kunde inte nå toaletten",
-      "unreachableWhat": "Detta är inte samma sak som \"inget fel\" – statusen nedan kan vara inaktuell.",
-      "unknownCode": "Okänd kod – uppge den till Geberit service.",
+      "unreachableWhat": "Detta är inte samma sak som \"inget fel\". Statusen nedan kan vara inaktuell.",
+      "unknownCode": "Okänd kod. Uppge den till Geberit service.",
       "updated": "Uppdaterad",
       "refresh": "Kontrollera igen",
       "reset": "Återanslut",

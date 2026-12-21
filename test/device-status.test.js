@@ -700,7 +700,7 @@ test('technical Bluetooth error is exposed and cleared after recovery', async ()
   );
 
   await MeraComfortDevice.prototype.setConnectionError.call(device, null);
-  assert.equal(values.get('aquaclean_connection_error'), '—');
+  assert.equal(values.get('aquaclean_connection_error'), '-');
 });
 
 test('capabilities dropped from the manifest are removed from the device', async () => {
@@ -1397,16 +1397,16 @@ test('error codes render in the manual format, in both languages', () => {
   // The live-verified pair: LAST_ERROR read 1035 while the Geberit app
   // showed 040B for the same spray arm fault.
   assert.equal(formatErrorCode(1035, 'en').hex, '040B');
-  assert.match(formatErrorCode(1035, 'en').text, /^040B — Shower unit: spray arm drive/);
-  assert.match(formatErrorCode(1035, 'no').text, /^040B — Dusjenhet: dusjarmens drivverk/);
+  assert.match(formatErrorCode(1035, 'en').text, /^040B: Shower unit: spray arm drive/);
+  assert.match(formatErrorCode(1035, 'no').text, /^040B: Dusjenhet: dusjarmens drivverk/);
 
   // Zero is a valid healthy reading, not a fault to describe.
   assert.equal(formatErrorCode(0, 'no').text, 'Ingen feil');
   assert.equal(formatErrorCode(0, 'en').text, 'No error');
 
   // An unknown code keeps its raw value visible instead of pretending health.
-  assert.match(formatErrorCode(9999, 'en').text, /^270F — Unknown error/);
-  assert.match(formatErrorCode(9999, 'no').text, /^270F — Ukjent feil/);
+  assert.match(formatErrorCode(9999, 'en').text, /^270F: Unknown error/);
+  assert.match(formatErrorCode(9999, 'no').text, /^270F: Ukjent feil/);
 
   // A non-reading never fabricates a value.
   assert.equal(formatErrorCode(undefined, 'en'), null);
@@ -1426,7 +1426,7 @@ test('a fault reaches the device page as text, and the triggers as tokens', asyn
   device._language = 'no';
 
   await MeraComfortDevice.prototype.applySystemState.call(device, systemState(1035));
-  assert.match(caps.aquaclean_error_text, /^040B — Dusjenhet/,
+  assert.match(caps.aquaclean_error_text, /^040B: Dusjenhet/,
     'the page must answer "what is wrong" without a manual lookup');
 
   const occurred = triggers.find(t => t.id === 'aquaclean_error_occurred');

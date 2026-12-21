@@ -49,10 +49,10 @@
   <!-- Signal strength and the toilet's own identity, so a fault can be quoted
        to Geberit in full and a failed read can be told apart from a weak link. -->
   <dl class="facts" id="facts" hidden>
-    <div><dt data-i18n="repair.facts.signal">Bluetooth signal</dt><dd id="fact-signal">—</dd></div>
-    <div><dt data-i18n="repair.facts.model">Model</dt><dd id="fact-model">—</dd></div>
-    <div><dt data-i18n="repair.facts.serial">Serial number</dt><dd id="fact-serial">—</dd></div>
-    <div><dt data-i18n="repair.facts.firmware">Firmware</dt><dd id="fact-firmware">—</dd></div>
+    <div><dt data-i18n="repair.facts.signal">Bluetooth signal</dt><dd id="fact-signal">-</dd></div>
+    <div><dt data-i18n="repair.facts.model">Model</dt><dd id="fact-model">-</dd></div>
+    <div><dt data-i18n="repair.facts.serial">Serial number</dt><dd id="fact-serial">-</dd></div>
+    <div><dt data-i18n="repair.facts.firmware">Firmware</dt><dd id="fact-firmware">-</dd></div>
   </dl>
 
   <div class="buttons">
@@ -79,8 +79,8 @@
     'repair.status.ok': 'No error',
     'repair.status.okWhat': 'The toilet reports no fault.',
     'repair.status.unreachable': 'Could not reach the toilet',
-    'repair.status.unreachableWhat': 'This is not the same as "no error" — the status below may be out of date.',
-    'repair.status.unknownCode': 'Unknown code — quote it to Geberit service.',
+    'repair.status.unreachableWhat': 'This is not the same as "no error". The status below may be out of date.',
+    'repair.status.unknownCode': 'Unknown code: quote it to Geberit service.',
     'repair.status.updated': 'Updated',
     'repair.status.refresh': 'Check again',
     'repair.status.reset': 'Reconnect',
@@ -125,7 +125,7 @@
       codeEl.textContent = t('repair.status.unreachable');
       whatEl.textContent = t('repair.status.unreachableWhat');
     } else if (!result.known) {
-      codeEl.textContent = '—';
+      codeEl.textContent = '-';
       whatEl.textContent = t('repair.status.unreachableWhat');
     } else if (!result.code) {
       codeEl.textContent = t('repair.status.ok');
@@ -146,7 +146,7 @@
   const factsEl = document.getElementById('facts');
   function setFact(id, value) {
     document.getElementById(id).textContent =
-      (value === null || value === undefined || value === '') ? '—' : value;
+      (value === null || value === undefined || value === '') ? '-' : value;
   }
   function renderFacts(result) {
     const signal = Number.isFinite(result.signalStrength)

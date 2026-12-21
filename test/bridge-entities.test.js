@@ -19,7 +19,7 @@ const {
 } = require('../lib/entity-map');
 
 const KNOWN_KINDS = new Set([
-  'button', 'switch', 'number', 'enum', 'binsensor', 'numsensor', 'textsensor',
+  'button', 'switch', 'number', 'enum', 'binsensor', 'numsensor', 'textsensor', 'text',
 ]);
 
 // An ESPHome entity as device.js sees it: a type (class) and a config object.

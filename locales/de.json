@@ -1,9 +1,9 @@
 {
   "error": {
-    "busy_homey": "Das Bluetooth von Homey ist belegt. Der Befehl wurde nicht gesendet – versuche es gleich erneut.",
+    "busy_homey": "Das Bluetooth von Homey ist belegt. Der Befehl wurde nicht gesendet. Versuche es gleich erneut.",
     "busy_device": "Der AquaClean bearbeitet gerade eine andere Anfrage. Versuche es gleich erneut.",
     "timeout": "Der AquaClean hat sich verbunden, aber nicht geantwortet. Schließe die Geberit Home App, bringe den Proxy näher und versuche es erneut.",
-    "command_uncertain": "Der Befehl wurde gesendet, aber der AquaClean hat ihn nicht bestätigt. Er wurde wahrscheinlich ausgeführt – prüfe die Toilette, bevor du erneut drückst, denn erneutes Drücken macht es rückgängig.",
+    "command_uncertain": "Der Befehl wurde gesendet, aber der AquaClean hat ihn nicht bestätigt. Er wurde wahrscheinlich ausgeführt. Prüfe die Toilette, bevor du erneut drückst, denn erneutes Drücken macht es rückgängig.",
     "unreachable": "Der AquaClean war nicht erreichbar.",
     "no_proxy": "Kein Bluetooth-Proxy konfiguriert. Öffne die App-Einstellungen und gib die Adresse deines ESPHome-Proxys ein.",
     "unsupported_control": "Diese Steuerung ist am AquaClean nicht verfügbar.",
@@ -19,17 +19,17 @@
     "bridge": {
       "no_address": "Keine Bridge-Adresse konfiguriert.",
       "connecting": "Verbinde mit der Bridge…",
-      "disconnected": "Verbindung zur Bridge verloren – verbinde neu…",
+      "disconnected": "Verbindung zur Bridge verloren, verbinde neu…",
       "connect_failed": "Konnte keine Verbindung zur Bridge herstellen: {{message}}",
       "command_failed": "Konnte den Befehl nicht an die Bridge senden: {{message}}",
       "address_required": "Du musst eine Bridge-Adresse angeben.",
       "connection_failed": "Konnte keine Verbindung zur Bridge herstellen.",
-      "timeout": "Zeitüberschreitung – die Bridge hat nicht geantwortet.",
-      "entity_unavailable": "Die Bridge ist noch nicht bereit – versuche es gleich erneut."
+      "timeout": "Zeitüberschreitung: Die Bridge hat nicht geantwortet.",
+      "entity_unavailable": "Die Bridge ist noch nicht bereit. Versuche es gleich erneut."
     }
   },
   "unavailable": {
-    "no_contact": "Kein Kontakt zum AquaClean. Prüfe den Bluetooth-Proxy und den Abstand zur Toilette – das hilft meistens."
+    "no_contact": "Kein Kontakt zum AquaClean. Prüfe den Bluetooth-Proxy und den Abstand zur Toilette. Das hilft meistens."
   },
   "state": {
     "on": "an",
@@ -99,7 +99,7 @@
       "invalidPort": "Der Port muss zwischen 1 und 65535 liegen.",
       "noProxy": "Verbunden, aber auf diesem Gerät ist kein bluetooth_proxy aktiviert. Füge bluetooth_proxy und esp32_ble_tracker zu seiner ESPHome-Konfiguration hinzu.",
       "failed": "Der Proxy war nicht erreichbar",
-      "untested": "Ohne erfolgreichen Test gespeichert – die Suche findet möglicherweise nichts.",
+      "untested": "Ohne erfolgreichen Test gespeichert. Die Suche findet möglicherweise nichts.",
       "searching": "Suche nach dem AquaClean…"
     },
     "result": {
@@ -131,11 +131,11 @@
   "repair": {
     "calibrate": {
       "title": "Sitz- und Deckelposition kalibrieren",
-      "intro": "Passt die Ruheposition von Deckel und Sitz an. Beobachte die Toilette dabei – nichts hiervon wird vom Gerät zurückgemeldet.",
+      "intro": "Passt die Ruheposition von Deckel und Sitz an. Beobachte die Toilette dabei: Nichts hiervon wird vom Gerät zurückgemeldet.",
       "warning": "Das Starten versetzt die Toilette in einen Servicemodus: Der normale Betrieb stoppt und ihre eigene Fernbedienung ist gesperrt, bis die Routine abgeschlossen ist. Schließe diesen Bildschirm und die App beendet sie für dich und behält die aktuell angezeigte Position bei.",
-      "step1": "Schritt 1 – starten",
-      "step2": "Schritt 2 – anpassen, während du den Deckel beobachtest",
-      "step3": "Schritt 3 – Position beibehalten",
+      "step1": "Schritt 1: starten",
+      "step2": "Schritt 2: anpassen, während du den Deckel beobachtest",
+      "step3": "Schritt 3: Position beibehalten",
       "start": "Kalibrierung starten",
       "up": "Anheben",
       "down": "Absenken",
@@ -151,8 +151,8 @@
       "ok": "Kein Fehler",
       "okWhat": "Die Toilette meldet keine Störung.",
       "unreachable": "Toilette war nicht erreichbar",
-      "unreachableWhat": "Das ist nicht dasselbe wie \"kein Fehler\" – der Status unten ist möglicherweise veraltet.",
-      "unknownCode": "Unbekannter Code – nenne ihn dem Geberit-Service.",
+      "unreachableWhat": "Das ist nicht dasselbe wie \"kein Fehler\". Der Status unten ist möglicherweise veraltet.",
+      "unknownCode": "Unbekannter Code. Nenne ihn dem Geberit-Service.",
       "updated": "Aktualisiert",
       "refresh": "Erneut prüfen",
       "reset": "Neu verbinden",

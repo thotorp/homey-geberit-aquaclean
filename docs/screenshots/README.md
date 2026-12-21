@@ -12,4 +12,4 @@ in the project README:
 Taken from the Homey mobile app. No need to resize.
 
 The Homey App Store needs its own screenshots, uploaded separately in the
-developer portal — these files are for GitHub.
+developer portal. These files are for GitHub.

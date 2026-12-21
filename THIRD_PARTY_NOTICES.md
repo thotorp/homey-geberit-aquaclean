@@ -18,13 +18,13 @@ The app and driver store images are Geberit product photography, used with
 permission from Geberit AG. Copyright remains with Geberit AG; they are not
 covered by this project's MIT licence and may not be reused from here.
 
-Everything else in this project — code, icons, diagrams — is covered by the
+Everything else in this project (code, icons, diagrams) is covered by the
 licences described below.
 
 ## Icons
 
-The app icon, the driver icon, and every capability icon are derived from
-**Material Design Icons** by Pictogrammers
+The app icon, the driver icon, and the capability icons of the ESPHome proxy
+device type are derived from **Material Design Icons** by Pictogrammers
 (<https://pictogrammers.com/library/mdi/>), licensed under the
 **Apache License 2.0**.
 
@@ -56,7 +56,7 @@ a 500x500 canvas; the drawings themselves are unchanged.
 | `lid.svg` | `adjustabletoiletseat.svg` | Inkscape, no stated origin |
 | `flush.svg` | `flush.svg` | Inkscape, no stated origin |
 | `descaling.svg` | `descaling.svg` | Inkscape, no stated origin |
-| `user-seat.svg` | `is_user_sitting.svg` | Metadata names `icons8-toilet-100.svg` — **originally from Icons8** |
+| `user-seat.svg` | `is_user_sitting.svg` | Metadata names `icons8-toilet-100.svg`: **originally from Icons8** |
 
 These files are redistributed here with attribution, on the basis of that
 repository's MIT licence. This app builds directly on the protocol work in
@@ -67,7 +67,7 @@ credited to that project.
 repository author's own work; where a file has third-party origins the
 original licence applies. One file (`user-seat.svg`) carries metadata naming
 `icons8-toilet-100.svg` as its source. If any rights holder objects to a
-file's inclusion, it will be replaced on request — each icon is a separate,
+file's inclusion, it will be replaced on request: each icon is a separate,
 drop-in-replaceable file, and a hand-drawn clean-licence alternative for
 `user-seat.svg` exists and can be swapped in immediately.
 
@@ -99,13 +99,38 @@ fork's web installer (<https://torp93.github.io/geberit-aquaclean-bridge-for-esp
 fork of barloew's upstream project kept pinned and under our control; all
 Bluetooth and Geberit-protocol work remains his.
 
+The Bridge device type's Flow cards, including their titles in all 13 languages, are
+taken from the Homey app in that repository (`homey/`, MIT, upstream commit `e7167b1`):
+`tools/gen-bridge-flow.js` copies the cards for the entities this app has as
+capabilities into `app.json`, and `lib/bridge-flows.js` follows that app's
+`homey/lib/flows.js` for its run listeners and trigger firing.
+
 ### Bridge capability icons
 
-The glyphs in `assets/capabilities/` are taken from that project's `images/ui/` (MIT)
-and are used only by the Bridge device type. Per the project's own notes, its AquaClean
-function/profile glyphs are derived (redrawn) from Geberit's app icons. The `aquaclean_*`
-capabilities of the ESPHome proxy device type keep their own Material Design icons
-described above, unchanged.
+The icons in `assets/capabilities/` are used only by the Bridge device type. They come
+from two sources:
+
+- Files without a prefix are taken from that project's `images/ui/` (MIT). Per the
+  project's own notes, its AquaClean function/profile glyphs are derived (redrawn) from
+  Geberit's app icons.
+- Files named `mdi-*.svg` cover the entities that have no glyph in `images/ui/`. Each one
+  is the **Material Design Icons** glyph (Apache License 2.0, see above) that the firmware
+  itself assigns to the same entity (`components/geberit_aquaclean/__init__.py`, upstream
+  commit `e7167b1`), so the app shows the same symbol the firmware does. Path data is
+  verbatim from `@mdi/svg` 7.4.47, scaled to the 500x500 canvas. One substitution: the
+  firmware uses `apple` (the Apple logo) for the Apple Home switch; this app uses
+  `home-automation` instead, since the Apple logo is a trademark.
+
+  Glyphs used: `account-key`, `alert`, `alert-circle-outline`, `arrow-expand-horizontal`,
+  `barcode`, `brightness-auto`, `calendar-clock`, `chip`, `close-circle-outline`,
+  `connection`, `counter`, `home-automation`, `human-cane`, `identifier`, `lock-clock`,
+  `lock-open-variant-outline`, `memory`, `play-circle-outline`, `seat-recline-normal`,
+  `sine-wave`, `skip-next`, `skip-next-circle-outline`, `spray`, `stop-circle-outline`,
+  `thermometer-water`, `timer-outline`, `timer-play-outline`, `timer-sand`, `toilet`,
+  `tune-vertical`, `water-opacity`, `water-sync`, `water-thermometer`.
+
+The `aquaclean_*` capabilities of the ESPHome proxy device type keep their own Material
+Design icons described above, unchanged.
 
 ### Trademarks
 

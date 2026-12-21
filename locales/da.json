@@ -1,9 +1,9 @@
 {
   "error": {
-    "busy_homey": "Homeys Bluetooth er optaget. Kommandoen blev ikke sendt — prøv igen om lidt.",
+    "busy_homey": "Homeys Bluetooth er optaget. Kommandoen blev ikke sendt, prøv igen om lidt.",
     "busy_device": "AquaClean behandler en anden anmodning. Prøv igen om lidt.",
     "timeout": "AquaClean oprettede forbindelse, men svarede ikke. Luk Geberit Home-appen, flyt proxyen tættere på, og prøv igen.",
-    "command_uncertain": "Kommandoen blev sendt, men AquaClean bekræftede den ikke. Den er sandsynligvis udført — kontrollér toilettet, før du trykker igen, da et nyt tryk fortryder den.",
+    "command_uncertain": "Kommandoen blev sendt, men AquaClean bekræftede den ikke. Den er sandsynligvis udført. Kontrollér toilettet, før du trykker igen, da et nyt tryk fortryder den.",
     "unreachable": "Kunne ikke få kontakt med AquaClean.",
     "no_proxy": "Ingen Bluetooth-proxy konfigureret. Åbn appindstillingerne, og angiv adressen på din ESPHome-proxy.",
     "unsupported_control": "Denne funktion er ikke tilgængelig på AquaClean.",
@@ -19,13 +19,13 @@
     "bridge": {
       "no_address": "Ingen bridge-adresse konfigureret.",
       "connecting": "Opretter forbindelse til bridgen…",
-      "disconnected": "Mistede forbindelsen til bridgen — genopretter forbindelse…",
+      "disconnected": "Mistede forbindelsen til bridgen, genopretter forbindelse…",
       "connect_failed": "Kunne ikke oprette forbindelse til bridgen: {{message}}",
       "command_failed": "Kunne ikke sende kommandoen til bridgen: {{message}}",
       "address_required": "Du skal angive en bridge-adresse.",
       "connection_failed": "Kunne ikke oprette forbindelse til bridgen.",
-      "timeout": "Tidsudløb — bridgen svarede ikke.",
-      "entity_unavailable": "Bridgen er ikke klar endnu — prøv igen om lidt."
+      "timeout": "Tidsudløb: bridgen svarede ikke.",
+      "entity_unavailable": "Bridgen er ikke klar endnu, prøv igen om lidt."
     }
   },
   "unavailable": {
@@ -99,7 +99,7 @@
       "invalidPort": "Porten skal være mellem 1 og 65535.",
       "noProxy": "Forbundet, men denne enhed har ikke bluetooth_proxy aktiveret. Tilføj bluetooth_proxy og esp32_ble_tracker til dens ESPHome-konfiguration.",
       "failed": "Kunne ikke få kontakt med proxyen",
-      "untested": "Gemt uden en vellykket test — søgningen finder måske intet.",
+      "untested": "Gemt uden en vellykket test, så søgningen finder måske intet.",
       "searching": "Leder efter AquaClean…"
     },
     "result": {
@@ -131,11 +131,11 @@
   "repair": {
     "calibrate": {
       "title": "Kalibrér sæde- og lågposition",
-      "intro": "Justerer låg- og sædets hvileposition. Hold øje med toilettet, mens du gør dette — intet her rapporteres tilbage af enheden.",
+      "intro": "Justerer låg- og sædets hvileposition. Hold øje med toilettet, mens du gør dette, for intet her rapporteres tilbage af enheden.",
       "warning": "At starte dette sætter toilettet i servicetilstand: normal drift stopper, og dets egen fjernbetjening er låst, indtil rutinen er færdig. Luk denne skærm, og appen afslutter den for dig og beholder den aktuelt viste position.",
-      "step1": "Trin 1 — start",
-      "step2": "Trin 2 — justér, mens du holder øje med låget",
-      "step3": "Trin 3 — behold positionen",
+      "step1": "Trin 1: start",
+      "step2": "Trin 2: justér, mens du holder øje med låget",
+      "step3": "Trin 3: behold positionen",
       "start": "Start kalibrering",
       "up": "Hæv",
       "down": "Sænk",
@@ -151,8 +151,8 @@
       "ok": "Ingen fejl",
       "okWhat": "Toilettet rapporterer ingen fejl.",
       "unreachable": "Kunne ikke få kontakt med toilettet",
-      "unreachableWhat": "Dette er ikke det samme som \"ingen fejl\" — statussen nedenfor kan være forældet.",
-      "unknownCode": "Ukendt kode — oplys den til Geberit-service.",
+      "unreachableWhat": "Dette er ikke det samme som \"ingen fejl\". Statussen nedenfor kan være forældet.",
+      "unknownCode": "Ukendt kode. Oplys den til Geberit-service.",
       "updated": "Opdateret",
       "refresh": "Tjek igen",
       "reset": "Genopret forbindelse",
