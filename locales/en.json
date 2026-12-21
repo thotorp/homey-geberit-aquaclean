@@ -63,6 +63,18 @@
       "step_app": "Close the Geberit Home app on your phone. The toilet accepts only one Bluetooth connection at a time.",
       "note": "Once that is done, continue and Homey will look for the toilet."
     },
+    "bridge_guide": {
+      "title": "Before you start (Bridge)",
+      "intro": "This path uses a dedicated ESP32-S3 bridge that speaks the Geberit protocol itself and exposes the toilet over the ESPHome native API, so Homey, the physical remote, the Geberit Home app and Apple HomeKit can all work at once.",
+      "step_hardware": "You need a dedicated ESP32-S3 with at least 8 MB flash (4 MB boards do not fit), placed within a few metres of the toilet.",
+      "step_flash": "Flash it from the browser installer below (no ESPHome, no compiling), then enter your WiFi in the same window.",
+      "step_key": "After flashing, open the bridge's /setup page, generate the API key and paste it on the next screen. Leave it blank for a plaintext build.",
+      "step_models": "Validated on AquaClean Sela. Mera, Tuma and Cama are supported through feature discovery but not individually verified; Alba (series 250) is not supported.",
+      "step_proxy_hint": "Using an ESP32-C3 / C6 or classic ESP32 as a Bluetooth proxy instead? Go back and choose the ESPHome proxy device type.",
+      "note": "This path is experimental and not yet verified on real hardware. Continue and Homey will connect to the bridge.",
+      "link_installer": "Open the firmware installer",
+      "link_repo": "Firmware project and guide"
+    },
     "proxy": {
       "title": "Bluetooth proxy",
       "intro": "Enter the address of the ESP32 running ESPHome. Use a fixed IP or a DHCP reservation so it does not move later.",

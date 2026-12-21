@@ -76,8 +76,9 @@ When you add a device, you pick how the app reaches the toilet:
   API, which unlocks extras the proxy path cannot reach (per-user recognition, remote
   button events, app-connected, live comfort values and statistics).
 
-Flash the bridge firmware from the browser installer:
-**https://barloew.github.io/geberit-aquaclean-bridge-for-esp/** - see
+Flash the bridge firmware from our own browser installer (a fork of Barry Loewer's
+project, kept pinned and under our control):
+**https://torp93.github.io/geberit-aquaclean-bridge-for-esp/** - see
 [`firmware/README.md`](firmware/README.md) for the full guide, and
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for licensing and attribution. The
 Bridge path needs an ESP32-S3 (>=8 MB flash) and is not yet verified on real hardware.

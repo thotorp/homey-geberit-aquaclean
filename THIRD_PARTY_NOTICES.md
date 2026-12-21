@@ -94,8 +94,10 @@ All Bluetooth and Geberit-protocol work for this path is done by that firmware; 
 only consumes the entities it exposes. The entity names, object ids and capability
 layout in `lib/bridge-entities.js` were derived from that project. `firmware/` holds
 Barry Loewer's reference ESPHome config (MIT) for convenience; the firmware itself is
-built with ESPHome (GPL-3.0 core) and is not vendored here - users flash it from his web
-installer (<https://barloew.github.io/geberit-aquaclean-bridge-for-esp/>).
+built with ESPHome (GPL-3.0 core) and is not vendored here. Users flash it from our own
+fork's web installer (<https://torp93.github.io/geberit-aquaclean-bridge-for-esp/>), a
+fork of Barry Loewer's upstream project kept pinned and under our control; all
+Bluetooth and Geberit-protocol work remains his.
 
 ### Bridge capability icons
 
