@@ -1,6 +1,6 @@
 {
   "id": "com.thomastorp.geberit-aquaclean",
-  "version": "1.15.2",
+  "version": "1.15.3",
   "compatibility": ">=12.2.0",
   "sdk": 3,
   "platforms": [
@@ -4488,6 +4488,136 @@
         "sv": "dBm"
       },
       "icon": "/assets/capabilities/profile6_signal.svg"
+    },
+    "aqc_visits_today": {
+      "type": "number",
+      "title": {
+        "en": "Visits today",
+        "no": "Besøk i dag",
+        "ar": "الزيارات اليوم",
+        "da": "Besøg i dag",
+        "de": "Besuche heute",
+        "es": "Visitas hoy",
+        "fr": "Visites aujourd'hui",
+        "it": "Visite oggi",
+        "ko": "오늘 이용 횟수",
+        "nl": "Bezoeken vandaag",
+        "pl": "Wizyty dzisiaj",
+        "ru": "Визитов сегодня",
+        "sv": "Besök idag"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "chartType": "stepLine",
+      "decimals": 0,
+      "min": 0,
+      "icon": "/assets/capabilities/users.svg"
+    },
+    "aqc_anal_today": {
+      "type": "number",
+      "title": {
+        "en": "Anal shower today",
+        "no": "Analdusj i dag",
+        "ar": "الدش الشرجي اليوم",
+        "da": "Analdusj i dag",
+        "de": "Analdusche heute",
+        "es": "Ducha anal hoy",
+        "fr": "Douchette anale aujourd'hui",
+        "it": "Doccetta anale oggi",
+        "ko": "오늘 항문 세정",
+        "nl": "Anale douche vandaag",
+        "pl": "Prysznic analny dzisiaj",
+        "ru": "Душ для анальной зоны сегодня",
+        "sv": "Analdusch idag"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "chartType": "stepLine",
+      "decimals": 0,
+      "min": 0,
+      "icon": "/assets/capabilities/shower.svg"
+    },
+    "aqc_lady_today": {
+      "type": "number",
+      "title": {
+        "en": "Lady shower today",
+        "no": "Ladydusj i dag",
+        "ar": "دش السيدات اليوم",
+        "da": "Ladydusj i dag",
+        "de": "Ladydusche heute",
+        "es": "Ducha femenina hoy",
+        "fr": "Douchette féminine aujourd'hui",
+        "it": "Doccetta lady oggi",
+        "ko": "오늘 여성 세정",
+        "nl": "Ladydouche vandaag",
+        "pl": "Prysznic damski dzisiaj",
+        "ru": "Душ для женщин сегодня",
+        "sv": "Damdusch idag"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "chartType": "stepLine",
+      "decimals": 0,
+      "min": 0,
+      "icon": "/assets/capabilities/lady_shower.svg"
+    },
+    "aqc_dryer_today": {
+      "type": "number",
+      "title": {
+        "en": "Dryer today",
+        "no": "Tørker i dag",
+        "ar": "المجفف اليوم",
+        "da": "Tørrer i dag",
+        "de": "Trockner heute",
+        "es": "Secador hoy",
+        "fr": "Sèche-air aujourd'hui",
+        "it": "Asciugatore oggi",
+        "ko": "오늘 건조기",
+        "nl": "Droger vandaag",
+        "pl": "Suszarka dzisiaj",
+        "ru": "Сушка сегодня",
+        "sv": "Tork idag"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "chartType": "stepLine",
+      "decimals": 0,
+      "min": 0,
+      "icon": "/assets/capabilities/dryer.svg"
+    },
+    "aqc_odour_today": {
+      "type": "number",
+      "title": {
+        "en": "Odour extraction today",
+        "no": "Luktavsug i dag",
+        "ar": "شفط الروائح اليوم",
+        "da": "Lugtudsugning i dag",
+        "de": "Geruchsabsaugung heute",
+        "es": "Extracción de olores hoy",
+        "fr": "Extraction des odeurs aujourd'hui",
+        "it": "Aspirazione odori oggi",
+        "ko": "오늘 탈취",
+        "nl": "Geurafzuiging vandaag",
+        "pl": "Odciąg zapachów dzisiaj",
+        "ru": "Удаление запахов сегодня",
+        "sv": "Luktutsug idag"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "chartType": "stepLine",
+      "decimals": 0,
+      "min": 0,
+      "icon": "/assets/capabilities/odour_extraction.svg"
     }
   },
   "images": {
@@ -9745,6 +9875,336 @@
             "name": "device",
             "type": "device",
             "filter": "driver_id=bridge"
+          }
+        ]
+      },
+      {
+        "id": "bridge_visit_longer_than",
+        "title": {
+          "en": "A visit lasted longer than",
+          "no": "Et besøk varte lenger enn",
+          "ar": "استمرت زيارة أطول من",
+          "da": "Et besøg varede længere end",
+          "de": "Ein Besuch dauerte länger als",
+          "es": "Una visita duró más de",
+          "fr": "Une visite a duré plus longtemps que",
+          "it": "Una visita è durata più di",
+          "ko": "이용 시간이 다음보다 길었음",
+          "nl": "Een bezoek duurde langer dan",
+          "pl": "Wizyta trwała dłużej niż",
+          "ru": "Визит длился дольше чем",
+          "sv": "Ett besök varade längre än"
+        },
+        "titleFormatted": {
+          "en": "A visit lasted longer than [[minutes]] minutes",
+          "no": "Et besøk varte lenger enn [[minutes]] minutter",
+          "ar": "استمرت زيارة أطول من [[minutes]] دقيقة",
+          "da": "Et besøg varede længere end [[minutes]] minutter",
+          "de": "Ein Besuch dauerte länger als [[minutes]] Minuten",
+          "es": "Una visita duró más de [[minutes]] minutos",
+          "fr": "Une visite a duré plus de [[minutes]] minutes",
+          "it": "Una visita è durata più di [[minutes]] minuti",
+          "ko": "이용 시간이 [[minutes]]분보다 길었음",
+          "nl": "Een bezoek duurde langer dan [[minutes]] minuten",
+          "pl": "Wizyta trwała dłużej niż [[minutes]] minut",
+          "ru": "Визит длился дольше чем [[minutes]] минут",
+          "sv": "Ett besök varade längre än [[minutes]] minuter"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=bridge"
+          },
+          {
+            "name": "minutes",
+            "type": "number",
+            "min": 1,
+            "max": 240,
+            "step": 1
+          }
+        ],
+        "tokens": [
+          {
+            "name": "minutes",
+            "type": "number",
+            "title": {
+              "en": "Minutes",
+              "no": "Minutter",
+              "ar": "دقائق",
+              "da": "Minutter",
+              "de": "Minuten",
+              "es": "Minutos",
+              "fr": "Minutes",
+              "it": "Minuti",
+              "ko": "분",
+              "nl": "Minuten",
+              "pl": "Minuty",
+              "ru": "Минуты",
+              "sv": "Minuter"
+            }
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "Seconds",
+              "no": "Sekunder",
+              "ar": "ثوانٍ",
+              "da": "Sekunder",
+              "de": "Sekunden",
+              "es": "Segundos",
+              "fr": "Secondes",
+              "it": "Secondi",
+              "ko": "초",
+              "nl": "Seconden",
+              "pl": "Sekundy",
+              "ru": "Секунды",
+              "sv": "Sekunder"
+            }
+          }
+        ],
+        "hint": {
+          "en": "Fires when someone gets up again, so the length is known. A visit already under way when the app started is not counted.",
+          "no": "Utløses når noen reiser seg igjen, slik at lengden er kjent. Et besøk som allerede pågikk da appen startet, telles ikke.",
+          "ar": "يُطلَق عندما ينهض أحدهم مجددًا، بحيث تُعرف المدة. لا تُحتسب الزيارة الجارية بالفعل عند بدء التطبيق.",
+          "da": "Udløses, når nogen rejser sig igen, så varigheden kendes. Et besøg, der allerede var i gang, da appen startede, tælles ikke med.",
+          "de": "Wird ausgelöst, wenn jemand wieder aufsteht, sodass die Dauer bekannt ist. Ein Besuch, der beim Start der App bereits lief, wird nicht gezählt.",
+          "es": "Se activa cuando alguien se levanta de nuevo, así que se conoce la duración. Una visita ya en curso cuando se inició la app no se cuenta.",
+          "fr": "Se déclenche lorsque quelqu'un se relève, de sorte que la durée est connue. Une visite déjà en cours au démarrage de l'application n'est pas comptée.",
+          "it": "Si attiva quando qualcuno si rialza, così la durata è nota. Una visita già in corso all'avvio dell'app non viene conteggiata.",
+          "ko": "누군가 다시 일어날 때 실행되어 이용 시간이 확인됩니다. 앱 시작 시 이미 진행 중이던 이용은 계산되지 않습니다.",
+          "nl": "Vuurt wanneer iemand weer opstaat, zodat de duur bekend is. Een bezoek dat al bezig was toen de app startte, telt niet mee.",
+          "pl": "Uruchamia się, gdy ktoś ponownie wstanie, więc długość jest znana. Wizyta już trwająca w momencie uruchomienia aplikacji nie jest liczona.",
+          "ru": "Срабатывает, когда кто-то снова встаёт, поэтому длительность известна. Визит, уже начавшийся при запуске приложения, не учитывается.",
+          "sv": "Utlöses när någon reser sig igen, så att längden är känd. Ett besök som redan pågick när appen startade räknas inte."
+        }
+      },
+      {
+        "id": "bridge_days_until_descaling_below",
+        "title": {
+          "en": "Days until descaling drop below a limit",
+          "no": "Dager til avkalking faller under en grense",
+          "ar": "الأيام حتى إزالة الترسبات تنخفض دون حد معين",
+          "da": "Dage til afkalkning falder under en grænse",
+          "de": "Tage bis zur Entkalkung fallen unter einen Grenzwert",
+          "es": "Los días hasta la descalcificación bajan de un límite",
+          "fr": "Les jours avant détartrage passent sous une limite",
+          "it": "I giorni alla decalcificazione scendono sotto un limite",
+          "ko": "석회질 제거까지 남은 일수가 한도 아래로 떨어짐",
+          "nl": "Dagen tot ontkalken zakt onder een grens",
+          "pl": "Dni do odkamieniania spadają poniżej limitu",
+          "ru": "Дней до удаления накипи становится меньше предела",
+          "sv": "Dagar till avkalkning sjunker under en gräns"
+        },
+        "titleFormatted": {
+          "en": "Days until descaling drop below [[days]]",
+          "no": "Dager til avkalking faller under [[days]]",
+          "ar": "الأيام حتى إزالة الترسبات تنخفض دون [[days]]",
+          "da": "Dage til afkalkning falder under [[days]]",
+          "de": "Tage bis zur Entkalkung fallen unter [[days]]",
+          "es": "Los días hasta la descalcificación bajan de [[days]]",
+          "fr": "Les jours avant détartrage passent sous [[days]]",
+          "it": "I giorni alla decalcificazione scendono sotto [[days]]",
+          "ko": "석회질 제거까지 남은 일수가 [[days]] 아래로 떨어짐",
+          "nl": "Dagen tot ontkalken zakt onder [[days]]",
+          "pl": "Dni do odkamieniania spadają poniżej [[days]]",
+          "ru": "Дней до удаления накипи становится меньше [[days]]",
+          "sv": "Dagar till avkalkning sjunker under [[days]]"
+        },
+        "hint": {
+          "en": "Fires once when the counter crosses below the limit, not on every later read.",
+          "no": "Utløses én gang når telleren krysser under grensen, ikke ved hver senere avlesning.",
+          "ar": "يُطلَق مرة واحدة عندما يعبر العدّاد تحت الحد، لا في كل قراءة لاحقة.",
+          "da": "Udløses én gang, når tælleren krydser under grænsen, ikke ved hver senere læsning.",
+          "de": "Wird einmal ausgelöst, wenn der Zähler den Grenzwert unterschreitet, nicht bei jedem weiteren Auslesen.",
+          "es": "Se activa una vez cuando el contador cruza por debajo del límite, no en cada lectura posterior.",
+          "fr": "Se déclenche une fois lorsque le compteur passe sous la limite, pas à chaque lecture ultérieure.",
+          "it": "Si attiva una volta quando il contatore scende sotto il limite, non a ogni lettura successiva.",
+          "ko": "카운터가 한도 아래로 내려갈 때 한 번만 실행되며, 이후의 모든 읽기에서 실행되지는 않습니다.",
+          "nl": "Vuurt één keer wanneer de teller onder de grens zakt, niet bij elke latere lezing.",
+          "pl": "Uruchamia się raz, gdy licznik przekroczy limit w dół, a nie przy każdym kolejnym odczycie.",
+          "ru": "Срабатывает один раз, когда счётчик опускается ниже предела, а не при каждом последующем чтении.",
+          "sv": "Utlöses en gång när räknaren passerar under gränsen, inte vid varje senare läsning."
+        },
+        "tokens": [
+          {
+            "name": "days",
+            "type": "number",
+            "title": {
+              "en": "Days left",
+              "no": "Dager igjen",
+              "ar": "الأيام المتبقية",
+              "da": "Dage tilbage",
+              "de": "Verbleibende Tage",
+              "es": "Días restantes",
+              "fr": "Jours restants",
+              "it": "Giorni rimanenti",
+              "ko": "남은 일수",
+              "nl": "Resterende dagen",
+              "pl": "Pozostało dni",
+              "ru": "Осталось дней",
+              "sv": "Dagar kvar"
+            },
+            "example": 14
+          }
+        ],
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=bridge"
+          },
+          {
+            "name": "days",
+            "type": "number",
+            "min": 1,
+            "max": 365,
+            "step": 1,
+            "placeholder": {
+              "en": "14",
+              "no": "14",
+              "ar": "14",
+              "da": "14",
+              "de": "14",
+              "es": "14",
+              "fr": "14",
+              "it": "14",
+              "ko": "14",
+              "nl": "14",
+              "pl": "14",
+              "ru": "14",
+              "sv": "14"
+            },
+            "title": {
+              "en": "Days",
+              "no": "Dager",
+              "ar": "أيام",
+              "da": "Dage",
+              "de": "Tage",
+              "es": "Días",
+              "fr": "Jours",
+              "it": "Giorni",
+              "ko": "일",
+              "nl": "Dagen",
+              "pl": "Dni",
+              "ru": "Дней",
+              "sv": "Dagar"
+            }
+          }
+        ]
+      },
+      {
+        "id": "bridge_days_until_filter_below",
+        "title": {
+          "en": "Days until filter change drop below a limit",
+          "no": "Dager til filterbytte faller under en grense",
+          "ar": "الأيام حتى تغيير الفلتر تنخفض دون حد معين",
+          "da": "Dage til filterskift falder under en grænse",
+          "de": "Tage bis zum Filterwechsel fallen unter einen Grenzwert",
+          "es": "Los días hasta el cambio de filtro bajan de un límite",
+          "fr": "Les jours avant changement de filtre passent sous une limite",
+          "it": "I giorni al cambio filtro scendono sotto un limite",
+          "ko": "필터 교체까지 남은 일수가 한도 아래로 떨어짐",
+          "nl": "Dagen tot filterwissel zakt onder een grens",
+          "pl": "Dni do wymiany filtra spadają poniżej limitu",
+          "ru": "Дней до замены фильтра становится меньше предела",
+          "sv": "Dagar till filterbyte sjunker under en gräns"
+        },
+        "titleFormatted": {
+          "en": "Days until filter change drop below [[days]]",
+          "no": "Dager til filterbytte faller under [[days]]",
+          "ar": "الأيام حتى تغيير الفلتر تنخفض دون [[days]]",
+          "da": "Dage til filterskift falder under [[days]]",
+          "de": "Tage bis zum Filterwechsel fallen unter [[days]]",
+          "es": "Los días hasta el cambio de filtro bajan de [[days]]",
+          "fr": "Les jours avant changement de filtre passent sous [[days]]",
+          "it": "I giorni al cambio filtro scendono sotto [[days]]",
+          "ko": "필터 교체까지 남은 일수가 [[days]] 아래로 떨어짐",
+          "nl": "Dagen tot filterwissel zakt onder [[days]]",
+          "pl": "Dni do wymiany filtra spadają poniżej [[days]]",
+          "ru": "Дней до замены фильтра становится меньше [[days]]",
+          "sv": "Dagar till filterbyte sjunker under [[days]]"
+        },
+        "hint": {
+          "en": "Fires once when the counter crosses below the limit, not on every later read.",
+          "no": "Utløses én gang når telleren krysser under grensen, ikke ved hver senere avlesning.",
+          "ar": "يُطلَق مرة واحدة عندما يعبر العدّاد تحت الحد، لا في كل قراءة لاحقة.",
+          "da": "Udløses én gang, når tælleren krydser under grænsen, ikke ved hver senere læsning.",
+          "de": "Wird einmal ausgelöst, wenn der Zähler den Grenzwert unterschreitet, nicht bei jedem weiteren Auslesen.",
+          "es": "Se activa una vez cuando el contador cruza por debajo del límite, no en cada lectura posterior.",
+          "fr": "Se déclenche une fois lorsque le compteur passe sous la limite, pas à chaque lecture ultérieure.",
+          "it": "Si attiva una volta quando il contatore scende sotto il limite, non a ogni lettura successiva.",
+          "ko": "카운터가 한도 아래로 내려갈 때 한 번만 실행되며, 이후의 모든 읽기에서 실행되지는 않습니다.",
+          "nl": "Vuurt één keer wanneer de teller onder de grens zakt, niet bij elke latere lezing.",
+          "pl": "Uruchamia się raz, gdy licznik przekroczy limit w dół, a nie przy każdym kolejnym odczycie.",
+          "ru": "Срабатывает один раз, когда счётчик опускается ниже предела, а не при каждом последующем чтении.",
+          "sv": "Utlöses en gång när räknaren passerar under gränsen, inte vid varje senare läsning."
+        },
+        "tokens": [
+          {
+            "name": "days",
+            "type": "number",
+            "title": {
+              "en": "Days left",
+              "no": "Dager igjen",
+              "ar": "الأيام المتبقية",
+              "da": "Dage tilbage",
+              "de": "Verbleibende Tage",
+              "es": "Días restantes",
+              "fr": "Jours restants",
+              "it": "Giorni rimanenti",
+              "ko": "남은 일수",
+              "nl": "Resterende dagen",
+              "pl": "Pozostało dni",
+              "ru": "Осталось дней",
+              "sv": "Dagar kvar"
+            },
+            "example": 14
+          }
+        ],
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=bridge"
+          },
+          {
+            "name": "days",
+            "type": "number",
+            "min": 1,
+            "max": 365,
+            "step": 1,
+            "placeholder": {
+              "en": "14",
+              "no": "14",
+              "ar": "14",
+              "da": "14",
+              "de": "14",
+              "es": "14",
+              "fr": "14",
+              "it": "14",
+              "ko": "14",
+              "nl": "14",
+              "pl": "14",
+              "ru": "14",
+              "sv": "14"
+            },
+            "title": {
+              "en": "Days",
+              "no": "Dager",
+              "ar": "أيام",
+              "da": "Dage",
+              "de": "Tage",
+              "es": "Días",
+              "fr": "Jours",
+              "it": "Giorni",
+              "ko": "일",
+              "nl": "Dagen",
+              "pl": "Dni",
+              "ru": "Дней",
+              "sv": "Dagar"
+            }
           }
         ]
       }
@@ -20811,6 +21271,11 @@
         "aqc_stat_avg_shower",
         "aqc_stat_last_sitting",
         "aqc_stat_avg_sitting",
+        "aqc_visits_today",
+        "aqc_anal_today",
+        "aqc_lady_today",
+        "aqc_dryer_today",
+        "aqc_odour_today",
         "aqc_reconnects",
         "aqc_free_heap",
         "aqc_descaling_start",

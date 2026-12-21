@@ -19,7 +19,7 @@ const {
 } = require('../lib/entity-map');
 
 const KNOWN_KINDS = new Set([
-  'button', 'switch', 'number', 'enum', 'binsensor', 'numsensor', 'textsensor', 'text',
+  'button', 'switch', 'number', 'enum', 'binsensor', 'numsensor', 'textsensor', 'text', 'daycount',
 ]);
 
 // An ESPHome entity as device.js sees it: a type (class) and a config object.
@@ -108,11 +108,40 @@ test('every spec has a known kind', () => {
   for (const s of SPECS) assert.ok(KNOWN_KINDS.has(s.kind), `${s.cap}: unknown kind ${s.kind}`);
 });
 
-test('every non-system kind maps to an ESPHome class', () => {
+test('every non-system kind maps to an ESPHome class, except the derived day counters', () => {
   for (const s of SPECS) {
     if (s.system) continue;
+    if (s.kind === 'daycount') {
+      assert.ok(!ESP_CLASS_BY_KIND[s.kind], `${s.cap}: a derived kind must never match an entity`);
+      continue;
+    }
     assert.ok(ESP_CLASS_BY_KIND[s.kind], `${s.cap}: kind ${s.kind} has no ESPHome class`);
   }
+});
+
+test('every day counter derives from a lifetime total and borrows a proxy title', () => {
+  const app = require('../app.json');
+  const counters = SPECS.filter((s) => s.kind === 'daycount');
+  assert.equal(counters.length, 5);
+  for (const s of counters) {
+    const source = SPECS.find((x) => x.cap === s.from);
+    assert.ok(source && source.kind === 'numsensor' && source.cat === 'statistics', `${s.cap} from ${s.from}`);
+    assert.ok(app.capabilities[s.i18nFrom], `${s.cap} borrows ${s.i18nFrom}`);
+    assert.deepEqual(app.capabilities[s.cap].title, app.capabilities[s.i18nFrom].title, s.cap);
+    assert.equal(s.objectId, undefined);
+    assert.equal(s.bridgeKey, undefined);
+  }
+});
+
+test('day counters are not candidates for entity matching', () => {
+  const { STANDALONE } = require('../lib/entity-map');
+  assert.ok(STANDALONE.length > 0);
+  assert.deepEqual(STANDALONE.filter((s) => s.kind === 'daycount').map((s) => s.cap), []);
+});
+
+test('every entity-backed spec has a bridgeKey', () => {
+  const missing = SPECS.filter((s) => s.kind !== 'daycount' && !s.bridgeKey).map((s) => s.cap);
+  assert.deepEqual(missing, []);
 });
 
 test('every non-system spec has an en/no title', () => {

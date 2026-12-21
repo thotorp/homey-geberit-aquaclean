@@ -70,9 +70,10 @@ test('the map only points at capabilities the bridge driver has', () => {
   }
 });
 
-test('every bridge capability has at least one card, except Homey system capabilities', () => {
+test('every bridge entity capability has at least one card, except Homey system capabilities', () => {
   const covered = new Set(CARDS.flatMap((c) => (c.profiles ? Object.values(c.profiles) : [c.cap])));
-  const missing = SPECS.filter((s) => !s.system && !covered.has(s.cap)).map((s) => s.cap);
+  // Day counters are derived tiles like the proxy's, which have no cards either.
+  const missing = SPECS.filter((s) => s.kind !== 'daycount' && !s.system && !covered.has(s.cap)).map((s) => s.cap);
   assert.deepEqual(missing, []);
   // Homey gives alarm_problem its own cards; ours would show twice in the Flow editor.
   for (const s of SPECS.filter((x) => x.system)) assert.ok(!covered.has(s.cap), s.cap);
@@ -312,4 +313,81 @@ test('tools/i18n.js leaves the generated bridge cards alone', () => {
   assert.ok(strings.includes(proxyTitle), 'proxy card titles are still extracted');
   const bridgeTitle = bridgeCards.find((c) => c.id === 'bridge_seated_on').title.en;
   assert.ok(!strings.includes(bridgeTitle), 'bridge card titles are not extracted');
+});
+
+// --- Threshold and visit-length cards (cloned from the proxy's) ---------------------
+
+test('the threshold and visit cards are the proxy cards, pointed at the bridge', () => {
+  const pairs = {
+    bridge_visit_longer_than: 'aquaclean_visit_longer_than',
+    bridge_days_until_descaling_below: 'aquaclean_days_until_descaling_below',
+    bridge_days_until_filter_below: 'aquaclean_days_until_filter_below',
+  };
+  for (const [bridgeId, proxyId] of Object.entries(pairs)) {
+    const ours = bridgeCards.find((c) => c.id === bridgeId);
+    const theirs = allCards.find((c) => c.id === proxyId);
+    assert.ok(ours, bridgeId);
+    assert.deepEqual(ours.title, theirs.title, bridgeId);
+    assert.deepEqual(ours.titleFormatted, theirs.titleFormatted, bridgeId);
+    assert.deepEqual(ours.hint, theirs.hint, bridgeId);
+    assert.deepEqual(ours.tokens, theirs.tokens, bridgeId);
+    assert.deepEqual(ours.args.slice(1), theirs.args.slice(1), bridgeId);
+    assert.equal(ours.args[0].filter, 'driver_id=bridge');
+  }
+});
+
+test('a threshold trigger fires on a drop and its flow decides whether the limit was crossed', async () => {
+  const card = byId('bridge_days_until_descaling_below');
+  const homey = fakeHomey();
+  const flows = new BridgeFlows(homey);
+  flows.onState(fakeDevice(), card.cap, 15, 15);   // no change
+  flows.onState(fakeDevice(), card.cap, 16, 15);   // went up
+  assert.ok(!homey.fired.some((f) => f.id === card.id));
+  flows.onState(fakeDevice(), card.cap, 14, 15);   // dropped
+  const fired = homey.fired.find((f) => f.id === card.id);
+  assert.deepEqual(fired.tokens, { days: 14 });
+  assert.deepEqual(fired.state, { previous: 15, current: 14 });
+  const run = homey.cards.get(card.id).run;
+  assert.equal(await run({ days: 15 }, fired.state), true);  // 15 -> 14 crosses "below 15"
+  assert.equal(await run({ days: 14 }, fired.state), false); // 14 is not below 14
+  assert.equal(await run({ days: 20 }, fired.state), false); // was already below 20
+});
+
+test('a threshold drop while the bridge was away still fires; a first value ever does not', () => {
+  const card = byId('bridge_days_until_filter_below');
+  const homey = fakeHomey();
+  const flows = new BridgeFlows(homey);
+  flows.onState(fakeDevice(), card.cap, 10, undefined, true, null); // fresh install
+  assert.ok(!homey.fired.some((f) => f.id === card.id));
+  flows.onState(fakeDevice(), card.cap, 9, 10, true);
+  assert.ok(homey.fired.some((f) => f.id === card.id));
+});
+
+test('a threshold crossed while the app restarted fires against the value Homey kept', async () => {
+  const card = byId('bridge_days_until_descaling_below');
+  const homey = fakeHomey();
+  const flows = new BridgeFlows(homey);
+  flows.onState(fakeDevice(), card.cap, 14, undefined, true, 15);  // first value after restart
+  const fired = homey.fired.find((f) => f.id === card.id);
+  assert.deepEqual(fired.state, { previous: 15, current: 14 });
+  assert.equal(await homey.cards.get(card.id).run({ days: 15 }, fired.state), true);
+  // Other kinds still ignore the first value after a restart.
+  const changed = CARDS.find((c) => c.cap === card.cap && c.kind === 'changed');
+  assert.ok(!homey.fired.some((f) => f.id === changed.id));
+});
+
+test('the visit card fires with minutes and seconds, and its flow compares minutes', async () => {
+  const homey = fakeHomey();
+  const flows = new BridgeFlows(homey);
+  const device = fakeDevice();
+  flows.fireVisit(device, 330);
+  assert.deepEqual(homey.fired, [{
+    id: 'bridge_visit_longer_than', device, tokens: { minutes: 6, seconds: 330 }, state: { seconds: 330 },
+  }]);
+  const run = homey.cards.get('bridge_visit_longer_than').run;
+  assert.equal(await run({ minutes: 5 }, { seconds: 330 }), true);
+  assert.equal(await run({ minutes: 6 }, { seconds: 330 }), false);
+  // It is not driven by a capability value.
+  flows.onState(device, 'aqc_user_present', false, true);
+  assert.equal(homey.fired.filter((f) => f.id === 'bridge_visit_longer_than').length, 1);
 });

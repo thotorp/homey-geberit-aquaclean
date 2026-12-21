@@ -21,6 +21,16 @@ const {
 
 const SPEC_BY_CAP = new Map(SPECS.map((s) => [s.cap, s]));
 
+// Day counters (kind 'daycount'), keyed by the lifetime total they are derived from.
+const DAY_COUNTERS = SPECS.filter((s) => s.kind === 'daycount');
+const DAY_COUNTER_BY_SOURCE = new Map(DAY_COUNTERS.map((s) => [s.from, s]));
+const DAY_STORE_KEY = 'dayCounts';
+const DAY_CHECK_MS = 5 * 60 * 1000;
+// The seat sensor that times a visit, for the "visit lasted longer than" card.
+const VISIT_CAP = 'aqc_user_present';
+// A visit timed live survives a reconnect only if the bridge was away this briefly.
+const SHORT_DROP_MS = 60 * 1000;
+
 class BridgeDevice extends Homey.Device {
 
   async onInit() {
@@ -30,8 +40,152 @@ class BridgeDevice extends Homey.Device {
     this._pendingProfileEntities = [];    // entities awaiting a known profile number
     this._lastValue = new Map();          // cap -> last value seen since this device connected (Flow change detection)
     this._seen = new Set();               // caps that got a value on the current bridge connection
+    this._sittingSince = null;            // start of a visit seen live, for its duration
+    await this._ensureCapabilities();
+    await this._initDayCounters();
     this._registerCapabilityListeners();
     this._connect();
+  }
+
+  // A bridge paired on an older app version lacks the capabilities added since. Add
+  // them, so an app update reaches devices that already exist.
+  async _ensureCapabilities() {
+    for (const spec of SPECS) {
+      if (this.hasCapability(spec.cap)) continue;
+      await this.addCapability(spec.cap)
+        .catch((err) => this.error('addCapability', spec.cap, err.message));
+    }
+  }
+
+  // ---- day counters ----------------------------------------------------------------
+  //
+  // "Today" is the toilet's lifetime total now minus the total at the start of the local
+  // day. The toilet keeps the totals and the bridge reads them hourly and after every
+  // visit, so a visit while Homey was off still counts. On a new day the baseline is the
+  // last total seen the day before. A total first seen in the middle of a day counts from
+  // there; one that goes down (the toilet was reset) restarts the baseline.
+
+  async _initDayCounters() {
+    try {
+      const tz = this.homey.clock && typeof this.homey.clock.getTimezone === 'function'
+        ? await this.homey.clock.getTimezone() : null;
+      this._timeZone = typeof tz === 'string' ? tz : (tz && tz.timezone) || null;
+    } catch (err) {
+      this.error('Could not read the Homey timezone', err.message);
+      this._timeZone = null;
+    }
+    const stored = this.getStoreValue(DAY_STORE_KEY) || {};
+    this._day = { date: stored.date || null, base: { ...(stored.base || {}) }, last: { ...(stored.last || {}) } };
+    this._rollDay();
+    this._dayTimer = this.homey.setInterval(() => this._rollDay(), DAY_CHECK_MS);
+  }
+
+  _localDate() {
+    const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+    if (this._timeZone) options.timeZone = this._timeZone;
+    try {
+      return new Date().toLocaleDateString('en-CA', options); // YYYY-MM-DD
+    } catch (err) {
+      return new Date().toLocaleDateString('en-CA');
+    }
+  }
+
+  /**
+   * Starts a new day if the local date moved on; shows and stores the counts. Coming
+   * from yesterday, the baseline is yesterday's last total, so visits after midnight
+   * that were read later still count today. After a longer gap the totals hold several
+   * days of use, so the day starts from its first reading instead.
+   */
+  _rollDay() {
+    const today = this._localDate();
+    if (this._day.date !== today) {
+      const gap = BridgeDevice.daysBetween(this._day.date, today);
+      this._day.base = gap === 1 ? { ...this._day.last } : {};
+      this._day.drop = {};
+      this._day.date = today;
+      this._saveDayCounts();
+    }
+    this._showDayCounts();
+  }
+
+  /** Whole days from one YYYY-MM-DD stamp to another; null if either is missing. */
+  static daysBetween(from, to) {
+    if (!from || !to) return null;
+    const ms = Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`);
+    return Number.isFinite(ms) ? Math.round(ms / 86400000) : null;
+  }
+
+  _countToday(cap, value) {
+    if (!DAY_COUNTER_BY_SOURCE.has(cap) || !Number.isFinite(value)) return;
+    if (this._day.date !== this._localDate()) this._rollDay();
+    const day = this._day;
+    day.drop = day.drop || {};
+    const base = day.base[cap];
+    const last = day.last[cap];
+    if (!Number.isFinite(base) || !Number.isFinite(last)) {
+      day.base[cap] = value; // first reading of this total today: count from here
+    } else if (value === last) {
+      return;
+    } else if (value < last) {
+      // A lower lifetime total: the toilet was reset, or one bad reading. Keep today's
+      // count either way, and remember where it was in case the next reading is back up.
+      if (!day.drop[cap]) day.drop[cap] = { base, last };
+      day.base[cap] = value - (last - base);
+    } else if (day.drop[cap] && value >= day.drop[cap].last) {
+      // Back at or above the total from before the drop: the drop was a bad reading.
+      day.base[cap] = day.drop[cap].base;
+      delete day.drop[cap];
+    } else {
+      delete day.drop[cap]; // rising after a real reset
+    }
+    day.last[cap] = value;
+    this._saveDayCounts();
+    this._showDayCounts();
+  }
+
+  _saveDayCounts() {
+    this.setStoreValue(DAY_STORE_KEY, this._day)
+      .catch((err) => this.error('Could not store the day counts', err.message));
+  }
+
+  _showDayCounts() {
+    for (const counter of DAY_COUNTERS) {
+      if (!this.hasCapability(counter.cap)) continue;
+      const base = this._day.base[counter.from];
+      const last = this._day.last[counter.from];
+      // No reading of the total yet: show no value rather than a real-looking 0.
+      const count = Number.isFinite(base) && Number.isFinite(last) ? Math.max(0, last - base) : null;
+      if (this.getCapabilityValue(counter.cap) === count) continue;
+      this.setCapabilityValue(counter.cap, count)
+        .catch((err) => this.error('setCapabilityValue', counter.cap, err.message));
+    }
+  }
+
+  // ---- visit duration ----------------------------------------------------------------
+  //
+  // Timed from the seat sensor, like the proxy. Only a visit whose start this device saw
+  // live is timed: one already under way when Homey started has no trustworthy start, and
+  // one that ended while the bridge was away has no trustworthy end. Neither fires.
+
+  _trackVisit(cap, value, prev, fresh) {
+    if (cap !== VISIT_CAP || value === null) return;
+    if (fresh) {
+      // First value on a (re)connection. A visit timed before a short drop may still run
+      // on; after a longer one, someone may have got up and another sat down meanwhile.
+      const shortDrop = this._droppedAt && Date.now() - this._droppedAt <= SHORT_DROP_MS;
+      if (value !== true || !shortDrop) this._sittingSince = null;
+      return;
+    }
+    if (value === true && prev === false) {
+      this._sittingSince = Date.now();
+      return;
+    }
+    if (value === false && prev === true && this._sittingSince) {
+      const seconds = Math.round((Date.now() - this._sittingSince) / 1000);
+      this._sittingSince = null;
+      const flows = this.homey.app && this.homey.app.bridgeFlows;
+      if (flows) flows.fireVisit(this, seconds);
+    }
   }
 
   _config() {
@@ -83,6 +237,7 @@ class BridgeDevice extends Homey.Device {
       // waiting for their profile belong to the old session and are destroyed.
       this._seen.clear();
       this._pendingProfileEntities = [];
+      this._droppedAt = Date.now();
       this.setUnavailable(translate(this.homey, 'error.bridge.disconnected')).catch(() => {});
     });
     client.on('error', (err) => this.error('bridge error:', (err && err.message) || err));
@@ -162,12 +317,17 @@ class BridgeDevice extends Homey.Device {
     }
     const prev = this._lastValue.get(spec.cap);
     const fresh = !this._seen.has(spec.cap);
+    // The value Homey kept from before an app restart; the threshold cards compare with
+    // it, like the proxy's, so a crossing during the restart is not lost.
+    const stored = this.getCapabilityValue(spec.cap);
     this._lastValue.set(spec.cap, value);
     this._seen.add(spec.cap);
     this.setCapabilityValue(spec.cap, value)
       .catch((err) => this.error('setCapabilityValue', spec.cap, err.message));
     const flows = this.homey.app && this.homey.app.bridgeFlows;
-    if (flows) flows.onState(this, spec.cap, value, prev, fresh);
+    if (flows) flows.onState(this, spec.cap, value, prev, fresh, stored);
+    this._trackVisit(spec.cap, value, prev, fresh);
+    this._countToday(spec.cap, value);
   }
 
   // The bridge sends select options in its own language (Norwegian firmware says "Blå"),
@@ -255,6 +415,7 @@ class BridgeDevice extends Homey.Device {
     this._entityByCapability.clear();
     this._profileByDeviceId.clear();
     this._pendingProfileEntities = [];
+    this._sittingSince = null; // possibly another bridge now
     this._connect();
   }
 
@@ -271,11 +432,18 @@ class BridgeDevice extends Homey.Device {
     this._client = null;
   }
 
+  _stopDayTimer() {
+    if (this._dayTimer) this.homey.clearInterval(this._dayTimer);
+    this._dayTimer = null;
+  }
+
   async onUninit() {
+    this._stopDayTimer();
     this._disconnect();
   }
 
   async onDeleted() {
+    this._stopDayTimer();
     this._disconnect();
   }
 
