@@ -14,9 +14,13 @@ is optional - if you use the ESPHome proxy device type, you do not need any of t
 
 Flash the bridge straight from the browser (Chrome or Edge), no ESPHome or CLI needed:
 
-- **https://barloew.github.io/geberit-aquaclean-bridge-for-esp/**
+- **https://torp93.github.io/geberit-aquaclean-bridge-for-esp/**
 
-Project and source: https://github.com/barloew/geberit-aquaclean-bridge-for-esp (MIT).
+This installer is served from our own fork,
+https://github.com/torp93/geberit-aquaclean-bridge-for-esp, so the firmware this app is
+tested against stays pinned and under our control. The fork tracks the upstream project
+by **Barry Loewer**, https://github.com/barloew/geberit-aquaclean-bridge-for-esp (MIT),
+whose firmware does all the Bluetooth and Geberit-protocol work.
 
 ## Hardware
 

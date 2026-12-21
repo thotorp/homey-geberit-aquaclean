@@ -1,0 +1,63 @@
+<!--
+  First pairing step for the Bridge device type: a guide shown before the connect
+  screen (mirrors the ESPHome proxy driver's start view). English text is written
+  into the markup so a failed translation call downgrades to readable English rather
+  than a blank screen. Homey injects homey.js itself. The Next button comes from
+  navigation.next in app.json. External links open through Homey.openURL, which is the
+  only reliable way to open a link from a pairing view.
+-->
+<style>
+  .aq-intro { padding: 0 24px; line-height: 1.5; }
+  .aq-intro h2 { margin: 0 0 12px; }
+  .aq-intro ol { padding-left: 20px; }
+  .aq-intro li { margin-bottom: 10px; }
+  .aq-links { margin: 16px 0 0; padding-left: 20px; }
+  .aq-links a { color: var(--homey-color-blue, #2a7de1); cursor: pointer; }
+  .aq-note { opacity: 0.7; font-size: 0.9em; margin-top: 18px; }
+</style>
+
+<div class="aq-intro">
+  <p data-i18n="pair.bridge_guide.intro">This path uses a dedicated ESP32-S3 bridge that speaks the Geberit protocol itself and exposes the toilet over the ESPHome native API, so Homey, the physical remote, the Geberit Home app and Apple HomeKit can all work at once.</p>
+  <ol>
+    <li data-i18n="pair.bridge_guide.step_hardware">You need a dedicated ESP32-S3 with at least 8 MB flash (4 MB boards do not fit), placed within a few metres of the toilet.</li>
+    <li data-i18n="pair.bridge_guide.step_flash">Flash it from the browser installer below (no ESPHome, no compiling), then enter your WiFi in the same window.</li>
+    <li data-i18n="pair.bridge_guide.step_key">After flashing, open the bridge's /setup page, generate the API key and paste it on the next screen. Leave it blank for a plaintext build.</li>
+    <li data-i18n="pair.bridge_guide.step_models">Validated on AquaClean Sela. Mera, Tuma and Cama are supported through feature discovery but not individually verified; Alba (series 250) is not supported.</li>
+    <li data-i18n="pair.bridge_guide.step_proxy_hint">Using an ESP32-C3 / C6 or classic ESP32 as a Bluetooth proxy instead? Go back and choose the ESPHome proxy device type.</li>
+  </ol>
+  <ul class="aq-links">
+    <li><a id="lnk-installer" href="https://torp93.github.io/geberit-aquaclean-bridge-for-esp/" data-i18n="pair.bridge_guide.link_installer">Open the firmware installer</a></li>
+    <li><a id="lnk-repo" href="https://github.com/torp93/geberit-aquaclean-bridge-for-esp" data-i18n="pair.bridge_guide.link_repo">Firmware project and guide</a></li>
+  </ul>
+  <p class="aq-note" data-i18n="pair.bridge_guide.note">This path is experimental and not yet verified on real hardware. Continue and Homey will connect to the bridge.</p>
+</div>
+
+<script type="application/javascript">
+  function translate(key) {
+    try {
+      const text = Homey.__(key);
+      return (text && text !== key) ? text : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  try {
+    for (const element of document.querySelectorAll('[data-i18n]')) {
+      const text = translate(element.getAttribute('data-i18n'));
+      if (text) element.textContent = text;
+    }
+    const title = translate('pair.bridge_guide.title');
+    if (title) Homey.setTitle(title);
+  } catch (error) {
+    // The English markup stands on its own.
+  }
+
+  // Links are not clickable by default in the pairing webview; route through Homey.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="http"]');
+    if (!a) return;
+    e.preventDefault();
+    try { Homey.openURL(a.href); } catch (_) { /* ignore */ }
+  });
+</script>

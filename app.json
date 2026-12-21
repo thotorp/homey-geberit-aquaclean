@@ -4788,6 +4788,12 @@
       ],
       "pair": [
         {
+          "id": "guide",
+          "navigation": {
+            "next": "connect"
+          }
+        },
+        {
           "id": "connect"
         }
       ],

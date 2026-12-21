@@ -63,6 +63,18 @@
       "step_app": "Lukk Geberit Home-appen på telefonen. Toalettet godtar bare én Bluetooth-tilkobling om gangen.",
       "note": "Når det er gjort, kan du gå videre, så leter Homey etter toalettet."
     },
+    "bridge_guide": {
+      "title": "Før du starter (Bridge)",
+      "intro": "Denne veien bruker en dedikert ESP32-S3-bridge som snakker Geberit-protokollen selv og eksponerer toalettet over ESPHome native API, slik at Homey, den fysiske fjernkontrollen, Geberit Home-appen og Apple HomeKit kan virke samtidig.",
+      "step_hardware": "Du trenger en dedikert ESP32-S3 med minst 8 MB flash (4 MB-brett passer ikke), plassert noen få meter fra toalettet.",
+      "step_flash": "Flash den fra nettleser-installeren under (ingen ESPHome, ingen kompilering), og skriv inn WiFi i samme vindu.",
+      "step_key": "Etter flashing: åpne bridgens /setup-side, generer API-nøkkelen og lim den inn på neste skjerm. La stå tom for en plaintext-build.",
+      "step_models": "Validert på AquaClean Sela. Mera, Tuma og Cama støttes via funksjonsoppdagelse, men er ikke individuelt verifisert; Alba (serie 250) støttes ikke.",
+      "step_proxy_hint": "Bruker du en ESP32-C3 / C6 eller klassisk ESP32 som Bluetooth-proxy i stedet? Gå tilbake og velg ESPHome proxy-enhetstypen.",
+      "note": "Denne veien er eksperimentell og ikke verifisert mot ekte hardware enda. Fortsett, så kobler Homey til bridgen.",
+      "link_installer": "Åpne firmware-installeren",
+      "link_repo": "Firmware-prosjekt og guide"
+    },
     "proxy": {
       "title": "Bluetooth-proxy",
       "intro": "Skriv inn adressen til ESP32-en som kjører ESPHome. Bruk fast IP eller DHCP-reservasjon så den ikke flytter seg senere.",
