@@ -1,7 +1,7 @@
 <!--
   The address of the ESPHome proxy used to live only in the app settings, so
   pairing told the user to leave the flow, find that page, come back and start
-  over. This view sets it in place, and tests it before the search runs — a
+  over. This view sets it in place, and tests it before the search runs: a
   wrong address otherwise surfaces as "no devices found", which points at the
   toilet rather than at the proxy.
 
@@ -50,7 +50,7 @@
     'pair.proxy.noProxy': 'Connected, but this device has no bluetooth_proxy enabled.',
     'pair.proxy.failed': 'Could not reach the proxy',
     'pair.proxy.searching': 'Looking for the AquaClean…',
-    'pair.proxy.untested': 'Saved without a successful test — the search may find nothing.'
+    'pair.proxy.untested': 'Saved without a successful test: the search may find nothing.'
   };
 
   // A missing key comes back as the key itself, which would read as
@@ -132,8 +132,8 @@
     });
   });
 
-  // Continuing without a green test is allowed — the proxy may simply be
-  // asleep — but the warning explains an empty device list in advance.
+  // Continuing without a green test is allowed (the proxy may simply be
+  // asleep), but the warning explains an empty device list in advance.
   nextBtn.addEventListener('click', () => {
     const input = readInputs();
     if (!input) return;

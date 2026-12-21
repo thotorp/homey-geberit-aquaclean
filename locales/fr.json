@@ -1,9 +1,9 @@
 {
   "error": {
-    "busy_homey": "Le Bluetooth de Homey est occupé. La commande n'a pas été envoyée — réessayez dans un instant.",
+    "busy_homey": "Le Bluetooth de Homey est occupé. La commande n'a pas été envoyée, réessayez dans un instant.",
     "busy_device": "L'AquaClean traite une autre requête. Réessayez dans un instant.",
     "timeout": "L'AquaClean s'est connecté mais n'a pas répondu. Fermez l'application Geberit Home, rapprochez le proxy et réessayez.",
-    "command_uncertain": "La commande a été envoyée mais l'AquaClean ne l'a pas confirmée. Elle a probablement été exécutée — vérifiez les toilettes avant d'appuyer à nouveau, car un nouvel appui l'annule.",
+    "command_uncertain": "La commande a été envoyée mais l'AquaClean ne l'a pas confirmée. Elle a probablement été exécutée. Vérifiez les toilettes avant d'appuyer à nouveau, car un nouvel appui l'annule.",
     "unreachable": "Impossible de joindre l'AquaClean.",
     "no_proxy": "Aucun proxy Bluetooth configuré. Ouvrez les réglages de l'application et saisissez l'adresse de votre proxy ESPHome.",
     "unsupported_control": "Cette commande n'est pas disponible sur l'AquaClean.",
@@ -19,13 +19,13 @@
     "bridge": {
       "no_address": "Aucune adresse de bridge configurée.",
       "connecting": "Connexion au bridge…",
-      "disconnected": "Connexion au bridge perdue — reconnexion…",
+      "disconnected": "Connexion au bridge perdue, reconnexion…",
       "connect_failed": "Impossible de se connecter au bridge : {{message}}",
       "command_failed": "Impossible d'envoyer la commande au bridge : {{message}}",
       "address_required": "Une adresse de bridge est requise.",
       "connection_failed": "Impossible de se connecter au bridge.",
-      "timeout": "Délai dépassé — le bridge n'a pas répondu.",
-      "entity_unavailable": "Le bridge n'est pas encore prêt — réessayez dans un instant."
+      "timeout": "Délai dépassé : le bridge n'a pas répondu.",
+      "entity_unavailable": "Le bridge n'est pas encore prêt, réessayez dans un instant."
     }
   },
   "unavailable": {
@@ -99,7 +99,7 @@
       "invalidPort": "Le port doit être compris entre 1 et 65535.",
       "noProxy": "Connecté, mais cet appareil n'a pas de bluetooth_proxy activé. Ajoutez bluetooth_proxy et esp32_ble_tracker à sa configuration ESPHome.",
       "failed": "Impossible de joindre le proxy",
-      "untested": "Enregistré sans test réussi — la recherche pourrait ne rien trouver.",
+      "untested": "Enregistré sans test réussi : la recherche pourrait ne rien trouver.",
       "searching": "Recherche de l'AquaClean…"
     },
     "result": {
@@ -131,11 +131,11 @@
   "repair": {
     "calibrate": {
       "title": "Calibrer la position de l'abattant et du siège",
-      "intro": "Ajuste la position de repos de l'abattant et du siège. Surveillez les toilettes pendant l'opération — rien ici n'est renvoyé par l'appareil.",
+      "intro": "Ajuste la position de repos de l'abattant et du siège. Surveillez les toilettes pendant l'opération, car rien ici n'est renvoyé par l'appareil.",
       "warning": "Démarrer ceci place les toilettes en mode service : le fonctionnement normal s'arrête et leur propre télécommande est verrouillée jusqu'à la fin de la routine. Fermez cet écran et l'application la termine pour vous, en conservant la position actuellement affichée.",
-      "step1": "Étape 1 — démarrer",
-      "step2": "Étape 2 — ajuster en surveillant l'abattant",
-      "step3": "Étape 3 — conserver la position",
+      "step1": "Étape 1 : démarrer",
+      "step2": "Étape 2 : ajuster en surveillant l'abattant",
+      "step3": "Étape 3 : conserver la position",
       "start": "Démarrer le calibrage",
       "up": "Monter",
       "down": "Descendre",
@@ -151,8 +151,8 @@
       "ok": "Aucune erreur",
       "okWhat": "Les toilettes ne signalent aucune panne.",
       "unreachable": "Impossible de joindre les toilettes",
-      "unreachableWhat": "Ce n'est pas la même chose que « aucune erreur » — l'état ci-dessous peut être obsolète.",
-      "unknownCode": "Code inconnu — communiquez-le au service Geberit.",
+      "unreachableWhat": "Ce n'est pas la même chose que « aucune erreur ». L'état ci-dessous peut être obsolète.",
+      "unknownCode": "Code inconnu. Communiquez-le au service Geberit.",
       "updated": "Mis à jour",
       "refresh": "Vérifier à nouveau",
       "reset": "Reconnecter",

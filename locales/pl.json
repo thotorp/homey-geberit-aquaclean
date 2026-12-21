@@ -1,9 +1,9 @@
 {
   "error": {
-    "busy_homey": "Bluetooth Homey jest zajęty. Polecenie nie zostało wysłane — spróbuj ponownie za chwilę.",
+    "busy_homey": "Bluetooth Homey jest zajęty. Polecenie nie zostało wysłane, spróbuj ponownie za chwilę.",
     "busy_device": "AquaClean obsługuje inne żądanie. Spróbuj ponownie za chwilę.",
     "timeout": "AquaClean połączył się, ale nie odpowiedział. Zamknij aplikację Geberit Home, przysuń proxy bliżej i spróbuj ponownie.",
-    "command_uncertain": "Polecenie zostało wysłane, ale AquaClean go nie potwierdził. Prawdopodobnie zostało wykonane — sprawdź toaletę przed ponownym naciśnięciem, ponieważ ponowne naciśnięcie je cofa.",
+    "command_uncertain": "Polecenie zostało wysłane, ale AquaClean go nie potwierdził. Prawdopodobnie zostało wykonane: sprawdź toaletę przed ponownym naciśnięciem, ponieważ ponowne naciśnięcie je cofa.",
     "unreachable": "Nie udało się połączyć z AquaClean.",
     "no_proxy": "Nie skonfigurowano proxy Bluetooth. Otwórz ustawienia aplikacji i wprowadź adres swojego proxy ESPHome.",
     "unsupported_control": "Ta funkcja nie jest dostępna w AquaClean.",
@@ -19,13 +19,13 @@
     "bridge": {
       "no_address": "Nie skonfigurowano adresu bridge'a.",
       "connecting": "Łączenie z bridge'em…",
-      "disconnected": "Utracono połączenie z bridge'em — ponowne łączenie…",
+      "disconnected": "Utracono połączenie z bridge'em, ponowne łączenie…",
       "connect_failed": "Nie udało się połączyć z bridge'em: {{message}}",
       "command_failed": "Nie udało się wysłać polecenia do bridge'a: {{message}}",
       "address_required": "Adres bridge'a jest wymagany.",
       "connection_failed": "Nie udało się połączyć z bridge'em.",
       "timeout": "Przekroczono czas oczekiwania na odpowiedź bridge'a.",
-      "entity_unavailable": "Bridge nie jest jeszcze gotowy — spróbuj ponownie za chwilę."
+      "entity_unavailable": "Bridge nie jest jeszcze gotowy, spróbuj ponownie za chwilę."
     }
   },
   "unavailable": {
@@ -99,7 +99,7 @@
       "invalidPort": "Port musi mieścić się w zakresie od 1 do 65535.",
       "noProxy": "Połączono, ale to urządzenie nie ma włączonego bluetooth_proxy. Dodaj bluetooth_proxy i esp32_ble_tracker do jego konfiguracji ESPHome.",
       "failed": "Nie udało się połączyć z proxy",
-      "untested": "Zapisano bez pomyślnego testu — wyszukiwanie może niczego nie znaleźć.",
+      "untested": "Zapisano bez pomyślnego testu: wyszukiwanie może niczego nie znaleźć.",
       "searching": "Wyszukiwanie AquaClean…"
     },
     "result": {
@@ -131,11 +131,11 @@
   "repair": {
     "calibrate": {
       "title": "Kalibracja pozycji deski i pokrywy",
-      "intro": "Reguluje pozycję spoczynkową pokrywy i deski. Obserwuj toaletę podczas tej czynności — urządzenie niczego tutaj nie zgłasza z powrotem.",
+      "intro": "Reguluje pozycję spoczynkową pokrywy i deski. Obserwuj toaletę podczas tej czynności, ponieważ urządzenie niczego tutaj nie zgłasza z powrotem.",
       "warning": "Uruchomienie tego wprowadza toaletę w tryb serwisowy: normalna praca zostaje zatrzymana, a jej własny pilot jest zablokowany do zakończenia procedury. Zamknij ten ekran, a aplikacja dokończy ją za Ciebie, zachowując aktualnie wyświetlaną pozycję.",
-      "step1": "Krok 1 — rozpocznij",
-      "step2": "Krok 2 — reguluj, obserwując pokrywę",
-      "step3": "Krok 3 — zachowaj pozycję",
+      "step1": "Krok 1: rozpocznij",
+      "step2": "Krok 2: reguluj, obserwując pokrywę",
+      "step3": "Krok 3: zachowaj pozycję",
       "start": "Rozpocznij kalibrację",
       "up": "Podnieś",
       "down": "Opuść",
@@ -151,8 +151,8 @@
       "ok": "Brak błędu",
       "okWhat": "Toaleta nie zgłasza żadnej usterki.",
       "unreachable": "Nie udało się połączyć z toaletą",
-      "unreachableWhat": "To nie to samo co „brak błędu” — poniższy status może być nieaktualny.",
-      "unknownCode": "Nieznany kod — podaj go serwisowi Geberit.",
+      "unreachableWhat": "To nie to samo co „brak błędu”: poniższy status może być nieaktualny.",
+      "unknownCode": "Nieznany kod: podaj go serwisowi Geberit.",
       "updated": "Zaktualizowano",
       "refresh": "Sprawdź ponownie",
       "reset": "Połącz ponownie",

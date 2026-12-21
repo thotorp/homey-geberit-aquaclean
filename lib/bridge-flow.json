@@ -1,0 +1,1322 @@
+[
+  {
+    "id": "bridge_seated_on",
+    "kind": "on",
+    "cap": "aqc_user_present"
+  },
+  {
+    "id": "bridge_seated_off",
+    "kind": "off",
+    "cap": "aqc_user_present"
+  },
+  {
+    "id": "bridge_seated_is_on",
+    "kind": "is_on",
+    "cap": "aqc_user_present"
+  },
+  {
+    "id": "bridge_shower_active_on",
+    "kind": "on",
+    "cap": "aqc_shower_active"
+  },
+  {
+    "id": "bridge_shower_active_off",
+    "kind": "off",
+    "cap": "aqc_shower_active"
+  },
+  {
+    "id": "bridge_shower_active_is_on",
+    "kind": "is_on",
+    "cap": "aqc_shower_active"
+  },
+  {
+    "id": "bridge_lady_shower_active_on",
+    "kind": "on",
+    "cap": "aqc_lady_shower_active"
+  },
+  {
+    "id": "bridge_lady_shower_active_off",
+    "kind": "off",
+    "cap": "aqc_lady_shower_active"
+  },
+  {
+    "id": "bridge_lady_shower_active_is_on",
+    "kind": "is_on",
+    "cap": "aqc_lady_shower_active"
+  },
+  {
+    "id": "bridge_shower_toggle_press",
+    "kind": "press",
+    "cap": "aqc_shower"
+  },
+  {
+    "id": "bridge_lady_shower_toggle_press",
+    "kind": "press",
+    "cap": "aqc_lady_shower"
+  },
+  {
+    "id": "bridge_dryer_active_on",
+    "kind": "on",
+    "cap": "aqc_dryer_active"
+  },
+  {
+    "id": "bridge_dryer_active_off",
+    "kind": "off",
+    "cap": "aqc_dryer_active"
+  },
+  {
+    "id": "bridge_dryer_active_is_on",
+    "kind": "is_on",
+    "cap": "aqc_dryer_active"
+  },
+  {
+    "id": "bridge_stop_all_press",
+    "kind": "press",
+    "cap": "aqc_stop"
+  },
+  {
+    "id": "bridge_spray_intensity_changed",
+    "kind": "changed",
+    "cap": "aqc_spray_intensity",
+    "token": "number"
+  },
+  {
+    "id": "bridge_spray_intensity_above",
+    "kind": "above",
+    "cap": "aqc_spray_intensity"
+  },
+  {
+    "id": "bridge_spray_intensity_set",
+    "kind": "set",
+    "cap": "aqc_spray_intensity"
+  },
+  {
+    "id": "bridge_spray_arm_position_changed",
+    "kind": "changed",
+    "cap": "aqc_spray_arm_position",
+    "token": "number"
+  },
+  {
+    "id": "bridge_spray_arm_position_above",
+    "kind": "above",
+    "cap": "aqc_spray_arm_position"
+  },
+  {
+    "id": "bridge_spray_arm_position_set",
+    "kind": "set",
+    "cap": "aqc_spray_arm_position"
+  },
+  {
+    "id": "bridge_lady_spray_intensity_changed",
+    "kind": "changed",
+    "cap": "aqc_lady_spray_intensity",
+    "token": "number"
+  },
+  {
+    "id": "bridge_lady_spray_intensity_above",
+    "kind": "above",
+    "cap": "aqc_lady_spray_intensity"
+  },
+  {
+    "id": "bridge_lady_spray_intensity_set",
+    "kind": "set",
+    "cap": "aqc_lady_spray_intensity"
+  },
+  {
+    "id": "bridge_lady_spray_arm_position_changed",
+    "kind": "changed",
+    "cap": "aqc_lady_spray_arm_position",
+    "token": "number"
+  },
+  {
+    "id": "bridge_lady_spray_arm_position_above",
+    "kind": "above",
+    "cap": "aqc_lady_spray_arm_position"
+  },
+  {
+    "id": "bridge_lady_spray_arm_position_set",
+    "kind": "set",
+    "cap": "aqc_lady_spray_arm_position"
+  },
+  {
+    "id": "bridge_water_temperature_changed",
+    "kind": "changed",
+    "cap": "aqc_water_temperature",
+    "token": "number"
+  },
+  {
+    "id": "bridge_water_temperature_above",
+    "kind": "above",
+    "cap": "aqc_water_temperature"
+  },
+  {
+    "id": "bridge_water_temperature_set",
+    "kind": "set",
+    "cap": "aqc_water_temperature"
+  },
+  {
+    "id": "bridge_oscillating_spray_on",
+    "kind": "on",
+    "cap": "aqc_oscillation"
+  },
+  {
+    "id": "bridge_oscillating_spray_off",
+    "kind": "off",
+    "cap": "aqc_oscillation"
+  },
+  {
+    "id": "bridge_oscillating_spray_is_on",
+    "kind": "is_on",
+    "cap": "aqc_oscillation"
+  },
+  {
+    "id": "bridge_oscillating_spray_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_oscillation"
+  },
+  {
+    "id": "bridge_oscillating_spray_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_oscillation"
+  },
+  {
+    "id": "bridge_oscillating_spray_toggle",
+    "kind": "toggle",
+    "cap": "aqc_oscillation"
+  },
+  {
+    "id": "bridge_seat_heating_changed",
+    "kind": "changed",
+    "cap": "aqc_seat_heating",
+    "token": "number"
+  },
+  {
+    "id": "bridge_seat_heating_above",
+    "kind": "above",
+    "cap": "aqc_seat_heating"
+  },
+  {
+    "id": "bridge_seat_heating_set",
+    "kind": "set",
+    "cap": "aqc_seat_heating"
+  },
+  {
+    "id": "bridge_dryer_temperature_changed",
+    "kind": "changed",
+    "cap": "aqc_dryer_temperature",
+    "token": "number"
+  },
+  {
+    "id": "bridge_dryer_temperature_above",
+    "kind": "above",
+    "cap": "aqc_dryer_temperature"
+  },
+  {
+    "id": "bridge_dryer_temperature_set",
+    "kind": "set",
+    "cap": "aqc_dryer_temperature"
+  },
+  {
+    "id": "bridge_dryer_intensity_changed",
+    "kind": "changed",
+    "cap": "aqc_dryer_intensity",
+    "token": "number"
+  },
+  {
+    "id": "bridge_dryer_intensity_above",
+    "kind": "above",
+    "cap": "aqc_dryer_intensity"
+  },
+  {
+    "id": "bridge_dryer_intensity_set",
+    "kind": "set",
+    "cap": "aqc_dryer_intensity"
+  },
+  {
+    "id": "bridge_dryer_on",
+    "kind": "on",
+    "cap": "aqc_dryer"
+  },
+  {
+    "id": "bridge_dryer_off",
+    "kind": "off",
+    "cap": "aqc_dryer"
+  },
+  {
+    "id": "bridge_dryer_is_on",
+    "kind": "is_on",
+    "cap": "aqc_dryer"
+  },
+  {
+    "id": "bridge_dryer_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_dryer"
+  },
+  {
+    "id": "bridge_dryer_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_dryer"
+  },
+  {
+    "id": "bridge_dryer_toggle",
+    "kind": "toggle",
+    "cap": "aqc_dryer"
+  },
+  {
+    "id": "bridge_odor_extraction_on",
+    "kind": "on",
+    "cap": "aqc_odor"
+  },
+  {
+    "id": "bridge_odor_extraction_off",
+    "kind": "off",
+    "cap": "aqc_odor"
+  },
+  {
+    "id": "bridge_odor_extraction_is_on",
+    "kind": "is_on",
+    "cap": "aqc_odor"
+  },
+  {
+    "id": "bridge_odor_extraction_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_odor"
+  },
+  {
+    "id": "bridge_odor_extraction_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_odor"
+  },
+  {
+    "id": "bridge_odor_extraction_toggle",
+    "kind": "toggle",
+    "cap": "aqc_odor"
+  },
+  {
+    "id": "bridge_seat_heating_on_on",
+    "kind": "on",
+    "cap": "aqc_seat_heating_on"
+  },
+  {
+    "id": "bridge_seat_heating_on_off",
+    "kind": "off",
+    "cap": "aqc_seat_heating_on"
+  },
+  {
+    "id": "bridge_seat_heating_on_is_on",
+    "kind": "is_on",
+    "cap": "aqc_seat_heating_on"
+  },
+  {
+    "id": "bridge_seat_heating_on_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_seat_heating_on"
+  },
+  {
+    "id": "bridge_seat_heating_on_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_seat_heating_on"
+  },
+  {
+    "id": "bridge_seat_heating_on_toggle",
+    "kind": "toggle",
+    "cap": "aqc_seat_heating_on"
+  },
+  {
+    "id": "bridge_preflush_on",
+    "kind": "on",
+    "cap": "aqc_preflush"
+  },
+  {
+    "id": "bridge_preflush_off",
+    "kind": "off",
+    "cap": "aqc_preflush"
+  },
+  {
+    "id": "bridge_preflush_is_on",
+    "kind": "is_on",
+    "cap": "aqc_preflush"
+  },
+  {
+    "id": "bridge_preflush_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_preflush"
+  },
+  {
+    "id": "bridge_preflush_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_preflush"
+  },
+  {
+    "id": "bridge_preflush_toggle",
+    "kind": "toggle",
+    "cap": "aqc_preflush"
+  },
+  {
+    "id": "bridge_wc_water_heating_on",
+    "kind": "on",
+    "cap": "aqc_wc_water_heating"
+  },
+  {
+    "id": "bridge_wc_water_heating_off",
+    "kind": "off",
+    "cap": "aqc_wc_water_heating"
+  },
+  {
+    "id": "bridge_wc_water_heating_is_on",
+    "kind": "is_on",
+    "cap": "aqc_wc_water_heating"
+  },
+  {
+    "id": "bridge_wc_water_heating_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_wc_water_heating"
+  },
+  {
+    "id": "bridge_wc_water_heating_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_wc_water_heating"
+  },
+  {
+    "id": "bridge_wc_water_heating_toggle",
+    "kind": "toggle",
+    "cap": "aqc_wc_water_heating"
+  },
+  {
+    "id": "bridge_profile_user_name_changed",
+    "kind": "changed",
+    "profiles": {
+      "1": "aqc_profile_1_name",
+      "2": "aqc_profile_2_name",
+      "3": "aqc_profile_3_name",
+      "4": "aqc_profile_4_name",
+      "5": "aqc_profile_5_name",
+      "6": "aqc_profile_6_name"
+    },
+    "token": "string"
+  },
+  {
+    "id": "bridge_profile_user_name_set",
+    "kind": "set",
+    "profiles": {
+      "1": "aqc_profile_1_name",
+      "2": "aqc_profile_2_name",
+      "3": "aqc_profile_3_name",
+      "4": "aqc_profile_4_name",
+      "5": "aqc_profile_5_name",
+      "6": "aqc_profile_6_name"
+    }
+  },
+  {
+    "id": "bridge_profile_user_recognized_on",
+    "kind": "on",
+    "profiles": {
+      "1": "aqc_profile_1_recognized",
+      "2": "aqc_profile_2_recognized",
+      "3": "aqc_profile_3_recognized",
+      "4": "aqc_profile_4_recognized",
+      "5": "aqc_profile_5_recognized",
+      "6": "aqc_profile_6_recognized"
+    }
+  },
+  {
+    "id": "bridge_profile_user_recognized_off",
+    "kind": "off",
+    "profiles": {
+      "1": "aqc_profile_1_recognized",
+      "2": "aqc_profile_2_recognized",
+      "3": "aqc_profile_3_recognized",
+      "4": "aqc_profile_4_recognized",
+      "5": "aqc_profile_5_recognized",
+      "6": "aqc_profile_6_recognized"
+    }
+  },
+  {
+    "id": "bridge_profile_user_recognized_is_on",
+    "kind": "is_on",
+    "profiles": {
+      "1": "aqc_profile_1_recognized",
+      "2": "aqc_profile_2_recognized",
+      "3": "aqc_profile_3_recognized",
+      "4": "aqc_profile_4_recognized",
+      "5": "aqc_profile_5_recognized",
+      "6": "aqc_profile_6_recognized"
+    }
+  },
+  {
+    "id": "bridge_profile_user_active_on",
+    "kind": "on",
+    "profiles": {
+      "1": "aqc_profile_1_seated",
+      "2": "aqc_profile_2_seated",
+      "3": "aqc_profile_3_seated",
+      "4": "aqc_profile_4_seated",
+      "5": "aqc_profile_5_seated",
+      "6": "aqc_profile_6_seated"
+    }
+  },
+  {
+    "id": "bridge_profile_user_active_off",
+    "kind": "off",
+    "profiles": {
+      "1": "aqc_profile_1_seated",
+      "2": "aqc_profile_2_seated",
+      "3": "aqc_profile_3_seated",
+      "4": "aqc_profile_4_seated",
+      "5": "aqc_profile_5_seated",
+      "6": "aqc_profile_6_seated"
+    }
+  },
+  {
+    "id": "bridge_profile_user_active_is_on",
+    "kind": "is_on",
+    "profiles": {
+      "1": "aqc_profile_1_seated",
+      "2": "aqc_profile_2_seated",
+      "3": "aqc_profile_3_seated",
+      "4": "aqc_profile_4_seated",
+      "5": "aqc_profile_5_seated",
+      "6": "aqc_profile_6_seated"
+    }
+  },
+  {
+    "id": "bridge_profile_user_rssi_changed",
+    "kind": "changed",
+    "profiles": {
+      "1": "aqc_profile_1_rssi",
+      "2": "aqc_profile_2_rssi",
+      "3": "aqc_profile_3_rssi",
+      "4": "aqc_profile_4_rssi",
+      "5": "aqc_profile_5_rssi",
+      "6": "aqc_profile_6_rssi"
+    },
+    "token": "number"
+  },
+  {
+    "id": "bridge_profile_user_rssi_above",
+    "kind": "above",
+    "profiles": {
+      "1": "aqc_profile_1_rssi",
+      "2": "aqc_profile_2_rssi",
+      "3": "aqc_profile_3_rssi",
+      "4": "aqc_profile_4_rssi",
+      "5": "aqc_profile_5_rssi",
+      "6": "aqc_profile_6_rssi"
+    }
+  },
+  {
+    "id": "bridge_light_activation_changed",
+    "kind": "changed",
+    "cap": "aqc_light_activation",
+    "token": "string"
+  },
+  {
+    "id": "bridge_light_activation_equals",
+    "kind": "equals",
+    "cap": "aqc_light_activation",
+    "options": [
+      "Off",
+      "On",
+      "Automatic",
+      "Time-controlled"
+    ]
+  },
+  {
+    "id": "bridge_light_activation_set",
+    "kind": "set",
+    "cap": "aqc_light_activation",
+    "options": [
+      "Off",
+      "On",
+      "Automatic",
+      "Time-controlled"
+    ]
+  },
+  {
+    "id": "bridge_light_color_changed",
+    "kind": "changed",
+    "cap": "aqc_light_color",
+    "token": "string"
+  },
+  {
+    "id": "bridge_light_color_equals",
+    "kind": "equals",
+    "cap": "aqc_light_color",
+    "options": [
+      "Blue",
+      "Turquoise",
+      "Magenta",
+      "Orange",
+      "Yellow",
+      "Warm white",
+      "White"
+    ]
+  },
+  {
+    "id": "bridge_light_color_set",
+    "kind": "set",
+    "cap": "aqc_light_color",
+    "options": [
+      "Blue",
+      "Turquoise",
+      "Magenta",
+      "Orange",
+      "Yellow",
+      "Warm white",
+      "White"
+    ]
+  },
+  {
+    "id": "bridge_light_brightness_changed",
+    "kind": "changed",
+    "cap": "aqc_light_brightness",
+    "token": "number"
+  },
+  {
+    "id": "bridge_light_brightness_above",
+    "kind": "above",
+    "cap": "aqc_light_brightness"
+  },
+  {
+    "id": "bridge_light_brightness_set",
+    "kind": "set",
+    "cap": "aqc_light_brightness"
+  },
+  {
+    "id": "bridge_light_run_on_time_changed",
+    "kind": "changed",
+    "cap": "aqc_light_run_on",
+    "token": "string"
+  },
+  {
+    "id": "bridge_light_run_on_time_equals",
+    "kind": "equals",
+    "cap": "aqc_light_run_on",
+    "options": [
+      "5 min",
+      "10 min",
+      "20 min",
+      "30 min",
+      "60 min"
+    ]
+  },
+  {
+    "id": "bridge_light_run_on_time_set",
+    "kind": "set",
+    "cap": "aqc_light_run_on",
+    "options": [
+      "5 min",
+      "10 min",
+      "20 min",
+      "30 min",
+      "60 min"
+    ]
+  },
+  {
+    "id": "bridge_lid_auto_open_on",
+    "kind": "on",
+    "cap": "aqc_lid_auto_open"
+  },
+  {
+    "id": "bridge_lid_auto_open_off",
+    "kind": "off",
+    "cap": "aqc_lid_auto_open"
+  },
+  {
+    "id": "bridge_lid_auto_open_is_on",
+    "kind": "is_on",
+    "cap": "aqc_lid_auto_open"
+  },
+  {
+    "id": "bridge_lid_auto_open_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_lid_auto_open"
+  },
+  {
+    "id": "bridge_lid_auto_open_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_lid_auto_open"
+  },
+  {
+    "id": "bridge_lid_auto_open_toggle",
+    "kind": "toggle",
+    "cap": "aqc_lid_auto_open"
+  },
+  {
+    "id": "bridge_lid_auto_close_on",
+    "kind": "on",
+    "cap": "aqc_lid_auto_close"
+  },
+  {
+    "id": "bridge_lid_auto_close_off",
+    "kind": "off",
+    "cap": "aqc_lid_auto_close"
+  },
+  {
+    "id": "bridge_lid_auto_close_is_on",
+    "kind": "is_on",
+    "cap": "aqc_lid_auto_close"
+  },
+  {
+    "id": "bridge_lid_auto_close_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_lid_auto_close"
+  },
+  {
+    "id": "bridge_lid_auto_close_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_lid_auto_close"
+  },
+  {
+    "id": "bridge_lid_auto_close_toggle",
+    "kind": "toggle",
+    "cap": "aqc_lid_auto_close"
+  },
+  {
+    "id": "bridge_lid_sensor_range_changed",
+    "kind": "changed",
+    "cap": "aqc_lid_sensor_range",
+    "token": "number"
+  },
+  {
+    "id": "bridge_lid_sensor_range_above",
+    "kind": "above",
+    "cap": "aqc_lid_sensor_range"
+  },
+  {
+    "id": "bridge_lid_sensor_range_set",
+    "kind": "set",
+    "cap": "aqc_lid_sensor_range"
+  },
+  {
+    "id": "bridge_odor_extraction_run_on_on",
+    "kind": "on",
+    "cap": "aqc_odor_run_on"
+  },
+  {
+    "id": "bridge_odor_extraction_run_on_off",
+    "kind": "off",
+    "cap": "aqc_odor_run_on"
+  },
+  {
+    "id": "bridge_odor_extraction_run_on_is_on",
+    "kind": "is_on",
+    "cap": "aqc_odor_run_on"
+  },
+  {
+    "id": "bridge_odor_extraction_run_on_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_odor_run_on"
+  },
+  {
+    "id": "bridge_odor_extraction_run_on_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_odor_run_on"
+  },
+  {
+    "id": "bridge_odor_extraction_run_on_toggle",
+    "kind": "toggle",
+    "cap": "aqc_odor_run_on"
+  },
+  {
+    "id": "bridge_days_until_descaling_changed",
+    "kind": "changed",
+    "cap": "aqc_descaling_days",
+    "token": "number"
+  },
+  {
+    "id": "bridge_days_until_descaling_above",
+    "kind": "above",
+    "cap": "aqc_descaling_days"
+  },
+  {
+    "id": "bridge_descaling_state_changed",
+    "kind": "changed",
+    "cap": "aqc_descaling_status",
+    "token": "string"
+  },
+  {
+    "id": "bridge_descaling_state_equals",
+    "kind": "equals",
+    "cap": "aqc_descaling_status"
+  },
+  {
+    "id": "bridge_descaling_time_left_changed",
+    "kind": "changed",
+    "cap": "aqc_descaling_time_left",
+    "token": "number"
+  },
+  {
+    "id": "bridge_descaling_time_left_above",
+    "kind": "above",
+    "cap": "aqc_descaling_time_left"
+  },
+  {
+    "id": "bridge_descaling_start_press",
+    "kind": "press",
+    "cap": "aqc_descaling_start"
+  },
+  {
+    "id": "bridge_descaling_continue_press",
+    "kind": "press",
+    "cap": "aqc_descaling_continue"
+  },
+  {
+    "id": "bridge_descaling_cancel_press",
+    "kind": "press",
+    "cap": "aqc_descaling_cancel"
+  },
+  {
+    "id": "bridge_shower_unlock_press",
+    "kind": "press",
+    "cap": "aqc_shower_unlock"
+  },
+  {
+    "id": "bridge_showers_until_unlock_changed",
+    "kind": "changed",
+    "cap": "aqc_showers_until_unlock",
+    "token": "number"
+  },
+  {
+    "id": "bridge_showers_until_unlock_above",
+    "kind": "above",
+    "cap": "aqc_showers_until_unlock"
+  },
+  {
+    "id": "bridge_shower_count_changed",
+    "kind": "changed",
+    "cap": "aqc_showers_today",
+    "token": "number"
+  },
+  {
+    "id": "bridge_shower_count_above",
+    "kind": "above",
+    "cap": "aqc_showers_today"
+  },
+  {
+    "id": "bridge_stat_uptime_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_uptime",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_uptime_above",
+    "kind": "above",
+    "cap": "aqc_stat_uptime"
+  },
+  {
+    "id": "bridge_stat_run_time_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_run_time",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_run_time_above",
+    "kind": "above",
+    "cap": "aqc_stat_run_time"
+  },
+  {
+    "id": "bridge_stat_showers_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_showers",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_showers_above",
+    "kind": "above",
+    "cap": "aqc_stat_showers"
+  },
+  {
+    "id": "bridge_stat_lady_showers_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_lady_showers",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_lady_showers_above",
+    "kind": "above",
+    "cap": "aqc_stat_lady_showers"
+  },
+  {
+    "id": "bridge_stat_dryer_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_dryer",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_dryer_above",
+    "kind": "above",
+    "cap": "aqc_stat_dryer"
+  },
+  {
+    "id": "bridge_stat_odor_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_odor",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_odor_above",
+    "kind": "above",
+    "cap": "aqc_stat_odor"
+  },
+  {
+    "id": "bridge_stat_seat_heating_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_seat_heating",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_seat_heating_above",
+    "kind": "above",
+    "cap": "aqc_stat_seat_heating"
+  },
+  {
+    "id": "bridge_stat_users_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_users",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_users_above",
+    "kind": "above",
+    "cap": "aqc_stat_users"
+  },
+  {
+    "id": "bridge_stat_last_shower_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_last_shower",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_last_shower_above",
+    "kind": "above",
+    "cap": "aqc_stat_last_shower"
+  },
+  {
+    "id": "bridge_stat_avg_shower_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_avg_shower",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_avg_shower_above",
+    "kind": "above",
+    "cap": "aqc_stat_avg_shower"
+  },
+  {
+    "id": "bridge_stat_last_sitting_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_last_sitting",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_last_sitting_above",
+    "kind": "above",
+    "cap": "aqc_stat_last_sitting"
+  },
+  {
+    "id": "bridge_stat_avg_sitting_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_avg_sitting",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_avg_sitting_above",
+    "kind": "above",
+    "cap": "aqc_stat_avg_sitting"
+  },
+  {
+    "id": "bridge_descaling_count_changed",
+    "kind": "changed",
+    "cap": "aqc_descaling_count",
+    "token": "number"
+  },
+  {
+    "id": "bridge_descaling_count_above",
+    "kind": "above",
+    "cap": "aqc_descaling_count"
+  },
+  {
+    "id": "bridge_days_until_filter_change_changed",
+    "kind": "changed",
+    "cap": "aqc_filter_days",
+    "token": "number"
+  },
+  {
+    "id": "bridge_days_until_filter_change_above",
+    "kind": "above",
+    "cap": "aqc_filter_days"
+  },
+  {
+    "id": "bridge_filter_reset_press",
+    "kind": "press",
+    "cap": "aqc_filter_reset"
+  },
+  {
+    "id": "bridge_last_error_text_changed",
+    "kind": "changed",
+    "cap": "aqc_last_error",
+    "token": "string"
+  },
+  {
+    "id": "bridge_last_error_text_equals",
+    "kind": "equals",
+    "cap": "aqc_last_error"
+  },
+  {
+    "id": "bridge_service_state_changed",
+    "kind": "changed",
+    "cap": "aqc_arm_cleaning_status",
+    "token": "string"
+  },
+  {
+    "id": "bridge_service_state_equals",
+    "kind": "equals",
+    "cap": "aqc_arm_cleaning_status"
+  },
+  {
+    "id": "bridge_arm_cleaning_start_press",
+    "kind": "press",
+    "cap": "aqc_arm_cleaning_start"
+  },
+  {
+    "id": "bridge_arm_cleaning_next_press",
+    "kind": "press",
+    "cap": "aqc_arm_cleaning_next"
+  },
+  {
+    "id": "bridge_spray_calibration_on",
+    "kind": "on",
+    "cap": "aqc_spray_calibration"
+  },
+  {
+    "id": "bridge_spray_calibration_off",
+    "kind": "off",
+    "cap": "aqc_spray_calibration"
+  },
+  {
+    "id": "bridge_spray_calibration_is_on",
+    "kind": "is_on",
+    "cap": "aqc_spray_calibration"
+  },
+  {
+    "id": "bridge_lid_toggle_press",
+    "kind": "press",
+    "cap": "aqc_lid_toggle"
+  },
+  {
+    "id": "bridge_auto_flush_changed",
+    "kind": "changed",
+    "cap": "aqc_auto_flush",
+    "token": "string"
+  },
+  {
+    "id": "bridge_auto_flush_equals",
+    "kind": "equals",
+    "cap": "aqc_auto_flush",
+    "options": [
+      "Off",
+      "On",
+      "Pre-flush"
+    ]
+  },
+  {
+    "id": "bridge_auto_flush_set",
+    "kind": "set",
+    "cap": "aqc_auto_flush",
+    "options": [
+      "Off",
+      "On",
+      "Pre-flush"
+    ]
+  },
+  {
+    "id": "bridge_light_sensor_sensitivity_changed",
+    "kind": "changed",
+    "cap": "aqc_light_sensitivity",
+    "token": "number"
+  },
+  {
+    "id": "bridge_light_sensor_sensitivity_above",
+    "kind": "above",
+    "cap": "aqc_light_sensitivity"
+  },
+  {
+    "id": "bridge_light_sensor_sensitivity_set",
+    "kind": "set",
+    "cap": "aqc_light_sensitivity"
+  },
+  {
+    "id": "bridge_accessibility_mode_on",
+    "kind": "on",
+    "cap": "aqc_accessibility"
+  },
+  {
+    "id": "bridge_accessibility_mode_off",
+    "kind": "off",
+    "cap": "aqc_accessibility"
+  },
+  {
+    "id": "bridge_accessibility_mode_is_on",
+    "kind": "is_on",
+    "cap": "aqc_accessibility"
+  },
+  {
+    "id": "bridge_accessibility_mode_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_accessibility"
+  },
+  {
+    "id": "bridge_accessibility_mode_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_accessibility"
+  },
+  {
+    "id": "bridge_accessibility_mode_toggle",
+    "kind": "toggle",
+    "cap": "aqc_accessibility"
+  },
+  {
+    "id": "bridge_water_hardness_changed",
+    "kind": "changed",
+    "cap": "aqc_water_hardness",
+    "token": "string"
+  },
+  {
+    "id": "bridge_water_hardness_equals",
+    "kind": "equals",
+    "cap": "aqc_water_hardness",
+    "options": [
+      "Soft",
+      "Medium",
+      "Hard"
+    ]
+  },
+  {
+    "id": "bridge_water_hardness_set",
+    "kind": "set",
+    "cap": "aqc_water_hardness",
+    "options": [
+      "Soft",
+      "Medium",
+      "Hard"
+    ]
+  },
+  {
+    "id": "bridge_remote_connected_on",
+    "kind": "on",
+    "cap": "aqc_remote_connected"
+  },
+  {
+    "id": "bridge_remote_connected_off",
+    "kind": "off",
+    "cap": "aqc_remote_connected"
+  },
+  {
+    "id": "bridge_remote_connected_is_on",
+    "kind": "is_on",
+    "cap": "aqc_remote_connected"
+  },
+  {
+    "id": "bridge_connected_on",
+    "kind": "on",
+    "cap": "aqc_toilet_connected"
+  },
+  {
+    "id": "bridge_connected_off",
+    "kind": "off",
+    "cap": "aqc_toilet_connected"
+  },
+  {
+    "id": "bridge_connected_is_on",
+    "kind": "is_on",
+    "cap": "aqc_toilet_connected"
+  },
+  {
+    "id": "bridge_app_connected_on",
+    "kind": "on",
+    "cap": "aqc_app_connected"
+  },
+  {
+    "id": "bridge_app_connected_off",
+    "kind": "off",
+    "cap": "aqc_app_connected"
+  },
+  {
+    "id": "bridge_app_connected_is_on",
+    "kind": "is_on",
+    "cap": "aqc_app_connected"
+  },
+  {
+    "id": "bridge_reconnects_changed",
+    "kind": "changed",
+    "cap": "aqc_reconnects",
+    "token": "number"
+  },
+  {
+    "id": "bridge_reconnects_above",
+    "kind": "above",
+    "cap": "aqc_reconnects"
+  },
+  {
+    "id": "bridge_bridge_problem_on",
+    "kind": "on",
+    "cap": "aqc_bridge_problem"
+  },
+  {
+    "id": "bridge_bridge_problem_off",
+    "kind": "off",
+    "cap": "aqc_bridge_problem"
+  },
+  {
+    "id": "bridge_bridge_problem_is_on",
+    "kind": "is_on",
+    "cap": "aqc_bridge_problem"
+  },
+  {
+    "id": "bridge_free_heap_changed",
+    "kind": "changed",
+    "cap": "aqc_free_heap",
+    "token": "number"
+  },
+  {
+    "id": "bridge_free_heap_above",
+    "kind": "above",
+    "cap": "aqc_free_heap"
+  },
+  {
+    "id": "bridge_model_changed",
+    "kind": "changed",
+    "cap": "aqc_model",
+    "token": "string"
+  },
+  {
+    "id": "bridge_model_equals",
+    "kind": "equals",
+    "cap": "aqc_model"
+  },
+  {
+    "id": "bridge_recognized_user_changed",
+    "kind": "changed",
+    "cap": "aqc_recognized_user",
+    "token": "string"
+  },
+  {
+    "id": "bridge_recognized_user_equals",
+    "kind": "equals",
+    "cap": "aqc_recognized_user"
+  },
+  {
+    "id": "bridge_active_user_changed",
+    "kind": "changed",
+    "cap": "aqc_active_user",
+    "token": "string"
+  },
+  {
+    "id": "bridge_active_user_equals",
+    "kind": "equals",
+    "cap": "aqc_active_user"
+  },
+  {
+    "id": "bridge_firmware_changed",
+    "kind": "changed",
+    "cap": "aqc_firmware",
+    "token": "string"
+  },
+  {
+    "id": "bridge_firmware_equals",
+    "kind": "equals",
+    "cap": "aqc_firmware"
+  },
+  {
+    "id": "bridge_toilet_signal_changed",
+    "kind": "changed",
+    "cap": "aqc_signal",
+    "token": "number"
+  },
+  {
+    "id": "bridge_toilet_signal_above",
+    "kind": "above",
+    "cap": "aqc_signal"
+  },
+  {
+    "id": "bridge_article_number_changed",
+    "kind": "changed",
+    "cap": "aqc_article",
+    "token": "string"
+  },
+  {
+    "id": "bridge_article_number_equals",
+    "kind": "equals",
+    "cap": "aqc_article"
+  },
+  {
+    "id": "bridge_serial_number_changed",
+    "kind": "changed",
+    "cap": "aqc_serial",
+    "token": "string"
+  },
+  {
+    "id": "bridge_serial_number_equals",
+    "kind": "equals",
+    "cap": "aqc_serial"
+  },
+  {
+    "id": "bridge_registration_changed",
+    "kind": "changed",
+    "cap": "aqc_registration",
+    "token": "string"
+  },
+  {
+    "id": "bridge_registration_equals",
+    "kind": "equals",
+    "cap": "aqc_registration"
+  },
+  {
+    "id": "bridge_homekit_enable_on",
+    "kind": "on",
+    "cap": "aqc_homekit"
+  },
+  {
+    "id": "bridge_homekit_enable_off",
+    "kind": "off",
+    "cap": "aqc_homekit"
+  },
+  {
+    "id": "bridge_homekit_enable_is_on",
+    "kind": "is_on",
+    "cap": "aqc_homekit"
+  },
+  {
+    "id": "bridge_homekit_enable_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_homekit"
+  },
+  {
+    "id": "bridge_homekit_enable_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_homekit"
+  },
+  {
+    "id": "bridge_homekit_enable_toggle",
+    "kind": "toggle",
+    "cap": "aqc_homekit"
+  },
+  {
+    "id": "bridge_flush_press",
+    "kind": "press",
+    "cap": "aqc_flush"
+  },
+  {
+    "id": "bridge_remote_last_button_changed",
+    "kind": "changed",
+    "cap": "aqc_remote_last_button",
+    "token": "string",
+    "everyUpdate": true
+  },
+  {
+    "id": "bridge_remote_last_button_equals",
+    "kind": "equals",
+    "cap": "aqc_remote_last_button"
+  }
+]

@@ -1,9 +1,9 @@
 {
   "error": {
-    "busy_homey": "Homeys Bluetooth er opptatt. Kommandoen ble ikke sendt — prøv igjen om litt.",
+    "busy_homey": "Homeys Bluetooth er opptatt. Kommandoen ble ikke sendt, så prøv igjen om litt.",
     "busy_device": "AquaClean holder på med noe annet. Prøv igjen om litt.",
     "timeout": "AquaClean koblet til, men svarte ikke. Lukk Geberit Home-appen, flytt proxyen nærmere, og prøv igjen.",
-    "command_uncertain": "Kommandoen ble sendt, men AquaClean bekreftet den ikke. Den er trolig utført — se på toalettet før du trykker igjen, for et nytt trykk reverserer den.",
+    "command_uncertain": "Kommandoen ble sendt, men AquaClean bekreftet den ikke. Den er trolig utført. Se på toalettet før du trykker igjen, for et nytt trykk reverserer den.",
     "unreachable": "Fikk ikke kontakt med AquaClean.",
     "no_proxy": "Ingen Bluetooth-proxy er satt opp. Åpne appinnstillingene og skriv inn adressen til ESPHome-proxyen.",
     "unsupported_control": "Denne funksjonen er ikke tilgjengelig på AquaClean.",
@@ -19,13 +19,13 @@
     "bridge": {
       "no_address": "Ingen bridge-adresse er satt opp.",
       "connecting": "Kobler til bridgen …",
-      "disconnected": "Mistet forbindelsen til bridgen — kobler til på nytt …",
+      "disconnected": "Mistet forbindelsen til bridgen, kobler til på nytt …",
       "connect_failed": "Kunne ikke koble til bridgen: {{message}}",
       "command_failed": "Kunne ikke sende kommandoen til bridgen: {{message}}",
       "address_required": "Du må oppgi en bridge-adresse.",
       "connection_failed": "Kunne ikke koble til bridgen.",
-      "timeout": "Tidsavbrudd — bridgen svarte ikke.",
-      "entity_unavailable": "Bridgen er ikke klar ennå — prøv igjen om litt."
+      "timeout": "Tidsavbrudd: bridgen svarte ikke.",
+      "entity_unavailable": "Bridgen er ikke klar ennå. Prøv igjen om litt."
     }
   },
   "unavailable": {
@@ -119,7 +119,7 @@
       "invalidPort": "Porten må være mellom 1 og 65535.",
       "noProxy": "Tilkoblet, men denne enheten har ikke bluetooth_proxy slått på. Legg til bluetooth_proxy og esp32_ble_tracker i ESPHome-konfigen.",
       "failed": "Fikk ikke kontakt med proxyen",
-      "untested": "Lagret uten vellykket test — søket finner kanskje ingenting.",
+      "untested": "Lagret uten vellykket test, så søket finner kanskje ingenting.",
       "searching": "Leter etter AquaClean…"
     },
     "result": {
@@ -131,11 +131,11 @@
   "repair": {
     "calibrate": {
       "title": "Kalibrer sete- og lokkposisjon",
-      "intro": "Justerer hvileposisjonen til lokk og sete. Se på toalettet mens du gjør dette — ingenting her meldes tilbake fra enheten.",
+      "intro": "Justerer hvileposisjonen til lokk og sete. Se på toalettet mens du gjør dette, for ingenting her meldes tilbake fra enheten.",
       "warning": "Å starte dette setter toalettet i servicemodus: normal drift stopper og toalettets egen fjernkontroll er låst til rutinen er avsluttet. Lukker du denne skjermen, avslutter appen den for deg og beholder posisjonen som vises nå.",
-      "step1": "Steg 1 — start",
-      "step2": "Steg 2 — juster mens du ser på lokket",
-      "step3": "Steg 3 — behold posisjonen",
+      "step1": "Steg 1: start",
+      "step2": "Steg 2: juster mens du ser på lokket",
+      "step3": "Steg 3: behold posisjonen",
       "start": "Start kalibrering",
       "up": "Hev",
       "down": "Senk",
@@ -151,8 +151,8 @@
       "ok": "Ingen feil",
       "okWhat": "Toalettet melder ingen feil.",
       "unreachable": "Fikk ikke kontakt",
-      "unreachableWhat": "Dette er ikke det samme som «ingen feil» — statusen kan være utdatert.",
-      "unknownCode": "Ukjent kode — oppgi den til Geberit service.",
+      "unreachableWhat": "Dette er ikke det samme som «ingen feil». Statusen kan være utdatert.",
+      "unknownCode": "Ukjent kode. Oppgi den til Geberit service.",
       "updated": "Oppdatert",
       "refresh": "Sjekk på nytt",
       "reset": "Koble til på nytt",

@@ -17,11 +17,18 @@ Module._load = function loadWithHomeyMock(request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 const MeraComfortDevice = require('../drivers/mera_comfort/device');
+const BridgeDevice = require('../drivers/bridge/device');
 Module._load = originalLoad;
 
 const appJson = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'app.json'), 'utf8'),
 );
+
+// The Bridge device type's cards (bridge_*) are generated and registered from
+// lib/bridge-flow.json by lib/bridge-flows.js; test/bridge-flows.test.js covers
+// them. The checks below are for the hand-written ESPHome proxy cards.
+const isBridgeCard = card => card.id.startsWith('bridge_');
+const proxyCards = section => (appJson.flow[section] || []).filter(card => !isBridgeCard(card));
 
 // The action->capability map in app.js, restated here: if app.js changes its
 // registrations this list must be updated, and the assertions below make an
@@ -63,7 +70,7 @@ const FUNCTION_BACKED_ACTIONS = {
 };
 
 test('every declared Flow action has a handler that can actually run', () => {
-  const declared = (appJson.flow.actions || []).map(card => card.id);
+  const declared = proxyCards('actions').map(card => card.id);
   const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
   const deviceSource = fs.readFileSync(
     path.join(__dirname, '..', 'drivers', 'mera_comfort', 'device.js'), 'utf8',
@@ -122,13 +129,13 @@ test('every declared Flow trigger and condition id is known to the code', () => 
   // Ids appear either quoted ('id') or as bare object keys (id:).
   const mentioned = id => source.includes(`'${id}'`) || source.includes(`${id}:`);
 
-  for (const card of appJson.flow.conditions || []) {
+  for (const card of proxyCards('conditions')) {
     assert.ok(
       mentioned(card.id),
       `Condition "${card.id}" is declared in app.json but never registered`,
     );
   }
-  for (const card of appJson.flow.triggers || []) {
+  for (const card of proxyCards('triggers')) {
     assert.ok(
       mentioned(card.id),
       `Trigger "${card.id}" is declared in app.json but never fired anywhere`,
@@ -349,4 +356,18 @@ test('the toilet reports no odour state to decide from', () => {
   assert.equal(decoded.odourExtractionIsRunning, null,
     'this is the reason deterministic on/off cannot be honoured: there is no '
     + 'fan parameter to read, so any on/off decision rests on a guess');
+});
+
+test('every Bridge card is registered from lib/bridge-flow.json and can run', () => {
+  const map = new Set(require('../lib/bridge-flow.json').map(entry => entry.id));
+  for (const section of ['triggers', 'conditions', 'actions']) {
+    for (const card of (appJson.flow[section] || []).filter(isBridgeCard)) {
+      assert.ok(map.has(card.id), `Bridge card "${card.id}" is in app.json but not in lib/bridge-flow.json`);
+    }
+  }
+  // Bridge actions all go through this one device method.
+  assert.equal(typeof BridgeDevice.prototype.sendBridgeCommand, 'function',
+    'Bridge actions need device.sendBridgeCommand() which does not exist');
+  const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  assert.match(appSource, /new BridgeFlows\(this\.homey\)/, 'app.js must register the Bridge cards');
 });

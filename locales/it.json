@@ -1,9 +1,9 @@
 {
   "error": {
-    "busy_homey": "Il Bluetooth di Homey è occupato. Il comando non è stato inviato — riprova tra poco.",
+    "busy_homey": "Il Bluetooth di Homey è occupato. Il comando non è stato inviato, riprova tra poco.",
     "busy_device": "L'AquaClean sta gestendo un'altra richiesta. Riprova tra poco.",
     "timeout": "L'AquaClean si è collegato ma non ha risposto. Chiudi l'app Geberit Home, avvicina il proxy e riprova.",
-    "command_uncertain": "Il comando è stato inviato ma l'AquaClean non lo ha confermato. Probabilmente è stato eseguito — controlla il WC prima di premere di nuovo, perché premendo di nuovo lo annulli.",
+    "command_uncertain": "Il comando è stato inviato ma l'AquaClean non lo ha confermato. Probabilmente è stato eseguito: controlla il WC prima di premere di nuovo, perché premendo di nuovo lo annulli.",
     "unreachable": "Impossibile raggiungere l'AquaClean.",
     "no_proxy": "Nessun proxy Bluetooth configurato. Apri le impostazioni dell'app e inserisci l'indirizzo del tuo proxy ESPHome.",
     "unsupported_control": "Questo comando non è disponibile sull'AquaClean.",
@@ -19,13 +19,13 @@
     "bridge": {
       "no_address": "Nessun indirizzo del bridge configurato.",
       "connecting": "Connessione al bridge in corso…",
-      "disconnected": "Connessione al bridge persa — riconnessione in corso…",
+      "disconnected": "Connessione al bridge persa, riconnessione in corso…",
       "connect_failed": "Impossibile connettersi al bridge: {{message}}",
       "command_failed": "Impossibile inviare il comando al bridge: {{message}}",
       "address_required": "È necessario un indirizzo del bridge.",
       "connection_failed": "Impossibile connettersi al bridge.",
       "timeout": "Tempo scaduto in attesa della risposta del bridge.",
-      "entity_unavailable": "Il bridge non è ancora pronto — riprova tra un momento."
+      "entity_unavailable": "Il bridge non è ancora pronto, riprova tra un momento."
     }
   },
   "unavailable": {
@@ -99,7 +99,7 @@
       "invalidPort": "La porta deve essere compresa tra 1 e 65535.",
       "noProxy": "Collegato, ma questo dispositivo non ha bluetooth_proxy abilitato. Aggiungi bluetooth_proxy ed esp32_ble_tracker alla sua configurazione ESPHome.",
       "failed": "Impossibile raggiungere il proxy",
-      "untested": "Salvato senza un test riuscito — la ricerca potrebbe non trovare nulla.",
+      "untested": "Salvato senza un test riuscito: la ricerca potrebbe non trovare nulla.",
       "searching": "Ricerca dell'AquaClean in corso…"
     },
     "result": {
@@ -131,11 +131,11 @@
   "repair": {
     "calibrate": {
       "title": "Calibra la posizione di sedile e coperchio",
-      "intro": "Regola la posizione di riposo del coperchio e del sedile. Osserva il WC mentre lo fai — nulla qui viene riportato dal dispositivo.",
+      "intro": "Regola la posizione di riposo del coperchio e del sedile. Osserva il WC mentre lo fai: nulla qui viene riportato dal dispositivo.",
       "warning": "Avviando questa operazione il WC entra in modalità di servizio: il funzionamento normale si interrompe e il suo telecomando viene bloccato fino al termine della procedura. Chiudi questa schermata e l'app la completa per te, mantenendo la posizione attualmente mostrata.",
-      "step1": "Passo 1 — avvia",
-      "step2": "Passo 2 — regola osservando il coperchio",
-      "step3": "Passo 3 — mantieni la posizione",
+      "step1": "Passo 1: avvia",
+      "step2": "Passo 2: regola osservando il coperchio",
+      "step3": "Passo 3: mantieni la posizione",
       "start": "Avvia calibrazione",
       "up": "Alza",
       "down": "Abbassa",
@@ -151,8 +151,8 @@
       "ok": "Nessun errore",
       "okWhat": "Il WC non segnala alcun guasto.",
       "unreachable": "Impossibile raggiungere il WC",
-      "unreachableWhat": "Non è la stessa cosa di \"nessun errore\" — lo stato qui sotto potrebbe non essere aggiornato.",
-      "unknownCode": "Codice sconosciuto — comunicalo all'assistenza Geberit.",
+      "unreachableWhat": "Non è la stessa cosa di \"nessun errore\": lo stato qui sotto potrebbe non essere aggiornato.",
+      "unknownCode": "Codice sconosciuto: comunicalo all'assistenza Geberit.",
       "updated": "Aggiornato",
       "refresh": "Controlla di nuovo",
       "reset": "Riconnetti",

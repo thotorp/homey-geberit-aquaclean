@@ -1,11 +1,11 @@
 <!--
   Searching before the proxy address is set always ends in "no devices found",
   and nothing on that screen explains why. This view runs first and says what
-  has to be in place — including where the ESPHome configuration lives and that
+  has to be in place, including where the ESPHome configuration lives and that
   the WiFi credentials have to go in before flashing, which the store page and
   the settings page never mention.
 
-  Homey injects homey.js itself — do not add it here.
+  Homey injects homey.js itself. Do not add it here.
 
   The English text is written into the markup rather than fetched, so a failure
   in the translation call downgrades to readable English instead of the blank
@@ -39,7 +39,7 @@
 
 <script type="application/javascript">
   // A missing key comes back as the key itself, which would read as
-  // "pair.start.title" on screen — worse than the English already in place.
+  // "pair.start.title" on screen, worse than the English already in place.
   function translate(key) {
     try {
       const text = Homey.__(key);

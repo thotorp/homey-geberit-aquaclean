@@ -14,7 +14,7 @@ Comfort.
 ## Getting in
 
 The menus live on the **rear side** of the remote control, not the front. The
-front side is only for daily use — shower, dryer, lid, profiles.
+front side is only for daily use: shower, dryer, lid, profiles.
 
 1. Turn the remote over and **press any button on the back** to wake the LCD
    display.
@@ -43,13 +43,13 @@ next one, so you can page through to the one you want:
 | # | Display | What it is |
 |---|---|---|
 | 1 | `Next descaling in ddd days` | Days remaining |
-| 2 | `Descale device now?` | Starts descaling — needs descaling agent |
+| 2 | `Descale device now?` | Starts descaling (needs descaling agent) |
 | 3 | `Descaling completed` | Confirmation that descaling finished |
 | 4 | `Filter replaced?` | Resets the ceramic filter counter |
 | 5 | `Show device info?` | Model, article number, **serial number**, commissioning date |
-| 6 | **`Error message`** | **The fault code — see below** |
+| 6 | **`Error message`** | **The fault code (see below)** |
 | 7 | `Demonstration mode` | Showroom mode |
-| 8 | **`Set WC lid?`** | **The lid calibration — see below** |
+| 8 | **`Set WC lid?`** | **The lid calibration (see below)** |
 
 ## Reading the error code
 
@@ -59,16 +59,16 @@ The manual is explicit: *"An error code is displayed only in the event of an
 error."* No error, nothing shown.
 
 This is the same value the Homey app reads over Bluetooth as system parameter
-6 — the app just shows it as a decimal number alongside the hex form. `040B`
+6, and the app just shows it as a decimal number alongside the hex form. `040B`
 on the remote is `1035` in the raw protocol; both mean the spray arm drive has
 lost its position reference.
 
-What each code means is in [`ERROR_CODES.md`](ERROR_CODES.md) — all 149 of
+What each code means is in [`ERROR_CODES.md`](ERROR_CODES.md): all 149 of
 them, with the cause and the repair measure from the service manual.
 
 ## The service menu
 
-Documented, but only in the **service** manual — `967.008.00.0(04)` page 72.
+Documented, but only in the **service** manual: `967.008.00.0(04)` page 72.
 It is absent from the user manual, which is why it looks hidden.
 
 **To open it:**
@@ -80,7 +80,7 @@ It is absent from the user manual, which is why it looks hidden.
 3. Step through the items with `<up>` / `<down>`.
 
 **Settings here save themselves.** The manual is explicit: *"Les réglages sont
-automatiquement enregistrés quand on change de menu"* — a change is stored as
+automatiquement enregistrés quand on change de menu"*: a change is stored as
 soon as you move to the next item. This is the opposite of the everyday menus,
 where you must run the menu to the end or lose the change. There is no
 confirmation step and no way to back out.
@@ -90,7 +90,7 @@ confirmation step and no way to back out.
 | Display (FR) | What it does |
 |---|---|
 | `Afficher info appar. ?` | Model, article number, serial number, commissioning date, **manufacturing date**, **firmware version**, **operating hours**, descaling cycles, days since last descaling and last descaling prompt |
-| `Message d'erreur` | The fault code — same value as in `[Care and maintenance]` |
+| `Message d'erreur` | The fault code (same value as in `[Care and maintenance]`) |
 | **`Calibrer abattant ?`** ¹ | **Calibrates the seat** |
 | **`Régler abattant ?`** → `Position abattant` ¹ | Sets the seat position |
 | `Régler bras douch. ?` → `Décalage bras douch.` | Shifts the spray arm's rest position |
@@ -101,7 +101,7 @@ confirmation step and no way to back out.
 The two arm offsets exist for a specific reason, given on page 71: after
 reassembly both arms should sit **slightly retracted into the ceramic bowl**
 so the nozzles stay clean. If a nozzle looks like it protrudes further than it
-used to after service work, this is the adjustment for it — not a fault.
+used to after service work, this is the adjustment for it, not a fault.
 
 The device info page is the fuller one: operating hours, firmware version and
 manufacturing date appear here and nowhere else on the remote.
@@ -117,7 +117,7 @@ Which of them the protocol's commands 33–36 drive is **UNVERIFIED**. The
 reference implementation names them `START_LID_CALIBRATION`,
 `LID_OFFSET_INCREMENT`, `LID_OFFSET_DECREMENT` and `LID_OFFSET_SAVE`, which
 reads like a stepwise offset adjustment rather than this menu's single
-`Set WC lid?` prompt — but the naming is inherited from another project and
+`Set WC lid?` prompt, but the naming is inherited from another project and
 has been wrong before.
 
 What follows describes the `[Care and maintenance]` route from the user
@@ -132,11 +132,11 @@ manual.
 
 **When to use it.** The user manual lists exactly one symptom for this:
 
-> *"The WC lid touches the wall — WC lid set incorrectly → Set the opening
+> *"The WC lid touches the wall: WC lid set incorrectly → Set the opening
 > angle of the WC lid."*
 
 So it is a fit adjustment for the room, not a repair. There is no
-factory-correct number — the right angle is the one where the lid stays open
+factory-correct number: the right angle is the one where the lid stays open
 on its own, clears the wall and the cistern, and does not need pushing.
 
 **Do not push the lid past its set top position by hand.** It reads as
@@ -151,7 +151,7 @@ failing one stores a wrong value. Codes `050B`, `050C` and `050F` in
 ## A lid calibration over Bluetooth
 
 The Homey app can drive a lid calibration from the device's **Repair** screen
-— commands 33–36 in the AquaClean protocol (`START_LID_CALIBRATION`,
+: commands 33–36 in the AquaClean protocol (`START_LID_CALIBRATION`,
 `LID_OFFSET_INCREMENT`, `LID_OFFSET_DECREMENT`, `LID_OFFSET_SAVE`). Whether
 that is the `[Care and maintenance]` routine above or the service menu's is
 **UNVERIFIED**; the names in the protocol match the service menu's wording
@@ -171,8 +171,8 @@ where the remote is not to hand.
 
 ## Related
 
-- [`ERROR_CODES.md`](ERROR_CODES.md) — every fault code, cause and measure
+- [`ERROR_CODES.md`](ERROR_CODES.md): every fault code, cause and measure
 - Geberit AquaClean Mera Comfort user manual `966.732.00.0(05)`
-- Geberit AquaClean Mera service manual `967.008.00.0(04)` — the service menu
+- Geberit AquaClean Mera service manual `967.008.00.0(04)`: the service menu
   (page 72–74), the arm-offset rationale (page 71), and the fault tables and
   repair procedures behind the codes

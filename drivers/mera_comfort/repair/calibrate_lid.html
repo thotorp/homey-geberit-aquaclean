@@ -1,7 +1,7 @@
 <!--
   Lid position calibration, the routine that otherwise sits behind the service
   menu on the toilet itself. It lives in the repair flow rather than on the
-  settings page because it is a sequence — start, nudge while watching, save —
+  settings page because it is a sequence (start, nudge while watching, save)
   and the settings page cannot step through anything.
 
   The four command codes come from the reference implementation and have never
@@ -38,17 +38,17 @@
 </style>
 
 <div class="aq">
-  <p data-i18n="repair.calibrate.intro">Adjusts the resting position of the lid and seat. Watch the toilet while you do this — nothing here is reported back by the device.</p>
+  <p data-i18n="repair.calibrate.intro">Adjusts the resting position of the lid and seat. Watch the toilet while you do this. Nothing here is reported back by the device.</p>
 
   <p class="warn" data-i18n="repair.calibrate.warning">Starting this puts the toilet into a service mode: normal operation stops and its own remote is locked out until the routine finishes. Close this screen and the app finishes it for you, keeping the position currently shown.</p>
 
   <div class="step">
-    <div class="step-label" data-i18n="repair.calibrate.step1">Step 1 — start</div>
+    <div class="step-label" data-i18n="repair.calibrate.step1">Step 1: start</div>
     <button id="start" class="primary" data-i18n="repair.calibrate.start">Start calibration</button>
   </div>
 
   <div class="step">
-    <div class="step-label" data-i18n="repair.calibrate.step2">Step 2 — adjust while watching the lid</div>
+    <div class="step-label" data-i18n="repair.calibrate.step2">Step 2: adjust while watching the lid</div>
     <div class="nudge">
       <button id="up" disabled data-i18n="repair.calibrate.up">Raise</button>
       <button id="down" disabled data-i18n="repair.calibrate.down">Lower</button>
@@ -56,7 +56,7 @@
   </div>
 
   <div class="step">
-    <div class="step-label" data-i18n="repair.calibrate.step3">Step 3 — keep the position</div>
+    <div class="step-label" data-i18n="repair.calibrate.step3">Step 3: keep the position</div>
     <button id="save" class="primary" disabled data-i18n="repair.calibrate.save">Save position</button>
   </div>
 
@@ -131,7 +131,7 @@
     write(step + ': ' + t('repair.calibrate.sending'));
     Homey.emit('calibrationStep', { step: step }, (error, result) => {
       if (error) {
-        write(step + ': ' + t('repair.calibrate.failed') + ' — ' + (error.message || error), true);
+        write(step + ': ' + t('repair.calibrate.failed') + ': ' + (error.message || error), true);
         setBusy(false);
         return;
       }

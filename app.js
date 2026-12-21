@@ -3,6 +3,7 @@
 const Homey = require('homey');
 const { version } = require('./app.json');
 const { EsphomeBle } = require('./lib/esphome-ble');
+const { BridgeFlows } = require('./lib/bridge-flows');
 const {
   resolveProxyConfig, resolveDeviceProxyConfig, SETTING_HOST, SETTING_PORT, DEFAULT_PORT
 } = require('./lib/proxy-config');
@@ -11,6 +12,9 @@ class GeberitAquaCleanApp extends Homey.App {
   async onInit() {
     this._bleClients = new Map();
     this.registerFlowCards();
+    // Flow cards of the Bridge device type (generated, see tools/gen-bridge-flow.js).
+    // Bridge devices call this.homey.app.bridgeFlows.onState() to fire its triggers.
+    this.bridgeFlows = new BridgeFlows(this.homey);
 
     // Endrer brukeren proxy-adressen, rives den gamle klienten ned slik at
     // neste kall bygger en ny mot riktig vert.
@@ -22,7 +26,7 @@ class GeberitAquaCleanApp extends Homey.App {
     });
 
     const { host, port, source } = resolveProxyConfig(this.homey.settings);
-    this.log(`Geberit AquaClean v${version} initialized — proxy ${host}:${port} (${source})`);
+    this.log(`Geberit AquaClean v${version} initialized, proxy ${host}:${port} (${source})`);
   }
 
   // All BLE går gjennom ESPHome-proxyen, ikke Homeys egen radio.
@@ -67,7 +71,7 @@ class GeberitAquaCleanApp extends Homey.App {
 
     if (host === undefined && port === undefined) {
       if (this._bleClients.size === 0) return;
-      this.log('Proxy-innstilling endret — kobler ned alle klienter');
+      this.log('Proxy-innstilling endret, kobler ned alle klienter');
       for (const client of this._bleClients.values()) destroy(client);
       this._bleClients.clear();
       return;

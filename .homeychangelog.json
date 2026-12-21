@@ -1,11 +1,15 @@
 {
+  "1.15.2": {
+    "en": "Bridge: full Flow support. Every bridge function now has its own Flow cards: triggers for when something turns on, off or changes, conditions to check a state or value, and actions to start, stop, toggle or set it, including cards per user profile. Bridge functions that had no icon now show the symbol the bridge firmware uses. Fixed the user profile names on the bridge, which were never read. The store description now credits the bridge firmware by barloew.",
+    "no": "Bridge: full Flow-støtte. Alle bridge-funksjoner har nå egne Flow-kort: triggere for når noe slås på, av eller endres, betingelser for å sjekke en tilstand eller verdi, og handlinger for å starte, stoppe, veksle eller sette den, også kort per brukerprofil. Bridge-funksjoner som manglet ikon viser nå symbolet bridge-firmwaren bruker. Rettet brukerprofil-navnene på bridge, som aldri ble lest. Butikkbeskrivelsen krediterer nå bridge-firmwaren av barloew."
+  },
   "1.15.1": {
     "en": "Credit barloew, author of the upstream bridge firmware the ESP32-S3 path builds on, in the app's contributors and the bridge pairing guide.",
     "no": "Krediterer barloew, forfatteren av den opprinnelige bridge-firmwaren ESP32-S3-veien bygger på, i appens bidragsytere og i bridge-paringsguiden."
   },
   "1.15.0": {
-    "en": "New device type: an ESP32-S3 bridge. Alongside the existing ESPHome Bluetooth proxy, you can now add an AquaClean through a dedicated ESP32-S3 running the bridge firmware, which speaks the Geberit protocol itself and exposes the toilet over the ESPHome native API — so Homey, the physical remote, the Geberit Home app and Apple HomeKit can all work at once. Every function maps to a Homey capability with Insights. Choose the connection method when adding a device; a guide and a one-click browser installer are built into pairing. Experimental and not yet verified on real hardware.",
-    "no": "Ny enhetstype: en ESP32-S3-bridge. Ved siden av den eksisterende ESPHome Bluetooth-proxyen kan du nå legge til en AquaClean via en dedikert ESP32-S3 som kjører bridge-firmwaren, som snakker Geberit-protokollen selv og eksponerer toalettet over ESPHome native API — slik at Homey, den fysiske fjernkontrollen, Geberit Home-appen og Apple HomeKit kan virke samtidig. Hver funksjon mappes til en Homey-kapabilitet med Innsikt. Velg tilkoblingsmetode når du legger til en enhet; en guide og en ett-klikks nettleser-installer er innebygd i paringen. Eksperimentell og ikke verifisert mot ekte hardware enda."
+    "en": "New device type: an ESP32-S3 bridge. Alongside the existing ESPHome Bluetooth proxy, you can now add an AquaClean through a dedicated ESP32-S3 running the bridge firmware, which speaks the Geberit protocol itself and exposes the toilet over the ESPHome native API, so Homey, the physical remote, the Geberit Home app and Apple HomeKit can all work at once. Every function maps to a Homey capability with Insights. Choose the connection method when adding a device; a guide and a one-click browser installer are built into pairing. Experimental and not yet verified on real hardware.",
+    "no": "Ny enhetstype: en ESP32-S3-bridge. Ved siden av den eksisterende ESPHome Bluetooth-proxyen kan du nå legge til en AquaClean via en dedikert ESP32-S3 som kjører bridge-firmwaren, som snakker Geberit-protokollen selv og eksponerer toalettet over ESPHome native API, slik at Homey, den fysiske fjernkontrollen, Geberit Home-appen og Apple HomeKit kan virke samtidig. Hver funksjon mappes til en Homey-kapabilitet med Innsikt. Velg tilkoblingsmetode når du legger til en enhet; en guide og en ett-klikks nettleser-installer er innebygd i paringen. Eksperimentell og ikke verifisert mot ekte hardware enda."
   },
   "1.14.0": {
     "en": "You can now give each toilet its own Bluetooth proxy. If you have more than one AquaClean, for example on different floors, put an ESP32 near each one and set that proxy's address per toilet under the device's advanced settings (Bluetooth proxy). Installs with a single proxy are unaffected and need no changes.",
@@ -28,12 +32,12 @@
     "no": "Appen snakker nå med toalettet gjennom en ESP32 som kjører ESPHome med bluetooth_proxy, i stedet for Homeys egen Bluetooth-radio. Plasser ESP32-en nær toalettet, så blir forbindelsen både raskere og langt mer pålitelig, og Homeys Bluetooth blir ledig for andre apper. Adressen til proxyen settes i appinnstillingene, hvor en testknapp bekrefter den før du lagrer. Tørkerstatus rapporteres nå riktig i stedet for å stå tom."
   },
   "0.11.1": {
-    "en": "New icons throughout. Every capability now uses a Material Design icon, so the buttons are finally distinguishable at a glance — the dryer and the odour extraction used to share the same fan silhouette, and the two showers differed by two small strokes. Also fixed noisy internal errors while Bluetooth advertisements were being processed.",
-    "no": "Nye ikoner overalt. Hver kapabilitet bruker nå et Material Design-ikon, slik at knappene endelig er til å skille fra hverandre — tørkeren og luktavtrekket delte tidligere samme viftesilhuett, og de to dusjene skilte seg med to små streker. Rettet også støyende interne feil under behandling av Bluetooth-annonseringer."
+    "en": "New icons throughout. Every capability now uses a Material Design icon, so the buttons are finally distinguishable at a glance: the dryer and the odour extraction used to share the same fan silhouette, and the two showers differed by two small strokes. Also fixed noisy internal errors while Bluetooth advertisements were being processed.",
+    "no": "Nye ikoner overalt. Hver kapabilitet bruker nå et Material Design-ikon, slik at knappene endelig er til å skille fra hverandre: tørkeren og luktavtrekket delte tidligere samme viftesilhuett, og de to dusjene skilte seg med to små streker. Rettet også støyende interne feil under behandling av Bluetooth-annonseringer."
   },
   "0.11.2": {
     "en": "The anal shower now has an icon that shows what actually happens: a nozzle arm spraying upward, rather than a ceiling shower head.",
-    "no": "Analdusjen har fått et ikon som viser det som faktisk skjer — en dysearm som spruter oppover, i stedet for et takdusjhode."
+    "no": "Analdusjen har fått et ikon som viser det som faktisk skjer: en dysearm som spruter oppover, i stedet for et takdusjhode."
   },
   "0.11.3": {
     "en": "User detected and User sitting now show a person seated on a wall-hung toilet, drawn for this app. The old icon was an empty chair, which showed the furniture rather than the fact that someone is there.",
@@ -48,16 +52,16 @@
     "no": "Innstillinger og vedlikehold. Setevarme, vanntemperatur, spylestyrke og dusjarmposisjon, lufttemperatur og viftestyrke for tørkeren, samt oscillasjon, kan nå leses og endres fra enhetssiden. Dager til avkalking og dager til bytte av keramisk filter vises som sensorer du kan bygge flows på, med en knapp for å nullstille filtertelleren når du har byttet det. Tørkeren rapporterer nå om den går, i stedet for å stå tom."
   },
   "0.14.0": {
-    "en": "The toilet's own details — model, serial and SAP number, production date, date first used, installed firmware, and the history of descalings and filter changes — are now read from the device and shown under the device settings, out of the way of the everyday controls. Replacing the ceramic filter moved there too, from a button on the main page to a tick box next to the filter history where it belongs.",
-    "no": "Toalettets egne opplysninger — modell, serie- og SAP-nummer, produksjonsdato, dato satt i drift, installert fastvare, samt historikk for avkalkinger og filterbytter — leses nå fra enheten og vises under enhetsinnstillingene, unna de daglige knappene. Nullstilling etter filterbytte er flyttet dit den hører hjemme: fra en knapp på hovedsiden til en avkrysning ved siden av filterhistorikken."
+    "en": "The toilet's own details (model, serial and SAP number, production date, date first used, installed firmware, and the history of descalings and filter changes) are now read from the device and shown under the device settings, out of the way of the everyday controls. Replacing the ceramic filter moved there too, from a button on the main page to a tick box next to the filter history where it belongs.",
+    "no": "Toalettets egne opplysninger (modell, serie- og SAP-nummer, produksjonsdato, dato satt i drift, installert fastvare, samt historikk for avkalkinger og filterbytter) leses nå fra enheten og vises under enhetsinnstillingene, unna de daglige knappene. Nullstilling etter filterbytte er flyttet dit den hører hjemme: fra en knapp på hovedsiden til en avkrysning ved siden av filterhistorikken."
   },
   "0.15.0": {
     "en": "The orientation light and the lid can now be configured from the device settings. Choose whether the light is off, always on, or comes on as you approach, pick one of its seven colours, and set the brightness. For the lid you can turn automatic opening and closing on or off, and adjust how far away the toilet notices someone approaching. Every change is written to the toilet and read back, so a setting that did not take is reported rather than silently accepted.",
     "no": "Orienteringslyset og lokket kan nå stilles inn fra enhetsinnstillingene. Velg om lyset er av, alltid på, eller tennes når du nærmer deg, velg blant de sju fargene, og sett lysstyrken. For lokket kan du slå automatisk åpning og lukking av og på, og justere hvor langt unna toalettet registrerer at noen nærmer seg. Hver endring skrives til toalettet og leses tilbake, slik at en innstilling som ikke festet seg blir rapportert i stedet for stilltiende godtatt."
   },
   "0.16.0": {
-    "en": "The toilet keeps five user profiles, and the settings page can now edit any of them. Pick a profile and the sliders read and write that one. Note that this chooses which profile you are editing, not which profile the toilet is using — that is still selected on the toilet itself.",
-    "no": "Toalettet har fem brukerprofiler, og innstillingssiden kan nå redigere hvilken som helst av dem. Velg profil, så leser og skriver skyveknappene den. Merk at dette velger hvilken profil du redigerer, ikke hvilken toalettet bruker — den velges fortsatt på toalettet selv."
+    "en": "The toilet keeps five user profiles, and the settings page can now edit any of them. Pick a profile and the sliders read and write that one. Note that this chooses which profile you are editing, not which profile the toilet is using. That is still selected on the toilet itself.",
+    "no": "Toalettet har fem brukerprofiler, og innstillingssiden kan nå redigere hvilken som helst av dem. Velg profil, så leser og skriver skyveknappene den. Merk at dette velger hvilken profil du redigerer, ikke hvilken toalettet bruker. Den velges fortsatt på toalettet selv."
   },
   "0.28.1": {
     "en": "Performance: removed dead store writes, cached device information, settings-poll backoff, opt-in frame logging, faster reconnect scans. New: automatic proxy circuit breaker, working flush Flow card.",
@@ -108,8 +112,8 @@
     "no": "Kreditt for protokollarbeidet appen bygger på, donasjonslenker, driverikon tegnet på hele lerretet, og hint på flowkortene der oppførselen ikke er åpenbar."
   },
   "1.5.0": {
-    "en": "Added a lid position calibration to the device repair screen — the routine that otherwise sits behind the service menu on the toilet itself. Start it, raise or lower the resting position while you watch the lid, then save. Every step prints what the toilet answered, because these four commands come from published protocol documentation and are not verified against the Mera.",
-    "no": "Lagt til kalibrering av lokkposisjon i reparasjonsskjermen for enheten — rutinen som ellers ligger bak servicemenyen på selve toalettet. Start den, hev eller senk hvileposisjonen mens du ser på lokket, og lagre til slutt. Hvert steg viser hva toalettet svarte, fordi disse fire kommandoene er hentet fra publisert protokolldokumentasjon og ikke er verifisert mot Meraen."
+    "en": "Added a lid position calibration to the device repair screen: the routine that otherwise sits behind the service menu on the toilet itself. Start it, raise or lower the resting position while you watch the lid, then save. Every step prints what the toilet answered, because these four commands come from published protocol documentation and are not verified against the Mera.",
+    "no": "Lagt til kalibrering av lokkposisjon i reparasjonsskjermen for enheten: rutinen som ellers ligger bak servicemenyen på selve toalettet. Start den, hev eller senk hvileposisjonen mens du ser på lokket, og lagre til slutt. Hvert steg viser hva toalettet svarte, fordi disse fire kommandoene er hentet fra publisert protokolldokumentasjon og ikke er verifisert mot Meraen."
   },
   "1.5.1": {
     "en": "Fixes the lid calibration screen failing to open with \"unknown_error_getting_file\".",
@@ -140,8 +144,8 @@
     "no": "Feilkoden lagrer nå historikk i Homey Insights, slik at en feil kan knyttes til tidspunktet den oppsto. En mislykket avlesning kan ikke lenger overskrive siste kjente feil med null."
   },
   "1.8.0": {
-    "en": "Error codes are now shown the way Geberit shows them: as four hex digits with a plain-language explanation of what is wrong, in English and Norwegian — e.g. 040B: spray arm drive lost its reference. The complete code table from the official service manual is built in, and the error triggers carry the code and description as tokens for notifications. The last status update timestamp no longer shows seconds, which was too wide for the sensor tile in the mobile app.",
-    "no": "Feilkoder vises nå slik Geberit selv viser dem: som fire heksadesimale tegn med en forklaring i klartekst på hva som er galt, på norsk og engelsk — f.eks. 040B: dusjarmens drivverk har mistet referansen. Hele kodetabellen fra den offisielle servicemanualen er innebygd, og feiltriggerne bærer kode og beskrivelse som tokens til varslinger. Tidsstempelet for siste statusoppdatering viser ikke lenger sekunder, som ble for bredt for sensorfeltet i mobilappen."
+    "en": "Error codes are now shown the way Geberit shows them: as four hex digits with a plain-language explanation of what is wrong, in English and Norwegian, e.g. 040B: spray arm drive lost its reference. The complete code table from the official service manual is built in, and the error triggers carry the code and description as tokens for notifications. The last status update timestamp no longer shows seconds, which was too wide for the sensor tile in the mobile app.",
+    "no": "Feilkoder vises nå slik Geberit selv viser dem: som fire heksadesimale tegn med en forklaring i klartekst på hva som er galt, på norsk og engelsk, f.eks. 040B: dusjarmens drivverk har mistet referansen. Hele kodetabellen fra den offisielle servicemanualen er innebygd, og feiltriggerne bærer kode og beskrivelse som tokens til varslinger. Tidsstempelet for siste statusoppdatering viser ikke lenger sekunder, som ble for bredt for sensorfeltet i mobilappen."
   },
   "1.9.0": {
     "en": "The device repair screen now opens on the fault status: the error code in Geberit's own notation with a plain-language explanation, or \"No error\". A failed read says so rather than reporting health nobody asked about. Adds a Reset connection button that drops the Bluetooth session and the proxy client and starts over.",
@@ -156,16 +160,16 @@
     "no": "Innsikt viser nå bruker registrert, analdusj, ladydusj, tørker og luktavsug som av/på-tidslinjer i stedet for gjennomsnittstall, og registrerer hvor lenge hvert besøk varte."
   },
   "1.10.1": {
-    "en": "The on/off timelines were still suppressed by a leftover setting, so they never appeared. Fixed, and the old numeric 0/1 graphs are removed along with their history — zoomed out they averaged into fractions and they shared their names with the new timelines.",
-    "no": "Av/på-tidslinjene ble fortsatt undertrykt av en gammel innstilling og dukket derfor aldri opp. Rettet, og de gamle 0/1-tallgrafene fjernes sammen med historikken sin — utzoomet ble de til gjennomsnittsbrøker, og de delte navn med de nye tidslinjene."
+    "en": "The on/off timelines were still suppressed by a leftover setting, so they never appeared. Fixed, and the old numeric 0/1 graphs are removed along with their history: zoomed out they averaged into fractions and they shared their names with the new timelines.",
+    "no": "Av/på-tidslinjene ble fortsatt undertrykt av en gammel innstilling og dukket derfor aldri opp. Rettet, og de gamle 0/1-tallgrafene fjernes sammen med historikken sin: utzoomet ble de til gjennomsnittsbrøker, og de delte navn med de nye tidslinjene."
   },
   "1.10.2": {
     "en": "Fixes a broken device page: 1.10.1 deleted the retired capability definitions in the same version that dropped them from the driver, which left paired devices unable to edit their own capability list.",
     "no": "Retter en ødelagt enhetsside: 1.10.1 slettet definisjonene til de utgåtte kapabilitetene i samme versjon som de ble tatt ut av driveren, og da klarte ikke parede enheter å redigere sin egen kapabilitetsliste."
   },
   "1.10.3": {
-    "en": "The last status update now reads \"18 Aug, 20:32\" instead of \"18.08.2026, 20:32\" — shorter, and less likely to be truncated on the mobile device page.",
-    "no": "Siste statusoppdatering vises nå som «18. aug, 20:32» i stedet for «18.08.2026, 20:32» — kortere, og mindre utsatt for avkorting på enhetssiden i mobilappen."
+    "en": "The last status update now reads \"18 Aug, 20:32\" instead of \"18.08.2026, 20:32\" (shorter, and less likely to be truncated on the mobile device page).",
+    "no": "Siste statusoppdatering vises nå som «18. aug, 20:32» i stedet for «18.08.2026, 20:32» (kortere, og mindre utsatt for avkorting på enhetssiden i mobilappen)."
   },
   "1.10.4": {
     "en": "Drops the abbreviation dot that sat against the comma in the timestamp.",
@@ -200,8 +204,8 @@
     "no": "Setter flisen for Bluetooth-forbindelse tilbake på plass på enhetssiden. Gjenopprettingen som hentet det nye ikonet flyttet den bakerst, og omrokeringen som skulle rettet det ble blokkert av sin egen vakt."
   },
   "1.12.0": {
-    "en": "Flow cards for every setting: seat heating, water temperature, shower pressure and arm position, dryer, orientation light and the lid, plus profile switches — set from a Flow, not just the settings page. New conditions for days until descaling or filter change and for weak Bluetooth signal, a trigger for a visit lasting longer than a chosen time, a reset-filter and restart-proxy action, and the repair screen now shows signal strength and the toilet's model, serial and firmware next to the fault.",
-    "no": "Flow-kort for alle innstillinger: setevarme, vanntemperatur, spylestyrke og armposisjon, tørker, orienteringslys og lokket, samt profilbrytere — settes fra en Flow, ikke bare fra innstillingssiden. Nye betingelser for dager til avkalking eller filterbytte og for svakt Bluetooth-signal, en utløser for besøk som varer lenger enn en valgt tid, handlinger for filternullstilling og proxy-restart, og reparasjonsskjermen viser nå signalstyrke og toalettets modell, serienummer og fastvare ved siden av feilen."
+    "en": "Flow cards for every setting: seat heating, water temperature, shower pressure and arm position, dryer, orientation light and the lid, plus profile switches (set from a Flow, not just the settings page). New conditions for days until descaling or filter change and for weak Bluetooth signal, a trigger for a visit lasting longer than a chosen time, a reset-filter and restart-proxy action, and the repair screen now shows signal strength and the toilet's model, serial and firmware next to the fault.",
+    "no": "Flow-kort for alle innstillinger: setevarme, vanntemperatur, spylestyrke og armposisjon, tørker, orienteringslys og lokket, samt profilbrytere (settes fra en Flow, ikke bare fra innstillingssiden). Nye betingelser for dager til avkalking eller filterbytte og for svakt Bluetooth-signal, en utløser for besøk som varer lenger enn en valgt tid, handlinger for filternullstilling og proxy-restart, og reparasjonsskjermen viser nå signalstyrke og toalettets modell, serienummer og fastvare ved siden av feilen."
   },
   "1.12.1": {
     "en": "New driver icon: a line drawing of the Mera Comfort shower toilet, replacing the generic toilet glyph.",

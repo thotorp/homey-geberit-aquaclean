@@ -17,7 +17,7 @@ Redrawn from the electronic functional diagram in the Geberit service manual
 
 ```mermaid
 flowchart TB
-    subgraph bus["Function units — I²C bus, 5 V / 24 V DC"]
+    subgraph bus["Function units (I²C bus, 5 V / 24 V DC)"]
         spray["Spray arm unit<br/>rotary valve · arm drive<br/>position-0 sensors"]
         dryerdrive["Dryer drive<br/>arm motor · position-0 sensor"]
         lid["Lid lever ¹<br/>lid motor · lid sensor<br/><b>lid position</b>"]
@@ -47,13 +47,13 @@ flowchart TB
 ```
 
 ¹ Mera Comfort only.  ² Optional interface module, sold separately.
-³ Factory programming only — see below.
+³ Factory programming only (see below).
 
 The point of the diagram for this app: **the lid sensor reports to the lid
 lever module, which talks to the main control over the internal I²C bus.**
 Homey sits on the other side of the main control's Bluetooth. Whether an
 internal signal is visible from there is a separate question from whether the
-hardware measures it — and for the lid, the answer turns out to be no.
+hardware measures it, and for the lid, the answer turns out to be no.
 
 ---
 
@@ -72,7 +72,7 @@ watching which index answered.
 | 5 | Descaling minutes | Counts down during state 3 |
 | 6 | **Last error** | See [ERROR_CODES.md](ERROR_CODES.md) |
 | 7 | Service state | Normally 0; observed as 3 once, cleared by itself |
-| 8–10 | — | **Rejected with status `0x80`** on this device |
+| 8–10 | - | **Rejected with status `0x80`** on this device |
 | 11–14 | Unknown | Readable, values 0 / 11 / 13 / 10, meaning not established |
 
 Both showers and the dryer answered **two seconds after** the command, which
@@ -84,7 +84,7 @@ when the command is received.
 jens62's device (`HB2304EU298413`) reports the **anal shower on index 3**, and
 records index 1 as *"always 0 in all monitored sessions including with user
 seated and showers running"*. On this Mera Comfort index 1 is the anal shower
-and index 3 is the dryer — both confirmed by command.
+and index 3 is the dryer, both confirmed by command.
 
 The app carries a device setting for exactly this (`anal_status_parameter`,
 choice of 1 or 3). The measurements above are why that setting exists and why
@@ -93,7 +93,7 @@ its default is 1.
 ### Eight parameters per request is the safe limit
 
 A `GetSystemParameterList` request whose parameter IDs run past the end of the
-first BLE frame and into a continuation frame answers normally — and then
+first BLE frame and into a continuation frame answers normally, and then
 leaves the toilet unable to answer `GetFilterStatus` (`0x59`) at all. The
 state survives reconnecting, a different client, and restarting the proxy.
 Only cycling mains power on the WC clears it.
@@ -102,7 +102,7 @@ Reported by Flachzange against this same firmware in
 [jens62/geberit-aquaclean#44](https://github.com/jens62/geberit-aquaclean/pull/44),
 with `[0,1,2,3,4,5,6,7,12,13]` as the request that triggers it.
 
-This app asks for `[0,1,2,3,4,5,6,7]` — eight — and `[0,1,2,3]` for the live
+This app asks for `[0,1,2,3,4,5,6,7]` (eight) and `[0,1,2,3]` for the live
 poll, so it stays inside the first frame and has never provoked this. That is
 worth stating explicitly, because the obvious way to add a parameter is to
 append it to the existing list, and that is exactly the change that breaks it.
@@ -116,7 +116,7 @@ index 13 "days until next descale". It is not: `GetStatisticsDescale` returned
 are absent on this device, positional alignment past index 7 does not hold.
 Do not map these by position.
 
-An earlier hypothesis that index 12 tracked lid position is **withdrawn** —
+An earlier hypothesis that index 12 tracked lid position is **withdrawn**:
 see below.
 
 ---
@@ -136,7 +136,7 @@ Tested, all read-only, with the lid fully closed and fully open:
 | Procedure `0x0E`, both call variants | **Byte-for-byte identical**, 61 bytes each |
 | Procedure `0x07`, arg `0x0a` | **Identical**, `0100` |
 
-Three readings — closed, open, closed again — with no difference in any of
+Three readings (closed, open, closed again) with no difference in any of
 them.
 
 ### Procedures `0x0E` and `0x07` are static
@@ -150,8 +150,8 @@ answer does not change with device state.
 covering nodes `01, 03–0C, 0E`. The second call (`[15]`) returns a single
 short record. Neither varied across lid open, lid closed, or between sessions.
 
-Read as: a static description of the fitted function units — versions or
-capabilities — not live state. Useful to know so nobody spends another evening
+Read as: a static description of the fitted function units (versions or
+capabilities), not live state. Useful to know so nobody spends another evening
 on it.
 
 ---
@@ -172,7 +172,7 @@ status 0. But it is **transient**. The toilet reloads the default profile every
 time the user leaves the seat and sits down again, so a `0x08` override lasts
 only for the current sitting and is then wiped. There is no readable "active
 setting" to read it back, and nothing over this GATT service changes which
-profile is the persistent default — that is set on the toilet itself.
+profile is the persistent default. That is set on the toilet itself.
 
 Practical consequence: a "use profile N" automation could only ever apply for
 the current session, and would have to fire right after the user is detected.
@@ -186,10 +186,10 @@ The main control carries a USB-B connector. The service manual labels it
 
 It is not a service port: Geberit's own ServiceApp does firmware updates over
 Bluetooth. Being USB-B it is a *device* port, so it expects a host and does
-not source power — an ESP32 plugged in gets neither data nor 5 V.
+not source power: an ESP32 plugged in gets neither data nor 5 V.
 
 Reading what enumerates is harmless. **Writing to a factory programming
-interface is not** — that is the one path that can leave the main control
+interface is not**. That is the one path that can leave the main control
 unusable, and it is the most expensive board in the device.
 
 ---
@@ -202,8 +202,8 @@ results reflect what the app itself would see.
 
 Two rules were kept throughout:
 
-- **Reads only** for anything undocumented. The one write performed — common
-  setting 12, to see whether an unmapped setting was writable — was read
+- **Reads only** for anything undocumented. The one write performed (common
+  setting 12, to see whether an unmapped setting was writable) was read
   first, written, verified, and written back, with the original value
   confirmed restored.
 - **Unsupported is not zero.** A parameter rejected with status `0x80` is
@@ -212,15 +212,15 @@ Two rules were kept throughout:
   nothing is wrong".
 
 Commands sent during confirmation were the ordinary production ones the app
-already exposes — 1 lady shower, 2 dryer, 3 stop. No experimental writes.
+already exposes: 1 lady shower, 2 dryer, 3 stop. No experimental writes.
 
 ---
 
 ## Sources
 
-- Geberit AquaClean Mera service manual `967.008.00.0(04)`, 05-2023 —
+- Geberit AquaClean Mera service manual `967.008.00.0(04)`, 05-2023:
   functional diagram (p. 75), plug assignments, USB label.
-- [jens62/geberit-aquaclean](https://github.com/jens62/geberit-aquaclean) —
+- [jens62/geberit-aquaclean](https://github.com/jens62/geberit-aquaclean):
   `docs/developer/unknown-procedures.md` for the `0x0E` / `0x07` observations
   and the differing index mapping, `bluetooth_le/LE/dp_ids.py` for the
   register catalogue.

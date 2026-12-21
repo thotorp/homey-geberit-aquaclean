@@ -1,9 +1,9 @@
 {
   "error": {
-    "busy_homey": "De Bluetooth van Homey is bezet. De opdracht is niet verzonden — probeer het zo weer.",
+    "busy_homey": "De Bluetooth van Homey is bezet. De opdracht is niet verzonden, probeer het zo weer.",
     "busy_device": "De AquaClean verwerkt een ander verzoek. Probeer het zo weer.",
     "timeout": "De AquaClean maakte verbinding maar reageerde niet. Sluit de Geberit Home-app, plaats de proxy dichterbij en probeer het opnieuw.",
-    "command_uncertain": "De opdracht is verzonden, maar de AquaClean bevestigde die niet. Waarschijnlijk is ze uitgevoerd — controleer het toilet voordat je opnieuw drukt, want nogmaals drukken draait het terug.",
+    "command_uncertain": "De opdracht is verzonden, maar de AquaClean bevestigde die niet. Waarschijnlijk is ze uitgevoerd. Controleer het toilet voordat je opnieuw drukt, want nogmaals drukken draait het terug.",
     "unreachable": "Kon de AquaClean niet bereiken.",
     "no_proxy": "Geen Bluetooth-proxy ingesteld. Open de app-instellingen en voer het adres van je ESPHome-proxy in.",
     "unsupported_control": "Deze functie is niet beschikbaar op de AquaClean.",
@@ -19,13 +19,13 @@
     "bridge": {
       "no_address": "Geen bridge-adres ingesteld.",
       "connecting": "Verbinding maken met de bridge…",
-      "disconnected": "Verbinding met de bridge verbroken — opnieuw verbinden…",
+      "disconnected": "Verbinding met de bridge verbroken, opnieuw verbinden…",
       "connect_failed": "Kon geen verbinding maken met de bridge: {{message}}",
       "command_failed": "Kon de opdracht niet naar de bridge verzenden: {{message}}",
       "address_required": "Je moet een bridge-adres opgeven.",
       "connection_failed": "Kon geen verbinding maken met de bridge.",
-      "timeout": "Time-out — de bridge reageerde niet.",
-      "entity_unavailable": "De bridge is nog niet klaar — probeer het zo weer."
+      "timeout": "Time-out: de bridge reageerde niet.",
+      "entity_unavailable": "De bridge is nog niet klaar, probeer het zo weer."
     }
   },
   "unavailable": {
@@ -99,7 +99,7 @@
       "invalidPort": "Poort moet tussen 1 en 65535 liggen.",
       "noProxy": "Verbonden, maar op dit apparaat is geen bluetooth_proxy ingeschakeld. Voeg bluetooth_proxy en esp32_ble_tracker toe aan de ESPHome-config.",
       "failed": "Kon de proxy niet bereiken",
-      "untested": "Opgeslagen zonder geslaagde test — de zoekopdracht vindt mogelijk niets.",
+      "untested": "Opgeslagen zonder geslaagde test, dus de zoekopdracht vindt mogelijk niets.",
       "searching": "Zoeken naar de AquaClean…"
     },
     "result": {
@@ -131,11 +131,11 @@
   "repair": {
     "calibrate": {
       "title": "Positie van zitting en deksel kalibreren",
-      "intro": "Past de rustpositie van deksel en zitting aan. Houd het toilet in de gaten terwijl je dit doet — niets hiervan wordt door het apparaat teruggemeld.",
+      "intro": "Past de rustpositie van deksel en zitting aan. Houd het toilet in de gaten terwijl je dit doet, want niets hiervan wordt door het apparaat teruggemeld.",
       "warning": "Door dit te starten gaat het toilet in servicemodus: de normale werking stopt en de eigen afstandsbediening is geblokkeerd tot de routine klaar is. Sluit dit scherm en de app voltooit het voor je, waarbij de nu getoonde positie behouden blijft.",
-      "step1": "Stap 1 — starten",
-      "step2": "Stap 2 — aanpassen terwijl je op het deksel let",
-      "step3": "Stap 3 — positie behouden",
+      "step1": "Stap 1: starten",
+      "step2": "Stap 2: aanpassen terwijl je op het deksel let",
+      "step3": "Stap 3: positie behouden",
       "start": "Kalibratie starten",
       "up": "Omhoog",
       "down": "Omlaag",
@@ -151,8 +151,8 @@
       "ok": "Geen fout",
       "okWhat": "Het toilet meldt geen storing.",
       "unreachable": "Kon het toilet niet bereiken",
-      "unreachableWhat": "Dit is niet hetzelfde als \"geen fout\" — de onderstaande status kan verouderd zijn.",
-      "unknownCode": "Onbekende code — geef die door aan de Geberit-service.",
+      "unreachableWhat": "Dit is niet hetzelfde als \"geen fout\". De onderstaande status kan verouderd zijn.",
+      "unknownCode": "Onbekende code. Geef die door aan de Geberit-service.",
       "updated": "Bijgewerkt",
       "refresh": "Opnieuw controleren",
       "reset": "Opnieuw verbinden",

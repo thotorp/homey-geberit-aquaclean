@@ -73,6 +73,7 @@ function buildCapability(spec, existing) {
       if (spec.unit) c.units = mergeI18n(spec.unit, existing && existing.units);
       break;
     case 'textsensor':
+    case 'text': // a writable ESPHome Text, but read-only in the Homey UI (written from Flow)
       Object.assign(c, { type: 'string', getable: true, setable: false, uiComponent: 'sensor' });
       break;
     default:

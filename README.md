@@ -185,13 +185,13 @@ Comfort:
 
 ## Documentation
 
-- [Error codes](docs/ERROR_CODES.md) — every fault code the toilet can report,
+- [Error codes](docs/ERROR_CODES.md): every fault code the toilet can report,
   with the cause and the repair measure from Geberit's service manual, plus
   what the app can and cannot see over Bluetooth.
-- [The remote's menus](docs/REMOTE_MENU.md) — the everyday menus and the
+- [The remote's menus](docs/REMOTE_MENU.md): the everyday menus and the
   service menu behind them: error display, device info, and the seat, lid and
   arm adjustments.
-- [What the toilet exposes over Bluetooth](docs/PROTOCOL.md) — the system
+- [What the toilet exposes over Bluetooth](docs/PROTOCOL.md): the system
   parameter map confirmed by measurement, what is deliberately absent
   (lid position), and the two undocumented procedures resolved as static.
 
@@ -221,7 +221,7 @@ app.json↔code consistency.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Third-party artwork and references are listed in
+MIT, see [LICENSE](LICENSE). Third-party artwork and references are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 *This is a community project with no affiliation to Geberit AG. Geberit and
