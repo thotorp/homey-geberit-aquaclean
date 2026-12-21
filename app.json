@@ -3190,11 +3190,11 @@
       }
     }
   ],
-  "homepage": "https://github.com/torp93/homey-geberit-aquaclean",
-  "source": "https://github.com/torp93/homey-geberit-aquaclean",
-  "support": "https://github.com/torp93/homey-geberit-aquaclean/issues",
+  "homepage": "https://github.com/thotorp/homey-geberit-aquaclean",
+  "source": "https://github.com/thotorp/homey-geberit-aquaclean",
+  "support": "https://github.com/thotorp/homey-geberit-aquaclean/issues",
   "bugs": {
-    "url": "https://github.com/torp93/homey-geberit-aquaclean/issues"
+    "url": "https://github.com/thotorp/homey-geberit-aquaclean/issues"
   },
   "license": "MIT",
   "tags": {
@@ -3222,7 +3222,7 @@
   "contributing": {
     "donate": {
       "githubSponsors": {
-        "username": "torp93"
+        "username": "thotorp"
       },
       "paypal": {
         "username": "torpthomas"

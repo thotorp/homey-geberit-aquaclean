@@ -1,6 +1,6 @@
 # Geberit AquaClean for Homey
 
-[![Proxy firmware & install page](https://github.com/torp93/homey-geberit-aquaclean/actions/workflows/build-firmware.yml/badge.svg)](https://github.com/torp93/homey-geberit-aquaclean/actions/workflows/build-firmware.yml)
+[![Proxy firmware & install page](https://github.com/thotorp/homey-geberit-aquaclean/actions/workflows/build-firmware.yml/badge.svg)](https://github.com/thotorp/homey-geberit-aquaclean/actions/workflows/build-firmware.yml)
 
 Control a **Geberit AquaClean** shower toilet from a Homey Pro over Bluetooth
 LE, through an **ESP32 running ESPHome**. No cloud, no Geberit account, no
@@ -76,7 +76,7 @@ is used, so place the board close with clear line of sight.
 
 ### 1. Flash the ESP32
 
-Easiest path: **[flash it from your browser](https://torp93.github.io/homey-geberit-aquaclean/)**.
+Easiest path: **[flash it from your browser](https://thotorp.github.io/homey-geberit-aquaclean/)**.
 Plug the board in over USB, click Install, pick the serial port and enter your
 WiFi on the page. No ESPHome, Python or command line. It needs Chrome or Edge on
 a computer, and works with classic ESP32, C3, C6 and S3 boards. A **C3 or C6** is
