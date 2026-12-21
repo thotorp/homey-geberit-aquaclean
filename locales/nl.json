@@ -84,7 +84,8 @@
       "step_proxy_hint": "Gebruik je in plaats daarvan een ESP32-C3 / C6 of klassieke ESP32 als Bluetooth-proxy? Ga terug en kies het apparaattype ESPHome-proxy.",
       "note": "Dit pad is experimenteel en nog niet geverifieerd op echte hardware. Ga verder en Homey maakt verbinding met de bridge.",
       "link_installer": "Open de firmware-installer",
-      "link_repo": "Firmwareproject en handleiding"
+      "link_repo": "Firmwareproject en handleiding",
+      "link_upstream": "Oorspronkelijke bridge-firmware door barloew (MIT)"
     },
     "proxy": {
       "title": "Bluetooth-proxy",

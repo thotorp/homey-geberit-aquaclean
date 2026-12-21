@@ -84,7 +84,8 @@
       "step_proxy_hint": "대신 ESP32-C3 / C6 또는 기존 ESP32를 Bluetooth 프록시로 사용하시나요? 뒤로 돌아가 ESPHome 프록시 기기 유형을 선택하세요.",
       "note": "이 방식은 실험적이며 아직 실제 하드웨어에서 검증되지 않았습니다. 계속 진행하면 Homey가 브리지에 연결합니다.",
       "link_installer": "펌웨어 설치 프로그램 열기",
-      "link_repo": "펌웨어 프로젝트 및 가이드"
+      "link_repo": "펌웨어 프로젝트 및 가이드",
+      "link_upstream": "barloew의 원본 브리지 펜웨어 (MIT)"
     },
     "proxy": {
       "title": "Bluetooth 프록시",

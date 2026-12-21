@@ -70,13 +70,13 @@ When you add a device, you pick how the app reaches the toilet:
 - **AquaClean Mera Comfort (Bridge)** - an optional, experimental alternative. A
   dedicated **ESP32-S3** runs the
   [geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
-  firmware by Barry Loewer, which speaks the Geberit protocol itself and holds one
+  firmware by barloew, which speaks the Geberit protocol itself and holds one
   permanent connection, so Homey, the physical remote, the Geberit Home app and Apple
   HomeKit can run at once. The app then just reads its entities over the ESPHome native
   API, which unlocks extras the proxy path cannot reach (per-user recognition, remote
   button events, app-connected, live comfort values and statistics).
 
-Flash the bridge firmware from our own browser installer (a fork of Barry Loewer's
+Flash the bridge firmware from our own browser installer (a fork of barloew's
 project, kept pinned and under our control):
 **https://torp93.github.io/geberit-aquaclean-bridge-for-esp/** - see
 [`firmware/README.md`](firmware/README.md) for the full guide, and

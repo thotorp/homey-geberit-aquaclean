@@ -84,7 +84,8 @@
       "step_proxy_hint": "Vous utilisez plutôt un ESP32-C3 / C6 ou un ESP32 classique comme proxy Bluetooth ? Revenez en arrière et choisissez le type d'appareil proxy ESPHome.",
       "note": "Ce chemin est expérimental et pas encore vérifié sur du matériel réel. Continuez et Homey se connectera au bridge.",
       "link_installer": "Ouvrir l'installateur de firmware",
-      "link_repo": "Projet et guide du firmware"
+      "link_repo": "Projet et guide du firmware",
+      "link_upstream": "Firmware du pont d’origine par barloew (MIT)"
     },
     "proxy": {
       "title": "Proxy Bluetooth",

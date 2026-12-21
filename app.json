@@ -1,6 +1,6 @@
 {
   "id": "com.thomastorp.geberit-aquaclean",
-  "version": "1.15.0",
+  "version": "1.15.1",
   "compatibility": ">=12.2.0",
   "sdk": 3,
   "platforms": [
@@ -4457,6 +4457,13 @@
   },
   "author": {
     "name": "Thomas Torp"
+  },
+  "contributors": {
+    "developers": [
+      {
+        "name": "barloew"
+      }
+    ]
   },
   "flow": {
     "triggers": [

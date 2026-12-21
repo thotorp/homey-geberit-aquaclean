@@ -1,6 +1,6 @@
 'use strict';
 
-// Homey client for the Geberit AquaClean bridge by Barry Loewer:
+// Homey client for the Geberit AquaClean bridge by barloew:
 // https://github.com/barloew/geberit-aquaclean-bridge-for-esp (MIT).
 // The bridge firmware does the Bluetooth and Geberit-protocol work and exposes the
 // toilet over the ESPHome native API; this device only consumes that API and maps the
