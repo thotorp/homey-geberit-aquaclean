@@ -15,7 +15,18 @@
     "gatt_incomplete": "AquaClean Bluetooth-profilen er ufuldstændig. Mangler: {{missing}}.",
     "not_found": "AquaClean blev ikke fundet. Luk Geberit Home-appen, væk toilettet, og kontrollér, at proxyen er inden for rækkevidde.",
     "multiple_found": "Flere AquaClean-enheder blev fundet, men den parrede svarede ikke.",
-    "deleted": "Enheden er fjernet fra Homey."
+    "deleted": "Enheden er fjernet fra Homey.",
+    "bridge": {
+      "no_address": "Ingen bridge-adresse konfigureret.",
+      "connecting": "Opretter forbindelse til bridgen…",
+      "disconnected": "Mistede forbindelsen til bridgen — genopretter forbindelse…",
+      "connect_failed": "Kunne ikke oprette forbindelse til bridgen: {{message}}",
+      "command_failed": "Kunne ikke sende kommandoen til bridgen: {{message}}",
+      "address_required": "Du skal angive en bridge-adresse.",
+      "connection_failed": "Kunne ikke oprette forbindelse til bridgen.",
+      "timeout": "Tidsudløb — bridgen svarede ikke.",
+      "entity_unavailable": "Bridgen er ikke klar endnu — prøv igen om lidt."
+    }
   },
   "unavailable": {
     "no_contact": "Ingen kontakt med AquaClean. Det hjælper som regel at tjekke Bluetooth-proxyen og afstanden til toilettet."
@@ -94,6 +105,26 @@
       "already_added": "Fandt {{name}}, men den er allerede tilføjet i Homey. For at parre den igen skal du først fjerne den eksisterende enhed. Ellers kan du lukke dette og fortsætte med den, du har.",
       "none_advertising": "Proxyen virker og ser {{count}} Bluetooth-enheder, men ingen af dem er en AquaClean. Luk Geberit Home-appen på din telefon, tryk på en knap på toilettet for at vække det, og prøv igen.",
       "proxy_silent": "Bluetooth-proxyen rapporterede slet ingen enheder. Kontrollér, at ESP32'en er tændt, kan nås på den angivne adresse, og kører bluetooth_proxy."
+    },
+    "bridge_connect": {
+      "title": "Opret forbindelse til din AquaClean-bridge",
+      "subtitle": "Vælg en fundet bridge, eller skriv adressen. API-krypteringsnøglen er den base64-nøgle, der vises i bridgens webinstallationsprogram (lad feltet stå tomt, hvis firmwaren er bygget uden kryptering).",
+      "info": "Har du allerede flashet bridgen? Vælg den nedenfor eller skriv adressen, og indsæt derefter API-nøglen fra dens /setup-side (lad feltet stå tomt for en plaintext-build). Skal du flashe først?",
+      "info_link": "Åbn firmwareinstallationsprogrammet",
+      "discovered": "Fundne bridger",
+      "type_manually": "Skriv adressen manuelt",
+      "scan_again": "Søg igen",
+      "address": "Bridge-adresse",
+      "port": "Port",
+      "key": "API-krypteringsnøgle",
+      "connect": "Opret forbindelse",
+      "address_ph": "aquaclean-xxxxxx.local",
+      "key_ph": "base64-nøgle (valgfrit)",
+      "scanning": "Søger på netværket…",
+      "none_found": "Ingen bridge fundet automatisk. Skriv adressen manuelt.",
+      "enter_address": "Skriv bridge-adressen.",
+      "connecting": "Opretter forbindelse…",
+      "connect_failed": "Kunne ikke oprette forbindelse til bridgen."
     }
   },
   "repair": {

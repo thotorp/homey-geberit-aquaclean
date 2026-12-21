@@ -15,7 +15,18 @@
     "gatt_incomplete": "The AquaClean Bluetooth profile is incomplete. Missing: {{missing}}.",
     "not_found": "The AquaClean was not found. Close the Geberit Home app, wake the toilet, and check that the proxy is within range.",
     "multiple_found": "Several AquaClean devices were found, but the paired one was not responding.",
-    "deleted": "The device has been removed from Homey."
+    "deleted": "The device has been removed from Homey.",
+    "bridge": {
+      "no_address": "No bridge address configured.",
+      "connecting": "Connecting to the bridge…",
+      "disconnected": "Lost the connection to the bridge — reconnecting…",
+      "connect_failed": "Could not connect to the bridge: {{message}}",
+      "command_failed": "Could not send the command to the bridge: {{message}}",
+      "address_required": "A bridge address is required.",
+      "connection_failed": "Could not connect to the bridge.",
+      "timeout": "Timed out waiting for the bridge to answer.",
+      "entity_unavailable": "The bridge is not ready yet — try again in a moment."
+    }
   },
   "unavailable": {
     "no_contact": "No contact with the AquaClean. Checking the Bluetooth proxy and the distance to the toilet usually helps."
@@ -74,6 +85,26 @@
       "note": "This path is experimental and not yet verified on real hardware. Continue and Homey will connect to the bridge.",
       "link_installer": "Open the firmware installer",
       "link_repo": "Firmware project and guide"
+    },
+    "bridge_connect": {
+      "title": "Connect to your AquaClean bridge",
+      "subtitle": "Pick a discovered bridge, or type its address. The API encryption key is the base64 key shown by the bridge's web installer (leave blank if the firmware was built without encryption).",
+      "info": "Flashed the bridge already? Pick it below or type its address, then paste the API key from its /setup page (leave blank for a plaintext build). Need to flash first?",
+      "info_link": "Open the firmware installer",
+      "discovered": "Discovered bridges",
+      "type_manually": "Type address manually",
+      "scan_again": "Scan again",
+      "address": "Bridge address",
+      "port": "Port",
+      "key": "API encryption key",
+      "connect": "Connect",
+      "address_ph": "aquaclean-xxxxxx.local",
+      "key_ph": "base64 key (optional)",
+      "scanning": "Scanning the network…",
+      "none_found": "No bridge found automatically. Enter the address manually.",
+      "enter_address": "Please enter the bridge address.",
+      "connecting": "Connecting…",
+      "connect_failed": "Could not connect to the bridge."
     },
     "proxy": {
       "title": "Bluetooth proxy",

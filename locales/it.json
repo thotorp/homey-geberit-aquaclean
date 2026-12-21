@@ -15,7 +15,18 @@
     "gatt_incomplete": "Il profilo Bluetooth dell'AquaClean è incompleto. Mancante: {{missing}}.",
     "not_found": "L'AquaClean non è stato trovato. Chiudi l'app Geberit Home, risveglia il WC e verifica che il proxy sia a portata.",
     "multiple_found": "Sono stati trovati più dispositivi AquaClean, ma quello associato non rispondeva.",
-    "deleted": "Il dispositivo è stato rimosso da Homey."
+    "deleted": "Il dispositivo è stato rimosso da Homey.",
+    "bridge": {
+      "no_address": "Nessun indirizzo del bridge configurato.",
+      "connecting": "Connessione al bridge in corso…",
+      "disconnected": "Connessione al bridge persa — riconnessione in corso…",
+      "connect_failed": "Impossibile connettersi al bridge: {{message}}",
+      "command_failed": "Impossibile inviare il comando al bridge: {{message}}",
+      "address_required": "È necessario un indirizzo del bridge.",
+      "connection_failed": "Impossibile connettersi al bridge.",
+      "timeout": "Tempo scaduto in attesa della risposta del bridge.",
+      "entity_unavailable": "Il bridge non è ancora pronto — riprova tra un momento."
+    }
   },
   "unavailable": {
     "no_contact": "Nessun contatto con l'AquaClean. Di solito aiuta controllare il proxy Bluetooth e la distanza dal WC."
@@ -94,6 +105,26 @@
       "already_added": "Trovato {{name}}, ma è già aggiunto a Homey. Per associarlo di nuovo, rimuovi prima il dispositivo esistente. Altrimenti puoi chiudere questa schermata e continuare a usare quello che hai.",
       "none_advertising": "Il proxy funziona e vede {{count}} dispositivi Bluetooth, ma nessuno di essi è un AquaClean. Chiudi l'app Geberit Home sul telefono, premi un pulsante sul WC per risvegliarlo e riprova.",
       "proxy_silent": "Il proxy Bluetooth non ha segnalato alcun dispositivo. Verifica che l'ESP32 sia acceso, raggiungibile all'indirizzo inserito ed esegua bluetooth_proxy."
+    },
+    "bridge_connect": {
+      "title": "Connettiti al tuo bridge AquaClean",
+      "subtitle": "Scegli un bridge rilevato oppure digita il suo indirizzo. La chiave di crittografia API è la chiave base64 mostrata dall'installer web del bridge (lascia vuoto se il firmware è stato creato senza crittografia).",
+      "info": "Hai già eseguito il flash del bridge? Sceglilo qui sotto o digita il suo indirizzo, quindi incolla la chiave API dalla sua pagina /setup (lascia vuoto per una build in plaintext). Devi prima eseguire il flash?",
+      "info_link": "Apri l'installer del firmware",
+      "discovered": "Bridge rilevati",
+      "type_manually": "Digita l'indirizzo manualmente",
+      "scan_again": "Cerca di nuovo",
+      "address": "Indirizzo del bridge",
+      "port": "Porta",
+      "key": "Chiave di crittografia API",
+      "connect": "Connetti",
+      "address_ph": "aquaclean-xxxxxx.local",
+      "key_ph": "chiave base64 (facoltativa)",
+      "scanning": "Ricerca nella rete in corso…",
+      "none_found": "Nessun bridge trovato automaticamente. Inserisci l'indirizzo manualmente.",
+      "enter_address": "Inserisci l'indirizzo del bridge.",
+      "connecting": "Connessione in corso…",
+      "connect_failed": "Impossibile connettersi al bridge."
     }
   },
   "repair": {

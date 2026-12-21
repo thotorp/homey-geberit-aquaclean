@@ -15,7 +15,18 @@
     "gatt_incomplete": "Le profil Bluetooth de l'AquaClean est incomplet. Manquant : {{missing}}.",
     "not_found": "L'AquaClean est introuvable. Fermez l'application Geberit Home, réveillez les toilettes et vérifiez que le proxy est à portée.",
     "multiple_found": "Plusieurs appareils AquaClean ont été trouvés, mais celui qui est appairé ne répondait pas.",
-    "deleted": "L'appareil a été retiré de Homey."
+    "deleted": "L'appareil a été retiré de Homey.",
+    "bridge": {
+      "no_address": "Aucune adresse de bridge configurée.",
+      "connecting": "Connexion au bridge…",
+      "disconnected": "Connexion au bridge perdue — reconnexion…",
+      "connect_failed": "Impossible de se connecter au bridge : {{message}}",
+      "command_failed": "Impossible d'envoyer la commande au bridge : {{message}}",
+      "address_required": "Une adresse de bridge est requise.",
+      "connection_failed": "Impossible de se connecter au bridge.",
+      "timeout": "Délai dépassé — le bridge n'a pas répondu.",
+      "entity_unavailable": "Le bridge n'est pas encore prêt — réessayez dans un instant."
+    }
   },
   "unavailable": {
     "no_contact": "Aucun contact avec l'AquaClean. Vérifier le proxy Bluetooth et la distance jusqu'aux toilettes aide généralement."
@@ -94,6 +105,26 @@
       "already_added": "{{name}} trouvé, mais il est déjà ajouté à Homey. Pour l'appairer à nouveau, retirez d'abord l'appareil existant. Sinon, vous pouvez fermer ceci et continuer à utiliser celui que vous avez.",
       "none_advertising": "Le proxy fonctionne et voit {{count}} appareils Bluetooth, mais aucun d'eux n'est un AquaClean. Fermez l'application Geberit Home sur votre téléphone, appuyez sur un bouton des toilettes pour les réveiller, puis réessayez.",
       "proxy_silent": "Le proxy Bluetooth n'a signalé aucun appareil. Vérifiez que l'ESP32 est sous tension, joignable à l'adresse saisie et qu'il exécute bluetooth_proxy."
+    },
+    "bridge_connect": {
+      "title": "Se connecter à votre bridge AquaClean",
+      "subtitle": "Choisissez un bridge détecté ou saisissez son adresse. La clé de chiffrement API est la clé base64 affichée par l'installateur web du bridge (laissez vide si le firmware a été compilé sans chiffrement).",
+      "info": "Vous avez déjà flashé le bridge ? Choisissez-le ci-dessous ou saisissez son adresse, puis collez la clé API depuis sa page /setup (laissez vide pour une version en clair). Besoin de flasher d'abord ?",
+      "info_link": "Ouvrir l'installateur de firmware",
+      "discovered": "Bridges détectés",
+      "type_manually": "Saisir l'adresse manuellement",
+      "scan_again": "Rechercher à nouveau",
+      "address": "Adresse du bridge",
+      "port": "Port",
+      "key": "Clé de chiffrement API",
+      "connect": "Se connecter",
+      "address_ph": "aquaclean-xxxxxx.local",
+      "key_ph": "clé base64 (facultatif)",
+      "scanning": "Recherche sur le réseau…",
+      "none_found": "Aucun bridge trouvé automatiquement. Saisissez l'adresse manuellement.",
+      "enter_address": "Saisissez l'adresse du bridge.",
+      "connecting": "Connexion…",
+      "connect_failed": "Impossible de se connecter au bridge."
     }
   },
   "repair": {

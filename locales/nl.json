@@ -15,7 +15,18 @@
     "gatt_incomplete": "Het Bluetooth-profiel van de AquaClean is onvolledig. Ontbreekt: {{missing}}.",
     "not_found": "De AquaClean is niet gevonden. Sluit de Geberit Home-app, wek het toilet en controleer of de proxy binnen bereik is.",
     "multiple_found": "Er zijn meerdere AquaClean-apparaten gevonden, maar het gekoppelde apparaat reageerde niet.",
-    "deleted": "Het apparaat is uit Homey verwijderd."
+    "deleted": "Het apparaat is uit Homey verwijderd.",
+    "bridge": {
+      "no_address": "Geen bridge-adres ingesteld.",
+      "connecting": "Verbinding maken met de bridge…",
+      "disconnected": "Verbinding met de bridge verbroken — opnieuw verbinden…",
+      "connect_failed": "Kon geen verbinding maken met de bridge: {{message}}",
+      "command_failed": "Kon de opdracht niet naar de bridge verzenden: {{message}}",
+      "address_required": "Je moet een bridge-adres opgeven.",
+      "connection_failed": "Kon geen verbinding maken met de bridge.",
+      "timeout": "Time-out — de bridge reageerde niet.",
+      "entity_unavailable": "De bridge is nog niet klaar — probeer het zo weer."
+    }
   },
   "unavailable": {
     "no_contact": "Geen contact met de AquaClean. Controleer de Bluetooth-proxy en de afstand tot het toilet; dat helpt meestal."
@@ -94,6 +105,26 @@
       "already_added": "{{name}} gevonden, maar die is al aan Homey toegevoegd. Om hem opnieuw te koppelen, verwijder je eerst het bestaande apparaat. Anders kun je dit sluiten en het huidige apparaat blijven gebruiken.",
       "none_advertising": "De proxy werkt en ziet {{count}} Bluetooth-apparaten, maar geen ervan is een AquaClean. Sluit de Geberit Home-app op je telefoon, druk op een knop op het toilet om het te wekken en probeer het opnieuw.",
       "proxy_silent": "De Bluetooth-proxy meldde helemaal geen apparaten. Controleer of de ESP32 aan staat, bereikbaar is op het adres dat je invoerde en bluetooth_proxy draait."
+    },
+    "bridge_connect": {
+      "title": "Verbinding maken met je AquaClean-bridge",
+      "subtitle": "Kies een gevonden bridge of voer het adres in. De API-versleutelingssleutel is de base64-sleutel die de webinstaller van de bridge toont (laat leeg als de firmware zonder versleuteling is gebouwd).",
+      "info": "Bridge al geflasht? Kies hem hieronder of voer het adres in en plak dan de API-sleutel van de /setup-pagina (laat leeg voor een platte-tekstversie). Moet je eerst flashen?",
+      "info_link": "Open de firmware-installer",
+      "discovered": "Gevonden bridges",
+      "type_manually": "Adres handmatig invoeren",
+      "scan_again": "Opnieuw zoeken",
+      "address": "Bridge-adres",
+      "port": "Poort",
+      "key": "API-versleutelingssleutel",
+      "connect": "Verbinden",
+      "address_ph": "aquaclean-xxxxxx.local",
+      "key_ph": "base64-sleutel (optioneel)",
+      "scanning": "Netwerk doorzoeken…",
+      "none_found": "Geen bridge automatisch gevonden. Voer het adres handmatig in.",
+      "enter_address": "Voer het bridge-adres in.",
+      "connecting": "Verbinding maken…",
+      "connect_failed": "Kon geen verbinding maken met de bridge."
     }
   },
   "repair": {
