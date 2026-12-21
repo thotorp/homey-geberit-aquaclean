@@ -15,7 +15,18 @@
     "gatt_incomplete": "AquaClean Bluetooth 프로필이 불완전합니다. 누락됨: {{missing}}.",
     "not_found": "AquaClean을 찾을 수 없습니다. Geberit Home 앱을 닫고, 변기를 깨운 뒤, 프록시가 통신 범위 안에 있는지 확인하세요.",
     "multiple_found": "여러 AquaClean 기기가 발견되었지만, 페어링된 기기가 응답하지 않았습니다.",
-    "deleted": "기기가 Homey에서 제거되었습니다."
+    "deleted": "기기가 Homey에서 제거되었습니다.",
+    "bridge": {
+      "no_address": "브리지 주소가 설정되지 않았습니다.",
+      "connecting": "브리지에 연결하는 중…",
+      "disconnected": "브리지와의 연결이 끊겼습니다 — 다시 연결하는 중…",
+      "connect_failed": "브리지에 연결할 수 없습니다: {{message}}",
+      "command_failed": "브리지에 명령을 보낼 수 없습니다: {{message}}",
+      "address_required": "브리지 주소를 입력해야 합니다.",
+      "connection_failed": "브리지에 연결할 수 없습니다.",
+      "timeout": "브리지 응답을 기다리다 시간이 초과되었습니다.",
+      "entity_unavailable": "브리지가 아직 준비되지 않았습니다 — 잠시 후 다시 시도하세요."
+    }
   },
   "unavailable": {
     "no_contact": "AquaClean과 연결되지 않았습니다. Bluetooth 프록시와 변기까지의 거리를 확인하면 대개 해결됩니다."
@@ -94,6 +105,26 @@
       "already_added": "{{name}}을(를) 찾았지만 이미 Homey에 추가되어 있습니다. 다시 페어링하려면 기존 기기를 먼저 제거하세요. 그렇지 않으면 이 창을 닫고 기존 기기를 계속 사용할 수 있습니다.",
       "none_advertising": "프록시가 작동 중이며 {{count}}개의 Bluetooth 기기를 감지하지만, 그중 AquaClean은 없습니다. 휴대전화에서 Geberit Home 앱을 닫고, 변기의 버튼을 눌러 깨운 뒤 다시 시도하세요.",
       "proxy_silent": "Bluetooth 프록시가 기기를 전혀 보고하지 않았습니다. ESP32의 전원이 켜져 있고, 입력한 주소로 연결 가능하며, bluetooth_proxy를 실행 중인지 확인하세요."
+    },
+    "bridge_connect": {
+      "title": "AquaClean 브리지에 연결",
+      "subtitle": "검색된 브리지를 선택하거나 주소를 입력하세요. API 암호화 키는 브리지의 웹 설치 프로그램에 표시되는 base64 키입니다(펌웨어가 암호화 없이 빌드된 경우 비워 두세요).",
+      "info": "이미 브리지를 플래시하셨나요? 아래에서 선택하거나 주소를 입력한 다음 /setup 페이지에서 API 키를 복사해 붙여넣으세요(평문 빌드인 경우 비워 두세요). 먼저 플래시해야 하나요?",
+      "info_link": "펌웨어 설치 프로그램 열기",
+      "discovered": "검색된 브리지",
+      "type_manually": "주소 직접 입력",
+      "scan_again": "다시 검색",
+      "address": "브리지 주소",
+      "port": "포트",
+      "key": "API 암호화 키",
+      "connect": "연결",
+      "address_ph": "aquaclean-xxxxxx.local",
+      "key_ph": "base64 키(선택 사항)",
+      "scanning": "네트워크 검색 중…",
+      "none_found": "자동으로 검색된 브리지가 없습니다. 주소를 직접 입력하세요.",
+      "enter_address": "브리지 주소를 입력하세요.",
+      "connecting": "연결하는 중…",
+      "connect_failed": "브리지에 연결할 수 없습니다."
     }
   },
   "repair": {

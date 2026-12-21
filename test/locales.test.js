@@ -27,22 +27,30 @@ const isDynamic = key => key.startsWith('setting.')
   || key === 'state.on'
   || key === 'state.off';
 
-// Every file that can name a translation key: source, driver, pair and repair
-// views. Repair views sit in their own folder, so listing only pair/ here would
-// report every repair.* key as an unused orphan.
-const viewFiles = folder => fs
-  .readdirSync(path.join(root, `drivers/mera_comfort/${folder}`))
-  .map(name => `drivers/mera_comfort/${folder}/${name}`);
+// Every file that can name a translation key, across ALL drivers: device/driver
+// source plus the pair and repair views (each in its own folder). Scanning every
+// driver — not just mera_comfort — is what keeps a new driver's keys (e.g. the
+// bridge's error.bridge.* and pair.bridge_connect.*) from being reported as unused
+// orphans, and keeps the keys those files ask for checked for existence.
+const driverFiles = () => {
+  const out = [];
+  for (const driver of fs.readdirSync(path.join(root, 'drivers'))) {
+    const base = `drivers/${driver}`;
+    for (const file of ['device.js', 'driver.js']) {
+      if (fs.existsSync(path.join(root, base, file))) out.push(`${base}/${file}`);
+    }
+    for (const folder of ['pair', 'repair']) {
+      const dir = path.join(root, base, folder);
+      if (fs.existsSync(dir)) {
+        for (const name of fs.readdirSync(dir)) out.push(`${base}/${folder}/${name}`);
+      }
+    }
+  }
+  return out;
+};
 
 const sourceText = () => {
-  const files = [
-    'app.js',
-    'api.js',
-    'drivers/mera_comfort/device.js',
-    'drivers/mera_comfort/driver.js',
-    ...viewFiles('pair'),
-    ...viewFiles('repair')
-  ];
+  const files = ['app.js', 'api.js', ...driverFiles()];
   return files
     .map(file => fs.readFileSync(path.join(root, file), 'utf8'))
     .join('\n');

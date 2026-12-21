@@ -15,7 +15,18 @@
     "gatt_incomplete": "AquaCleans Bluetooth-profil är ofullständig. Saknas: {{missing}}.",
     "not_found": "AquaClean hittades inte. Stäng Geberit Home-appen, väck toaletten och kontrollera att proxyn är inom räckvidd.",
     "multiple_found": "Flera AquaClean-enheter hittades, men den parkopplade svarade inte.",
-    "deleted": "Enheten har tagits bort från Homey."
+    "deleted": "Enheten har tagits bort från Homey.",
+    "bridge": {
+      "no_address": "Ingen bridge-adress har konfigurerats.",
+      "connecting": "Ansluter till bridgen …",
+      "disconnected": "Förlorade anslutningen till bridgen — ansluter igen …",
+      "connect_failed": "Det gick inte att ansluta till bridgen: {{message}}",
+      "command_failed": "Det gick inte att skicka kommandot till bridgen: {{message}}",
+      "address_required": "Du måste ange en bridge-adress.",
+      "connection_failed": "Det gick inte att ansluta till bridgen.",
+      "timeout": "Tidsgränsen överskreds — bridgen svarade inte.",
+      "entity_unavailable": "Bridgen är inte redo ännu — försök igen om en stund."
+    }
   },
   "unavailable": {
     "no_contact": "Ingen kontakt med AquaClean. Att kontrollera Bluetooth-proxyn och avståndet till toaletten brukar hjälpa."
@@ -94,6 +105,26 @@
       "already_added": "Hittade {{name}}, men den är redan tillagd i Homey. För att parkoppla den igen, ta bort den befintliga enheten först. Annars kan du stänga detta och fortsätta använda den du har.",
       "none_advertising": "Proxyn fungerar och ser {{count}} Bluetooth-enheter, men ingen av dem är en AquaClean. Stäng Geberit Home-appen på din telefon, tryck på en knapp på toaletten för att väcka den och försök igen.",
       "proxy_silent": "Bluetooth-proxyn rapporterade inga enheter alls. Kontrollera att ESP32:n är påslagen, nåbar på adressen du angav och kör bluetooth_proxy."
+    },
+    "bridge_connect": {
+      "title": "Anslut till din AquaClean-bridge",
+      "subtitle": "Välj en upptäckt bridge, eller skriv in dess adress. API-krypteringsnyckeln är base64-nyckeln som visas i bridgens webbinstallerare (lämna tomt om firmware byggdes utan kryptering).",
+      "info": "Har du redan flashat bridgen? Välj den nedan eller skriv in dess adress, och klistra sedan in API-nyckeln från dess /setup-sida (lämna tomt för en plaintext-build). Behöver du flasha först?",
+      "info_link": "Öppna firmware-installeraren",
+      "discovered": "Upptäckta bridgar",
+      "type_manually": "Skriv in adressen manuellt",
+      "scan_again": "Sök igen",
+      "address": "Bridge-adress",
+      "port": "Port",
+      "key": "API-krypteringsnyckel",
+      "connect": "Anslut",
+      "address_ph": "aquaclean-xxxxxx.local",
+      "key_ph": "base64-nyckel (valfritt)",
+      "scanning": "Söker i nätverket …",
+      "none_found": "Ingen bridge hittades automatiskt. Ange adressen manuellt.",
+      "enter_address": "Ange bridge-adressen.",
+      "connecting": "Ansluter …",
+      "connect_failed": "Det gick inte att ansluta till bridgen."
     }
   },
   "repair": {

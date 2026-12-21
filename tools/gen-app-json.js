@@ -13,6 +13,12 @@
 //
 // Re-run after editing lib/bridge-entities.js. System capabilities (spec.system, e.g.
 // alarm_problem) are added to the driver list but not redefined in the capabilities block.
+//
+// TRANSLATIONS ARE PRESERVED: bridge-entities.js carries only en/no, but app.json also
+// holds the 11 languages that tools/i18n.js apply injected. Re-running merges those extra
+// languages back onto each title/unit/enum-value (en/no stay the source of truth), so the
+// generator is idempotent and never strips translations. If you change an English string,
+// its stale translations carry over until you re-run tools/i18n.js apply to refresh them.
 
 const fs = require('fs');
 const path = require('path');
@@ -24,8 +30,16 @@ function iconPath(spec) {
   return spec.icon ? `/assets/capabilities/${spec.icon}` : undefined;
 }
 
-function buildCapability(spec) {
-  const c = { type: 'boolean', title: spec.title };
+// Keep every language already present in `existing`, but let the generated en/no win.
+// Returns `generated` unchanged when either side is not an i18n object.
+function mergeI18n(generated, existing) {
+  if (!generated || typeof generated !== 'object' || Array.isArray(generated)) return generated;
+  if (!existing || typeof existing !== 'object' || Array.isArray(existing)) return generated;
+  return { ...existing, ...generated };
+}
+
+function buildCapability(spec, existing) {
+  const c = { type: 'boolean', title: mergeI18n(spec.title, existing && existing.title) };
   const icon = iconPath(spec);
 
   switch (spec.kind) {
@@ -44,7 +58,11 @@ function buildCapability(spec) {
     case 'enum':
       Object.assign(c, {
         type: 'enum', getable: true, setable: true, uiComponent: 'picker',
-        values: (spec.options || []).map((o) => ({ id: o, title: { en: o, no: o } })),
+        values: (spec.options || []).map((o) => {
+          const prev = existing && Array.isArray(existing.values)
+            ? existing.values.find((v) => v && v.id === o) : null;
+          return { id: o, title: mergeI18n({ en: o, no: o }, prev && prev.title) };
+        }),
       });
       break;
     case 'binsensor':
@@ -52,7 +70,7 @@ function buildCapability(spec) {
       break;
     case 'numsensor':
       Object.assign(c, { type: 'number', getable: true, setable: false, uiComponent: 'sensor', insights: true, decimals: 0 });
-      if (spec.unit) c.units = spec.unit;
+      if (spec.unit) c.units = mergeI18n(spec.unit, existing && existing.units);
       break;
     case 'textsensor':
       Object.assign(c, { type: 'string', getable: true, setable: false, uiComponent: 'sensor' });
@@ -76,7 +94,7 @@ function main() {
   for (const spec of SPECS) {
     driverCaps.push(spec.cap);
     if (spec.system) continue; // built-in capability, not redefined
-    generated[spec.cap] = buildCapability(spec);
+    generated[spec.cap] = buildCapability(spec, app.capabilities[spec.cap]);
     if (spec.icon) {
       const abs = path.join(__dirname, '..', 'assets', 'capabilities', spec.icon);
       if (!fs.existsSync(abs)) missingIcons.push(spec.icon);

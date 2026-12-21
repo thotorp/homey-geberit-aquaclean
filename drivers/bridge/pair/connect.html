@@ -1,3 +1,9 @@
+<!--
+  Bridge connect view. English text is written into the markup as a fallback; the
+  data-i18n elements and the Homey.__ calls localise it when a translation exists.
+  Homey injects homey.js itself. Links open via Homey.popup (the pairing front-end has
+  no openURL).
+-->
 <style>
   .field { margin: 0 0 14px; }
   .field label { display: block; font-weight: 600; margin-bottom: 4px; }
@@ -8,55 +14,70 @@
   #error { color: #c0392b; margin: 10px 0; min-height: 18px; }
   button { margin-top: 6px; }
   .info { background: var(--homey-su-50, #f3f5f7); border-radius: 8px; padding: 12px 14px; margin: 0 0 16px; font-size: 13px; line-height: 1.5; }
-  .info b { font-weight: 600; }
-  .info ul { margin: 6px 0 0; padding-left: 18px; }
+  .info a { color: var(--homey-color-blue, #2a7de1); cursor: pointer; }
 </style>
 
-<h1 class="homey-title">Connect to your AquaClean bridge</h1>
-<p class="homey-subtitle">
+<h1 class="homey-title" data-i18n="pair.bridge_connect.title">Connect to your AquaClean bridge</h1>
+<p class="homey-subtitle" data-i18n="pair.bridge_connect.subtitle">
   Pick a discovered bridge, or type its address. The API encryption key is the
   base64 key shown by the bridge's web installer (leave blank if the firmware was
   built without encryption).
 </p>
 
 <div class="info">
-  Flashed the bridge already? Pick it below or type its address, then paste the API key
-  from its <code>/setup</code> page (leave blank for a plaintext build). Need to flash
-  first? <a href="https://torp93.github.io/geberit-aquaclean-bridge-for-esp/" target="_blank" rel="noopener">Open the firmware installer</a>.
+  <span data-i18n="pair.bridge_connect.info">Flashed the bridge already? Pick it below or type its address, then paste the API key from its /setup page (leave blank for a plaintext build). Need to flash first?</span>
+  <a href="https://torp93.github.io/geberit-aquaclean-bridge-for-esp/" data-i18n="pair.bridge_connect.info_link">Open the firmware installer</a>.
 </div>
 
 <div class="field">
-  <label for="found">Discovered bridges</label>
-  <select id="found"><option value="">Type address manually</option></select>
-  <div class="hint"><a href="#" id="rescan">Scan again</a></div>
+  <label for="found" data-i18n="pair.bridge_connect.discovered">Discovered bridges</label>
+  <select id="found"><option value="" data-i18n="pair.bridge_connect.type_manually">Type address manually</option></select>
+  <div class="hint"><a href="#" id="rescan" data-i18n="pair.bridge_connect.scan_again">Scan again</a></div>
 </div>
 
 <div class="row">
   <div class="field">
-    <label for="host">Bridge address</label>
+    <label for="host" data-i18n="pair.bridge_connect.address">Bridge address</label>
     <input type="text" id="host" placeholder="aquaclean-xxxxxx.local" />
   </div>
   <div class="field" style="max-width: 110px;">
-    <label for="port">Port</label>
+    <label for="port" data-i18n="pair.bridge_connect.port">Port</label>
     <input type="number" id="port" value="6053" />
   </div>
 </div>
 
 <div class="field">
-  <label for="key">API encryption key</label>
+  <label for="key" data-i18n="pair.bridge_connect.key">API encryption key</label>
   <input type="password" id="key" placeholder="base64 key (optional)" autocomplete="off" />
 </div>
 
 <div id="error"></div>
-<button id="save" class="homey-button-primary-full">Connect</button>
+<button id="save" class="homey-button-primary-full" data-i18n="pair.bridge_connect.connect">Connect</button>
 
 <script type="application/javascript">
   const $ = (id) => document.getElementById(id);
 
+  function tr(key, fallback) {
+    try {
+      const text = Homey.__(key);
+      if (text && text !== key) return text;
+    } catch (error) { /* ignore */ }
+    return fallback;
+  }
+
+  // Localise static labels/buttons, placeholders and the title.
+  try {
+    for (const el of document.querySelectorAll('[data-i18n]')) {
+      const text = tr(el.getAttribute('data-i18n'), null);
+      if (text) el.textContent = text;
+    }
+    $('host').placeholder = tr('pair.bridge_connect.address_ph', $('host').placeholder);
+    $('key').placeholder = tr('pair.bridge_connect.key_ph', $('key').placeholder);
+  } catch (error) { /* English markup stands on its own */ }
+
   function setError(msg) { $('error').textContent = msg || ''; }
 
-  // Open links in Homey's in-app popup. The pairing front-end has no openURL;
-  // Homey.popup(url) is the documented way to show a remote website.
+  // Links open in Homey's in-app popup (no openURL in the pairing front-end).
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href^="http"]');
     if (!a) return;
@@ -65,11 +86,11 @@
   });
 
   async function rescan() {
-    setError('Scanning the network...');
+    setError(tr('pair.bridge_connect.scanning', 'Scanning the network...'));
     try {
       const list = await Homey.emit('discover');
       const sel = $('found');
-      sel.innerHTML = '<option value="">Type address manually</option>';
+      sel.innerHTML = '<option value="">' + tr('pair.bridge_connect.type_manually', 'Type address manually') + '</option>';
       (list || []).forEach((d, i) => {
         const opt = document.createElement('option');
         opt.value = i;
@@ -83,7 +104,7 @@
         sel.dispatchEvent(new Event('change'));
         setError('');
       } else {
-        setError('No bridge found automatically. Enter the address manually.');
+        setError(tr('pair.bridge_connect.none_found', 'No bridge found automatically. Enter the address manually.'));
       }
     } catch (err) {
       setError('');
@@ -104,16 +125,16 @@
     const host = $('host').value.trim();
     const port = parseInt($('port').value, 10) || 6053;
     const key = $('key').value.trim();
-    if (!host) { setError('Please enter the bridge address.'); return; }
+    if (!host) { setError(tr('pair.bridge_connect.enter_address', 'Please enter the bridge address.')); return; }
 
-    setError('Connecting...');
+    setError(tr('pair.bridge_connect.connecting', 'Connecting...'));
     $('save').disabled = true;
     try {
       const device = await Homey.emit('connect', { host, port, key });
       await Homey.createDevice(device);
       Homey.done();
     } catch (err) {
-      setError((err && err.message) ? err.message : 'Could not connect to the bridge.');
+      setError((err && err.message) ? err.message : tr('pair.bridge_connect.connect_failed', 'Could not connect to the bridge.'));
       $('save').disabled = false;
     }
   });

@@ -15,7 +15,18 @@
     "gatt_incomplete": "Profil Bluetooth AquaClean jest niekompletny. Brakuje: {{missing}}.",
     "not_found": "Nie znaleziono AquaClean. Zamknij aplikację Geberit Home, wybudź toaletę i sprawdź, czy proxy jest w zasięgu.",
     "multiple_found": "Znaleziono kilka urządzeń AquaClean, ale sparowane nie odpowiadało.",
-    "deleted": "Urządzenie zostało usunięte z Homey."
+    "deleted": "Urządzenie zostało usunięte z Homey.",
+    "bridge": {
+      "no_address": "Nie skonfigurowano adresu bridge'a.",
+      "connecting": "Łączenie z bridge'em…",
+      "disconnected": "Utracono połączenie z bridge'em — ponowne łączenie…",
+      "connect_failed": "Nie udało się połączyć z bridge'em: {{message}}",
+      "command_failed": "Nie udało się wysłać polecenia do bridge'a: {{message}}",
+      "address_required": "Adres bridge'a jest wymagany.",
+      "connection_failed": "Nie udało się połączyć z bridge'em.",
+      "timeout": "Przekroczono czas oczekiwania na odpowiedź bridge'a.",
+      "entity_unavailable": "Bridge nie jest jeszcze gotowy — spróbuj ponownie za chwilę."
+    }
   },
   "unavailable": {
     "no_contact": "Brak kontaktu z AquaClean. Zwykle pomaga sprawdzenie proxy Bluetooth i odległości do toalety."
@@ -94,6 +105,26 @@
       "already_added": "Znaleziono {{name}}, ale jest już dodany do Homey. Aby sparować go ponownie, najpierw usuń istniejące urządzenie. W przeciwnym razie możesz to zamknąć i dalej używać tego, który masz.",
       "none_advertising": "Proxy działa i widzi {{count}} urządzeń Bluetooth, ale żadne z nich nie jest AquaClean. Zamknij aplikację Geberit Home w telefonie, naciśnij przycisk na toalecie, aby ją wybudzić, i spróbuj ponownie.",
       "proxy_silent": "Proxy Bluetooth nie zgłosiło żadnych urządzeń. Sprawdź, czy ESP32 jest włączone, osiągalne pod wprowadzonym adresem i czy działa bluetooth_proxy."
+    },
+    "bridge_connect": {
+      "title": "Połącz się z bridge'em AquaClean",
+      "subtitle": "Wybierz wykryty bridge lub wpisz jego adres. Klucz szyfrowania API to klucz base64 wyświetlany w instalatorze internetowym bridge'a (pozostaw puste, jeśli firmware zbudowano bez szyfrowania).",
+      "info": "Masz już wgrany firmware na bridge'a? Wybierz go poniżej lub wpisz jego adres, a następnie wklej klucz API ze strony /setup (pozostaw puste dla kompilacji bez szyfrowania). Musisz najpierw wgrać firmware?",
+      "info_link": "Otwórz instalator firmware",
+      "discovered": "Wykryte bridge'e",
+      "type_manually": "Wpisz adres ręcznie",
+      "scan_again": "Skanuj ponownie",
+      "address": "Adres bridge'a",
+      "port": "Port",
+      "key": "Klucz szyfrowania API",
+      "connect": "Połącz",
+      "address_ph": "aquaclean-xxxxxx.local",
+      "key_ph": "klucz base64 (opcjonalnie)",
+      "scanning": "Skanowanie sieci…",
+      "none_found": "Nie znaleziono bridge'a automatycznie. Wpisz adres ręcznie.",
+      "enter_address": "Wpisz adres bridge'a.",
+      "connecting": "Łączenie…",
+      "connect_failed": "Nie udało się połączyć z bridge'em."
     }
   },
   "repair": {

@@ -9,6 +9,7 @@
 const Homey = require('homey');
 const { Client } = require('@2colors/esphome-native-api');
 const { patchEsphomeMessageIds } = require('../../lib/esphome-patch');
+const { translate } = require('../../lib/i18n');
 const {
   SPECS,
   CONTROL_KINDS,
@@ -41,16 +42,20 @@ class BridgeDevice extends Homey.Device {
   _connect() {
     const { host, port, encryptionKey } = this._config();
     if (!host) {
-      this.setUnavailable('No bridge address configured').catch(() => {});
+      this.setUnavailable(translate(this.homey, 'error.bridge.no_address')).catch(() => {});
       return;
     }
 
     this.log(`Connecting to bridge ${host}:${port}`);
+    // Stay unavailable until the bridge initializes. Without this a device whose
+    // bridge is offline on first connect would sit "available" with no entities,
+    // because the library only emits 'disconnected' after a successful connect.
+    this.setUnavailable(translate(this.homey, 'error.bridge.connecting')).catch(() => {});
     const client = new Client({
       host,
       port,
       encryptionKey,
-      clientInfo: 'Homey AquaClean Bridge (test)',
+      clientInfo: 'Homey AquaClean Bridge',
       reconnect: true,
       reconnectInterval: 15000,
       clearSession: true,
@@ -64,7 +69,7 @@ class BridgeDevice extends Homey.Device {
       this.setAvailable().catch(() => {});
     });
     client.on('disconnected', () => {
-      this.setUnavailable('Bridge disconnected, retrying...').catch(() => {});
+      this.setUnavailable(translate(this.homey, 'error.bridge.disconnected')).catch(() => {});
     });
     client.on('error', (err) => this.error('bridge error:', (err && err.message) || err));
     client.on('newEntity', (entity) => this._onEntity(entity));
@@ -73,7 +78,7 @@ class BridgeDevice extends Homey.Device {
       client.connect();
     } catch (err) {
       this.error('connect() failed:', err.message);
-      this.setUnavailable(`Connect failed: ${err.message}`).catch(() => {});
+      this.setUnavailable(translate(this.homey, 'error.bridge.connect_failed', { message: err.message })).catch(() => {});
     }
   }
 
@@ -150,11 +155,17 @@ class BridgeDevice extends Homey.Device {
       if (!this.hasCapability(spec.cap)) continue;
       this.registerCapabilityListener(spec.cap, async (value) => {
         const entity = this._entityByCapability.get(spec.cap);
-        if (!entity) throw new Error('Bridge entity is not available yet');
-        if (spec.kind === 'button') entity.push();
-        else if (spec.kind === 'switch') entity.setState(Boolean(value));
-        else if (spec.kind === 'number') entity.setState(Number(value));
-        else if (spec.kind === 'enum') entity.setState(String(value));
+        if (!entity) throw new Error(translate(this.homey, 'error.bridge.entity_unavailable'));
+        try {
+          if (spec.kind === 'button') entity.push();
+          else if (spec.kind === 'switch') entity.setState(Boolean(value));
+          else if (spec.kind === 'number') entity.setState(Number(value));
+          else if (spec.kind === 'enum') entity.setState(String(value));
+        } catch (err) {
+          // The library throws raw English ("Not connected", out-of-range, …) when
+          // the bridge drops mid-command. Surface a localized message instead.
+          throw new Error(translate(this.homey, 'error.bridge.command_failed', { message: (err && err.message) || String(err) }));
+        }
         return true;
       });
     }
@@ -162,7 +173,13 @@ class BridgeDevice extends Homey.Device {
 
   async onSettings({ changedKeys }) {
     if (['host', 'port', 'encryption_key'].some((k) => changedKeys.includes(k))) {
-      this.homey.setTimeout(() => this._reconnect(), 500);
+      // Store the handle so _disconnect() can cancel it — otherwise a delete or
+      // unload within 500 ms of a settings change leaks a client that reconnects forever.
+      if (this._reconnectTimer) this.homey.clearTimeout(this._reconnectTimer);
+      this._reconnectTimer = this.homey.setTimeout(() => {
+        this._reconnectTimer = null;
+        this._reconnect();
+      }, 500);
     }
   }
 
@@ -175,6 +192,10 @@ class BridgeDevice extends Homey.Device {
   }
 
   _disconnect() {
+    if (this._reconnectTimer) {
+      this.homey.clearTimeout(this._reconnectTimer);
+      this._reconnectTimer = null;
+    }
     try {
       if (this._client) this._client.disconnect();
     } catch (err) {

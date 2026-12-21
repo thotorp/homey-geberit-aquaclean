@@ -15,7 +15,18 @@
     "gatt_incomplete": "AquaClean sin Bluetooth-profil er ufullstendig. Mangler: {{missing}}.",
     "not_found": "Fant ikke AquaClean. Lukk Geberit Home-appen, vekk toalettet, og sjekk at proxyen er innenfor rekkevidde.",
     "multiple_found": "Flere AquaClean-enheter ble funnet, men den sammenkoblede svarte ikke.",
-    "deleted": "Enheten er fjernet fra Homey."
+    "deleted": "Enheten er fjernet fra Homey.",
+    "bridge": {
+      "no_address": "Ingen bridge-adresse er satt opp.",
+      "connecting": "Kobler til bridgen …",
+      "disconnected": "Mistet forbindelsen til bridgen — kobler til på nytt …",
+      "connect_failed": "Kunne ikke koble til bridgen: {{message}}",
+      "command_failed": "Kunne ikke sende kommandoen til bridgen: {{message}}",
+      "address_required": "Du må oppgi en bridge-adresse.",
+      "connection_failed": "Kunne ikke koble til bridgen.",
+      "timeout": "Tidsavbrudd — bridgen svarte ikke.",
+      "entity_unavailable": "Bridgen er ikke klar ennå — prøv igjen om litt."
+    }
   },
   "unavailable": {
     "no_contact": "Ingen kontakt med AquaClean. Sjekk Bluetooth-proxyen og avstanden til toalettet."
@@ -74,6 +85,26 @@
       "note": "Denne veien er eksperimentell og ikke verifisert mot ekte hardware enda. Fortsett, så kobler Homey til bridgen.",
       "link_installer": "Åpne firmware-installeren",
       "link_repo": "Firmware-prosjekt og guide"
+    },
+    "bridge_connect": {
+      "title": "Koble til AquaClean-bridgen",
+      "subtitle": "Velg en oppdaget bridge, eller skriv inn adressen. API-krypteringsnøkkelen er base64-nøkkelen som vises i bridgens nettinstaller (la stå tom hvis firmwaren er bygget uten kryptering).",
+      "info": "Allerede flashet bridgen? Velg den under eller skriv inn adressen, og lim deretter inn API-nøkkelen fra /setup-siden (la stå tom for en plaintext-build). Må du flashe først?",
+      "info_link": "Åpne firmware-installeren",
+      "discovered": "Oppdagede bridger",
+      "type_manually": "Skriv inn adressen manuelt",
+      "scan_again": "Søk på nytt",
+      "address": "Bridge-adresse",
+      "port": "Port",
+      "key": "API-krypteringsnøkkel",
+      "connect": "Koble til",
+      "address_ph": "aquaclean-xxxxxx.local",
+      "key_ph": "base64-nøkkel (valgfritt)",
+      "scanning": "Søker på nettverket …",
+      "none_found": "Fant ingen bridge automatisk. Skriv inn adressen manuelt.",
+      "enter_address": "Skriv inn bridge-adressen.",
+      "connecting": "Kobler til …",
+      "connect_failed": "Kunne ikke koble til bridgen."
     },
     "proxy": {
       "title": "Bluetooth-proxy",

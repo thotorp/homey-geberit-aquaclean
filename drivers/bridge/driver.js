@@ -6,6 +6,7 @@
 const Homey = require('homey');
 const { Client, Discovery } = require('@2colors/esphome-native-api');
 const { patchEsphomeMessageIds } = require('../../lib/esphome-patch');
+const { translate } = require('../../lib/i18n');
 
 class BridgeDriver extends Homey.Driver {
 
@@ -59,7 +60,7 @@ class BridgeDriver extends Homey.Driver {
   _probe({ host, port, key }) {
     return new Promise((resolve, reject) => {
       const p = Number(port) || 6053;
-      if (!host) return reject(new Error('A bridge address is required'));
+      if (!host) return reject(new Error(translate(this.homey, 'error.bridge.address_required')));
 
       let client;
       let done = false;
@@ -75,7 +76,7 @@ class BridgeDriver extends Homey.Driver {
           host,
           port: p,
           encryptionKey: key || '',
-          clientInfo: 'Homey AquaClean Bridge (test)',
+          clientInfo: 'Homey AquaClean Bridge',
           reconnect: false,
           clearSession: true,
         });
@@ -83,7 +84,7 @@ class BridgeDriver extends Homey.Driver {
         return reject(err);
       }
 
-      client.on('error', (err) => finish(() => reject(new Error((err && err.message) || 'Connection failed'))));
+      client.on('error', (err) => finish(() => reject(new Error((err && err.message) || translate(this.homey, 'error.bridge.connection_failed')))));
       client.on('initialized', () => {
         const info = client.deviceInfo || {};
         const mac = String(info.macAddress || '').replace(/:/g, '').toLowerCase() || host;
@@ -99,7 +100,7 @@ class BridgeDriver extends Homey.Driver {
       } catch (err) {
         return finish(() => reject(err));
       }
-      this.homey.setTimeout(() => finish(() => reject(new Error('Timed out waiting for the bridge'))), 20000);
+      this.homey.setTimeout(() => finish(() => reject(new Error(translate(this.homey, 'error.bridge.timeout')))), 20000);
     });
   }
 
