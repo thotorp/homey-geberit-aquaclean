@@ -1,0 +1,138 @@
+{
+  "error": {
+    "busy_homey": "El Bluetooth de Homey está ocupado. No se envió el comando; inténtalo de nuevo en un momento.",
+    "busy_device": "El AquaClean está procesando otra solicitud. Inténtalo de nuevo en un momento.",
+    "timeout": "El AquaClean se conectó, pero no respondió. Cierra la app Geberit Home, acerca el proxy e inténtalo de nuevo.",
+    "command_uncertain": "El comando se envió, pero el AquaClean no lo confirmó. Probablemente se ejecutó; revisa el inodoro antes de volver a pulsar, porque al pulsar otra vez se revierte.",
+    "unreachable": "No se pudo contactar con el AquaClean.",
+    "no_proxy": "No hay ningún proxy Bluetooth configurado. Abre los ajustes de la app e introduce la dirección de tu proxy ESPHome.",
+    "unsupported_control": "Este control no está disponible en el AquaClean.",
+    "unknown_setting": "Ajuste desconocido.",
+    "out_of_range": "{{setting}} acepta {{min}}–{{max}}. Se recibió {{value}}.",
+    "not_kept": "El AquaClean mantuvo {{stored}} en lugar de {{value}}.",
+    "not_kept_profile": "El AquaClean mantuvo {{stored}} para el perfil {{profile}} en lugar de {{value}}.",
+    "service_missing": "No se encontró el servicio Geberit en el dispositivo.",
+    "gatt_incomplete": "El perfil Bluetooth del AquaClean está incompleto. Falta: {{missing}}.",
+    "not_found": "No se encontró el AquaClean. Cierra la app Geberit Home, despierta el inodoro y comprueba que el proxy esté dentro del alcance.",
+    "multiple_found": "Se encontraron varios dispositivos AquaClean, pero el emparejado no respondía.",
+    "deleted": "El dispositivo se ha eliminado de Homey."
+  },
+  "unavailable": {
+    "no_contact": "Sin contacto con el AquaClean. Normalmente ayuda revisar el proxy Bluetooth y la distancia al inodoro."
+  },
+  "state": {
+    "on": "encendido",
+    "off": "apagado",
+    "saved": "guardado",
+    "profile": "perfil",
+    "base_settings": "Ajustes base",
+    "profile_n": "Perfil {{n}}",
+    "read": "leído",
+    "reading": "leyendo …",
+    "read_failed": "lectura fallida",
+    "do_not_trust": "no se puede confiar en los valores de abajo"
+  },
+  "setting": {
+    "profile_oscillation": "Oscilación",
+    "profile_seat_heat": "Calefacción del asiento",
+    "profile_water_temperature": "Temperatura del agua",
+    "profile_dryer_temperature": "Temperatura del secador",
+    "profile_dryer_fan_power": "Potencia del ventilador del secador",
+    "profile_anal_pressure": "Presión de la ducha anal",
+    "profile_anal_position": "Posición de la ducha anal",
+    "profile_lady_pressure": "Presión de la ducha femenina",
+    "profile_lady_position": "Posición de la ducha femenina",
+    "profile_odour_extraction": "Extracción de olores",
+    "profile_system_flush": "Enjuague del sistema",
+    "profile_dryer_state": "Secador",
+    "light_mode": "Activación de la luz",
+    "light_colour": "Color de la luz",
+    "light_brightness": "Brillo de la luz",
+    "lid_auto_open": "Apertura automática de la tapa",
+    "lid_auto_close": "Cierre automático de la tapa",
+    "lid_sensor_range": "Alcance del sensor de proximidad"
+  },
+  "pair": {
+    "start": {
+      "title": "Antes de empezar",
+      "intro": "Homey no se comunica directamente con el AquaClean. Lo hace a través de un ESP32 que ejecuta ESPHome como proxy Bluetooth, así que hay que preparar algunas cosas.",
+      "step_proxy": "Flashea un ESP32. Lo más fácil: abre el instalador en torp93.github.io/homey-geberit-aquaclean con Chrome o Edge, conecta la placa, pulsa Instalar e introduce ahí tu WiFi. Sin ESPHome ni compilación.",
+      "step_wifi": "Alternativa avanzada: flashea tú mismo la configuración de ESPHome desde GitHub (github.com/torp93/homey-geberit-aquaclean), poniendo primero tu WiFi en secrets.yaml.",
+      "step_range": "Coloca el ESP32 a pocos metros del inodoro, con el menor hormigón y metal posible en medio.",
+      "step_address": "La siguiente pantalla pide la dirección del ESP32. Usa una IP fija o una reserva DHCP para que no cambie.",
+      "step_app": "Cierra la app Geberit Home en tu teléfono. El inodoro admite solo una conexión Bluetooth a la vez.",
+      "note": "Una vez hecho esto, continúa y Homey buscará el inodoro."
+    },
+    "bridge_guide": {
+      "title": "Antes de empezar (Bridge)",
+      "intro": "Esta vía usa un bridge ESP32-S3 dedicado que habla el protocolo Geberit por sí mismo y expone el inodoro a través de la API nativa de ESPHome, de modo que Homey, el mando físico, la app Geberit Home y Apple HomeKit pueden funcionar a la vez.",
+      "step_hardware": "Necesitas un ESP32-S3 dedicado con al menos 8 MB de flash (las placas de 4 MB no caben), colocado a pocos metros del inodoro.",
+      "step_flash": "Flashéalo desde el instalador del navegador de abajo (sin ESPHome ni compilación) y luego introduce tu WiFi en la misma ventana.",
+      "step_key": "Después de flashear, abre la página /setup del bridge, genera la clave de API y pégala en la siguiente pantalla. Déjala en blanco para una compilación en texto plano.",
+      "step_models": "Validado en AquaClean Sela. Mera, Tuma y Cama son compatibles mediante detección de funciones, pero no se han verificado individualmente; Alba (serie 250) no es compatible.",
+      "step_proxy_hint": "¿Usas en su lugar un ESP32-C3 / C6 o un ESP32 clásico como proxy Bluetooth? Vuelve atrás y elige el tipo de dispositivo proxy ESPHome.",
+      "note": "Esta vía es experimental y aún no se ha verificado en hardware real. Continúa y Homey se conectará al bridge.",
+      "link_installer": "Abrir el instalador de firmware",
+      "link_repo": "Proyecto de firmware y guía"
+    },
+    "proxy": {
+      "title": "Proxy Bluetooth",
+      "intro": "Introduce la dirección del ESP32 que ejecuta ESPHome. Usa una IP fija o una reserva DHCP para que no cambie más adelante.",
+      "hostLabel": "Dirección",
+      "portLabel": "Puerto (API nativa, normalmente 6053)",
+      "test": "Probar conexión",
+      "saveNext": "Guardar y continuar",
+      "testing": "Contactando con el proxy…",
+      "invalidHost": "Introduce una dirección IP o un nombre de host válidos.",
+      "invalidPort": "El puerto debe estar entre 1 y 65535.",
+      "noProxy": "Conectado, pero este dispositivo no tiene bluetooth_proxy habilitado. Añade bluetooth_proxy y esp32_ble_tracker a su configuración de ESPHome.",
+      "failed": "No se pudo contactar con el proxy",
+      "untested": "Guardado sin una prueba correcta: es posible que la búsqueda no encuentre nada.",
+      "searching": "Buscando el AquaClean…"
+    },
+    "result": {
+      "already_added": "Se encontró {{name}}, pero ya está añadido a Homey. Para volver a emparejarlo, elimina primero el dispositivo existente. De lo contrario, puedes cerrar esto y seguir usando el que tienes.",
+      "none_advertising": "El proxy funciona y ve {{count}} dispositivos Bluetooth, pero ninguno de ellos es un AquaClean. Cierra la app Geberit Home en tu teléfono, pulsa un botón del inodoro para despertarlo e inténtalo de nuevo.",
+      "proxy_silent": "El proxy Bluetooth no informó de ningún dispositivo. Comprueba que el ESP32 esté encendido, accesible en la dirección que introdujiste y ejecutando bluetooth_proxy."
+    }
+  },
+  "repair": {
+    "calibrate": {
+      "title": "Calibrar la posición del asiento y la tapa",
+      "intro": "Ajusta la posición de reposo de la tapa y el asiento. Observa el inodoro mientras lo haces: el dispositivo no informa de nada de esto.",
+      "warning": "Al iniciar esto, el inodoro entra en modo de servicio: el funcionamiento normal se detiene y su propio mando queda bloqueado hasta que termina la rutina. Cierra esta pantalla y la app la termina por ti, conservando la posición que se muestra actualmente.",
+      "step1": "Paso 1: iniciar",
+      "step2": "Paso 2: ajustar mientras observas la tapa",
+      "step3": "Paso 3: conservar la posición",
+      "start": "Iniciar calibración",
+      "up": "Subir",
+      "down": "Bajar",
+      "save": "Guardar posición",
+      "sending": "Enviando…",
+      "started": "Calibración iniciada. Usa Subir y Bajar y luego guarda.",
+      "saved": "Posición guardada. El inodoro ha vuelto al funcionamiento normal.",
+      "failed": "Fallido"
+    },
+    "status": {
+      "title": "Estado",
+      "reading": "Leyendo el estado del inodoro…",
+      "ok": "Sin errores",
+      "okWhat": "El inodoro no informa de ningún fallo.",
+      "unreachable": "No se pudo contactar con el inodoro",
+      "unreachableWhat": "Esto no es lo mismo que \"sin errores\": puede que el estado de abajo esté desactualizado.",
+      "unknownCode": "Código desconocido: cítalo al servicio técnico de Geberit.",
+      "updated": "Actualizado",
+      "refresh": "Comprobar de nuevo",
+      "reset": "Reconectar",
+      "resetting": "Reconectando…",
+      "calibrate": "Calibrar asiento y tapa",
+      "note": "El inodoro informa solo del fallo más reciente, sin historial. Homey registra cada cambio en Insights."
+    },
+    "facts": {
+      "signal": "Señal Bluetooth",
+      "model": "Modelo",
+      "serial": "Número de serie",
+      "firmware": "Firmware"
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "error": {
+    "busy_homey": "Il Bluetooth di Homey è occupato. Il comando non è stato inviato — riprova tra poco.",
+    "busy_device": "L'AquaClean sta gestendo un'altra richiesta. Riprova tra poco.",
+    "timeout": "L'AquaClean si è collegato ma non ha risposto. Chiudi l'app Geberit Home, avvicina il proxy e riprova.",
+    "command_uncertain": "Il comando è stato inviato ma l'AquaClean non lo ha confermato. Probabilmente è stato eseguito — controlla il WC prima di premere di nuovo, perché premendo di nuovo lo annulli.",
+    "unreachable": "Impossibile raggiungere l'AquaClean.",
+    "no_proxy": "Nessun proxy Bluetooth configurato. Apri le impostazioni dell'app e inserisci l'indirizzo del tuo proxy ESPHome.",
+    "unsupported_control": "Questo comando non è disponibile sull'AquaClean.",
+    "unknown_setting": "Impostazione sconosciuta.",
+    "out_of_range": "{{setting}} accetta {{min}}–{{max}}. Ricevuto {{value}}.",
+    "not_kept": "L'AquaClean ha mantenuto {{stored}} invece di {{value}}.",
+    "not_kept_profile": "L'AquaClean ha mantenuto {{stored}} per il profilo {{profile}} invece di {{value}}.",
+    "service_missing": "Il servizio Geberit non è stato trovato sul dispositivo.",
+    "gatt_incomplete": "Il profilo Bluetooth dell'AquaClean è incompleto. Mancante: {{missing}}.",
+    "not_found": "L'AquaClean non è stato trovato. Chiudi l'app Geberit Home, risveglia il WC e verifica che il proxy sia a portata.",
+    "multiple_found": "Sono stati trovati più dispositivi AquaClean, ma quello associato non rispondeva.",
+    "deleted": "Il dispositivo è stato rimosso da Homey."
+  },
+  "unavailable": {
+    "no_contact": "Nessun contatto con l'AquaClean. Di solito aiuta controllare il proxy Bluetooth e la distanza dal WC."
+  },
+  "state": {
+    "on": "acceso",
+    "off": "spento",
+    "saved": "salvato",
+    "profile": "profilo",
+    "base_settings": "Impostazioni di base",
+    "profile_n": "Profilo {{n}}",
+    "read": "lettura",
+    "reading": "lettura in corso …",
+    "read_failed": "lettura non riuscita",
+    "do_not_trust": "i valori qui sotto non sono affidabili"
+  },
+  "setting": {
+    "profile_oscillation": "Oscillazione",
+    "profile_seat_heat": "Riscaldamento sedile",
+    "profile_water_temperature": "Temperatura dell'acqua",
+    "profile_dryer_temperature": "Temperatura asciugatore",
+    "profile_dryer_fan_power": "Potenza ventola asciugatore",
+    "profile_anal_pressure": "Pressione doccetta anale",
+    "profile_anal_position": "Posizione doccetta anale",
+    "profile_lady_pressure": "Pressione doccetta lady",
+    "profile_lady_position": "Posizione doccetta lady",
+    "profile_odour_extraction": "Aspirazione odori",
+    "profile_system_flush": "Risciacquo sistema",
+    "profile_dryer_state": "Asciugatore",
+    "light_mode": "Attivazione luce",
+    "light_colour": "Colore luce",
+    "light_brightness": "Luminosità luce",
+    "lid_auto_open": "Apertura automatica coperchio",
+    "lid_auto_close": "Chiusura automatica coperchio",
+    "lid_sensor_range": "Portata sensore di prossimità"
+  },
+  "pair": {
+    "start": {
+      "title": "Prima di iniziare",
+      "intro": "Homey non comunica direttamente con l'AquaClean. Passa attraverso un ESP32 che esegue ESPHome come proxy Bluetooth, quindi servono alcune cose.",
+      "step_proxy": "Programma un ESP32. Il modo più semplice: apri l'installer su torp93.github.io/homey-geberit-aquaclean in Chrome o Edge, collega la scheda, fai clic su Installa e inserisci lì la tua WiFi. Niente ESPHome, niente compilazione.",
+      "step_wifi": "Alternativa avanzata: programma tu stesso la configurazione ESPHome da GitHub (github.com/torp93/homey-geberit-aquaclean), inserendo prima la tua WiFi in secrets.yaml.",
+      "step_range": "Posiziona l'ESP32 entro pochi metri dal WC, con il meno cemento e metallo possibile in mezzo.",
+      "step_address": "La schermata successiva chiede l'indirizzo dell'ESP32. Usa un IP fisso o una prenotazione DHCP in modo che non cambi.",
+      "step_app": "Chiudi l'app Geberit Home sul telefono. Il WC accetta una sola connessione Bluetooth alla volta.",
+      "note": "Una volta fatto, continua e Homey cercherà il WC."
+    },
+    "bridge_guide": {
+      "title": "Prima di iniziare (Bridge)",
+      "intro": "Questa modalità usa un bridge ESP32-S3 dedicato che parla direttamente il protocollo Geberit ed espone il WC tramite l'API nativa ESPHome, così Homey, il telecomando fisico, l'app Geberit Home e Apple HomeKit possono funzionare tutti insieme.",
+      "step_hardware": "Serve un ESP32-S3 dedicato con almeno 8 MB di flash (le schede da 4 MB non bastano), posizionato entro pochi metri dal WC.",
+      "step_flash": "Programmalo dall'installer del browser qui sotto (niente ESPHome, niente compilazione), poi inserisci la tua WiFi nella stessa finestra.",
+      "step_key": "Dopo la programmazione, apri la pagina /setup del bridge, genera la chiave API e incollala nella schermata successiva. Lascia vuoto per una build in chiaro.",
+      "step_models": "Validato su AquaClean Sela. Mera, Tuma e Cama sono supportati tramite rilevamento delle funzioni ma non verificati singolarmente; Alba (serie 250) non è supportato.",
+      "step_proxy_hint": "Stai usando un ESP32-C3 / C6 o un ESP32 classico come proxy Bluetooth? Torna indietro e scegli il tipo di dispositivo proxy ESPHome.",
+      "note": "Questa modalità è sperimentale e non ancora verificata su hardware reale. Continua e Homey si collegherà al bridge.",
+      "link_installer": "Apri l'installer del firmware",
+      "link_repo": "Progetto firmware e guida"
+    },
+    "proxy": {
+      "title": "Proxy Bluetooth",
+      "intro": "Inserisci l'indirizzo dell'ESP32 che esegue ESPHome. Usa un IP fisso o una prenotazione DHCP in modo che non cambi in seguito.",
+      "hostLabel": "Indirizzo",
+      "portLabel": "Porta (API nativa, normalmente 6053)",
+      "test": "Prova connessione",
+      "saveNext": "Salva e continua",
+      "testing": "Contatto con il proxy in corso…",
+      "invalidHost": "Inserisci un indirizzo IP o un nome host valido.",
+      "invalidPort": "La porta deve essere compresa tra 1 e 65535.",
+      "noProxy": "Collegato, ma questo dispositivo non ha bluetooth_proxy abilitato. Aggiungi bluetooth_proxy ed esp32_ble_tracker alla sua configurazione ESPHome.",
+      "failed": "Impossibile raggiungere il proxy",
+      "untested": "Salvato senza un test riuscito — la ricerca potrebbe non trovare nulla.",
+      "searching": "Ricerca dell'AquaClean in corso…"
+    },
+    "result": {
+      "already_added": "Trovato {{name}}, ma è già aggiunto a Homey. Per associarlo di nuovo, rimuovi prima il dispositivo esistente. Altrimenti puoi chiudere questa schermata e continuare a usare quello che hai.",
+      "none_advertising": "Il proxy funziona e vede {{count}} dispositivi Bluetooth, ma nessuno di essi è un AquaClean. Chiudi l'app Geberit Home sul telefono, premi un pulsante sul WC per risvegliarlo e riprova.",
+      "proxy_silent": "Il proxy Bluetooth non ha segnalato alcun dispositivo. Verifica che l'ESP32 sia acceso, raggiungibile all'indirizzo inserito ed esegua bluetooth_proxy."
+    }
+  },
+  "repair": {
+    "calibrate": {
+      "title": "Calibra la posizione di sedile e coperchio",
+      "intro": "Regola la posizione di riposo del coperchio e del sedile. Osserva il WC mentre lo fai — nulla qui viene riportato dal dispositivo.",
+      "warning": "Avviando questa operazione il WC entra in modalità di servizio: il funzionamento normale si interrompe e il suo telecomando viene bloccato fino al termine della procedura. Chiudi questa schermata e l'app la completa per te, mantenendo la posizione attualmente mostrata.",
+      "step1": "Passo 1 — avvia",
+      "step2": "Passo 2 — regola osservando il coperchio",
+      "step3": "Passo 3 — mantieni la posizione",
+      "start": "Avvia calibrazione",
+      "up": "Alza",
+      "down": "Abbassa",
+      "save": "Salva posizione",
+      "sending": "Invio in corso…",
+      "started": "Calibrazione avviata. Usa Alza e Abbassa, poi salva.",
+      "saved": "Posizione salvata. Il WC è tornato al funzionamento normale.",
+      "failed": "Non riuscito"
+    },
+    "status": {
+      "title": "Stato",
+      "reading": "Lettura dello stato dal WC in corso…",
+      "ok": "Nessun errore",
+      "okWhat": "Il WC non segnala alcun guasto.",
+      "unreachable": "Impossibile raggiungere il WC",
+      "unreachableWhat": "Non è la stessa cosa di \"nessun errore\" — lo stato qui sotto potrebbe non essere aggiornato.",
+      "unknownCode": "Codice sconosciuto — comunicalo all'assistenza Geberit.",
+      "updated": "Aggiornato",
+      "refresh": "Controlla di nuovo",
+      "reset": "Riconnetti",
+      "resetting": "Riconnessione in corso…",
+      "calibrate": "Calibra sedile e coperchio",
+      "note": "Il WC segnala solo il guasto più recente, senza cronologia. Homey registra ogni variazione in Approfondimenti."
+    },
+    "facts": {
+      "signal": "Segnale Bluetooth",
+      "model": "Modello",
+      "serial": "Numero di serie",
+      "firmware": "Firmware"
+    }
+  }
+}
