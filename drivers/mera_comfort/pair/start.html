@@ -16,6 +16,8 @@
   .aq-intro h2 { margin: 0 0 12px; }
   .aq-intro ol { padding-left: 20px; }
   .aq-intro li { margin-bottom: 10px; }
+  .aq-links { margin: 16px 0 0; padding-left: 20px; }
+  .aq-links a { color: var(--homey-color-blue, #2a7de1); cursor: pointer; }
   .aq-note { opacity: 0.7; font-size: 0.9em; margin-top: 18px; }
 </style>
 
@@ -28,6 +30,10 @@
     <li data-i18n="pair.start.step_address">The next screen asks for the ESP32’s address. Use a fixed IP or a DHCP reservation so it does not move.</li>
     <li data-i18n="pair.start.step_app">Close the Geberit Home app on your phone. The toilet accepts only one Bluetooth connection at a time.</li>
   </ol>
+  <ul class="aq-links">
+    <li><a href="https://torp93.github.io/homey-geberit-aquaclean" data-i18n="pair.bridge_guide.link_installer">Open the firmware installer</a></li>
+    <li><a href="https://github.com/torp93/homey-geberit-aquaclean" data-i18n="pair.bridge_guide.link_repo">Firmware project and guide</a></li>
+  </ul>
   <p class="aq-note" data-i18n="pair.start.note">Once that is done, continue and Homey will look for the toilet.</p>
 </div>
 
@@ -54,4 +60,12 @@
     // The English markup stands on its own; the Next button comes from
     // navigation.next in app.json either way.
   }
+
+  // Open links in Homey's in-app popup (the pairing front-end has no openURL).
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="http"]');
+    if (!a) return;
+    e.preventDefault();
+    try { Homey.popup(a.href); } catch (_) { /* ignore */ }
+  });
 </script>
