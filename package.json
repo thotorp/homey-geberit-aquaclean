@@ -1,6 +1,6 @@
 {
   "name": "com.thomastorp.geberit-aquaclean",
-  "version": "1.16.0",
+  "version": "1.16.1",
   "private": true,
   "description": "Control a Geberit AquaClean shower toilet from Homey through an ESP32: either an ESPHome Bluetooth proxy, or an ESP32-S3 running the bridge firmware by barloew. Local, no cloud.",
   "main": "app.js",

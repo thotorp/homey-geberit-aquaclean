@@ -217,7 +217,7 @@ const scanningDriver = (advertisements, pairedIds = []) => {
   return driver;
 };
 
-const toilet = (uuid = '94a9a82d77ef') => ({
+const toilet = (uuid = 'aabbccddeeff') => ({
   localName: 'Geberit AC PRO',
   uuid,
   rssi: -84,
@@ -228,11 +228,11 @@ test('an unpaired toilet is offered', async () => {
   const driver = scanningDriver([toilet(), { localName: 'Some lamp', uuid: 'aabb' }]);
   const found = await driver.onPairListDevices();
   assert.equal(found.length, 1);
-  assert.equal(found[0].data.id, '94a9a82d77ef');
+  assert.equal(found[0].data.id, 'aabbccddeeff');
 });
 
 test('a toilet that is already added says so, by name', async () => {
-  const driver = scanningDriver([toilet()], ['94a9a82d77ef']);
+  const driver = scanningDriver([toilet()], ['aabbccddeeff']);
   await assert.rejects(
     () => driver.onPairListDevices(),
     error => {
@@ -264,7 +264,7 @@ test('a second toilet can still be added alongside the first', async () => {
 
 test('probe reports the outcome instead of throwing, so the step can retry', async () => {
   const session = fakeSession();
-  const driver = scanningDriver([toilet()], ['94a9a82d77ef']);
+  const driver = scanningDriver([toilet()], ['aabbccddeeff']);
   await MeraComfortDriver.prototype.onPair.call(driver, session);
 
   const result = await session.handlers.probe();

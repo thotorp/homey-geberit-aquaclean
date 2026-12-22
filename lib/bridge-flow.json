@@ -3374,6 +3374,21 @@
     "cap": "aqc_descaling_status"
   },
   {
+    "id": "bridge_odor_running_on",
+    "kind": "on",
+    "cap": "aqc_odor_running"
+  },
+  {
+    "id": "bridge_odor_running_off",
+    "kind": "off",
+    "cap": "aqc_odor_running"
+  },
+  {
+    "id": "bridge_odor_running_is_on",
+    "kind": "is_on",
+    "cap": "aqc_odor_running"
+  },
+  {
     "id": "bridge_set_profile_level",
     "kind": "stored_set",
     "settings": {

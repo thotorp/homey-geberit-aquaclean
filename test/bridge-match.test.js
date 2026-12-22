@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { SPECS } = require('../lib/bridge-entities');
+const { SPECS, DERIVED_KINDS } = require('../lib/bridge-entities');
 const TABLE = require('../lib/bridge-match.json');
 
 const FILE = path.join(__dirname, '..', 'lib', 'bridge-match.json');
@@ -18,7 +18,7 @@ const namesOf = (index) => Object.keys(TABLE.names).filter((name) => targets(nam
 
 test('every firmware key a spec names is in the table, with names (re-run tools/gen-bridge-match.js)', () => {
   for (const spec of SPECS) {
-    if (spec.kind === 'daycount') continue;
+    if (DERIVED_KINDS.has(spec.kind)) continue;
     for (const key of [spec.bridgeKey, ...(spec.altKeys || [])]) {
       const index = TABLE.keys.indexOf(key);
       assert.ok(index >= 0, `${spec.cap}: ${key} is not in lib/bridge-match.json`);
@@ -36,7 +36,7 @@ test('the table holds nothing but the keys the specs use', () => {
 
 test('the English name of every spec leads to its own key', () => {
   for (const spec of SPECS) {
-    if (spec.kind === 'daycount') continue;
+    if (DERIVED_KINDS.has(spec.kind)) continue;
     const index = TABLE.keys.indexOf(spec.bridgeKey);
     assert.ok(targets(spec.name).includes(index), `${spec.cap}: ${JSON.stringify(spec.name)} is not a name of ${spec.bridgeKey}`);
   }

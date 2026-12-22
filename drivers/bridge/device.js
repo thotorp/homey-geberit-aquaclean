@@ -7,12 +7,16 @@
 // entities onto Homey capabilities (lib/bridge-entities.js, lib/entity-map.js). The
 // connection itself is lib/bridge-link.js.
 
+const crypto = require('node:crypto');
 const Homey = require('homey');
 const { BridgeLink } = require('../../lib/bridge-link');
 const { patchEsphomeMessageIds } = require('../../lib/esphome-patch');
 const { translate } = require('../../lib/i18n');
 const { SPECS, CONTROL_KINDS, matchEntities, TABLE } = require('../../lib/entity-map');
-const { isCapability, storedCap } = require('../../lib/bridge-entities');
+const { isCapability, storedCap, DERIVED_KINDS } = require('../../lib/bridge-entities');
+const {
+  parseRawStatus, seatedOf, lightReported, statusValue, SEATED_INDEX,
+} = require('../../lib/bridge-status');
 const optionTable = require('../../lib/bridge-options');
 const { faultOf, describeFault } = require('../../lib/bridge-faults');
 const { sessionSummary } = require('../../lib/bridge-report');
@@ -44,12 +48,44 @@ const COMMAND_CAUSE_KEYS = Object.freeze({
 // Day counters (kind 'daycount'), keyed by the lifetime total they are derived from.
 const DAY_COUNTERS = SPECS.filter((s) => s.kind === 'daycount');
 const DAY_COUNTER_BY_SOURCE = new Map(DAY_COUNTERS.map((s) => [s.from, s]));
+// What the device works out itself goes and comes with the capability it is derived from
+// (`from`): a day counter with its lifetime total, the odor status with the odor button.
+const DEPENDENTS = SPECS.filter((s) => DERIVED_KINDS.has(s.kind) && s.from);
+const DEPENDENTS_BY_SOURCE = new Map();
+for (const spec of DEPENDENTS) {
+  if (!DEPENDENTS_BY_SOURCE.has(spec.from)) DEPENDENTS_BY_SOURCE.set(spec.from, []);
+  DEPENDENTS_BY_SOURCE.get(spec.from).push(spec);
+}
 const DAY_STORE_KEY = 'dayCounts';
 const DAY_CHECK_MS = 5 * 60 * 1000;
 // The seat sensor that times a visit, for the "visit lasted longer than" card.
 const VISIT_CAP = 'aqc_user_present';
 // A visit timed live survives a reconnect only if the bridge was away this briefly.
 const SHORT_DROP_MS = 60 * 1000;
+// The toilet's raw status text, which says more reliably than the firmware's own sensor
+// whether someone is seated (see "who is seated").
+const STATUS_CAP = 'aqc_raw_status';
+// How long a value of the firmware's seat sensor waits for the raw status to speak,
+// while the bridge lists a raw status that has not given a seat value: until the raw
+// status has reported at all in a session (every entity does when a session starts,
+// if only to say that it has no value), and after a change of the sensor later on.
+const PRESENCE_START_WAIT_MS = 15 * 1000;
+const PRESENCE_WAIT_MS = 5000;
+// "Odor extraction running", which the device works out (see below), and what it is
+// worked out from: the session's switch, the toilet's run-on setting and the button.
+const ODOR_CAP = 'aqc_odor_running';
+const ODOR_SWITCH_CAP = 'aqc_odor';
+const ODOR_RUN_ON_CAP = 'aqc_odor_run_on';
+const ODOR_BUTTON_CAP = 'aqc_odor_toggle';
+const ODOR_TODAY_CAP = 'aqc_odour_today';
+const ODOR_STORE_KEY = 'odorRunOn';
+const ODOR_RUN_ON_SETTING = 'odor_run_on_seconds';
+const DEFAULT_ODOR_RUN_ON_SECONDS = 120;
+// Device store: the address and key this device last had a session with (the key as a
+// fingerprint), so a bridge that hangs is not mistaken for a wrong key.
+const LINK_PROOF_KEY = 'linkProof';
+// The device setting that keeps the bridge's time zone equal to Homey's.
+const TIME_ZONE_SETTING = 'sync_timezone';
 
 // Capabilities the toilet has no entity for (see "capabilities per toilet" below).
 const CAP_STORE_KEY = 'capabilities';
@@ -123,11 +159,16 @@ class BridgeDevice extends Homey.Device {
     this._lidRoutine = null;              // the lid opening angle adjustment that is open: { since, abandoned }
     this._lastStateAt = null;             // when the bridge last reported a state
     this._timezoneEntity = null;          // the bridge's time zone select in this session, if it lists one
+    this._status = null;                  // the toilet's raw status of this session, parsed (lib/bridge-status.js)
+    this._presenceTimer = null;           // a value of the firmware's seat sensor is waiting for the raw status
+    this._resetPresence();                // which of the two says who is seated: see "who is seated"
+    this._linkProof = this.getStoreValue(LINK_PROOF_KEY) || null;
     // A warning from before an app restart has nothing to clear it otherwise.
     this.unsetWarning().catch(() => {});
     this._loadCapState();
     await this._ensureCapabilities();
     await this._initDayCounters();
+    this._initOdor();
     this._registerCapabilityListeners();
     this._ready = true;
     this._connect();
@@ -165,7 +206,8 @@ class BridgeDevice extends Homey.Device {
   //     for PRUNE_DELAY_MS.
   // A capability that ever had an entity therefore stays for good, with its history. A
   // removed one is remembered in the store and added again the moment its entity is
-  // listed. A day counter goes and comes with the lifetime total it is derived from.
+  // listed. A day counter goes and comes with the lifetime total it is derived from, and
+  // the odor status the device works out with the odor button.
   //
   // "For good" means: for the toilet the list was kept for. When the Pairing repair view
   // sends the bridge to another toilet, or has it find out the toilet's functions again,
@@ -208,8 +250,8 @@ class BridgeDevice extends Homey.Device {
     const restored = [];
     for (const { spec, entity } of entries) {
       if (this._session !== session) break; // the bridge went away meanwhile
-      const counter = DAY_COUNTER_BY_SOURCE.get(spec.cap);
-      for (const cap of [spec.cap, counter && counter.cap].filter(Boolean)) {
+      const dependents = (DEPENDENTS_BY_SOURCE.get(spec.cap) || []).map((d) => d.cap);
+      for (const cap of [spec.cap, ...dependents]) {
         if (this.hasCapability(cap)) continue;
         try {
           await this.addCapability(cap);
@@ -292,9 +334,9 @@ class BridgeDevice extends Homey.Device {
       .filter((spec) => !spec.system && spec.absentValue === undefined && this.hasCapability(spec.cap))
       .filter((spec) => !this._capState.seen.has(spec.cap) && empty(spec.cap))
       .map((spec) => spec.cap);
-    for (const counter of DAY_COUNTERS) {
-      const sourceGone = !this.hasCapability(counter.from) || out.includes(counter.from);
-      if (sourceGone && this.hasCapability(counter.cap) && empty(counter.cap)) out.push(counter.cap);
+    for (const dependent of DEPENDENTS) {
+      const sourceGone = !this.hasCapability(dependent.from) || out.includes(dependent.from);
+      if (sourceGone && this.hasCapability(dependent.cap) && empty(dependent.cap)) out.push(dependent.cap);
     }
     return out;
   }
@@ -313,6 +355,7 @@ class BridgeDevice extends Homey.Device {
         // (_restoreCapabilities) it is registered again. Registering twice only
         // replaces it, a missing one makes the tile answer "Missing Capability Listener".
         this._listening.delete(cap);
+        if (cap === ODOR_CAP) this._odorOn = null; // back without a value, if it comes back
         removed.push(cap);
       } catch (err) {
         this.error('removeCapability', cap, err.message);
@@ -330,6 +373,14 @@ class BridgeDevice extends Homey.Device {
   // visit, so a visit while Homey was off still counts. On a new day the baseline is the
   // last total seen the day before. A total first seen in the middle of a day counts from
   // there; one that goes down (the toilet was reset) restarts the baseline.
+  //
+  // The odor extraction's count has a second source, so that it agrees with the status
+  // the device works out ("odor extraction running"): the bridge reads the toilet's
+  // total only after a visit, so while the status says "running" the total still says
+  // nothing of it. Today's count is therefore never less than the number of starts the
+  // status showed today (odorStarts). The toilet's own count stays the base: it also
+  // has the visits Homey did not see. A visit across midnight whose total is read after
+  // it can so count on both days.
 
   async _initDayCounters() {
     try {
@@ -342,6 +393,7 @@ class BridgeDevice extends Homey.Device {
     }
     const stored = this.getStoreValue(DAY_STORE_KEY) || {};
     this._day = { date: stored.date || null, base: { ...(stored.base || {}) }, last: { ...(stored.last || {}) } };
+    this._day.odorStarts = Number.isInteger(stored.odorStarts) && stored.odorStarts > 0 ? stored.odorStarts : 0;
     // bridge: the MAC of the bridge the totals were read from. moved: the address was
     // changed by hand since, and it is not known yet whether that is another bridge.
     if (stored.bridge) this._day.bridge = String(stored.bridge);
@@ -372,6 +424,7 @@ class BridgeDevice extends Homey.Device {
       const gap = BridgeDevice.daysBetween(this._day.date, today);
       this._day.base = gap === 1 ? { ...this._day.last } : {};
       this._day.drop = {};
+      this._day.odorStarts = 0;
       this._day.date = today;
       this._saveDayCounts();
     }
@@ -431,6 +484,7 @@ class BridgeDevice extends Homey.Device {
       day.base = {};
       day.last = {};
       day.drop = {};
+      day.odorStarts = 0;
     }
     if (mac) day.bridge = mac;
     delete day.moved;
@@ -454,6 +508,7 @@ class BridgeDevice extends Homey.Device {
       day.base = {};
       day.last = {};
       day.drop = {};
+      day.odorStarts = 0;
       this._saveDayCounts();
       this._showDayCounts();
     }
@@ -472,7 +527,9 @@ class BridgeDevice extends Homey.Device {
       const base = this._day.base[counter.from];
       const last = this._day.last[counter.from];
       // No reading of the total yet: show no value rather than a real-looking 0.
-      const count = Number.isFinite(base) && Number.isFinite(last) ? Math.max(0, last - base) : null;
+      let count = Number.isFinite(base) && Number.isFinite(last) ? Math.max(0, last - base) : null;
+      // Never less than the starts the odor status showed today (see above).
+      if (counter.cap === ODOR_TODAY_CAP && this._day.odorStarts > 0) count = Math.max(count || 0, this._day.odorStarts);
       if (this.getCapabilityValue(counter.cap) === count) continue;
       this.setCapabilityValue(counter.cap, count)
         .catch((err) => this.error('setCapabilityValue', counter.cap, err.message));
@@ -586,9 +643,45 @@ class BridgeDevice extends Homey.Device {
    */
   _setLinkCause(err) {
     const code = linkErrorCode(err);
-    const message = linkErrorMessage(this.homey, err, this._linkTarget || {});
+    const message = linkErrorMessage(this.homey, err, this._linkTarget || {}, { known: this._linkProven() });
     this._linkCause = { code, message };
     this._showUnavailable(message);
+  }
+
+  // ---- "it has worked with this key before" --------------------------------------------
+  //
+  // A bridge that hangs up before the handshake says nothing about why. For a device
+  // that never had a session, the key is the likely cause and the message says so. On
+  // the first hardware run the bridge hung after a Wi-Fi roam: its web server answered,
+  // but the native API closed every connection, from Homey and from a PC alike, with
+  // the right key. "Check the key" then blames the one thing that is known to be right.
+  // So the device remembers the address and key it last had a session with (the key
+  // only as a fingerprint), and lib/bridge-errors.js words that case as what it is: the
+  // bridge has probably hung and wants a restart.
+
+  /** The address and key of the settings as they are remembered: the key as a fingerprint. */
+  _linkIdentity() {
+    const { settingHost, port, encryptionKey } = this._config();
+    return {
+      host: settingHost.toLowerCase(),
+      port,
+      key: encryptionKey ? crypto.createHash('sha256').update(encryptionKey).digest('hex').slice(0, 16) : '',
+    };
+  }
+
+  /** Whether this device has had a session with the address and key it has now. */
+  _linkProven() {
+    const proof = this._linkProof;
+    if (!proof) return false;
+    const now = this._linkIdentity();
+    return proof.host === now.host && Number(proof.port) === now.port && proof.key === now.key;
+  }
+
+  _rememberLink() {
+    if (this._linkProven()) return;
+    this._linkProof = this._linkIdentity();
+    this.setStoreValue(LINK_PROOF_KEY, this._linkProof)
+      .catch((err) => this.error('Could not store that the bridge was reached', err.message));
   }
 
   // ---- who decides whether the device is available ------------------------------------
@@ -793,7 +886,13 @@ class BridgeDevice extends Homey.Device {
     const override = { for: settingHost, address: found.address };
     let stored = Promise.resolve();
     if (settingHost && !isIpAddress(settingHost)) this._hostOverride = override;
-    else stored = Promise.resolve().then(() => this.setSettings({ host: found.address }));
+    else {
+      // The same bridge at another address: what was proven of it goes along.
+      const proven = this._linkProven();
+      stored = Promise.resolve().then(() => this.setSettings({ host: found.address })).then(() => {
+        if (proven) this._rememberLink();
+      });
+    }
     // Reconnect once the setting is stored (storing it does not call onSettings).
     stored
       .catch((err) => {
@@ -852,6 +951,12 @@ class BridgeDevice extends Homey.Device {
     this._awayText = null;
     this._entityByCapability = new Map();
     this._keyEvents = new Map();
+    this._resetPresence();
+    try {
+      this._rememberLink();
+    } catch (err) {
+      this.error('could not note that the bridge was reached:', (err && err.message) || err);
+    }
     // Both before the first state of this session is applied.
     try {
       this._checkPairedBridge(session);
@@ -876,6 +981,7 @@ class BridgeDevice extends Homey.Device {
       this._timezoneEntity = null;
       this.error('could not look for the bridge time zone select:', (err && err.message) || err);
     }
+    this._syncTimeZone(session);
 
     // Bind first, in one go: the states arrive right after this returns.
     const restore = [];
@@ -905,7 +1011,7 @@ class BridgeDevice extends Homey.Device {
       });
       for (const line of lines) this.log(line);
       this.log(this._timezoneEntity
-        ? `time zone: the bridge lists a time zone select ("${this._timezoneEntity.name}", among the entities without a capability above); the Status repair view shows it and can set it to Homey's (${this._timeZone || 'unknown'})`
+        ? `time zone: the bridge lists a time zone select ("${this._timezoneEntity.name}", among the entities without a capability above); the Status repair view shows it and can set it to Homey's (${this._timeZone || 'unknown'}), and the device setting that keeps the two equal is ${this._timeZoneSyncOn() ? 'on' : 'off'}`
         : 'time zone: the bridge lists no time zone select (a build without packages/timezone.yaml); set the zone in the bridge\'s own YAML or web page');
     } catch (err) {
       this.error('could not write the session summary:', err.message);
@@ -944,6 +1050,7 @@ class BridgeDevice extends Homey.Device {
     this._valueTimer = this.homey.setTimeout(() => {
       this._valueTimer = null;
       if (this._session !== session || !this._report) return;
+      this._comparePresenceSources();
       if (this._reported.get(MODEL_CAP)) this._identifiedSession = session;
       const stateful = this._report.bound
         .map((b) => b.spec)
@@ -989,6 +1096,7 @@ class BridgeDevice extends Homey.Device {
     this._timezoneEntity = null;
     this._entityByCapability = new Map();
     this._keyEvents = new Map();
+    this._resetPresence();
     this._seen.clear();
     this._reported.clear();
     this._droppedAt = Date.now();
@@ -1074,6 +1182,26 @@ class BridgeDevice extends Homey.Device {
       else if (spec.kind === 'time') value = BridgeDevice.timeOfDay(state);
       else value = String(state.state); // textsensor / text
     }
+    this._lastStateAt = Date.now();
+    // The firmware's seat sensor is one of two sources of "someone is seated", and not
+    // the better one: see "who is seated".
+    if (spec.cap === VISIT_CAP) {
+      this._onFirmwarePresence(value);
+      return;
+    }
+    this._applyValue(spec, value);
+    if (spec.cap === STATUS_CAP) this._onRawStatus(value);
+  }
+
+  /**
+   * Takes a value for a spec: shows it, keeps it for the Flow conditions, fires the Flow
+   * triggers and follows what depends on it. value: as the capability holds it, null
+   * for "no value". Every state of an entity ends here (_applyState), and so does the
+   * seat state the device settles on (_applyPresence).
+   */
+  _applyValue(spec, value) {
+    const own = !spec.flowOnly; // a Homey capability shows the value
+    if (own && !this.hasCapability(spec.cap)) return;
     const prev = this._lastValue.get(spec.cap);
     const fresh = !this._seen.has(spec.cap);
     // The value Homey kept from before an app restart; the threshold cards compare with
@@ -1084,7 +1212,6 @@ class BridgeDevice extends Homey.Device {
       this._lastValue.set(spec.cap, value);
       this._seen.add(spec.cap);
     }
-    this._lastStateAt = Date.now();
     if (own) {
       this.setCapabilityValue(spec.cap, value)
         .catch((err) => this.error('setCapabilityValue', spec.cap, err.message));
@@ -1096,8 +1223,340 @@ class BridgeDevice extends Homey.Device {
       if (value === true) this._retryLidSave();
     }
     this._trackVisit(spec.cap, value, prev, fresh);
+    this._trackOdor(spec.cap, value, prev, stored);
     this._trackFault(spec.cap, value, prev);
     this._countToday(spec.cap, value);
+  }
+
+  // ---- who is seated ---------------------------------------------------------------------
+  //
+  // "User detected" (aqc_user_present) has two sources on the bridge:
+  //   - the toilet's raw status, index 0 (lib/bridge-status.js): what the toilet itself
+  //     answers, passed on as text;
+  //   - the firmware's binary sensor of that name.
+  // They should agree and did not on the first hardware run (2026-12-22, Mera Comfort,
+  // firmware 1.38.0-test3): the sensor was on once the bridge had connected to the
+  // toilet and read it, while the raw status said 0 and the seat was empty (after a
+  // restart of the bridge it stayed off for as long as the toilet was away), and it went
+  // on once while keys were pressed on the remote control. So the raw status decides
+  // whenever it has a value for index 0, and the sensor is only the fallback: for a
+  // firmware without a raw status, and for as long as the raw status has no value (the
+  // bridge has not read the toilet yet) or says -1 (the toilet does not report the seat).
+  //
+  // The two do not arrive together. When a session starts the bridge sends the state
+  // of every entity, the sensor's somewhere before the raw status; and at a reconnect
+  // of the toilet the sensor was seen to go on and off a second before the raw status
+  // arrived. So while the bridge lists a raw status that has not given a seat value, a
+  // value of the sensor waits before it is taken, and is dropped when the raw status
+  // gives one meanwhile: PRESENCE_START_WAIT_MS at most until the raw status has
+  // reported at all in the session, PRESENCE_WAIT_MS after that. ("No value" from the
+  // sensor waits for nothing: it empties the tile.)
+  //
+  // Nothing that depends on the seat (the visit timer, the odor status, the Flow cards
+  // about the user, the commands that need someone seated) ever sees the sensor's value
+  // directly: they all get the one settled on here.
+
+  _resetPresence() {
+    this._stopPresenceWait();
+    this._status = null;
+    // firmware: what the sensor last said (undefined: nothing yet); spoke: the raw
+    // status has reported in this session, with or without a value; source: where the
+    // seat state comes from, once logged; mismatch: the two were seen to disagree.
+    this._presence = {
+      firmware: undefined, spoke: false, source: null, mismatch: false,
+    };
+  }
+
+  /** Has the sensor's value wait for the raw status, then takes it if that gave no seat value. */
+  _waitForStatus() {
+    this._stopPresenceWait();
+    this._presenceTimer = this.homey.setTimeout(() => {
+      this._presenceTimer = null;
+      if (this._deleted || seatedOf(this._status) !== null || this._presence.firmware === undefined) return;
+      this._applyPresence(this._presence.firmware, 'sensor');
+    }, this._presence.spoke ? PRESENCE_WAIT_MS : PRESENCE_START_WAIT_MS);
+  }
+
+  _stopPresenceWait() {
+    if (this._presenceTimer) this.homey.clearTimeout(this._presenceTimer);
+    this._presenceTimer = null;
+  }
+
+  /** The firmware's seat sensor reported: true, false, or null for "no value". */
+  _onFirmwarePresence(value) {
+    const presence = this._presence;
+    const changed = presence.firmware !== value;
+    presence.firmware = value;
+    if (seatedOf(this._status) !== null) return; // the raw status decides
+    // Nothing to wait for: "no value", a firmware without a raw status, and a raw status
+    // that has spoken and says the toilet does not report the seat (-1).
+    const noSeatInStatus = statusValue(this._status, SEATED_INDEX) !== undefined;
+    if (value === null || noSeatInStatus || !this._entityByCapability.has(STATUS_CAP)) {
+      this._stopPresenceWait();
+      this._applyPresence(value, 'sensor');
+      return;
+    }
+    if (!changed && !this._presenceTimer) {
+      this._applyPresence(value, 'sensor'); // waited for already
+      return;
+    }
+    this._waitForStatus();
+  }
+
+  /** The raw status reported: its text, or null for "no value". */
+  _onRawStatus(text) {
+    const first = !this._presence.spoke;
+    this._presence.spoke = true;
+    this._status = text === null ? null : parseRawStatus(text);
+    if (text !== null && !this._status && this._statusTextLogged !== text) {
+      // Seen once per text: the first thing to look at if presence falls back to the sensor.
+      this._statusTextLogged = text;
+      this.log(`the "Raw status" text ${JSON.stringify(text)} is not a list of index:value pairs: it is ignored`);
+    }
+    const seated = seatedOf(this._status);
+    if (seated !== null) {
+      this._stopPresenceWait();
+      this._applyPresence(seated, 'status');
+      this._comparePresenceSources();
+      return;
+    }
+    // No seat value in it (any more): back to the sensor, if it has spoken. A value of
+    // it that was waiting for the raw status to report at all now waits the short time,
+    // in which a seat value may still follow.
+    if (this._presence.firmware === undefined) return;
+    if (!this._presenceTimer) this._applyPresence(this._presence.firmware, 'sensor');
+    else if (first) this._waitForStatus();
+  }
+
+  /**
+   * Logs, once per session, that the firmware's seat sensor contradicts the raw status.
+   * Looked at when the raw status arrives (the firmware publishes the sensor first, then
+   * the text, so by then both have spoken about the same change) and at the value check
+   * half a minute into a session: never when the sensor reports, which would catch it
+   * in the moment between the two.
+   */
+  _comparePresenceSources() {
+    const presence = this._presence;
+    const seated = seatedOf(this._status);
+    if (presence.mismatch || seated === null || (presence.firmware !== true && presence.firmware !== false)) return;
+    if (presence.firmware === seated) return;
+    presence.mismatch = true;
+    this.log(`presence: the firmware's seat sensor says ${presence.firmware ? 'on' : 'off'} while the toilet's raw status says ${seated ? 'someone is seated' : 'nobody is seated'}; following the raw status`);
+  }
+
+  /** Takes the seat state that was settled on; source: 'status' or 'sensor'. */
+  _applyPresence(value, source) {
+    const spec = SPEC_BY_CAP.get(VISIT_CAP);
+    if (!this.hasCapability(VISIT_CAP)) return;
+    if (value !== null && this._presence.source !== source) {
+      this._presence.source = source;
+      this.log(source === 'status'
+        ? 'presence: taken from the toilet\'s raw status (index 0) in this session'
+        : 'presence: the bridge gives no raw status with a seat value; taken from the firmware\'s seat sensor');
+    }
+    // The raw status is published when any of its values changes: the same seat state
+    // again is nothing new, once it has been taken on this connection.
+    const same = this._reported.has(VISIT_CAP) && this._reported.get(VISIT_CAP) === value;
+    if (same && (value === null || this._seen.has(VISIT_CAP))) return;
+    this._applyValue(spec, value);
+  }
+
+  // ---- odor extraction running -----------------------------------------------------------
+  //
+  // The toilet does not report whether its odor extraction fan runs, and the firmware has
+  // no entity for it. The proxy device type has worked it out for months
+  // (drivers/mera_comfort/device.js); this is the same reasoning with what the bridge
+  // offers (aqc_odor_running, kind 'appstate'). It has not been compared with a fan
+  // through the bridge yet:
+  //   - on when someone sits down, unless the session's switch "Odor extraction" says it
+  //     is off for this visit. The firmware reads that switch anew when a visit starts,
+  //     so its value at the moment of sitting down may be the previous visit's: while
+  //     someone is seated the status follows a change of the switch;
+  //   - when they get up: off at once if the toilet's run-on is switched off, else after
+  //     the run-on time (a device setting, 120 s by default: the toilet's own run-on is
+  //     about two minutes and it does not tell when it is over);
+  //   - a press of the odor button from Homey or a Flow flips it. Switched on with nobody
+  //     seated, it is kept on for the run-on time: the firmware's README says the odor
+  //     extraction can be started at any time, and that it runs on for about two minutes
+  //     after use;
+  //   - never while the session lists neither the button nor the switch: the toilet has
+  //     no odor extraction then, and the capability stays empty until it is removed.
+  // What it cannot see: the odor key of the physical remote control.
+  //
+  // A change the device sees happen fires the Flow cards "started" and "stopped" and
+  // counts as a start today (see "day counters"). Bringing the status in line with what
+  // is found at the first seat state after the device (re)started does neither. The end
+  // of a run-on is kept in the device store, so it survives a restart of the app.
+
+  _initOdor() {
+    this._odorTimer = null;
+    const stored = this.getStoreValue(ODOR_STORE_KEY) || {};
+    this._odorUntil = Number.isFinite(stored.until) ? stored.until : null;
+    this._odorOn = null;
+    if (!this.hasCapability(ODOR_CAP)) return;
+    const value = this.getCapabilityValue(ODOR_CAP);
+    this._odorOn = value === true || value === false ? value : null;
+    if (this._odorOn !== true) {
+      this._forgetOdorRunOn();
+      return;
+    }
+    // On, with no run-on pending: someone was seated when the app stopped. The first
+    // seat state of the next session decides (_odorOnPresence).
+    if (this._odorUntil === null) return;
+    const left = this._odorUntil - Date.now();
+    if (left > 0) this._scheduleOdorOff(left);
+    else {
+      // The run-on ended while the app was not running.
+      this._forgetOdorRunOn();
+      this._setOdor(false, { silent: true });
+    }
+  }
+
+  /** Whether the toilet has odor extraction, as far as this session lists it. */
+  _hasOdor() {
+    return this.hasCapability(ODOR_CAP)
+      && (this._entityByCapability.has(ODOR_BUTTON_CAP) || this._entityByCapability.has(ODOR_SWITCH_CAP));
+  }
+
+  _odorRunOnMs() {
+    const setting = (this.getSettings() || {})[ODOR_RUN_ON_SETTING];
+    const seconds = setting === null || setting === undefined || setting === '' ? NaN : Number(setting);
+    return (Number.isFinite(seconds) ? Math.max(0, seconds) : DEFAULT_ODOR_RUN_ON_SECONDS) * 1000;
+  }
+
+  /**
+   * Sets the status. silent: the status is only brought in line with what was found
+   * (no Flow trigger, not a start); otherwise it is a change that was seen to happen.
+   */
+  _setOdor(value, { silent = false } = {}) {
+    if (!this.hasCapability(ODOR_CAP) || this._odorOn === value) return;
+    const was = this._odorOn;
+    this._odorOn = value;
+    this.setCapabilityValue(ODOR_CAP, value)
+      .catch((err) => this.error('setCapabilityValue', ODOR_CAP, err.message));
+    // What never ran did not stop: a status without a value only gets one.
+    if (silent || (value === false && was !== true)) return;
+    if (value === true && this._day) {
+      this._day.odorStarts = (this._day.odorStarts || 0) + 1;
+      this._saveDayCounts();
+      this._showDayCounts();
+    }
+    const flows = this.homey.app && this.homey.app.bridgeFlows;
+    if (flows) flows.onState(this, ODOR_CAP, value, !value, false);
+  }
+
+  _forgetOdorRunOn() {
+    if (this._odorTimer) this.homey.clearTimeout(this._odorTimer);
+    this._odorTimer = null;
+    if (this._odorUntil === null) return;
+    this._odorUntil = null;
+    this.setStoreValue(ODOR_STORE_KEY, {})
+      .catch((err) => this.error('Could not store the odor run-on', err.message));
+  }
+
+  /**
+   * Switches the status off after ms. Sitting down with odor extraction enabled, a
+   * change of the session's switch and the button all cancel it, so one that runs out
+   * during a visit is the run-on of the visit before, with odor extraction off for
+   * this one.
+   */
+  _scheduleOdorOff(ms) {
+    if (this._odorTimer) this.homey.clearTimeout(this._odorTimer);
+    this._odorTimer = null;
+    if (!(ms > 0)) {
+      this._forgetOdorRunOn();
+      this._setOdor(false);
+      return;
+    }
+    const until = Date.now() + ms;
+    if (this._odorUntil === null || Math.abs(this._odorUntil - until) > 1000) {
+      this._odorUntil = until;
+      this.setStoreValue(ODOR_STORE_KEY, { until })
+        .catch((err) => this.error('Could not store the odor run-on', err.message));
+    }
+    this._odorTimer = this.homey.setTimeout(() => {
+      this._odorTimer = null;
+      this._forgetOdorRunOn();
+      if (this._deleted) return;
+      this._setOdor(false);
+    }, ms);
+  }
+
+  /** The toilet's run-on setting: false when it is known to be switched off. */
+  _odorRunOnOff() {
+    const live = this._liveValue(ODOR_RUN_ON_CAP);
+    if (live === true || live === false) return live === false;
+    return this.hasCapability(ODOR_RUN_ON_CAP) && this.getCapabilityValue(ODOR_RUN_ON_CAP) === false;
+  }
+
+  /**
+   * Follows the seat state and the session's odor switch. prev: the value before, since
+   * the device connected (undefined without one). stored: the value the capability held
+   * before this one, possibly from before a restart of the app.
+   */
+  _trackOdor(cap, value, prev, stored) {
+    if (value === null || (cap !== VISIT_CAP && cap !== ODOR_SWITCH_CAP) || !this._hasOdor()) return;
+    try {
+      if (cap === VISIT_CAP) this._odorOnPresence(value, prev, stored);
+      else this._odorOnSwitch(value, prev);
+    } catch (err) {
+      this.error('could not follow the odor extraction:', (err && err.message) || err);
+    }
+  }
+
+  _odorOnPresence(seated, prev, stored) {
+    const sessionOff = this._liveValue(ODOR_SWITCH_CAP) === false;
+    if (prev === undefined || prev === null) {
+      // The first seat state since this device (re)started: nothing was seen to happen.
+      if (seated) {
+        if (this._odorOn === true) this._forgetOdorRunOn(); // a visit, not a run-on any more
+        // Seated before the restart too: the same visit, and the status is as it was
+        // left (possibly switched off by hand). Otherwise someone sat down meanwhile.
+        else if (stored !== true && !sessionOff) this._setOdor(true, { silent: true });
+        else if (this._odorOn === null) this._setOdor(false, { silent: true });
+      } else if (this._odorOn === null) {
+        this._setOdor(false, { silent: true });
+      } else if (this._odorOn === true && !this._odorTimer) {
+        // They got up while this device was not looking: the run-on starts from now.
+        if (this._odorRunOnOff()) this._setOdor(false, { silent: true });
+        else this._scheduleOdorOff(this._odorRunOnMs());
+      }
+      return;
+    }
+    if (seated === prev) return;
+    if (seated) {
+      // Off for this visit: a status that is on already (the run-on of the visit
+      // before, a press of the button) is left to run out.
+      if (sessionOff) return;
+      this._forgetOdorRunOn();
+      this._setOdor(true);
+      return;
+    }
+    if (this._odorOn !== true) return;
+    if (this._odorRunOnOff()) {
+      this._forgetOdorRunOn();
+      this._setOdor(false);
+    } else this._scheduleOdorOff(this._odorRunOnMs());
+  }
+
+  _odorOnSwitch(enabled, prev) {
+    if (prev === undefined || prev === null || enabled === prev) return;
+    if (this._liveValue(VISIT_CAP) !== true) return; // between visits it only says what the next one starts with
+    this._forgetOdorRunOn();
+    this._setOdor(enabled);
+  }
+
+  /** The odor button was pressed from Homey or a Flow, and the bridge took the command. */
+  _odorOnButton() {
+    if (!this.hasCapability(ODOR_CAP)) return;
+    if (this._odorOn === true) {
+      this._forgetOdorRunOn();
+      this._setOdor(false);
+      return;
+    }
+    this._setOdor(true);
+    // With nobody seated the toilet stops it by itself after its run-on time.
+    if (this._liveValue(VISIT_CAP) !== true) this._scheduleOdorOff(this._odorRunOnMs());
   }
 
   /**
@@ -1444,6 +1903,10 @@ class BridgeDevice extends Homey.Device {
     if (gate.seated && this._liveValue(VISIT_CAP) === false) {
       throw new Error(translate(this.homey, 'error.bridge.not_seated'));
     }
+    // The raw status of this session says the toilet does not report its light.
+    if (gate.lightState && lightReported(this._status) === false) {
+      throw new Error(translate(this.homey, 'error.bridge.light_not_reported'));
+    }
   }
 
   /**
@@ -1655,10 +2118,59 @@ class BridgeDevice extends Homey.Device {
     return true;
   }
 
+  _timeZoneSyncOn() {
+    return (this.getSettings() || {})[TIME_ZONE_SETTING] !== false;
+  }
+
   /**
-   * Sets the bridge's time zone select to Homey's time zone. Only ever on request (the
-   * Status view's button): the bridge sets the toilet's clock from it. Fails, localized,
-   * when the bridge is away, lists no such select, or does not offer Homey's zone.
+   * Keeps the bridge's time zone equal to Homey's, when the device setting for it is on
+   * (the default). The bridge sets the toilet's clock from its own time zone after
+   * every session of the Geberit app, and the firmware's default is not Homey's: on the
+   * first hardware run the bridge was on Europe/London in Norway, which sets the
+   * toilet's clock an hour off. Once per session, when the select has said where it
+   * is: set if Homey's zone is one of its options, logged once and left alone if not.
+   * Never throws.
+   */
+  _syncTimeZone(session) {
+    try {
+      const entity = this._timezoneEntity;
+      if (!entity || !session || typeof entity.on !== 'function' || !this._timeZoneSyncOn()) return;
+      let done = false;
+      const check = () => {
+        try {
+          if (done || this._session !== session || this._timezoneEntity !== entity || !this._timeZoneSyncOn()) return;
+          const state = entity.state;
+          const current = state && !state.missingState ? String(state.state || '').trim() : '';
+          if (!current) return; // the select has not reported yet
+          done = true;
+          const zone = this._timeZone;
+          if (!zone || current === zone) return;
+          const options = (entity.config && entity.config.optionsList) || [];
+          if (!options.includes(zone)) {
+            if (this._zoneNotOffered !== zone) {
+              this._zoneNotOffered = zone;
+              this.log(`time zone: the bridge is on ${current} and does not offer Homey's ${zone}; left as it is (choose the nearest one on the bridge's own web page)`);
+            }
+            return;
+          }
+          entity.setState(zone);
+          this.log(`time zone: the bridge was on ${current}; set to Homey's ${zone}, as the device setting asks`);
+        } catch (err) {
+          this.error('time zone: could not set the bridge to Homey\'s:', (err && err.message) || err);
+        }
+      };
+      entity.on('state', check);
+      check();
+    } catch (err) {
+      this.error('time zone: could not compare the bridge with Homey:', (err && err.message) || err);
+    }
+  }
+
+  /**
+   * Sets the bridge's time zone select to Homey's time zone, on request (the Status
+   * view's button, for when the device setting that does it by itself is off): the
+   * bridge sets the toilet's clock from it. Fails, localized, when the bridge is away,
+   * lists no such select, or does not offer Homey's zone.
    */
   async useHomeyTimeZone() {
     const entity = this._timezoneEntity;
@@ -1843,6 +2355,13 @@ class BridgeDevice extends Homey.Device {
       // the bridge drops mid-command: it stays as the detail of a localized message.
       throw new Error(translate(this.homey, 'error.bridge.command_failed', { message: (err && err.message) || String(err) }));
     }
+    if (cap === ODOR_BUTTON_CAP) {
+      try {
+        this._odorOnButton();
+      } catch (err) {
+        this.error('could not follow the odor button:', (err && err.message) || err);
+      }
+    }
     return true;
   }
 
@@ -1851,6 +2370,12 @@ class BridgeDevice extends Homey.Device {
     // left to fail in the background. Whitespace from a paste is fine: _config drops it.
     if (changedKeys.includes('encryption_key') && !isValidEncryptionKey(cleanEncryptionKey(newSettings.encryption_key))) {
       throw new Error(invalidKeyMessage(this.homey));
+    }
+    if (changedKeys.includes(TIME_ZONE_SETTING) && newSettings[TIME_ZONE_SETTING] !== false && this._session) {
+      // Switched on with a session running: do now what the next session would do. The
+      // new value is not in getSettings() until this returns.
+      const session = this._session;
+      this.homey.setTimeout(() => this._syncTimeZone(session), 0);
     }
     if (!['host', 'port', 'encryption_key'].some((k) => changedKeys.includes(k))) return;
     if (changedKeys.includes('host') || changedKeys.includes('port')) {
@@ -1904,6 +2429,7 @@ class BridgeDevice extends Homey.Device {
     this._report = null;
     this._timezoneEntity = null;
     this._entityByCapability = new Map();
+    this._resetPresence();
   }
 
   _stopDayTimer() {
@@ -1911,11 +2437,18 @@ class BridgeDevice extends Homey.Device {
     this._dayTimer = null;
   }
 
+  /** Stops the run-on timer; what it was waiting for stays in the store for the next start. */
+  _stopOdorTimer() {
+    if (this._odorTimer) this.homey.clearTimeout(this._odorTimer);
+    this._odorTimer = null;
+  }
+
   async onUninit() {
     this._deleted = true;
     this._cancelAssertTimer();
     this._stopDayTimer();
     this._stopLidTimer();
+    this._stopOdorTimer();
     this._disconnect();
   }
 
@@ -1924,6 +2457,7 @@ class BridgeDevice extends Homey.Device {
     this._cancelAssertTimer();
     this._stopDayTimer();
     this._stopLidTimer();
+    this._stopOdorTimer();
     this._disconnect();
   }
 

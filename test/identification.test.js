@@ -22,14 +22,14 @@ const fixed = (text, length) => {
 test('device identification splits four fixed-width fields', () => {
   const raw = Buffer.concat([
     fixed('146.21x.xx.1', 12),
-    fixed('HB2210EU286536', 20),
+    fixed('HB2101EU123456', 20),
     fixed('21.10.2022', 10),
     fixed('AquaClean Mera Comfort', 40)
   ]);
 
   assert.deepEqual(decodeDeviceIdentification(raw), {
     sapNumber: '146.21x.xx.1',
-    serialNumber: 'HB2210EU286536',
+    serialNumber: 'HB2101EU123456',
     productionDate: '21.10.2022',
     description: 'AquaClean Mera Comfort'
   });

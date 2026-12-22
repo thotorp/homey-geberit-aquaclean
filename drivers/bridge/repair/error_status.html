@@ -86,8 +86,10 @@
     <div><dt data-i18n="repair.bridge_status.table">App knows the firmware up to</dt><dd id="aqs-table">-</dd></div>
   </dl>
   <p id="aqs-newer" class="hint" hidden data-i18n="repair.bridge_status.newer">The bridge runs a newer firmware than this app knows. Functions it has added or renamed since may be missing here until the app is updated.</p>
-  <!-- The bridge sets the toilet's clock from its own time zone. It is only ever changed
-       by the button, never by itself. -->
+  <!-- The bridge sets the toilet's clock from its own time zone. The device keeps it
+       equal to Homey's by itself when its setting for that is on (the default); these
+       show when the two differ all the same: the setting is off, or the bridge does
+       not offer Homey's zone. -->
   <p id="aqs-tz-differs" class="hint" hidden data-i18n="repair.bridge_status.tz_differs">The bridge sets the toilet's clock from its own time zone, which is not the one Homey uses.</p>
   <p id="aqs-tz-not-offered" class="hint" hidden data-i18n="repair.bridge_status.tz_not_offered">The bridge does not offer Homey's time zone. Choose the nearest one on the bridge's own web page.</p>
   <div class="buttons" id="aqs-tz-row" hidden>

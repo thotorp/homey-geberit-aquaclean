@@ -19,8 +19,8 @@
 // capabilities at all and are skipped.
 //
 // TRANSLATIONS ARE PRESERVED: bridge-entities.js carries only en/no, but app.json also
-// holds the other 11 languages of every title, unit and (for an enum without optionKeys)
-// value title, written there by hand or by tools/i18n.js apply. Re-running merges those
+// holds the other 11 languages of every title, description (spec.desc), unit and (for an
+// enum without optionKeys) value title, written there by hand or by tools/i18n.js apply. Re-running merges those
 // languages back (en/no stay the source of truth), so the generator is idempotent and
 // never strips translations. If you change an English title, its translations are stale
 // until they are written anew in app.json; then run this tool again, and
@@ -63,7 +63,7 @@ const INSIGHTS_STATE = {
 const COLON = { fr: ' : ' };
 
 function insightsTitles(spec, title) {
-  const words = INSIGHTS_STATE[spec.kind === 'binsensor' ? 'sensor' : 'switch'];
+  const words = INSIGHTS_STATE[spec.kind === 'binsensor' || spec.kind === 'appstate' ? 'sensor' : 'switch'];
   const of = (state) => {
     const out = {};
     for (const lang of LANGS) {
@@ -173,6 +173,7 @@ function buildCapability(spec, existing, borrowed) {
       });
       break;
     case 'binsensor':
+    case 'appstate': // worked out by the device, no ESPHome entity; shown like a sensor of the toilet
       Object.assign(c, { type: 'boolean', getable: true, setable: false, uiComponent: 'sensor', insights: true });
       break;
     case 'numsensor':
@@ -198,6 +199,14 @@ function buildCapability(spec, existing, borrowed) {
   if (c.type === 'boolean' && c.insights) {
     Object.assign(c, insightsTitles(spec, c.title));
     if (!c.insightsTitleTrue || !c.insightsTitleFalse) throw new Error(`${spec.cap}: a boolean with Insights needs insightsTitleTrue and insightsTitleFalse`);
+  }
+  if (spec.desc) {
+    // Like a title: en/no from the spec, the other languages as app.json has them. A
+    // description that is not in all 13 languages would show English beside a
+    // translated title.
+    c.desc = mergeI18n(spec.desc, existing && existing.desc);
+    const missing = LANGS.filter((lang) => typeof c.desc[lang] !== 'string' || !c.desc[lang]);
+    if (missing.length) throw new Error(`${spec.cap}: desc lacks ${missing.join(', ')}; write them in app.json first`);
   }
   if (icon) c.icon = icon;
   return c;

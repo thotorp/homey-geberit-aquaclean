@@ -8,6 +8,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
+const { DERIVED_KINDS } = require('../lib/bridge-entities');
 const {
   SPECS,
   CONTROL_KINDS,
@@ -19,8 +20,10 @@ const {
 
 const KNOWN_KINDS = new Set([
   'button', 'switch', 'number', 'enum', 'binsensor', 'numsensor', 'textsensor', 'text', 'daycount',
-  'light', 'timestamp', 'time', 'event',
+  'light', 'timestamp', 'time', 'event', 'appstate',
 ]);
+// What the device works out itself, and no entity ever backs.
+const derived = (s) => DERIVED_KINDS.has(s.kind);
 
 // An ESPHome entity as the bridge link lists it: a class and its config.
 const ent = (type, name, deviceId = 0, extra = {}) => ({ type, config: { name, deviceId, key: 1, ...extra } });
@@ -276,9 +279,9 @@ test('the table wins over the fallback, whatever the listing order', () => {
 test('an unknown entity is reported, and every spec without an entity is listed as missing', () => {
   const report = matchEntities([ent('Sensor', 'No such thing', 11)], EN_DEVICES);
   assert.deepEqual(report.unmatched.map((u) => [u.group, u.reason]), [['session', 'no spec']]);
-  const backed = SPECS.filter((s) => s.kind !== 'daycount');
+  const backed = SPECS.filter((s) => !derived(s));
   assert.equal(report.missing.length, backed.length);
-  assert.ok(!report.missing.some((s) => s.kind === 'daycount'), 'a day counter never waits for an entity');
+  assert.ok(!report.missing.some(derived), 'what the device works out never waits for an entity');
 });
 
 test('matchEntities copes with nothing at all', () => {
@@ -299,10 +302,11 @@ test('every spec has a known kind', () => {
   for (const s of SPECS) assert.ok(KNOWN_KINDS.has(s.kind), `${s.cap}: unknown kind ${s.kind}`);
 });
 
-test('every non-system kind maps to an ESPHome class, except the derived day counters', () => {
+test('every non-system kind maps to an ESPHome class, except the derived day counters and the odor status', () => {
+  assert.deepEqual([...DERIVED_KINDS].sort(), ['appstate', 'daycount']);
   for (const s of SPECS) {
     if (s.system) continue;
-    if (s.kind === 'daycount') {
+    if (derived(s)) {
       assert.ok(!ESP_CLASS_BY_KIND[s.kind], `${s.cap}: a derived kind must never match an entity`);
       continue;
     }
@@ -342,16 +346,66 @@ test('every day counter derives from a lifetime total and borrows a proxy title,
   assert.ok(!/anal/i.test(LANGS.map((l) => own[l]).join(' ')));
 });
 
-test('day counters are not candidates for entity matching', () => {
+test('day counters and the odor status are not candidates for entity matching', () => {
   const { STANDALONE, ENTITY_SPECS } = require('../lib/entity-map');
   assert.ok(STANDALONE.length > 0);
-  assert.deepEqual(STANDALONE.filter((s) => s.kind === 'daycount').map((s) => s.cap), []);
-  assert.deepEqual(ENTITY_SPECS.filter((s) => s.kind === 'daycount').map((s) => s.cap), []);
+  assert.deepEqual(STANDALONE.filter(derived).map((s) => s.cap), []);
+  assert.deepEqual(ENTITY_SPECS.filter(derived).map((s) => s.cap), []);
 });
 
 test('every entity-backed spec has a bridgeKey', () => {
-  const missing = SPECS.filter((s) => s.kind !== 'daycount' && !s.bridgeKey).map((s) => s.cap);
+  const missing = SPECS.filter((s) => !derived(s) && !s.bridgeKey).map((s) => s.cap);
   assert.deepEqual(missing, []);
+});
+
+test('the odor status is worked out by the device: a capability with a description, no entity, tied to the odor button', () => {
+  const app = require('../app.json');
+  const LANGS = ['en', 'no', 'nl', 'de', 'fr', 'it', 'es', 'pl', 'da', 'sv', 'ru', 'ko', 'ar'];
+  const states = SPECS.filter((s) => s.kind === 'appstate');
+  assert.deepEqual(states.map((s) => s.cap), ['aqc_odor_running']);
+  const [odor] = states;
+  assert.equal(odor.bridgeKey, undefined);
+  assert.equal(odor.objectId, undefined);
+  assert.equal(odor.flowOnly, undefined, 'a tile, with Insights');
+  // It goes and comes with the button that tells the toilet has odor extraction.
+  const source = SPECS.find((s) => s.cap === odor.from);
+  assert.equal(source.bridgeKey, 'odor_toggle');
+  const cap = app.capabilities.aqc_odor_running;
+  assert.deepEqual([cap.type, cap.getable, cap.setable, cap.uiComponent, cap.insights], ['boolean', true, false, 'sensor', true]);
+  assert.ok(app.drivers.find((d) => d.id === 'bridge').capabilities.includes('aqc_odor_running'));
+  // The description says in every language that the app works it out, not the toilet.
+  assert.equal(cap.desc.en, odor.desc.en);
+  assert.equal(cap.desc.no, odor.desc.no);
+  assert.match(cap.desc.en, /Worked out by this app, because the toilet does not report it/);
+  for (const l of LANGS) {
+    assert.ok(cap.title[l] && cap.desc[l], `aqc_odor_running lacks ${l}`);
+    if (l !== 'en') {
+      assert.notEqual(cap.desc[l], cap.desc.en, `${l}: the description is English`);
+      assert.notEqual(cap.title[l], cap.title.en, `${l}: the title is English`);
+    }
+    assert.ok(!/\u2014| \u2013 /.test(cap.title[l] + cap.desc[l]), `${l}: a dash`);
+    // Not the title of the session's switch or of the button: three different things.
+    for (const other of ['aqc_odor', 'aqc_odor_toggle', 'aqc_odour_today']) {
+      assert.notEqual(cap.title[l], app.capabilities[other].title[l], `${l}: the same title as ${other}`);
+    }
+  }
+});
+
+test('the raw status is read by the device only: a text sensor of the toilet with no tile and no Flow card', () => {
+  const app = require('../app.json');
+  const raw = SPECS.find((s) => s.cap === 'aqc_raw_status');
+  assert.deepEqual([raw.kind, raw.flowOnly, raw.noCards, raw.bridgeKey], ['textsensor', true, true, 'raw_status']);
+  assert.equal(TABLE.groups[groupOfSpec(raw)], 'toilet');
+  assert.equal(app.capabilities.aqc_raw_status, undefined);
+  assert.ok(!app.drivers.find((d) => d.id === 'bridge').capabilities.includes('aqc_raw_status'));
+  const cards = [...app.flow.triggers, ...app.flow.conditions, ...app.flow.actions].filter((c) => /raw_status/.test(c.id));
+  assert.deepEqual(cards, []);
+  // On the toilet's sub-device, in the firmware's language; not on the ESP itself.
+  const en = matchEntities([ent('TextSensor', 'Raw status', 10)], EN_DEVICES);
+  assert.deepEqual(en.bound.map((b) => [b.spec.cap, b.via]), [['aqc_raw_status', 'table']]);
+  const onEsp = matchEntities([ent('TextSensor', 'Raw status', 0), ent('BinarySensor', 'User detected', 11)], EN_DEVICES);
+  assert.deepEqual(onEsp.bound.map((b) => b.spec.cap), ['aqc_user_present']);
+  assert.deepEqual(matchEntities([ent('Sensor', 'Raw status', 10)], EN_DEVICES).bound, [], 'another class is another entity');
 });
 
 test('every non-system spec has an en/no title', () => {

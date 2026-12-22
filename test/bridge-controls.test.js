@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const {
-  ENTITY_SPECS, CAPABILITIES, DEVICES, spec, deviceIdOf, session, device, state,
+  ENTITY_SPECS, CAPABILITIES, DEVICES, spec, deviceIdOf, session, device, state, seat, rawStatus,
 } = require('./bridge-harness');
 const { SPECS, isCapability, ESP_CLASS_BY_KIND, CONTROL_KINDS } = require('../lib/bridge-entities');
 const { BridgeEntity } = require('../lib/bridge-link');
@@ -71,7 +71,7 @@ async function live({ options = {}, sessionOptions = {}, seated = true, toilet =
   const s = session(sessionOptions);
   await dev._onSession(s);
   if (toilet !== null) s.byCap('aqc_toilet_connected').emit('state', state(toilet));
-  if (seated !== null) s.byCap('aqc_user_present').emit('state', state(seated));
+  if (seated !== null) seat(s, seated);
   await tick();
   return { dev, s, homey };
 }
@@ -86,8 +86,9 @@ test('a Flow-only spec is no capability of the driver, and every other spec is',
   // stored settings of the base settings and the six profiles (98), and what sets up
   // user recognition and pairing (5, and 5 per profile), and the lid routines of the
   // repair view with the lid offset (6), and restarting the bridge with the three
-  // buttons for a bridge on the wrong toilet (4).
-  assert.equal(flowOnly.length, 13 + 98 + 35 + 6 + 4);
+  // buttons for a bridge on the wrong toilet (4), and the toilet's raw status, which
+  // only the device reads (1).
+  assert.equal(flowOnly.length, 13 + 98 + 35 + 6 + 4 + 1);
   assert.deepEqual(bridgeDriver.capabilities, SPECS.filter(isCapability).map((x) => x.cap));
   for (const cap of flowOnly) {
     assert.ok(!(cap in app.capabilities), `${cap} must not be defined as a capability`);
@@ -254,9 +255,9 @@ test('start fails instead of toggling blind: no running state, nobody seated, or
   await assert.rejects(async () => start(), /error\.bridge\.entity_unavailable/);
   assert.deepEqual(s.sent, []);
   s.byCap('aqc_shower_active').emit('state', state(false));
-  s.byCap('aqc_user_present').emit('state', state(false));
+  seat(s, false);
   await assert.rejects(async () => start(), /error\.bridge\.not_seated/);
-  s.byCap('aqc_user_present').emit('state', state(true));
+  seat(s, true);
   await start();
   assert.equal(sentBy(s, 'aqc_shower').length, 1);
   // Away from the bridge the last "running" value is old: neither "already running"
@@ -273,6 +274,8 @@ test('start fails instead of toggling blind: no running state, nobody seated, or
 
 test('the orientation light is an ESPHome light: its state is on or off, and switching it sends only that', async () => {
   const { dev, s } = await live();
+  // A toilet that reports whether its light is lit (status 9), unlike a Mera Comfort.
+  s.byCap('aqc_raw_status').emit('state', state(rawStatus({ 0: 1, 9: 0 })));
   const light = s.byCap('aqc_orientation_light');
   assert.equal(light.type, 'Light');
   // A light state carries more than on/off; only that is used.
@@ -284,6 +287,61 @@ test('the orientation light is an ESPHome light: its state is on or off, and swi
   assert.deepEqual(sentBy(s, 'aqc_orientation_light'), [{ state: false }, { state: true }, { state: false }]);
   assert.equal(BridgeFlows.condition(card('bridge_orientation_light_is_on'), { device: dev }), true);
   for (const kind of ['on', 'off', 'is_on', 'turn_on', 'turn_off', 'toggle']) assert.ok(card(`bridge_orientation_light_${kind}`), kind);
+});
+
+// On the first hardware run (2026-12-22, a Mera Comfort): the tile went on at 18:36:22
+// and fell back at 18:36:26, and nothing was sent to the toilet. The firmware drops the
+// light's command while the toilet does not report whether the light is lit (status 9
+// is -1, entities.cpp OrientationLight::write_state), which a Mera Comfort never does.
+test('a toilet that does not report its light: switching it fails with the reason, from the tile and from Flow', async () => {
+  const { dev, s } = await live(); // the raw status of a Mera Comfort: 9:-1
+  const light = s.byCap('aqc_orientation_light');
+  light.emit('state', { state: false });
+  await assert.rejects(dev.listeners.aqc_orientation_light(true), /^Error: error\.bridge\.light_not_reported$/);
+  for (const id of ['bridge_orientation_light_turn_on', 'bridge_orientation_light_turn_off', 'bridge_orientation_light_toggle']) {
+    await assert.rejects(async () => BridgeFlows.action(card(id), { device: dev }), /error\.bridge\.light_not_reported/, id);
+  }
+  assert.deepEqual(sentBy(s, 'aqc_orientation_light'), [], 'nothing is sent that the bridge would drop');
+  assert.equal(dev.values.aqc_orientation_light, false);
+  // What the message points to does work, and so do the light's other settings.
+  await dev.sendBridgeCommand('aqc_light_activation', 'mode_2');
+  await dev.sendBridgeCommand('aqc_light_brightness', 3);
+  await dev.sendBridgeCommand('aqc_light_color', 'Blue');
+  assert.equal(sentBy(s, 'aqc_light_activation').length, 1);
+  // Reading it is not affected: the condition answers from what the entity says.
+  assert.equal(BridgeFlows.condition(card('bridge_orientation_light_is_on'), { device: dev }), false);
+
+  // A toilet that does report it (status 9 is 0 or 1) is switched as before.
+  s.byCap('aqc_raw_status').emit('state', state(rawStatus({ 9: 1 })));
+  await dev.listeners.aqc_orientation_light(false);
+  assert.deepEqual(sentBy(s, 'aqc_orientation_light'), [{ state: false }]);
+  // And so is one whose raw status has not spoken, or is not listed at all: only what
+  // the bridge said in this session blocks a command.
+  const silent = await live({ seated: null });
+  await silent.dev.listeners.aqc_orientation_light(true);
+  assert.deepEqual(sentBy(silent.s, 'aqc_orientation_light'), [{ state: true }]);
+  const without = await live({ sessionOptions: { without: ['aqc_raw_status'] } });
+  await without.dev.listeners.aqc_orientation_light(true);
+  assert.deepEqual(sentBy(without.s, 'aqc_orientation_light'), [{ state: true }]);
+  // A new session starts without that knowledge.
+  dev._onDisconnected();
+  const again = session();
+  await dev._onSession(again);
+  await dev.listeners.aqc_orientation_light(true);
+  assert.deepEqual(sentBy(again, 'aqc_orientation_light'), [{ state: true }]);
+});
+
+test('the message about the light names the tile to use instead by its title, in every language', () => {
+  for (const lang of LANGS) {
+    const message = require(`../locales/${lang}.json`).error.bridge.light_not_reported;
+    const title = app.capabilities.aqc_light_activation.title[lang];
+    assert.ok(message.includes(title), `${lang}: "${message}" does not name "${title}"`);
+    assert.ok(!/\{\{|\u2014| \u2013 /.test(message), `${lang}: a token or a dash`);
+    if (lang !== 'en') assert.notEqual(message, require('../locales/en.json').error.bridge.light_not_reported, `${lang} is English`);
+  }
+  assert.equal(require('../locales/en.json').error.bridge.light_not_reported,
+    'This toilet does not report whether the orientation light is on, so the bridge cannot switch it. Use "Light activation" instead.');
+  assert.match(require('../locales/no.json').error.bridge.light_not_reported, /Bruk «Aktivering av orienteringslys» i stedet\.$/);
 });
 
 test('switching the light on and off fires its triggers', async () => {

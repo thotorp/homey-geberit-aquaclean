@@ -34,6 +34,8 @@
 //     in LINK_TEXT, since the proxy's speak of Bluetooth;
 //   - adds deterministic start and stop actions, the fault cards with a code and a
 //     description, and "descaling is active", cloned from the proxy's (FROM_PROXY);
+//   - adds the proxy's three cards for "odor extraction running", the status the device
+//     works out itself (a spec of kind 'appstate'), with hints that say so;
 //   - adds the cards of tools/bridge-flow-texts.js OWN_CARDS for specs the source has
 //     no card for at all (spec.ownCard: restarting the bridge);
 //   - refuses to write two cards of one kind (triggers, conditions, actions) with the
@@ -75,7 +77,7 @@ const {
 const {
   USER_HINTS, STORED_LABEL_FROM_PROXY, STORED_LABELS, STORED_TEXT, LINK_DEVICE,
   SESSION_SWITCH_TITLES, PROFILE_CARD_TITLES, PRESS_TITLES, PRESS_TILE_IS_ACTION, SENSOR_TITLES,
-  SHOWER_WORD, SENTENCES, OWN_CARDS, QUOTES,
+  SHOWER_WORD, SENTENCES, OWN_CARDS, QUOTES, ODOR_RUNNING_TEXT,
 } = require('./bridge-flow-texts');
 
 // Titles worded in tools/bridge-flow-texts.js, by source item id and then card kind.
@@ -370,7 +372,9 @@ const LINK_TEXT = {
 // proxy's cards in app.json (all 13 languages, hints and tokens included) and pointed at
 // the bridge's capability with the same meaning. lib/bridge-flows.js knows these kinds.
 // An entry without a capability is about the device as a whole; `text` replaces the
-// proxy card's title, titleFormatted or hint (it must carry all 13 languages). Other
+// proxy card's title, titleFormatted or hint (it must carry all 13 languages); `en`
+// replaces only the English of such a field, where the proxy spells a word the British
+// way ("odour") and the bridge's tiles as the firmware does ("odor"). Other
 // fields (`active`) go into the map entry as they are. `shower`: the card speaks of the
 // proxy's "anal shower", which the bridge calls "shower" (SHOWER_WORD). `inPlace`: the
 // card takes the place, and the id, of the source's card of that id (a binary sensor,
@@ -409,6 +413,11 @@ const FROM_PROXY = [
   { from: 'aquaclean_dryer_running_true', id: 'dryer_active_on', kind: 'on', cap: 'aqc_dryer_active', inPlace: true },
   { from: 'aquaclean_dryer_running_false', id: 'dryer_active_off', kind: 'off', cap: 'aqc_dryer_active', inPlace: true },
   { from: 'aquaclean_condition_dryer', id: 'dryer_active_is_on', kind: 'is_on', cap: 'aqc_dryer_active', inPlace: true },
+  // "Odor extraction running": not an entity of the firmware but worked out by the
+  // device, as on the proxy, whose cards these are.
+  { from: 'aquaclean_odour_extraction_running_true', id: 'odor_running_on', kind: 'on', cap: 'aqc_odor_running', text: { hint: ODOR_RUNNING_TEXT.started.hint }, en: ODOR_RUNNING_TEXT.started.en },
+  { from: 'aquaclean_odour_extraction_running_false', id: 'odor_running_off', kind: 'off', cap: 'aqc_odor_running', text: { hint: ODOR_RUNNING_TEXT.stopped.hint }, en: ODOR_RUNNING_TEXT.stopped.en },
+  { from: 'aquaclean_condition_odour', id: 'odor_running_is_on', kind: 'is_on', cap: 'aqc_odor_running', text: { hint: ODOR_RUNNING_TEXT.running.hint }, en: ODOR_RUNNING_TEXT.running.en },
 ];
 const IN_PLACE = new Map(FROM_PROXY.filter((own) => own.inPlace).map((own) => [own.id, own]));
 // Kinds of the cards built in step 2c of main():
@@ -854,6 +863,11 @@ function main() {
       }
       card[field] = Object.fromEntries(LANGS.map((l) => [l, text[l].replace('{toilet}', () => quotedToilet(l))]));
       for (const l of LANGS) if (/(^|[^{!])\{[a-z_]+\}/.test(card[field][l])) fail(`${own.id}: its own ${field}.${l} has a placeholder nothing fills`);
+    }
+    for (const [field, text] of Object.entries(own.en || {})) {
+      if (!card[field] || typeof card[field].en !== 'string') fail(`${own.id}: the proxy card has no ${field} to give another English`);
+      if (typeof text !== 'string' || !text || /\u2014| \u2013 /.test(text)) fail(`${own.id}: its English ${field} is empty or has a dash`);
+      card[field].en = text;
     }
     if (own.shower) {
       // The proxy's "anal shower" is the bridge's "shower": in the title, and wherever

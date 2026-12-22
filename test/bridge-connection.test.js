@@ -11,7 +11,7 @@ const net = require('node:net');
 const EventEmitter = require('node:events');
 
 const {
-  BridgeDriver, INFO, session, device, state,
+  BridgeDriver, INFO, session, device, state, seat,
 } = require('./bridge-harness');
 const { Connection, Discovery } = require('@2colors/esphome-native-api');
 const PlaintextFrameHelper = require('@2colors/esphome-native-api/lib/utils/plaintextFrameHelper');
@@ -906,8 +906,12 @@ test('the gates follow the firmware: who needs the toilet, the seat, or maintena
   assert.equal(gates.aqc_dryer.seated, false, 'a session setting may be written before sitting down');
   // The odor commands (0x0C, 0x0D) and the light (0x14) work with nobody seated.
   for (const cap of ['aqc_odor_toggle', 'aqc_odor_run_on_toggle', 'aqc_orientation_light']) {
-    assert.deepEqual(gates[cap], { toilet: true, seated: false, maintenance: false }, cap);
+    assert.deepEqual(gates[cap], {
+      toilet: true, seated: false, maintenance: false, lightState: cap === 'aqc_orientation_light',
+    }, cap);
   }
+  // Only the light needs a toilet that reports whether it is lit (entities.cpp write_state).
+  assert.deepEqual(controls.filter((s) => gates[s.cap].lightState).map((s) => s.cap), ['aqc_orientation_light']);
   // Kept on the bridge itself.
   const onBridge = controls.filter((s) => !gates[s.cap].toilet).map((s) => s.cap);
   const profiles = [1, 2, 3, 4, 5, 6];
@@ -944,8 +948,11 @@ test('the gates follow the firmware: who needs the toilet, the seat, or maintena
     'aqc_shower_unlock',
   ]);
   // Rediscovering the functions and re-reading the settings talk to the toilet.
-  for (const cap of ['aqc_rediscover', 'aqc_refresh_settings']) assert.deepEqual(gates[cap], { toilet: true, seated: false, maintenance: false }, cap);
-  assert.deepEqual(commandGate(null), { toilet: true, seated: false, maintenance: false });
+  const plain = {
+    toilet: true, seated: false, maintenance: false, lightState: false,
+  };
+  for (const cap of ['aqc_rediscover', 'aqc_refresh_settings']) assert.deepEqual(gates[cap], plain, cap);
+  assert.deepEqual(commandGate(null), plain);
 });
 
 async function live({ toilet = true, seated = false } = {}) {
@@ -954,7 +961,7 @@ async function live({ toilet = true, seated = false } = {}) {
   dev.links[0].emit('session', s);
   await tick();
   if (toilet !== null) s.byCap('aqc_toilet_connected').emit('state', state(toilet));
-  if (seated !== null) s.byCap('aqc_user_present').emit('state', state(seated));
+  if (seated !== null) seat(s, seated);
   return { dev, s };
 }
 
@@ -988,12 +995,12 @@ test('the shower buttons fail while nobody is seated; the dryer switch and the r
   assert.equal(await dev.sendBridgeCommand('aqc_odor', true), true);
   assert.equal(s.sent.length, 3);
 
-  s.byCap('aqc_user_present').emit('state', state(true));
+  seat(s, true);
   assert.equal(await dev.sendBridgeCommand('aqc_shower', true), true);
   assert.equal(s.sent.at(-1).entity, s.byCap('aqc_shower'));
 
   // Through the Flow action as well.
-  s.byCap('aqc_user_present').emit('state', state(false));
+  seat(s, false);
   const press = CARDS.find((c) => c.kind === 'press' && c.cap === 'aqc_shower');
   await assert.rejects(BridgeFlows.action(press, { device: dev }), /error\.bridge\.not_seated/);
 });

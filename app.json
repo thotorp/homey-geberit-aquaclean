@@ -1,6 +1,6 @@
 {
   "id": "com.thomastorp.geberit-aquaclean",
-  "version": "1.16.0",
+  "version": "1.16.1",
   "compatibility": ">=12.2.0",
   "sdk": 3,
   "platforms": [
@@ -6502,6 +6502,74 @@
       "step": 1,
       "decimals": 0,
       "insights": true
+    },
+    "aqc_odor_running": {
+      "type": "boolean",
+      "title": {
+        "en": "Odor extraction running",
+        "no": "Luktavsug går",
+        "nl": "Geurafzuiging actief",
+        "de": "Geruchsabsaugung läuft",
+        "fr": "Extraction des odeurs en marche",
+        "it": "Aspirazione odori in funzione",
+        "es": "Extracción de olores en marcha",
+        "pl": "Odciąg zapachów działa",
+        "da": "Lugtudsugning kører",
+        "sv": "Luktutsug igång",
+        "ru": "Удаление запахов работает",
+        "ko": "탈취 작동 중",
+        "ar": "شفط الروائح يعمل"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Odor extraction running: yes",
+        "no": "Luktavsug går: ja",
+        "nl": "Geurafzuiging actief: ja",
+        "de": "Geruchsabsaugung läuft: ja",
+        "fr": "Extraction des odeurs en marche : oui",
+        "it": "Aspirazione odori in funzione: sì",
+        "es": "Extracción de olores en marcha: sí",
+        "pl": "Odciąg zapachów działa: tak",
+        "da": "Lugtudsugning kører: ja",
+        "sv": "Luktutsug igång: ja",
+        "ru": "Удаление запахов работает: да",
+        "ko": "탈취 작동 중: 예",
+        "ar": "شفط الروائح يعمل: نعم"
+      },
+      "insightsTitleFalse": {
+        "en": "Odor extraction running: no",
+        "no": "Luktavsug går: nei",
+        "nl": "Geurafzuiging actief: nee",
+        "de": "Geruchsabsaugung läuft: nein",
+        "fr": "Extraction des odeurs en marche : non",
+        "it": "Aspirazione odori in funzione: no",
+        "es": "Extracción de olores en marcha: no",
+        "pl": "Odciąg zapachów działa: nie",
+        "da": "Lugtudsugning kører: nej",
+        "sv": "Luktutsug igång: nej",
+        "ru": "Удаление запахов работает: нет",
+        "ko": "탈취 작동 중: 아니요",
+        "ar": "شفط الروائح يعمل: لا"
+      },
+      "desc": {
+        "en": "Worked out by this app, because the toilet does not report it: on when someone sits down with odor extraction enabled for the session, on for the run-on time after they get up, and switched by the odor extraction button in Homey.",
+        "no": "Regnet ut av denne appen, fordi toalettet ikke rapporterer det: på når noen setter seg med luktavsug aktivert for økten, på i etterløpstiden etter at de reiser seg, og slått av og på med luktavsugknappen i Homey.",
+        "nl": "Door deze app bepaald, omdat het toilet het niet meldt: aan wanneer iemand gaat zitten terwijl de geurafzuiging voor de sessie is ingeschakeld, aan gedurende de nalooptijd nadat die persoon is opgestaan, en omgeschakeld met de geurafzuigingsknop in Homey.",
+        "de": "Von dieser App ermittelt, weil das WC es nicht meldet: an, wenn sich jemand setzt und die Geruchsabsaugung für die Sitzung aktiviert ist, an während der Nachlaufzeit nach dem Aufstehen, und umgeschaltet mit der Taste für die Geruchsabsaugung in Homey.",
+        "fr": "Déterminé par cette application, car les toilettes ne le signalent pas : actif lorsque quelqu'un s'assoit avec l'extraction des odeurs activée pour la session, actif pendant la durée de prolongation après que la personne s'est levée, et commuté par le bouton d'extraction des odeurs dans Homey.",
+        "it": "Determinato da questa app, perché il WC non lo segnala: attivo quando qualcuno si siede con l'aspirazione odori attiva per la sessione, attivo per il tempo di prolungamento dopo che si è alzato, e commutato dal pulsante dell'aspirazione odori in Homey.",
+        "es": "Calculado por esta app, porque el inodoro no lo comunica: activo cuando alguien se sienta con la extracción de olores activada para la sesión, activo durante el tiempo de prolongación después de levantarse, y conmutado con el botón de extracción de olores en Homey.",
+        "pl": "Wyznaczane przez tę aplikację, ponieważ toaleta tego nie zgłasza: włączone, gdy ktoś usiądzie przy odciągu zapachów włączonym dla sesji, włączone przez czas dobiegu po wstaniu, i przełączane przyciskiem odciągu zapachów w Homey.",
+        "da": "Beregnet af denne app, fordi toilettet ikke rapporterer det: til, når nogen sætter sig med lugtudsugning aktiveret for sessionen, til i efterløbstiden efter at de har rejst sig, og skiftet med lugtudsugningsknappen i Homey.",
+        "sv": "Uträknat av den här appen, eftersom toaletten inte rapporterar det: på när någon sätter sig med luktutsug aktiverat för sessionen, på under efterkörningstiden efter att de rest sig, och växlat med luktutsugsknappen i Homey.",
+        "ru": "Определяется этим приложением, потому что унитаз об этом не сообщает: включено, когда кто-то садится при включённом для сеанса удалении запахов, включено в течение времени дополнительной работы после того, как человек встал, и переключается кнопкой удаления запахов в Homey.",
+        "ko": "변기가 알려 주지 않으므로 이 앱이 계산한 값입니다. 세션에서 탈취가 사용 설정된 상태로 누군가 앉으면 켜지고, 일어난 뒤 연장 작동 시간 동안 켜져 있으며, Homey의 탈취 버튼으로 전환됩니다.",
+        "ar": "يحسبه هذا التطبيق لأن المرحاض لا يبلّغ عنه: يعمل عندما يجلس شخص وشفط الروائح مفعّل للجلسة، ويبقى يعمل طوال مدة الاستمرار بعد نهوضه، ويُبدَّل بزر شفط الروائح في Homey."
+      },
+      "icon": "/assets/capabilities/odour_extraction.svg"
     }
   },
   "images": {
@@ -14602,6 +14670,86 @@
             }
           }
         ]
+      },
+      {
+        "id": "bridge_odor_running_on",
+        "title": {
+          "en": "Odor extraction starts",
+          "no": "Luktavsuget starter",
+          "ar": "يبدأ شفط الروائح",
+          "da": "Lugtudsugning starter",
+          "de": "Geruchsabsaugung startet",
+          "es": "La extracción de olores se inicia",
+          "fr": "L'extraction des odeurs démarre",
+          "it": "L'aspirazione odori si avvia",
+          "ko": "탈취가 시작됨",
+          "nl": "Geurafzuiging start",
+          "pl": "Odciąg zapachów się uruchamia",
+          "ru": "Удаление запахов запускается",
+          "sv": "Luktutsuget startar"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=bridge"
+          }
+        ],
+        "hint": {
+          "en": "The toilet does not report odor extraction, so the app works it out: this fires when someone sits down with odor extraction enabled for the session, or when it is started with its button in Homey.",
+          "no": "Toalettet rapporterer ikke luktavsug, så appen regner det ut: kortet utløses når noen setter seg med luktavsug aktivert for økten, eller når det startes med knappen sin i Homey.",
+          "nl": "Het toilet meldt geen geurafzuiging, dus de app bepaalt het zelf: dit wordt geactiveerd wanneer iemand gaat zitten terwijl de geurafzuiging voor de sessie is ingeschakeld, of wanneer deze met de knop in Homey wordt gestart.",
+          "de": "Das WC meldet die Geruchsabsaugung nicht, daher ermittelt die App sie selbst: Dies wird ausgelöst, wenn sich jemand setzt und die Geruchsabsaugung für die Sitzung aktiviert ist, oder wenn sie mit ihrer Taste in Homey gestartet wird.",
+          "fr": "Les toilettes ne signalent pas l'extraction des odeurs, l'application la déduit donc elle-même : cela se déclenche lorsque quelqu'un s'assoit avec l'extraction des odeurs activée pour la session, ou lorsqu'elle est démarrée avec son bouton dans Homey.",
+          "it": "Il WC non segnala l'aspirazione odori, quindi è l'app a determinarla: si attiva quando qualcuno si siede con l'aspirazione odori attiva per la sessione, o quando viene avviata con il suo pulsante in Homey.",
+          "es": "El inodoro no informa de la extracción de olores, así que la app la calcula: esto se activa cuando alguien se sienta con la extracción de olores activada para la sesión, o cuando se inicia con su botón en Homey.",
+          "pl": "Toaleta nie zgłasza odciągu zapachów, więc aplikacja ustala to sama: uruchamia się, gdy ktoś usiądzie przy odciągu zapachów włączonym dla sesji albo gdy odciąg zostanie uruchomiony przyciskiem w Homey.",
+          "da": "Toilettet rapporterer ikke lugtudsugning, så appen regner det selv ud: dette udløses, når nogen sætter sig med lugtudsugning aktiveret for sessionen, eller når den startes med sin knap i Homey.",
+          "sv": "Toaletten rapporterar inte luktutsug, så appen räknar ut det själv: detta utlöses när någon sätter sig med luktutsug aktiverat för sessionen, eller när det startas med sin knapp i Homey.",
+          "ru": "Унитаз не сообщает об удалении запахов, поэтому приложение определяет это само: срабатывает, когда кто-то садится при включённом для сеанса удалении запахов или когда его запускают кнопкой в Homey.",
+          "ko": "변기는 탈취를 보고하지 않으므로 앱이 직접 계산합니다. 세션에서 탈취가 사용 설정된 상태로 누군가 앉거나 Homey의 버튼으로 탈취를 시작할 때 실행됩니다.",
+          "ar": "لا يبلّغ المرحاض عن شفط الروائح، لذا يحسبه التطبيق بنفسه: يُطلَق هذا عندما يجلس شخص وشفط الروائح مفعّل للجلسة، أو عند تشغيله بزرّه في Homey."
+        }
+      },
+      {
+        "id": "bridge_odor_running_off",
+        "title": {
+          "en": "Odor extraction stops",
+          "no": "Luktavsuget stopper",
+          "ar": "يتوقف شفط الروائح",
+          "da": "Lugtudsugning stopper",
+          "de": "Geruchsabsaugung stoppt",
+          "es": "La extracción de olores se detiene",
+          "fr": "L'extraction des odeurs s'arrête",
+          "it": "L'aspirazione odori si ferma",
+          "ko": "탈취가 멈춤",
+          "nl": "Geurafzuiging stopt",
+          "pl": "Odciąg zapachów się zatrzymuje",
+          "ru": "Удаление запахов останавливается",
+          "sv": "Luktutsuget stoppar"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=bridge"
+          }
+        ],
+        "hint": {
+          "en": "The toilet does not report odor extraction, so the app works it out: this fires when the visit and its run-on time are over, or when it is stopped with its button in Homey.",
+          "no": "Toalettet rapporterer ikke luktavsug, så appen regner det ut: kortet utløses når besøket og etterløpstiden er over, eller når det stoppes med knappen sin i Homey.",
+          "nl": "Het toilet meldt geen geurafzuiging, dus de app bepaalt het zelf: dit wordt geactiveerd wanneer het bezoek en de nalooptijd voorbij zijn, of wanneer deze met de knop in Homey wordt gestopt.",
+          "de": "Das WC meldet die Geruchsabsaugung nicht, daher ermittelt die App sie selbst: Dies wird ausgelöst, wenn die Benutzung und die Nachlaufzeit vorbei sind, oder wenn sie mit ihrer Taste in Homey gestoppt wird.",
+          "fr": "Les toilettes ne signalent pas l'extraction des odeurs, l'application la déduit donc elle-même : cela se déclenche lorsque l'utilisation et la durée de prolongation sont terminées, ou lorsqu'elle est arrêtée avec son bouton dans Homey.",
+          "it": "Il WC non segnala l'aspirazione odori, quindi è l'app a determinarla: si attiva quando l'utilizzo e il tempo di prolungamento sono terminati, o quando viene fermata con il suo pulsante in Homey.",
+          "es": "El inodoro no informa de la extracción de olores, así que la app la calcula: esto se activa cuando terminan el uso y el tiempo de prolongación, o cuando se detiene con su botón en Homey.",
+          "pl": "Toaleta nie zgłasza odciągu zapachów, więc aplikacja ustala to sama: uruchamia się, gdy skończy się użycie i czas dobiegu albo gdy odciąg zostanie zatrzymany przyciskiem w Homey.",
+          "da": "Toilettet rapporterer ikke lugtudsugning, så appen regner det selv ud: dette udløses, når besøget og efterløbstiden er forbi, eller når den stoppes med sin knap i Homey.",
+          "sv": "Toaletten rapporterar inte luktutsug, så appen räknar ut det själv: detta utlöses när besöket och efterkörningstiden är över, eller när det stoppas med sin knapp i Homey.",
+          "ru": "Унитаз не сообщает об удалении запахов, поэтому приложение определяет это само: срабатывает, когда посещение и время дополнительной работы закончились или когда его останавливают кнопкой в Homey.",
+          "ko": "변기는 탈취를 보고하지 않으므로 앱이 직접 계산합니다. 사용과 연장 작동 시간이 끝나거나 Homey의 버튼으로 탈취를 정지할 때 실행됩니다.",
+          "ar": "لا يبلّغ المرحاض عن شفط الروائح، لذا يحسبه التطبيق بنفسه: يُطلَق هذا عند انتهاء الاستخدام ومدة الاستمرار، أو عند إيقافه بزرّه في Homey."
+        }
       }
     ],
     "conditions": [
@@ -20380,6 +20528,46 @@
           "ru": "Истинно, пока в унитазе идёт удаление накипи. Мост сообщает статус удаления накипи, только пока включено физическое обслуживание; иначе карточка завершается ошибкой.",
           "ko": "변기에서 석회질 제거가 진행 중일 때 참입니다. 브리지는 현장 유지관리가 켜져 있는 동안에만 석회질 제거 상태를 알려 주며, 그렇지 않으면 카드가 실패합니다.",
           "ar": "صحيح أثناء إزالة الترسبات في المرحاض. لا يبلّغ الجسر عن حالة إزالة الترسبات إلا أثناء تشغيل الصيانة الفعلية؛ وإلا تفشل البطاقة."
+        }
+      },
+      {
+        "id": "bridge_odor_running_is_on",
+        "title": {
+          "en": "Odor extraction !{{is|is not}} running",
+          "no": "Luktavsuget !{{går|går ikke}}",
+          "ar": "شفط الروائح !{{يعمل|لا يعمل}}",
+          "da": "Lugtudsugning !{{kører|kører ikke}}",
+          "de": "Geruchsabsaugung !{{läuft|läuft nicht}}",
+          "es": "La extracción de olores !{{está|no está}} en marcha",
+          "fr": "L'extraction des odeurs !{{est|n'est pas}} en marche",
+          "it": "L'aspirazione odori !{{è|non è}} in funzione",
+          "ko": "탈취가 작동 !{{중|중 아님}}",
+          "nl": "Geurafzuiging is !{{wel|niet}} actief",
+          "pl": "Odciąg zapachów !{{działa|nie działa}}",
+          "ru": "Удаление запахов !{{работает|не работает}}",
+          "sv": "Luktutsuget !{{är|är inte}} igång"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=bridge"
+          }
+        ],
+        "hint": {
+          "en": "The toilet does not report odor extraction, so this is what the app has worked out from the seat, the run-on time and the odor extraction button in Homey.",
+          "no": "Toalettet rapporterer ikke luktavsug, så dette er det appen har regnet ut fra setet, etterløpstiden og luktavsugknappen i Homey.",
+          "nl": "Het toilet meldt geen geurafzuiging, dus dit is wat de app heeft bepaald aan de hand van de zitting, de nalooptijd en de geurafzuigingsknop in Homey.",
+          "de": "Das WC meldet die Geruchsabsaugung nicht, daher ist dies, was die App aus dem Sitz, der Nachlaufzeit und der Taste für die Geruchsabsaugung in Homey ermittelt hat.",
+          "fr": "Les toilettes ne signalent pas l'extraction des odeurs, il s'agit donc de ce que l'application a déduit du siège, de la durée de prolongation et du bouton d'extraction des odeurs dans Homey.",
+          "it": "Il WC non segnala l'aspirazione odori, quindi questo è ciò che l'app ha determinato dal sedile, dal tempo di prolungamento e dal pulsante dell'aspirazione odori in Homey.",
+          "es": "El inodoro no informa de la extracción de olores, así que esto es lo que la app ha calculado a partir del asiento, el tiempo de prolongación y el botón de extracción de olores en Homey.",
+          "pl": "Toaleta nie zgłasza odciągu zapachów, więc jest to wartość ustalona przez aplikację na podstawie deski, czasu dobiegu i przycisku odciągu zapachów w Homey.",
+          "da": "Toilettet rapporterer ikke lugtudsugning, så dette er, hvad appen har regnet ud fra sædet, efterløbstiden og lugtudsugningsknappen i Homey.",
+          "sv": "Toaletten rapporterar inte luktutsug, så detta är vad appen har räknat ut från sitsen, efterkörningstiden och luktutsugsknappen i Homey.",
+          "ru": "Унитаз не сообщает об удалении запахов, поэтому это значение, которое приложение определило по сиденью, времени дополнительной работы и кнопке удаления запахов в Homey.",
+          "ko": "변기는 탈취를 보고하지 않으므로, 이는 앱이 좌석, 연장 작동 시간, Homey의 탈취 버튼으로부터 계산한 값입니다.",
+          "ar": "لا يبلّغ المرحاض عن شفط الروائح، لذا فهذه هي القيمة التي حسبها التطبيق من المقعد ومدة الاستمرار وزر شفط الروائح في Homey."
         }
       },
       {
@@ -31237,6 +31425,7 @@
         "aqc_shower_active",
         "aqc_lady_shower_active",
         "aqc_dryer_active",
+        "aqc_odor_running",
         "aqc_remote_connected",
         "aqc_app_connected",
         "aqc_spray_calibration",
@@ -31486,6 +31675,134 @@
                 "ru": "Ключ Noise в Base64 со страницы /setup моста. Оставьте пустым для сборки прошивки без шифрования.",
                 "sv": "Base64 Noise-nyckel från bridgens /setup-sida. Lämna tomt för ett firmware-bygge i klartext."
               }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Odor extraction",
+            "no": "Luktavsug",
+            "nl": "Geurafzuiging",
+            "de": "Geruchsabsaugung",
+            "fr": "Extraction des odeurs",
+            "it": "Aspirazione odori",
+            "es": "Extracción de olores",
+            "pl": "Odciąg zapachów",
+            "da": "Lugtudsugning",
+            "sv": "Luktutsug",
+            "ru": "Удаление запахов",
+            "ko": "탈취",
+            "ar": "شفط الروائح"
+          },
+          "children": [
+            {
+              "id": "odor_run_on_seconds",
+              "type": "number",
+              "label": {
+                "en": "Odor extraction run-on",
+                "no": "Etterløp for luktavsug",
+                "nl": "Nalooptijd geurafzuiging",
+                "de": "Nachlauf der Geruchsabsaugung",
+                "fr": "Prolongation de l'extraction des odeurs",
+                "it": "Prolungamento aspirazione odori",
+                "es": "Prolongación de la extracción de olores",
+                "pl": "Dobieg odciągu zapachów",
+                "da": "Lugtudsugnings-efterløb",
+                "sv": "Luktutsugets efterkörning",
+                "ru": "Дополнительная работа удаления запахов",
+                "ko": "탈취 연장 작동",
+                "ar": "استمرار شفط الروائح"
+              },
+              "hint": {
+                "en": "How long the app shows odor extraction as running after the user gets up, or after it was started with nobody seated. This does not change the toilet, whose own run-on is about 2 minutes.",
+                "no": "Hvor lenge appen viser luktavsuget som aktivt etter at brukeren reiser seg, eller etter at det ble startet uten at noen satt. Endrer ikke toalettet, som har sitt eget etterløp på omtrent 2 minutter.",
+                "nl": "Hoe lang de app de geurafzuiging als actief toont nadat de gebruiker is opgestaan, of nadat deze is gestart terwijl er niemand zat. Dit verandert het toilet niet; de eigen nalooptijd daarvan is ongeveer 2 minuten.",
+                "de": "Wie lange die App die Geruchsabsaugung nach dem Aufstehen des Benutzers als laufend anzeigt, oder nachdem sie gestartet wurde, ohne dass jemand saß. Das WC wird dadurch nicht geändert; sein eigener Nachlauf beträgt etwa 2 Minuten.",
+                "fr": "Durée pendant laquelle l'application affiche l'extraction des odeurs comme active après que l'utilisateur s'est levé, ou après un démarrage sans personne assise. Cela ne modifie pas les toilettes, dont la propre prolongation est d'environ 2 minutes.",
+                "it": "Per quanto tempo l'app mostra l'aspirazione odori in funzione dopo che l'utente si è alzato, o dopo un avvio senza nessuno seduto. Non modifica il WC, il cui prolungamento è di circa 2 minuti.",
+                "es": "Durante cuánto tiempo la app muestra la extracción de olores en marcha después de que el usuario se levanta, o después de iniciarla sin nadie sentado. No cambia el inodoro, cuya propia prolongación es de unos 2 minutos.",
+                "pl": "Jak długo aplikacja pokazuje odciąg zapachów jako działający po wstaniu użytkownika albo po uruchomieniu go, gdy nikt nie siedzi. Nie zmienia to toalety, której własny dobieg trwa około 2 minut.",
+                "da": "Hvor længe appen viser lugtudsugningen som kørende, efter at brugeren har rejst sig, eller efter at den blev startet, uden at nogen sad. Det ændrer ikke toilettet, hvis eget efterløb er omkring 2 minutter.",
+                "sv": "Hur länge appen visar luktutsuget som igång efter att användaren rest sig, eller efter att det startats utan att någon satt. Detta ändrar inte toaletten, vars egen efterkörning är ungefär 2 minuter.",
+                "ru": "Как долго приложение показывает удаление запахов работающим после того, как пользователь встал, или после запуска, когда никто не сидел. Это не меняет унитаз: его собственная дополнительная работа длится около 2 минут.",
+                "ko": "사용자가 일어난 뒤, 또는 아무도 앉아 있지 않을 때 시작한 뒤에 앱이 탈취를 작동 중으로 표시하는 시간입니다. 변기 자체는 바뀌지 않으며, 변기의 자체 연장 작동은 약 2분입니다.",
+                "ar": "المدة التي يعرض فيها التطبيق شفط الروائح كأنه يعمل بعد أن ينهض المستخدم، أو بعد تشغيله دون أن يكون أحد جالسًا. هذا لا يغيّر المرحاض، الذي يستمر شفطه الخاص نحو دقيقتين."
+              },
+              "value": 120,
+              "min": 0,
+              "max": 600,
+              "step": 10,
+              "units": {
+                "en": "seconds",
+                "no": "sekunder",
+                "nl": "seconden",
+                "de": "Sekunden",
+                "fr": "secondes",
+                "it": "secondi",
+                "es": "segundos",
+                "pl": "sekundy",
+                "da": "sekunder",
+                "sv": "sekunder",
+                "ru": "секунды",
+                "ko": "초",
+                "ar": "ثوانٍ"
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Time zone",
+            "no": "Tidssone",
+            "nl": "Tijdzone",
+            "de": "Zeitzone",
+            "fr": "Fuseau horaire",
+            "it": "Fuso orario",
+            "es": "Zona horaria",
+            "pl": "Strefa czasowa",
+            "da": "Tidszone",
+            "sv": "Tidszon",
+            "ru": "Часовой пояс",
+            "ko": "시간대",
+            "ar": "المنطقة الزمنية"
+          },
+          "children": [
+            {
+              "id": "sync_timezone",
+              "type": "checkbox",
+              "label": {
+                "en": "Keep the bridge's time zone equal to Homey's",
+                "no": "Hold bridgens tidssone lik Homeys",
+                "nl": "Houd de tijdzone van de bridge gelijk aan die van Homey",
+                "de": "Zeitzone der Bridge gleich der von Homey halten",
+                "fr": "Garder le fuseau horaire du bridge identique à celui de Homey",
+                "it": "Mantieni il fuso orario del bridge uguale a quello di Homey",
+                "es": "Mantener la zona horaria del bridge igual a la de Homey",
+                "pl": "Utrzymuj strefę czasową mostka zgodną ze strefą Homey",
+                "da": "Hold bridgens tidszone lig med Homeys",
+                "sv": "Håll bridgens tidszon lika med Homeys",
+                "ru": "Держать часовой пояс моста таким же, как у Homey",
+                "ko": "브리지의 시간대를 Homey와 같게 유지",
+                "ar": "إبقاء المنطقة الزمنية للجسر مطابقة لمنطقة Homey"
+              },
+              "hint": {
+                "en": "The bridge sets the toilet's clock from its own time zone. When this is on, the app sets that time zone to Homey's each time it connects to the bridge, if the bridge offers it.",
+                "no": "Bridgen stiller toalettets klokke etter sin egen tidssone. Når dette er på, setter appen den tidssonen til Homeys hver gang den kobler til bridgen, hvis bridgen tilbyr den.",
+                "nl": "De bridge stelt de klok van het toilet in volgens zijn eigen tijdzone. Als dit aan staat, zet de app die tijdzone bij elke verbinding met de bridge op die van Homey, als de bridge die aanbiedt.",
+                "de": "Die Bridge stellt die Uhr des WCs nach ihrer eigenen Zeitzone. Ist dies eingeschaltet, setzt die App diese Zeitzone bei jeder Verbindung mit der Bridge auf die von Homey, sofern die Bridge sie anbietet.",
+                "fr": "Le bridge règle l'horloge des toilettes d'après son propre fuseau horaire. Lorsque cette option est activée, l'application règle ce fuseau sur celui de Homey à chaque connexion au bridge, si le bridge le propose.",
+                "it": "Il bridge imposta l'orologio del WC in base al proprio fuso orario. Quando è attiva, l'app imposta quel fuso su quello di Homey a ogni connessione al bridge, se il bridge lo offre.",
+                "es": "El bridge ajusta el reloj del inodoro según su propia zona horaria. Cuando está activado, la app pone esa zona horaria en la de Homey cada vez que se conecta al bridge, si el bridge la ofrece.",
+                "pl": "Mostek ustawia zegar toalety według własnej strefy czasowej. Gdy ta opcja jest włączona, aplikacja przy każdym połączeniu z mostkiem ustawia tę strefę na strefę Homey, jeśli mostek ją oferuje.",
+                "da": "Bridgen stiller toilettets ur efter sin egen tidszone. Når dette er slået til, sætter appen den tidszone til Homeys, hver gang den forbinder til bridgen, hvis bridgen tilbyder den.",
+                "sv": "Bridgen ställer toalettens klocka efter sin egen tidszon. När detta är på ställer appen den tidszonen till Homeys varje gång den ansluter till bridgen, om bridgen erbjuder den.",
+                "ru": "Мост устанавливает часы унитаза по собственному часовому поясу. Когда эта настройка включена, приложение при каждом подключении к мосту задаёт этот часовой пояс таким же, как у Homey, если мост его предлагает.",
+                "ko": "브리지는 자체 시간대에 따라 변기의 시계를 맞춥니다. 이 설정을 켜면 앱이 브리지에 연결할 때마다, 브리지가 제공하는 경우 그 시간대를 Homey의 시간대로 설정합니다.",
+                "ar": "يضبط الجسر ساعة المرحاض وفق منطقته الزمنية. عند تفعيل هذا الخيار، يضبط التطبيق تلك المنطقة الزمنية على منطقة Homey في كل مرة يتصل فيها بالجسر، إذا كان الجسر يوفّرها."
+              },
+              "value": true
             }
           ]
         }

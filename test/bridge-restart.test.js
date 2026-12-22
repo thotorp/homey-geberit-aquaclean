@@ -13,7 +13,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { session, device, state } = require('./bridge-harness');
+const { session, device, state, seat } = require('./bridge-harness');
 const { BridgeFlows } = require('../lib/bridge-flows');
 
 const MISSING = { state: false, missingState: true };
@@ -48,11 +48,12 @@ test('missing first after a restart: a change across it still fires, and a stale
   const dev = await flowDevice();
   const first = session();
   await dev._onSession(first);
-  first.byCap('aqc_user_present').emit('state', state(false));
+  seat(first, false);
   first.byCap('alarm_problem').emit('state', state(false));
   first.byCap('aqc_last_error').emit('state', state('No error'));
-  first.byCap('aqc_user_present').emit('state', state(true)); // a visit starts, seen live
-  assert.deepEqual(dev.ids(), ['bridge_seated_on']);
+  seat(first, true); // a visit starts, seen live
+  // Someone sat down, and with that the odor extraction started, as far as the app can tell.
+  assert.deepEqual(dev.ids(), ['bridge_seated_on', 'bridge_odor_running_on']);
   dev.fired.length = 0;
 
   // The bridge restarts and is away for three hours.
@@ -73,7 +74,7 @@ test('missing first after a restart: a change across it still fires, and a stale
   assert.equal(dev._lastValue.get('aqc_user_present'), true, 'the baseline is the value from before the restart');
 
   // Then the real values: still seated (possibly someone else), and a fault since.
-  second.byCap('aqc_user_present').emit('state', state(true));
+  seat(second, true);
   second.byCap('alarm_problem').emit('state', state(true));
   second.byCap('aqc_last_error').emit('state', state(FAULT));
   const cards = Object.fromEntries(dev.fired.map(([id, tokens]) => [id, tokens]));
@@ -86,7 +87,7 @@ test('missing first after a restart: a change across it still fires, and a stale
 
   // The visit ends: its start was three hours and one restart ago, so it is not timed.
   t.mock.timers.tick(90 * 1000);
-  second.byCap('aqc_user_present').emit('state', state(false));
+  seat(second, false);
   assert.deepEqual(dev.ids(), ['bridge_seated_off']);
 });
 
@@ -94,7 +95,7 @@ test('a value that comes back unchanged after "missing" fires nothing', async ()
   const dev = await flowDevice();
   const first = session();
   await dev._onSession(first);
-  first.byCap('aqc_user_present').emit('state', state(false));
+  seat(first, false);
   first.byCap('alarm_problem').emit('state', state(false));
   first.byCap('aqc_last_error').emit('state', state('No error'));
   dev._onDisconnected();
@@ -103,7 +104,7 @@ test('a value that comes back unchanged after "missing" fires nothing', async ()
   for (const [cap, none] of [['aqc_user_present', MISSING], ['alarm_problem', MISSING], ['aqc_last_error', NO_TEXT]]) {
     second.byCap(cap).emit('state', none);
   }
-  second.byCap('aqc_user_present').emit('state', state(false));
+  seat(second, false);
   second.byCap('alarm_problem').emit('state', state(false));
   second.byCap('aqc_last_error').emit('state', state('No error'));
   assert.deepEqual(dev.fired, []);

@@ -16,16 +16,16 @@ test('discover resolves early when the target advertises', async () => {
       return () => clearTimeout(timer);
     },
     _addressesFromAdvertisement: () => [
-      { address: 0x94a9a82d77ef, rssi: -80, localName: 'Geberit AC PRO', serviceUuids: [] }
+      { address: 0xaabbccddeeff, rssi: -80, localName: 'Geberit AC PRO', serviceUuids: [] }
     ]
   });
 
   const started = Date.now();
-  const found = await ble.discover({ targetUuid: '94a9a82d77ef', timeout: 10000 });
+  const found = await ble.discover({ targetUuid: 'aabbccddeeff', timeout: 10000 });
   const elapsed = Date.now() - started;
 
   assert.equal(found.length, 1);
-  assert.equal(found[0].uuid, '94a9a82d77ef');
+  assert.equal(found[0].uuid, 'aabbccddeeff');
   assert.ok(elapsed < 2000, `resolved in ${elapsed} ms: should not burn the 10 s window`);
 });
 
@@ -37,7 +37,7 @@ test('discover without a target still scans the full window', async () => {
       return () => clearTimeout(timer);
     },
     _addressesFromAdvertisement: () => [
-      { address: 0x94a9a82d77ef, rssi: -80, localName: '', serviceUuids: [] }
+      { address: 0xaabbccddeeff, rssi: -80, localName: '', serviceUuids: [] }
     ]
   });
 

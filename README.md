@@ -16,7 +16,8 @@ add the device:
   [geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
   firmware by barloew, which speaks the Geberit protocol itself and keeps one
   permanent connection to the toilet. The app is a client for that firmware. This
-  path has **not yet been run against real hardware** with this app.
+  path has had **one first run on real hardware** with this app, on a Mera Comfort:
+  see [Is the bridge path tested?](#faq) for what worked and what did not.
 
 [Proxy or bridge?](#proxy-or-bridge) helps you choose. The installers:
 
@@ -47,16 +48,18 @@ Click to enlarge. The screenshots show the ESPHome proxy device type.
 | Who speaks the Geberit protocol | This app | The firmware. The app reads and writes its ESPHome entities |
 | Bluetooth link to the toilet | Short connections on demand (about 2 s, every 30 s when idle) | One permanent connection, held by the bridge |
 | Status in Homey | Polled | Pushed as it happens |
-| Remote control and Geberit Home app | Work between the app's short connections | Connect through the bridge, after you have paired them with it once |
+| Remote control and Geberit Home app | Work between the app's short connections | Meant to connect through the bridge, after you have paired them with it once. On the one Mera Comfort this was tried on, with a test build of the firmware, the toilet refused to pair with the bridge, so the remote control could not be passed through to the toilet |
 | Toilet models | Developed and verified on a Mera Comfort. Other models are untested | The firmware is validated on a Sela by its author; Mera, Tuma and Cama work through its feature discovery. AquaClean 4000 and Alba are not supported |
 | User recognition by phone or watch, six profiles, welcome light, Apple Home | No | Yes, done by the firmware |
 | Lid and seat calibration from Homey | Yes, in the repair screen | The lid routines of the firmware, in the repair screen, while maintenance is unlocked at the toilet |
-| Run against real hardware with this app | Yes | Not yet |
+| Run against real hardware with this app | Yes | Once, on a Mera Comfort (2026-12-22) |
 | Capability ids and Flow cards | `aquaclean_*` | `aqc_*` and `bridge_*` |
 
 If you have a working proxy and are happy with it, there is no need to change. The
 bridge is for those who want the remote control, the Geberit Home app and Homey
-connected at the same time, user recognition, or Apple Home.
+connected at the same time, user recognition, or Apple Home. If you have a Mera
+Comfort, read [Is the bridge path tested?](#faq) first: on the one first run there,
+the remote control could not be passed through the bridge.
 
 Four things to know before you choose:
 
@@ -110,8 +113,9 @@ firmware, not from a measurement here. See [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ### ESP32-S3 bridge
 
-This is what the firmware exposes and the app maps. None of it has been confirmed on
-real hardware with this app yet.
+This is what the firmware exposes and the app maps. On the first hardware run (one
+Mera Comfort) pairing, the values and the lid were seen to work; the rest of this list
+has not been confirmed on real hardware with this app.
 
 - Anal shower, lady shower and dryer (start, stop, toggle), stop everything, lid,
   flush, odour extraction and its run-on
@@ -120,7 +124,12 @@ real hardware with this app yet.
 - Toilet settings: automatic lid and its sensor range, the orientation light (on and
   off, the activation modes your model has, colour, brightness, run-on time, and the
   two time windows of the Sela), automatic flush, pre-flush, WC water heating, water
-  hardness, accessibility mode
+  hardness, accessibility mode. On a Mera Comfort the light cannot be switched on and
+  off through the bridge, because the toilet does not report whether it is lit: the
+  app says so and points to the activation mode instead
+- Whether the odour extraction is running. The toilet does not report it, so the app
+  works it out as on the proxy: from who is seated, a run-on time you can set, and the
+  odour extraction button in Homey
 - Status as it happens: user detected, shower and dryer running, remote control and
   Geberit Home app connected, and a Flow trigger for the buttons of the remote control
 - User recognition: who was recognized and who is seated, per profile, with the signal
@@ -143,6 +152,7 @@ real hardware with this app yet.
 - The Apple Home switch of the firmware and its setup code
 - Capabilities your toilet model does not have are removed from the device a few
   minutes after the bridge has identified the toilet
+- The bridge's time zone kept equal to Homey's (a device setting, on by default)
 - From the repair screen: restarting the bridge (also a Flow card), reading
   everything from the toilet again, setting the bridge's time zone to Homey's, and for
   a bridge that was moved or holds on to the wrong toilet, searching for a nearby
@@ -276,8 +286,10 @@ guide, and the pairing screen in Homey repeats the steps.
 - Board: an ESP32-S3 with **at least 8 MB flash**, used for nothing else. The
   installer has firmware for the M5Stack AtomS3 Lite (recommended by the firmware's
   author, and validated by him), the LilyGo T-Dongle-S3 (validated by him), the
-  M5Stack AtomS3R and the Seeed XIAO ESP32S3 (both build, untested on hardware). One
-  bridge per toilet.
+  M5Stack AtomS3R (builds, untested on hardware) and the Seeed XIAO ESP32S3 (builds,
+  not tested by the firmware's author; this app's first hardware run was on one, with
+  a test build of the firmware and not with the installer's image). One bridge per
+  toilet.
 
 ### 2. Flash the firmware
 
@@ -305,12 +317,14 @@ Press **Generate random key**, copy the key, then **Save to bridge**.
 The installer firmware starts in the time zone Europe/Amsterdam, and the bridge sets
 the toilet's clock from it, so with the wrong zone the dates of the last and the next
 descaling, and the time windows of a Sela's orientation light, are off by the
-difference. Set it in one of two places: on the bridge's web page (the same address
-without `/setup`, under the time zone entry), or after adding the device, on its
-repair screen in Homey. **Status** shows the bridge's time zone, and when it differs
-from Homey's, the button **Use Homey's time zone** sets it. Homey never changes it by
-itself. A bridge built from your own YAML without the firmware's `timezone.yaml` has
-no such entry; set the zone in that YAML.
+difference. Once the device is added, the app takes care of it: with the device
+setting **Keep the bridge's time zone equal to Homey's** (on by default) it sets the
+bridge's time zone to Homey's every time it connects, if the bridge offers that zone.
+With the setting off, the repair screen **Status** shows the bridge's time zone, and
+when it differs from Homey's, the button **Use Homey's time zone** sets it. You can
+also set it on the bridge's web page (the same address without `/setup`, under the
+time zone entry). A bridge built from your own YAML without the firmware's
+`timezone.yaml` has no such entry; set the zone in that YAML.
 
 ### 4. Add the device in Homey
 
@@ -326,6 +340,16 @@ A new bridge is not yet known to the toilet. Open the device's repair screen in 
 bridge with the toilet (the toilet has to be switched off for about 30 seconds and on
 again), then the remote control with the bridge, and tells you how to add the toilet
 to the Geberit Home app again.
+
+On the first hardware run (a Mera Comfort, test build 1.38.0-test3 of the firmware)
+this step did not succeed: the toilet refused to pair with the bridge, so the remote
+control could not be passed through to the toilet. With the remote control paired with
+the bridge, the bridge itself carried out the keys it knows (the shower, Lady shower,
+spray intensity and arm position keys were seen to work; it does not know the dryer,
+odor extraction and fourth profile keys). After a restart of the bridge with the
+remote control still paired, the bridge lost the toilet every few seconds for eleven
+minutes, until the remote control was unpaired from the bridge again. The bridge did
+connect to the toilet by itself, which is the connection Homey uses.
 
 ### 6. Users and profiles (optional)
 
@@ -395,7 +419,8 @@ run against a real toilet with this app yet.
 The proxy if you have a Mera Comfort and want the path that is verified. The bridge
 if you want the remote control, the Geberit Home app and Homey connected at the same
 time, automatic user recognition, six profiles or Apple Home, and you accept that it
-is new. See [Proxy or bridge?](#proxy-or-bridge).
+is new and that its first run on a Mera Comfort did not get the remote control to
+work through the bridge. See [Proxy or bridge?](#proxy-or-bridge).
 
 **Can I use the proxy and the bridge for the same toilet?**
 
@@ -458,13 +483,42 @@ a message that says so. See [Maintenance functions](#maintenance-functions).
 Homey reaches the bridge, but the bridge does not reach the toilet. Check that the
 toilet has power, that the bridge is close enough, and that it has been paired with
 the toilet (repair screen, **Pairing**). Commands are refused with a message while
-this lasts.
+this lasts. If it started after the remote control was paired with the bridge, see the
+next entry.
 
 **Bridge: the remote control or the Geberit Home app stopped working after I
 installed the bridge.**
 
 They now have to connect through the bridge. Pair them again from the repair screen
-**Pairing**.
+**Pairing**. On a Mera Comfort with the test firmware of the first hardware run that
+did not work: the toilet refused to pair with the bridge, so the remote control could
+not be passed through to the toilet. With the remote control paired with the bridge,
+the bridge itself carried out the keys it knows (the shower, Lady shower, spray
+intensity and arm position keys were seen to work), and not the dryer, odor extraction
+and fourth profile keys, which it does not know.
+
+On that run the pairing of the remote control also cost the bridge its toilet: after a
+restart of the bridge with the remote control still paired, the bridge lost the toilet
+every few seconds for eleven minutes. What ended it was unpairing the remote control
+from the bridge, and four seconds later the bridge was connected to the toilet again.
+If the device keeps warning that the bridge has no connection to the toilet after you
+have paired the remote control, press **Forget the remote control** on the repair
+screen **Pairing** (it presses the bridge's own button "Unpair remote control", which
+also works while the toilet is away).
+
+**Bridge: the device says the bridge has probably hung.**
+
+Homey reached the bridge with this address and key before, and now the bridge accepts
+the connection and closes it at once. On the first hardware run the bridge got into
+that state after it had moved to another Wi-Fi access point, and stayed in it until it
+was restarted. Cut its power for a moment, or press **Restart** on the bridge's own web
+page. The device connects again by itself.
+
+**Bridge: the orientation light tile gives an error.**
+
+Some toilets, a Mera Comfort among them, do not report whether the orientation light
+is lit, and the firmware then cannot switch it. Use the light's activation mode
+instead.
 
 **Bridge: the key is rejected.**
 
@@ -485,9 +539,19 @@ have are removed once the bridge has listed its functions.
 **Is the bridge path tested?**
 
 The firmware is validated by its author on a Sela. This app's bridge driver is built
-from the firmware's source and covered by tests against a simulated bridge, but it
-has not been run against a real board yet. What to look at, step by step and with the
-log line or screen result to expect, is in
+from the firmware's source and covered by tests against a simulated bridge, and it has
+had one run on real hardware: a Mera Comfort with a test build of the firmware
+(1.38.0-test3) on a Seeed XIAO ESP32-S3, on 2026-12-22. Pairing in Homey, the
+encrypted link, the recognition of the firmware's entities, the values and the lid
+command worked. Three things did not: the orientation light cannot be switched on a
+Mera Comfort with this firmware, passing the remote control through the bridge failed
+because the toilet refused to pair with the bridge, and the bridge hung once after
+moving to another Wi-Fi access point, until it was restarted. With the remote control
+paired with the bridge, the bridge carried out the keys it knows itself, and after a
+restart it kept losing the toilet until the remote control was unpaired again (see
+the entry on the remote control above). Most of the driver has still not been looked
+at on hardware. What to look at, step by step and with the log line or screen result
+to expect, and the results of that first run, are in
 [docs/BRIDGE_TEST_PLAN.md](docs/BRIDGE_TEST_PLAN.md). Please report what you find.
 
 ## What was learned about the protocol

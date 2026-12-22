@@ -2,10 +2,12 @@
 
 The "ESP32-S3 bridge" device type was built from the source of the
 [bridge firmware by barloew](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
-and is covered by tests against a simulated bridge. It has not run against a real
-board. This is the list of things that only a real bridge and a real toilet can
-confirm, in the order you meet them, each with what the app log or the screen should
-show.
+and is covered by tests against a simulated bridge. It has had one run against a real
+board, on 2026-12-22: what that run showed is at the end, under
+[Results of the first hardware run](BRIDGE_TEST_PLAN.md#11-results-of-the-first-hardware-run-2026-12-22).
+Most of this list is still open. It is the list of things that only a real bridge and
+a real toilet can confirm, in the order you meet them, each with what the app log or
+the screen should show.
 
 Run the app with `homey app run` while testing: an app installed from the Test channel
 shows no log. The repair screen of the device (device settings, **Repair**) shows the
@@ -62,9 +64,20 @@ The proxy device type has its own list in
    This confirms that Homey accepts `values` in `setCapabilityOptions`. An error
    `setCapabilityOptions` in the log means it does not.
 6. **Time zone.** Log: `time zone: the bridge lists a time zone select` on the web
-   installer image. Status shows the bridge's zone. If it differs from Homey's, "Use
-   Homey's time zone" sets it and the log says `time zone: the bridge was set from ... to
-   Homey's ...`. Check on the bridge's web page that the select changed.
+   installer image. With the device setting "Keep the bridge's time zone equal to
+   Homey's" on (the default), a bridge on another zone is set when the session starts
+   and the log says `time zone: the bridge was on ...; set to Homey's ...`. Status
+   shows the bridge's zone. With the setting off and the zones different, "Use Homey's
+   time zone" sets it and the log says `time zone: the bridge was set from ... to
+   Homey's ...`. Check on the bridge's web page that the select changed, and that it
+   is still right after a restart of the bridge.
+7. **Who is seated.** Log, once per session: `presence: taken from the toilet's raw
+   status (index 0) in this session`. With nobody seated, restart the bridge: the tile
+   "User detected" must stay off, and neither "A user is detected" nor "Odor extraction
+   starts" may fire. If the log says `presence: the firmware's seat sensor says on while
+   the toilet's raw status says nobody is seated`, that is the firmware's sensor being
+   wrong and the app ignoring it. `presence: the bridge gives no raw status with a seat
+   value` means the app fell back to that sensor: note when.
 
 ## 3. Controls of the visit in progress
 
@@ -84,13 +97,24 @@ Sit down (or cover the sensor) for these.
 5. **Lid and flush.** "Open or close lid" and, on a toilet with the flush module,
    "Flush".
 6. **Orientation light.** On and off, colour, brightness. On a Sela also the two time
-   windows: set a time from a Flow card and read it back on the device page.
+   windows: set a time from a Flow card and read it back on the device page. On a
+   toilet that does not report whether the light is lit (a Mera Comfort), switching the
+   tile must fail with "This toilet does not report whether the orientation light is on
+   ..." and the tile must not flip.
 7. **Remote control buttons.** Press buttons on the remote: the trigger "A remote
    control button was pressed" fires once per press with the button's name.
 8. **Faults.** If the toilet shows a fault: the "Last error" text, the problem alarm and
    the Status view agree. A log line `the "Last error" text "..." is neither a fault code
    nor a known "no error"` means the firmware words it in a way this app does not know:
    note the exact text.
+
+9. **Odor extraction running.** The app works this tile out itself. Sit down: it goes
+   on. Get up: it stays on for the run-on time of the device settings (120 s) and then
+   goes off. Compare with the fan you hear. Press "Start or stop odor extraction" with
+   nobody seated: on, and off again after the run-on time. Switch "Odor extraction
+   enabled this session" off while seated: the tile goes off; check that the fan does
+   too. "Odor extraction today" counts a start at once and does not count it twice
+   when the bridge has read the toilet's own counter after the visit.
 
 ## 4. Toilet link and maintenance
 
@@ -195,6 +219,11 @@ without the bridge.
    another bridge (MAC ...) than the one this device was paired with`.
 8. **Reconnect** in the Status view opens the connection again without losing what the
    Flow triggers compare with.
+9. **A bridge that hangs.** If the bridge's web page answers while the device is
+   unavailable, the message must be "The bridge answers at ... but closes every
+   connection before it is ready. ..." with the advice to restart the bridge, not the
+   advice to check the key. After the restart the device is back by itself within
+   about half a minute.
 
 ## 10. Dates and counters
 
@@ -210,3 +239,75 @@ without the bridge.
    normally agree. Note when they do not.
 4. **The added lifetime counters** (showers with oscillation, arm cleanings, system
    flushes) show on models that list them and are pruned on models that do not.
+
+## 11. Results of the first hardware run (2026-12-22)
+
+One run so far: a Geberit AquaClean Mera Comfort (toilet firmware RS30 TS206) and a
+Seeed XIAO ESP32-S3 with the firmware author's test build 1.38.0-test3 (English,
+Route: Native API), with this app at version 1.16.0. The bridge's own event stream
+was recorded from 18:26 to 20:16; the times below are from it.
+
+What worked:
+
+- Pairing in Homey with the key from the bridge's `/setup` page, over the encrypted
+  link (section 1).
+- Recognition of the entities: 244 of the 280 the bridge listed, none of them
+  ambiguous (section 2).
+- Values arrived in Homey and followed the toilet.
+- "Open or close lid" from Homey moved the lid.
+
+What did not, or was not as expected:
+
+- **The orientation light cannot be switched** on a Mera Comfort with this firmware.
+  The toilet does not report whether the light is lit (status 9 is -1), and the
+  firmware then drops the command: the tile went on at 18:36:22 and fell back at
+  18:36:26.
+- **"User detected" was wrong.** The firmware's sensor was on while the toilet's raw
+  status said nobody was seated (nearly all the time from 18:26 until the first real
+  visit at 19:26, and again from 20:07:06). The wrong value came with the bridge's read
+  of the toilet, not with the start of the bridge: after the restart at 19:55:33 the
+  sensor was off for as long as the toilet was away, and it went on at 20:07:05, four
+  seconds after "Connected to the toilet" and directly after the log line "Device data
+  proc 55: 01". It did follow real changes of the seat (19:27:02 to 19:27:13).
+- **Passing the remote control through the bridge did not work.** The toilet refused
+  to pair with the bridge (reason 0x52, seventeen times in a row at 19:35), so every
+  key of the remote control was logged with "toilet not reachable as remote control".
+  The bridge still connected to the toilet by itself, which is what Homey uses.
+- **The bridge carried out the keys it knows itself.** The remote control was paired
+  with the bridge at 19:21:41. From then on the keys the bridge knows became commands
+  of the bridge: 19:51:08 "Button 02 spray_minus" and "Spray intensity -> 1", 19:51:18
+  "Spray intensity -> 2", 19:51:27 "Spray arm position -> 1". The shower key started
+  the shower at 19:26:30 and the Lady shower key the Lady shower at 19:26:44, with
+  someone seated; with nobody seated both were refused ("only works while someone is
+  seated"). The dryer, odor extraction and fourth profile keys (codes 07, 08 and 0c)
+  were logged as "unknown".
+- **With the remote control paired, the bridge lost the toilet after a restart.** After
+  the restart at 19:55:33 the toilet closed the connection during service discovery
+  every few seconds ("GATT server: toilet gone", 188 times from 19:56:17 to 20:06:57),
+  with the bridge's health at "OK". It ended with "Unpair remote control" on the bridge
+  at 20:06:57: the bridge was connected to the toilet at 20:07:01. After the reboot at
+  19:35:51, with the same remote control paired, the bridge had held the toilet (it
+  was connected in every state dump from 19:36:24 to 19:54:59). In Homey the button is
+  "Forget the remote control" on the repair screen **Pairing**, which does not need
+  the toilet; that was not tried on the hardware.
+- **The bridge can hang after a Wi-Fi roam.** After the roam at 19:51:57 its web
+  server answered, but the bridge wrote no more log lines and its native API closed
+  every connection until it was restarted at 19:55:33. Homey told its user to check
+  the API key, although the key was right.
+- **The time zone** of the test build was Europe/London, and the bridge sets the
+  toilet's clock from it (the recording shows it doing so 52 times).
+
+What version 1.16.1 changes because of it. None of this has been on the hardware yet:
+
+- "User detected" is taken from the toilet's raw status, and from the firmware's
+  sensor only when the raw status has no value for the seat (section 2, item 7).
+- Switching the orientation light fails with the reason when the raw status says the
+  toilet does not report it (section 3, item 6).
+- A bridge that turns connections away after it has worked with the same address and
+  key is reported as probably hung, with the advice to restart it (section 9, item 9).
+- The bridge's time zone is kept equal to Homey's, as a device setting that is on by
+  default (section 2, item 6).
+- New: "Odor extraction running", which the app works out itself (section 3, item 9).
+
+Everything else in this list was not looked at in that run and is still open. So is
+the firmware in another language than English, and every other toilet model.

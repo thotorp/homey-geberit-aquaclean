@@ -71,17 +71,17 @@ test('decodeFields collects repeated fields into an array', () => {
 });
 
 test('decodeFields keeps uint64 as BigInt so BLE addresses survive', () => {
-  // 0x94A9A82D77EF exceeds what a float64 mantissa can hold exactly once
+  // 0xAABBCCDDEEFF exceeds what a float64 mantissa can hold exactly once
   // shifted, so the decoder must not go through Number.
-  const address = 0x94a9a82d77efn;
+  const address = 0xaabbccddeeffn;
   const payload = Buffer.concat([Buffer.from([(1 << 3) | 0]), encodeVarint(address)]);
 
   assert.strictEqual(decodeFields(payload)[1], address);
 });
 
 test('macToAddress and addressToMac round-trip', () => {
-  const mac = '94:A9:A8:2D:77:EF';
-  assert.strictEqual(macToAddress(mac), 0x94a9a82d77efn);
+  const mac = 'AA:BB:CC:DD:EE:FF';
+  assert.strictEqual(macToAddress(mac), 0xaabbccddeeffn);
   assert.strictEqual(addressToMac(macToAddress(mac)), mac);
 });
 

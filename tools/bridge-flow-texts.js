@@ -1202,6 +1202,70 @@ const OWN_CARDS = {
   },
 };
 
+// ---- "odor extraction running" ---------------------------------------------------------------
+// The status the device works out itself (aqc_odor_running in lib/bridge-entities.js).
+// Its three cards are the proxy device type's, which has had this status for months
+// (FROM_PROXY in the generator), with hints of their own: the proxy's say what the proxy
+// does ("fires when the app turns it on"), and on the bridge the app switches nothing,
+// it works the status out. The English titles are given here too: the proxy spells it
+// "odour", the bridge's tiles "odor" as the firmware does.
+const ODOR_RUNNING_TEXT = {
+  started: {
+    en: { title: 'Odor extraction starts' },
+    hint: T(
+      'The toilet does not report odor extraction, so the app works it out: this fires when someone sits down with odor extraction enabled for the session, or when it is started with its button in Homey.',
+      'Toalettet rapporterer ikke luktavsug, så appen regner det ut: kortet utløses når noen setter seg med luktavsug aktivert for økten, eller når det startes med knappen sin i Homey.',
+      'Het toilet meldt geen geurafzuiging, dus de app bepaalt het zelf: dit wordt geactiveerd wanneer iemand gaat zitten terwijl de geurafzuiging voor de sessie is ingeschakeld, of wanneer deze met de knop in Homey wordt gestart.',
+      'Das WC meldet die Geruchsabsaugung nicht, daher ermittelt die App sie selbst: Dies wird ausgelöst, wenn sich jemand setzt und die Geruchsabsaugung für die Sitzung aktiviert ist, oder wenn sie mit ihrer Taste in Homey gestartet wird.',
+      "Les toilettes ne signalent pas l'extraction des odeurs, l'application la déduit donc elle-même : cela se déclenche lorsque quelqu'un s'assoit avec l'extraction des odeurs activée pour la session, ou lorsqu'elle est démarrée avec son bouton dans Homey.",
+      "Il WC non segnala l'aspirazione odori, quindi è l'app a determinarla: si attiva quando qualcuno si siede con l'aspirazione odori attiva per la sessione, o quando viene avviata con il suo pulsante in Homey.",
+      'El inodoro no informa de la extracción de olores, así que la app la calcula: esto se activa cuando alguien se sienta con la extracción de olores activada para la sesión, o cuando se inicia con su botón en Homey.',
+      'Toaleta nie zgłasza odciągu zapachów, więc aplikacja ustala to sama: uruchamia się, gdy ktoś usiądzie przy odciągu zapachów włączonym dla sesji albo gdy odciąg zostanie uruchomiony przyciskiem w Homey.',
+      'Toilettet rapporterer ikke lugtudsugning, så appen regner det selv ud: dette udløses, når nogen sætter sig med lugtudsugning aktiveret for sessionen, eller når den startes med sin knap i Homey.',
+      'Toaletten rapporterar inte luktutsug, så appen räknar ut det själv: detta utlöses när någon sätter sig med luktutsug aktiverat för sessionen, eller när det startas med sin knapp i Homey.',
+      'Унитаз не сообщает об удалении запахов, поэтому приложение определяет это само: срабатывает, когда кто-то садится при включённом для сеанса удалении запахов или когда его запускают кнопкой в Homey.',
+      '변기는 탈취를 보고하지 않으므로 앱이 직접 계산합니다. 세션에서 탈취가 사용 설정된 상태로 누군가 앉거나 Homey의 버튼으로 탈취를 시작할 때 실행됩니다.',
+      'لا يبلّغ المرحاض عن شفط الروائح، لذا يحسبه التطبيق بنفسه: يُطلَق هذا عندما يجلس شخص وشفط الروائح مفعّل للجلسة، أو عند تشغيله بزرّه في Homey.',
+    ),
+  },
+  stopped: {
+    en: { title: 'Odor extraction stops' },
+    hint: T(
+      'The toilet does not report odor extraction, so the app works it out: this fires when the visit and its run-on time are over, or when it is stopped with its button in Homey.',
+      'Toalettet rapporterer ikke luktavsug, så appen regner det ut: kortet utløses når besøket og etterløpstiden er over, eller når det stoppes med knappen sin i Homey.',
+      'Het toilet meldt geen geurafzuiging, dus de app bepaalt het zelf: dit wordt geactiveerd wanneer het bezoek en de nalooptijd voorbij zijn, of wanneer deze met de knop in Homey wordt gestopt.',
+      'Das WC meldet die Geruchsabsaugung nicht, daher ermittelt die App sie selbst: Dies wird ausgelöst, wenn die Benutzung und die Nachlaufzeit vorbei sind, oder wenn sie mit ihrer Taste in Homey gestoppt wird.',
+      "Les toilettes ne signalent pas l'extraction des odeurs, l'application la déduit donc elle-même : cela se déclenche lorsque l'utilisation et la durée de prolongation sont terminées, ou lorsqu'elle est arrêtée avec son bouton dans Homey.",
+      "Il WC non segnala l'aspirazione odori, quindi è l'app a determinarla: si attiva quando l'utilizzo e il tempo di prolungamento sono terminati, o quando viene fermata con il suo pulsante in Homey.",
+      'El inodoro no informa de la extracción de olores, así que la app la calcula: esto se activa cuando terminan el uso y el tiempo de prolongación, o cuando se detiene con su botón en Homey.',
+      'Toaleta nie zgłasza odciągu zapachów, więc aplikacja ustala to sama: uruchamia się, gdy skończy się użycie i czas dobiegu albo gdy odciąg zostanie zatrzymany przyciskiem w Homey.',
+      'Toilettet rapporterer ikke lugtudsugning, så appen regner det selv ud: dette udløses, når besøget og efterløbstiden er forbi, eller når den stoppes med sin knap i Homey.',
+      'Toaletten rapporterar inte luktutsug, så appen räknar ut det själv: detta utlöses när besöket och efterkörningstiden är över, eller när det stoppas med sin knapp i Homey.',
+      'Унитаз не сообщает об удалении запахов, поэтому приложение определяет это само: срабатывает, когда посещение и время дополнительной работы закончились или когда его останавливают кнопкой в Homey.',
+      '변기는 탈취를 보고하지 않으므로 앱이 직접 계산합니다. 사용과 연장 작동 시간이 끝나거나 Homey의 버튼으로 탈취를 정지할 때 실행됩니다.',
+      'لا يبلّغ المرحاض عن شفط الروائح، لذا يحسبه التطبيق بنفسه: يُطلَق هذا عند انتهاء الاستخدام ومدة الاستمرار، أو عند إيقافه بزرّه في Homey.',
+    ),
+  },
+  running: {
+    en: { title: 'Odor extraction !{{is|is not}} running' },
+    hint: T(
+      'The toilet does not report odor extraction, so this is what the app has worked out from the seat, the run-on time and the odor extraction button in Homey.',
+      'Toalettet rapporterer ikke luktavsug, så dette er det appen har regnet ut fra setet, etterløpstiden og luktavsugknappen i Homey.',
+      'Het toilet meldt geen geurafzuiging, dus dit is wat de app heeft bepaald aan de hand van de zitting, de nalooptijd en de geurafzuigingsknop in Homey.',
+      'Das WC meldet die Geruchsabsaugung nicht, daher ist dies, was die App aus dem Sitz, der Nachlaufzeit und der Taste für die Geruchsabsaugung in Homey ermittelt hat.',
+      "Les toilettes ne signalent pas l'extraction des odeurs, il s'agit donc de ce que l'application a déduit du siège, de la durée de prolongation et du bouton d'extraction des odeurs dans Homey.",
+      "Il WC non segnala l'aspirazione odori, quindi questo è ciò che l'app ha determinato dal sedile, dal tempo di prolungamento e dal pulsante dell'aspirazione odori in Homey.",
+      'El inodoro no informa de la extracción de olores, así que esto es lo que la app ha calculado a partir del asiento, el tiempo de prolongación y el botón de extracción de olores en Homey.',
+      'Toaleta nie zgłasza odciągu zapachów, więc jest to wartość ustalona przez aplikację na podstawie deski, czasu dobiegu i przycisku odciągu zapachów w Homey.',
+      'Toilettet rapporterer ikke lugtudsugning, så dette er, hvad appen har regnet ud fra sædet, efterløbstiden og lugtudsugningsknappen i Homey.',
+      'Toaletten rapporterar inte luktutsug, så detta är vad appen har räknat ut från sitsen, efterkörningstiden och luktutsugsknappen i Homey.',
+      'Унитаз не сообщает об удалении запахов, поэтому это значение, которое приложение определило по сиденью, времени дополнительной работы и кнопке удаления запахов в Homey.',
+      '변기는 탈취를 보고하지 않으므로, 이는 앱이 좌석, 연장 작동 시간, Homey의 탈취 버튼으로부터 계산한 값입니다.',
+      'لا يبلّغ المرحاض عن شفط الروائح، لذا فهذه هي القيمة التي حسبها التطبيق من المقعد ومدة الاستمرار وزر شفط الروائح في Homey.',
+    ),
+  },
+};
+
 // The quoted name in the hint of "The bridge is reachable": the generator puts the
 // title of the tile "Toilet connected" there, in each language's own quotation marks.
 const QUOTES = {
@@ -1212,5 +1276,5 @@ const QUOTES = {
 module.exports = {
   USER_HINTS, STORED_LABEL_FROM_PROXY, STORED_LABELS, STORED_TEXT, LINK_DEVICE,
   SESSION_SWITCH_TITLES, PROFILE_CARD_TITLES, PRESS_TITLES, PRESS_TILE_IS_ACTION, SENSOR_TITLES, SHOWER_WORD, SENTENCES,
-  OWN_CARDS, QUOTES,
+  OWN_CARDS, QUOTES, ODOR_RUNNING_TEXT,
 };
