@@ -2,7 +2,7 @@
   <!-- Kilde: graphics/is_user_sitting.svg fra github.com/jens62/geberit-aquaclean.
        Skalert og sentrert inn i 500x500; tegningen er ellers uendret.
        Se THIRD_PARTY_NOTICES.md for opphav. -->
-  <!-- Blekket lå på x 0-234 i 500-boksen — hele figuren i venstre halvdel.
+  <!-- Blekket lå på x 0-234 i 500-boksen, hele figuren i venstre halvdel.
        Forskyvningen under sentrerer den uten å endre størrelsen. -->
   <g fill="#000" transform="translate(133.099 -0.921) scale(3.750000)">
     <defs

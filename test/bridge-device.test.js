@@ -25,10 +25,12 @@ function device() {
   dev._entityByCapability = new Map();
   dev._lastValue = new Map();
   dev._seen = new Set();
+  dev._reported = new Map();
   dev.homey = { __: (key) => key, app: {} };
   dev.errors = [];
   dev.error = (...args) => dev.errors.push(args.join(' '));
   dev.values = {};
+  dev.hasCapability = () => true;
   dev.setCapabilityValue = async (cap, value) => { dev.values[cap] = value; };
   dev.getCapabilityValue = (cap) => (cap in dev.values ? dev.values[cap] : null);
   return dev;
@@ -85,8 +87,47 @@ test('a profile name is length-checked here and sent directly', async () => {
   dev._entityByCapability.set('aqc_profile_2_name', entity({ minLength: 0, maxLength: 63 }, sink));
   await dev.sendBridgeCommand('aqc_profile_2_name', '100'); // the library would reject this
   assert.deepEqual(sink, [['command', { state: '100' }]]);
-  await assert.rejects(dev.sendBridgeCommand('aqc_profile_2_name', 'x'.repeat(64)), /error\.bridge\.command_failed/);
+  await assert.rejects(dev.sendBridgeCommand('aqc_profile_2_name', 'x'.repeat(64)), /^Error: error\.bridge\.text_too_long$/);
   assert.equal(sink.length, 1);
+});
+
+test('a command that cannot be sent says why in the language of the Homey', async () => {
+  const dev = device();
+  const texts = {
+    'error.bridge.text_too_short': 'at least {{min}}',
+    'error.bridge.text_too_long': 'at most {{max}}',
+    'error.bridge.bad_time': '{{value}} is no time',
+    'error.bridge.no_option': 'no option {{option}}',
+    'error.bridge.entity_unavailable': 'not ready',
+    'error.bridge.command_failed': 'failed: {{message}}',
+  };
+  dev.homey.__ = (key) => texts[key] || key;
+  const sink = [];
+  dev._entityByCapability.set('aqc_profile_2_name', entity({ minLength: 2, maxLength: 5 }, sink));
+  await assert.rejects(dev.sendBridgeCommand('aqc_profile_2_name', 'x'), /^Error: at least 2$/);
+  await assert.rejects(dev.sendBridgeCommand('aqc_profile_2_name', 'much too long'), /^Error: at most 5$/);
+  assert.deepEqual(sink, []);
+
+  // What the link refuses carries a code too (lib/bridge-link.js): a time that is none,
+  // an option the toilet does not list, an entity the bridge has stopped listing.
+  const { BridgeEntity } = require('../lib/bridge-link');
+  const sent = [];
+  const link = { connection: {}, _command(e, fields) { sent.push(fields); } };
+  dev._entityByCapability.set('aqc_light_window_1_start', new BridgeEntity(link, 'Time', { key: 1, name: 'Start' }));
+  await assert.rejects(dev.sendBridgeCommand('aqc_light_window_1_start', 'half past six'), /^Error: half past six is no time$/);
+  dev._entityByCapability.set('aqc_light_color', new BridgeEntity(link, 'Select', { key: 2, name: 'Color', optionsList: ['Blue', 'White'] }));
+  await assert.rejects(dev.sendBridgeCommand('aqc_light_color', 'Magenta'), /^Error: no option Magenta$/);
+  assert.deepEqual(sent, []);
+
+  const { BridgeLink } = require('../lib/bridge-link');
+  const gone = new BridgeEntity(Object.create(BridgeLink.prototype), 'Button', { key: 3, name: 'Flush' });
+  gone.live = false;
+  dev._entityByCapability.set('aqc_flush', gone);
+  await assert.rejects(dev.sendBridgeCommand('aqc_flush', true), /^Error: not ready$/);
+
+  // Anything without a code stays the detail of the generic message.
+  dev._entityByCapability.set('aqc_dryer', { config: {}, setState() { throw new Error('Not connected'); } });
+  await assert.rejects(dev.sendBridgeCommand('aqc_dryer', true), /^Error: failed: Not connected$/);
 });
 
 test('a read-only capability and an unbound entity refuse commands', async () => {

@@ -1,0 +1,433 @@
+<!--
+  Users and profiles of the bridge (firmware by barloew): who is recognized by which
+  phone or watch, the welcome light, the recognition range, and what the base settings
+  and each of the six profiles store. None of this has tiles on the device page: it is
+  set up once, and the web-installer firmware has no page of its own for it, so for a
+  Homey-only user this view is the way in.
+
+  Linking a device is a sequence (start, pair on the phone within two minutes, see
+  whether a key arrived), which a settings page cannot step through. The view never
+  receives a device key: it only learns whether a profile has one, and that the
+  profile's key sensor reported again (lib/bridge-users.js). A key that is typed in
+  here goes to the bridge and is cleared from the field.
+
+  English text sits in the markup so a failing translation call degrades to readable
+  English rather than a blank screen. Everything that comes from the bridge (a user
+  name, an option) is written with textContent, never as HTML.
+-->
+<style>
+  .aqu { padding: 0 24px 24px; line-height: 1.5; }
+  .aqu p { margin: 0 0 12px; }
+  .aqu .small { font-size: 0.85em; opacity: 0.75; }
+  .aqu .warn { padding: 10px 12px; border-radius: 6px; font-size: 0.88em;
+               border: 1px solid rgba(192, 57, 43, 0.45); color: #c0392b; }
+  .aqu .section { margin-top: 22px; }
+  .aqu .label { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em;
+                opacity: 0.6; margin: 14px 0 6px; }
+  .aqu button, .aqu select, .aqu input[type=text], .aqu input[type=password], .aqu input[type=number] {
+    width: 100%; box-sizing: border-box; padding: 11px; font-size: 0.95em; border-radius: 6px;
+    border: 1px solid rgba(128,128,128,0.4); background: transparent; color: inherit; }
+  .aqu button { cursor: pointer; margin-top: 8px; }
+  .aqu button.primary { background: #0072BA; border-color: #0072BA; color: #fff; }
+  .aqu button.danger { border-color: rgba(192, 57, 43, 0.6); color: #c0392b; }
+  .aqu button[disabled], .aqu select[disabled], .aqu input[disabled] { opacity: 0.4; cursor: default; }
+  .aqu .row { display: flex; gap: 10px; align-items: center; }
+  .aqu .row > * { flex: 1 1 0; min-width: 0; margin-top: 0; }
+  .aqu .row > button { flex: 0 0 auto; width: auto; padding-left: 18px; padding-right: 18px; }
+  .aqu .row > .unit { flex: 0 0 auto; opacity: 0.7; }
+  .aqu .facts { margin: 0; font-size: 0.88em; }
+  .aqu .facts div { display: flex; justify-content: space-between; gap: 12px;
+                    padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.18); }
+  .aqu .facts dt { opacity: 0.6; }
+  .aqu .facts dd { margin: 0; text-align: right; }
+  .aqu .setting { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+                  padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.18); }
+  .aqu .setting select { width: auto; min-width: 5em; padding: 6px 8px; }
+  .aqu .setting input[type=checkbox] { width: 22px; height: 22px; }
+  .aqu details { margin-top: 12px; }
+  .aqu summary { cursor: pointer; font-size: 0.92em; }
+  .aqu #aqu-log { margin-top: 16px; font-size: 0.88em; min-height: 1.5em; }
+  .aqu #aqu-log.bad { color: #c0392b; }
+</style>
+
+<div class="aqu">
+  <p id="aqu-offline" class="warn" hidden data-i18n="repair.setup.offline">Homey has no connection to the bridge right now. Nothing can be read or changed until it is back.</p>
+
+  <div class="label" data-i18n="repair.users.profile">Profile</div>
+  <select id="aqu-profile"></select>
+  <p id="aqu-not-listed" class="small" hidden data-i18n="repair.users.not_listed">The bridge does not list this profile for this toilet.</p>
+
+  <div id="aqu-user">
+    <dl class="facts section">
+      <div><dt data-i18n="repair.users.linked">Device linked</dt><dd id="aqu-linked">-</dd></div>
+      <div><dt data-i18n="repair.users.recognized">Recognized now</dt><dd id="aqu-recognized">-</dd></div>
+      <div><dt data-i18n="repair.users.signal">Signal of the linked device</dt><dd id="aqu-signal">-</dd></div>
+    </dl>
+
+    <div class="label" data-i18n="repair.users.name">Name</div>
+    <div class="row">
+      <input id="aqu-name" type="text" autocomplete="off">
+      <button id="aqu-name-save" data-i18n="repair.setup.save">Save</button>
+    </div>
+
+    <div class="label" data-i18n="repair.users.welcome">Welcome light</div>
+    <select id="aqu-welcome"></select>
+
+    <div class="section">
+      <div class="label" data-i18n="repair.users.link_title">Link a phone or watch</div>
+      <p class="small" data-i18n="repair.users.link_intro">The bridge recognizes a user by the phone, watch or tracker they carry. Link it once: the device hands the bridge a key, and from then on the bridge knows it whenever it is near.</p>
+      <select id="aqu-kind">
+        <option value="apple" data-i18n="repair.users.kind_apple">iPhone or Apple Watch</option>
+        <option value="android" data-i18n="repair.users.kind_android">Android device</option>
+      </select>
+      <p id="aqu-how" class="small" style="margin-top:10px"></p>
+      <button id="aqu-capture" class="primary" data-i18n="repair.users.capture">Start linking</button>
+      <p id="aqu-capture-status" style="margin-top:10px"></p>
+
+      <details>
+        <summary data-i18n="repair.users.key_title">Enter a key you already have</summary>
+        <p class="small" style="margin-top:8px" data-i18n="repair.users.key_intro">For a key (IRK) from another tool: 32 hex digits, or the base64 form from the iOS keychain. A key is a secret: whoever has it can follow the device. Homey passes it on to the bridge and neither keeps nor shows it.</p>
+        <input id="aqu-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button id="aqu-key-save" data-i18n="repair.users.key_save">Store the key</button>
+      </details>
+      <button id="aqu-unlink" data-i18n="repair.users.unlink">Remove the linked device</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label" data-i18n="repair.users.stored_title">Stored settings</div>
+    <p id="aqu-stored-intro" class="small"></p>
+    <div id="aqu-settings"></div>
+    <p id="aqu-stored-none" class="small" hidden data-i18n="repair.users.stored_none">The bridge lists no stored settings here for this toilet.</p>
+    <button id="aqu-store" data-i18n="repair.users.store">Store the current session settings in this profile</button>
+  </div>
+
+  <div class="section" id="aqu-range">
+    <div class="label" data-i18n="repair.users.range_title">Recognition range</div>
+    <p class="small" data-i18n="repair.users.range_intro">How strong the signal of a linked phone or watch must be before its user counts as being at the toilet, in dBm from -100 to -30. The bridge starts at -60; about -80 suits a phone in a pocket. A lower number recognizes from further away.</p>
+    <div class="row">
+      <input id="aqu-threshold" type="number" step="1">
+      <span class="unit">dBm</span>
+      <button id="aqu-threshold-save" data-i18n="repair.setup.save">Save</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <button id="aqu-clear" class="danger" data-i18n="repair.users.clear">Clear this profile</button>
+    <button id="aqu-to-pairing" data-i18n="repair.users.to_pairing">Pair the toilet and the remote control</button>
+    <button id="aqu-to-status" data-i18n="repair.status.title">Status</button>
+  </div>
+
+  <div id="aqu-log"></div>
+</div>
+
+<script type="application/javascript">
+  // Wrapped in an IIFE because repair views share one JS scope: the other view declares
+  // the same helper names, and a second top-level declaration would throw.
+  (function () {
+  const FALLBACK = {
+    'repair.users.title': 'Users and profiles',
+    'repair.users.base': 'Base settings',
+    'repair.users.profile_n': 'User profile {{n}}',
+    'repair.users.how_apple': 'Within two minutes, on the iPhone or Apple Watch: open Settings, Bluetooth and tap "AquaClean IRK", then accept the pairing request.',
+    'repair.users.how_android': 'Within two minutes, on the Android device: open the Bluetooth settings and pair "AquaClean Keyboard".',
+    'repair.users.waiting': 'Waiting for the device: {{seconds}} s left. Meanwhile the remote control and the Geberit Home app cannot reach the toilet through the bridge.',
+    'repair.users.captured': 'The bridge received a key: the device is linked to this profile. You can now remove "AquaClean IRK" or "AquaClean Keyboard" from the Bluetooth devices of the phone.',
+    'repair.users.not_captured': 'No new key arrived in two minutes. A device that was linked already still is. Otherwise try again with the phone next to the bridge.',
+    'repair.users.stored_intro': 'What this profile loads into the session when its user is recognized or the profile is activated. Changes are written at once.',
+    'repair.users.stored_intro_base': 'What every session starts with when no profile is loaded. Changes are written at once.',
+    'repair.users.clear_confirm': 'Empties the profile: its user name, linked device and welcome light, and for profiles 4 to 6 also the stored settings. This cannot be undone.',
+    'repair.setup.yes': 'Yes',
+    'repair.setup.no': 'No',
+    'repair.setup.unknown': 'Unknown',
+    'repair.setup.sending': 'Sending…',
+    'repair.setup.done': 'Done.',
+    'repair.setup.failed': 'Failed'
+  };
+
+  // A missing key comes back as the key itself. Homey leaves {{tokens}} alone, so they
+  // are filled in here.
+  function t(key, tokens) {
+    let text = null;
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) text = value;
+    } catch (error) { /* fall through */ }
+    if (text === null) text = FALLBACK[key] || key;
+    for (const name of Object.keys(tokens || {})) text = text.split('{{' + name + '}}').join(String(tokens[name]));
+    return text;
+  }
+
+  for (const element of document.querySelectorAll('.aqu [data-i18n]')) {
+    const key = element.getAttribute('data-i18n');
+    let text = null;
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) text = value;
+    } catch (error) { /* keep the markup */ }
+    if (text) element.textContent = text;
+  }
+  try { Homey.setTitle(t('repair.users.title')); } catch (error) { /* Homey's own header */ }
+
+  const $ = (id) => document.getElementById('aqu-' + id);
+  const logEl = $('log');
+  let setup = null;        // the last overview from the device
+  let selected = '1';      // '0' is the base settings
+  let busy = false;
+  let capture = null;      // { profile, events, until } while a device is being linked
+  let nameTouched = false;
+  let thresholdTouched = false;
+
+  function say(text, bad) {
+    logEl.textContent = text || '';
+    logEl.className = bad ? 'bad' : '';
+  }
+
+  function emit(name, data) {
+    return new Promise((resolve, reject) => {
+      Homey.emit(name, data || {}, (error, result) => (error ? reject(error) : resolve(result)));
+    });
+  }
+
+  function yesNo(value) {
+    if (value === true) return t('repair.setup.yes');
+    if (value === false) return t('repair.setup.no');
+    return t('repair.setup.unknown');
+  }
+
+  function profileOf(id) {
+    if (!setup) return null;
+    return setup.profiles.find((p) => String(p.profile) === String(id)) || null;
+  }
+
+  // A list is only rebuilt when it changed: the view polls, and rebuilding a select
+  // while its picker is open would close it under the user's finger.
+  function fill(select, options, value) {
+    const signature = JSON.stringify([options, value === undefined ? null : value]);
+    if (select.getAttribute('data-shown') === signature) return;
+    select.setAttribute('data-shown', signature);
+    while (select.firstChild) select.removeChild(select.firstChild);
+    for (const option of options) {
+      const element = document.createElement('option');
+      element.value = String(option.id);
+      element.textContent = option.name;
+      select.appendChild(element);
+    }
+    if (value !== null && value !== undefined) select.value = String(value);
+    else select.selectedIndex = -1;
+  }
+
+  function renderSettings(list, profile) {
+    const box = $('settings');
+    const locked = busy || !setup.reachable;
+    const signature = JSON.stringify([list, profile, locked]);
+    $('stored-none').hidden = list.length > 0;
+    if (box.getAttribute('data-shown') === signature) return;
+    box.setAttribute('data-shown', signature);
+    while (box.firstChild) box.removeChild(box.firstChild);
+    for (const setting of list) {
+      const row = document.createElement('div');
+      row.className = 'setting';
+      const label = document.createElement('span');
+      label.textContent = setting.label;
+      row.appendChild(label);
+      let control;
+      if (setting.kind === 'number') {
+        control = document.createElement('select');
+        const options = [];
+        for (let v = setting.min; v <= setting.max; v += setting.step || 1) options.push({ id: v, name: String(v) });
+        fill(control, options, setting.value);
+        control.addEventListener('change', () => send({ action: 'stored', profile: profile, setting: setting.id, value: Number(control.value) }));
+      } else {
+        control = document.createElement('input');
+        control.type = 'checkbox';
+        control.checked = setting.value === true;
+        control.indeterminate = setting.value !== true && setting.value !== false;
+        control.addEventListener('change', () => send({ action: 'stored', profile: profile, setting: setting.id, value: control.checked }));
+      }
+      control.disabled = locked;
+      row.appendChild(control);
+      box.appendChild(row);
+    }
+  }
+
+  // Another view was opened: this one's elements are gone, its timers and answers may
+  // still arrive.
+  const gone = () => !document.body.contains(logEl);
+
+  function render(next) {
+    if (next) setup = next;
+    if (!setup || gone()) return;
+    const off = !setup.reachable;
+    $('offline').hidden = !off;
+
+    // Profile picker: the base settings, then the six profiles with their user names.
+    const options = [{ id: '0', name: t('repair.users.base') }];
+    for (const p of setup.profiles) {
+      const label = t('repair.users.profile_n', { n: p.profile });
+      options.push({ id: String(p.profile), name: p.name ? label + ' (' + p.name + ')' : label });
+    }
+    fill($('profile'), options, selected);
+
+    const profile = profileOf(selected);
+    const base = selected === '0';
+    $('user').hidden = base;
+    $('clear').hidden = base;
+    $('store').hidden = base;
+    $('not-listed').hidden = base || !profile || profile.listed || off;
+    $('stored-intro').textContent = t(base ? 'repair.users.stored_intro_base' : 'repair.users.stored_intro');
+    renderSettings(base ? setup.defaults.settings : (profile ? profile.settings : []), Number(selected));
+
+    if (profile) {
+      $('linked').textContent = yesNo(profile.linked);
+      $('recognized').textContent = yesNo(profile.recognized);
+      $('signal').textContent = profile.signal === null ? '-' : profile.signal + ' dBm';
+      if (!nameTouched) $('name').value = profile.name || '';
+      if (profile.nameMax) $('name').maxLength = profile.nameMax;
+      else $('name').removeAttribute('maxlength');
+      const welcome = profile.welcome;
+      fill($('welcome'), welcome ? welcome.options : [], welcome ? welcome.value : null);
+      $('name').disabled = busy || off || !profile.canRename;
+      $('name-save').disabled = busy || off || !profile.canRename;
+      $('welcome').disabled = busy || off || !welcome;
+      $('capture').disabled = busy || off || !profile.canCapture || Boolean(capture);
+      $('key').disabled = busy || off || !profile.canEnterKey;
+      $('key-save').disabled = busy || off || !profile.canEnterKey;
+      $('unlink').disabled = busy || off || !profile.canEnterKey || profile.linked !== true;
+      $('clear').disabled = busy || off || !profile.canClear;
+      $('store').disabled = busy || off || !profile.canStore;
+    }
+    $('kind').disabled = Boolean(capture);
+    if (!setup.androidCapture && $('kind').value === 'android') $('kind').value = 'apple';
+    $('kind').querySelector('option[value=android]').disabled = !setup.androidCapture;
+    $('how').textContent = t($('kind').value === 'android' ? 'repair.users.how_android' : 'repair.users.how_apple');
+
+    $('range').hidden = !setup.threshold;
+    if (setup.threshold) {
+      const input = $('threshold');
+      input.min = setup.threshold.min;
+      input.max = setup.threshold.max;
+      if (!thresholdTouched) input.value = setup.threshold.value === null ? '' : setup.threshold.value;
+      input.disabled = busy || off;
+      $('threshold-save').disabled = busy || off;
+    }
+    checkCapture();
+  }
+
+  function refresh() {
+    return emit('getSetup').then(render).catch((error) => say(t('repair.setup.failed') + ': ' + (error.message || error), true));
+  }
+
+  // Shows every list as the bridge has it, not as it was last picked here.
+  function redraw(next) {
+    for (const element of document.querySelectorAll('.aqu [data-shown]')) element.removeAttribute('data-shown');
+    render(next);
+  }
+
+  // One change. The device answers with the overview as it is right after the command;
+  // the value itself follows when the bridge reports it, so the view asks again shortly
+  // after. Until then it shows what the bridge last said, which is the truth so far.
+  function send(data, after) {
+    if (busy) return Promise.resolve(false);
+    busy = true;
+    say(t('repair.setup.sending'));
+    render();
+    return emit('setup', data).then((next) => {
+      busy = false;
+      say(t('repair.setup.done'));
+      redraw(next);
+      if (after) after();
+      setTimeout(refresh, 1200);
+      return true;
+    }).catch((error) => {
+      busy = false;
+      say(t('repair.setup.failed') + ': ' + (error.message || error), true);
+      redraw();
+      return false;
+    });
+  }
+
+  // ---- linking a device: start, count the two minutes down, watch for the key ----
+
+  function checkCapture() {
+    if (!capture) return;
+    const profile = profileOf(capture.profile);
+    const left = Math.ceil((capture.until - Date.now()) / 1000);
+    const status = $('capture-status');
+    if (profile && profile.keyEvents > capture.events && profile.linked === true) {
+      capture = null;
+      status.textContent = t('repair.users.captured');
+      render();
+    } else if (left <= 0) {
+      capture = null;
+      status.textContent = t('repair.users.not_captured');
+      render();
+    } else if (String(capture.profile) === selected) {
+      status.textContent = t('repair.users.waiting', { seconds: left });
+    }
+  }
+
+  $('capture').addEventListener('click', () => {
+    const profile = profileOf(selected);
+    if (!profile) return;
+    const events = profile.keyEvents;
+    const id = selected;
+    $('capture-status').textContent = '';
+    send({ action: 'link', profile: Number(id), kind: $('kind').value }, () => {
+      capture = { profile: id, events: events, until: Date.now() + ((setup && setup.captureSeconds) || 120) * 1000 };
+      say('');
+      render();
+    });
+  });
+
+  $('kind').addEventListener('change', () => render());
+  $('profile').addEventListener('change', () => {
+    selected = $('profile').value;
+    nameTouched = false;
+    $('capture-status').textContent = '';
+    $('key').value = '';
+    say('');
+    render();
+  });
+  $('name').addEventListener('input', () => { nameTouched = true; });
+  $('name-save').addEventListener('click', () => {
+    send({ action: 'name', profile: Number(selected), value: $('name').value }, () => { nameTouched = false; });
+  });
+  $('welcome').addEventListener('change', () => send({ action: 'welcome', profile: Number(selected), value: $('welcome').value }));
+  $('key-save').addEventListener('click', () => {
+    const field = $('key');
+    const value = field.value;
+    field.value = ''; // sent once, then gone from the page
+    if (!value.trim()) return;
+    send({ action: 'key', profile: Number(selected), value: value });
+  });
+  $('unlink').addEventListener('click', () => send({ action: 'unlink', profile: Number(selected) }));
+  $('store').addEventListener('click', () => send({ action: 'store', profile: Number(selected) }));
+  $('threshold').addEventListener('input', () => { thresholdTouched = true; });
+  $('threshold-save').addEventListener('click', () => {
+    send({ action: 'threshold', value: Number($('threshold').value) }, () => { thresholdTouched = false; });
+  });
+  $('clear').addEventListener('click', () => {
+    const go = () => send({ action: 'clear', profile: Number(selected) }, () => { nameTouched = false; });
+    try {
+      Homey.confirm(t('repair.users.clear_confirm'), 'warning', (error, yes) => { if (!error && yes) go(); });
+    } catch (error) {
+      if (window.confirm(t('repair.users.clear_confirm'))) go();
+    }
+  });
+  $('to-pairing').addEventListener('click', () => Homey.showView('pairing'));
+  $('to-status').addEventListener('click', () => Homey.showView('error_status'));
+
+  // What the bridge reports changes under the view: a name it accepted, a key that
+  // arrived, a user who walks up. Poll while the view is open, faster during a capture.
+  let ticks = 0;
+  const timer = setInterval(() => {
+    if (gone()) { clearInterval(timer); return; }
+    ticks += 1;
+    if (capture) checkCapture();
+    if (!busy && (capture ? ticks % 3 === 0 : ticks % 5 === 0)) refresh();
+  }, 1000);
+
+  refresh();
+  })();
+</script>

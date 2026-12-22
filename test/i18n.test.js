@@ -1,7 +1,7 @@
 'use strict';
 
 // A pairing message reached a phone reading "Fant {{name}}, men den er allerede
-// lagt til" — homey.__() had resolved the key but left the token in place.
+// lagt til": homey.__() had resolved the key but left the token in place.
 // Every message with a placeholder was broken the same way.
 
 const test = require('node:test');

@@ -24,20 +24,23 @@
 <div class="aq-intro">
   <p data-i18n="pair.start.intro">Homey does not talk to the AquaClean directly. It goes through an ESP32 running ESPHome as a Bluetooth proxy, so a few things need to be in place.</p>
   <ol>
-    <li data-i18n="pair.start.step_proxy">Flash an ESP32. Easiest: open the installer at torp93.github.io/homey-geberit-aquaclean in Chrome or Edge, plug the board in, click Install, and enter your WiFi there. No ESPHome, no compiling.</li>
-    <li data-i18n="pair.start.step_wifi">Advanced alternative: flash the ESPHome config from GitHub (github.com/torp93/homey-geberit-aquaclean) yourself, putting your WiFi in secrets.yaml first.</li>
+    <li data-i18n="pair.start.step_proxy">Flash an ESP32. Easiest: open the installer at thotorp.github.io/homey-geberit-aquaclean in Chrome or Edge, plug the board in, click Install, and enter your WiFi there. No ESPHome, no compiling.</li>
+    <li data-i18n="pair.start.step_wifi">Advanced alternative: flash the ESPHome config from GitHub (github.com/thotorp/homey-geberit-aquaclean) yourself, putting your WiFi in secrets.yaml first.</li>
     <li data-i18n="pair.start.step_range">Place the ESP32 within a few metres of the toilet, with as little concrete and metal in between as possible.</li>
     <li data-i18n="pair.start.step_address">The next screen asks for the ESP32’s address. Use a fixed IP or a DHCP reservation so it does not move.</li>
     <li data-i18n="pair.start.step_app">Close the Geberit Home app on your phone. The toilet accepts only one Bluetooth connection at a time.</li>
+    <li data-i18n="pair.start.step_bridge_hint">Have an ESP32-S3 with the AquaClean bridge firmware instead? Go back and choose the ESP32-S3 bridge device type. Use only one of the two for the same toilet.</li>
   </ol>
   <ul class="aq-links">
-    <li><a href="https://torp93.github.io/homey-geberit-aquaclean" data-i18n="pair.bridge_guide.link_installer">Open the firmware installer</a></li>
-    <li><a href="https://github.com/torp93/homey-geberit-aquaclean" data-i18n="pair.bridge_guide.link_repo">Firmware project and guide</a></li>
+    <li><a href="https://thotorp.github.io/homey-geberit-aquaclean" data-i18n="pair.bridge_guide.link_installer">Open the firmware installer</a></li>
+    <li><a href="https://github.com/thotorp/homey-geberit-aquaclean" data-i18n="pair.bridge_guide.link_repo">Firmware project and guide</a></li>
   </ul>
   <p class="aq-note" data-i18n="pair.start.note">Once that is done, continue and Homey will look for the toilet.</p>
 </div>
 
 <script type="application/javascript">
+  // Wrapped in an IIFE because the views of a pairing session share one script scope.
+  (function () {
   // A missing key comes back as the key itself, which would read as
   // "pair.start.title" on screen, worse than the English already in place.
   function translate(key) {
@@ -62,10 +65,18 @@
   }
 
   // Open links in Homey's in-app popup (the pairing front-end has no openURL).
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest('a[href^="http"]');
-    if (!a) return;
-    e.preventDefault();
-    try { Homey.popup(a.href); } catch (_) { /* ignore */ }
-  });
+  // The views of one pairing session share one document and one script scope (as the
+  // repair views do), and a listener on the document outlives its view: registered by
+  // every view, a tap on a link would open it once per view shown so far. So it is
+  // registered once per document, by whichever of the app's views comes first.
+  if (!window.aqcLinkHandler) {
+    window.aqcLinkHandler = true;
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="http"]');
+      if (!a) return;
+      e.preventDefault();
+      try { Homey.popup(a.href); } catch (_) { /* ignore */ }
+    });
+  }
+  })();
 </script>

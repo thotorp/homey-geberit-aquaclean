@@ -5,6 +5,7 @@ const { translate } = require('../../lib/i18n');
 const {
   isValidHost, isValidPort, resolveProxyConfig, SETTING_HOST, SETTING_PORT
 } = require('../../lib/proxy-config');
+const { localizedProxyError } = require('../../lib/proxy-errors');
 const api = require('../../api');
 
 const AQUACLEAN_SERVICE_UUID = '00003ea000001000800000805f9b34fb';
@@ -25,7 +26,7 @@ const isAquaClean = advertisement => {
 
 class MeraComfortDriver extends Homey.Driver {
   // Overriding onPair means the list_devices template no longer finds
-  // onPairListDevices by itself — it is wired up explicitly below.
+  // onPairListDevices by itself: it is wired up explicitly below.
   async onPair(session) {
     // The proxy entered on the pairing screen. It is always what the scan dials.
     // Whether it also becomes the app-wide default, and whether it is pinned
@@ -46,8 +47,9 @@ class MeraComfortDriver extends Homey.Driver {
     session.setHandler('saveProxy', async ({ host, port }) => {
       const address = String(host || '').trim();
       const number = Number(port);
-      if (!isValidHost(address)) throw new Error('invalid_host');
-      if (!isValidPort(number)) throw new Error('invalid_port');
+      const entered = { host: address, port: number };
+      if (!isValidHost(address)) throw localizedProxyError(this.homey, new Error('invalid_host'), entered);
+      if (!isValidPort(number)) throw localizedProxyError(this.homey, new Error('invalid_port'), entered);
 
       // The scan always dials exactly what was entered.
       scanProxy = { host: address, port: number };
@@ -63,7 +65,7 @@ class MeraComfortDriver extends Homey.Driver {
         // Same as the existing default: the device tracks the default, unpinned.
         pinDevice = false;
       } else {
-        // A different proxy — a second toilet behind its own ESP32. Pin this
+        // A different proxy: a second toilet behind its own ESP32. Pin this
         // device to it and leave the app-wide default alone so the first toilet
         // keeps its address.
         pinDevice = true;
@@ -74,14 +76,22 @@ class MeraComfortDriver extends Homey.Driver {
 
     // Called by the proxy step before moving on, so a scan that finds nothing
     // usable is answered on a page that still has the address field and the
-    // buttons — rather than in Homey's device list, which offers only "Close".
+    // buttons, rather than in Homey's device list, which offers only "Close".
+    // A proxy that cannot be reached makes the scan itself fail. The view shows the
+    // message of that rejection as it is, so it is worded for the user here.
+    const dialled = () => scanProxy || resolveProxyConfig(this.homey.settings);
+    const explained = (error) => {
+      this.error('The pairing scan failed', (error && error.message) || error);
+      return localizedProxyError(this.homey, error, dialled());
+    };
+
     session.setHandler('probe', async () => {
-      const result = await this.scanForAquaCleans(scanProxy);
+      const result = await this.scanForAquaCleans(scanProxy).catch((error) => { throw explained(error); });
       this.log('Pairing probe', { outcome: result.outcome, fresh: result.fresh.length });
       return { outcome: result.outcome, message: result.message };
     });
 
-    session.setHandler('list_devices', () => this.onPairListDevices(scanProxy, pinDevice));
+    session.setHandler('list_devices', () => this.onPairListDevices(scanProxy, pinDevice, explained));
 
     // A scan builds a client for the entered address. If the pairing is
     // cancelled, or the address was a typo, no device ends up on that endpoint,
@@ -101,7 +111,7 @@ class MeraComfortDriver extends Homey.Driver {
     // extraction and system flush stop responding, and the toilet's own remote
     // is locked out. Observed on a Mera Comfort after the view was closed
     // without saving; it stayed that way for several minutes and then came
-    // back on its own. What ended it is not known — power was never cut, so
+    // back on its own. What ended it is not known: power was never cut, so
     // either the mode times out or something the driver sent cleared it.
     //
     // Homey's close button is always there, so the view cannot prevent someone
@@ -117,7 +127,7 @@ class MeraComfortDriver extends Homey.Driver {
 
     // What a user means by "restart the app": drop the BLE session and the
     // proxy client, clear the backoff, and start over. An app cannot restart
-    // itself through the SDK, but this is the part a restart actually fixes —
+    // itself through the SDK, but this is the part a restart actually fixes:
     // the same reset the circuit breaker reaches for after repeated failures.
     session.setHandler('resetConnection', async () => {
       this.log('Connection reset requested from the repair view');
@@ -126,7 +136,15 @@ class MeraComfortDriver extends Homey.Driver {
     });
 
     session.setHandler('calibrationStep', async ({ step }) => {
-      const result = await device.runLidCalibrationStep(step);
+      // The view writes the message of a failed step into its log as it is.
+      const result = await device.runLidCalibrationStep(step).catch((error) => {
+        this.error('Lid calibration step failed', { step, message: error && error.message });
+        // A step the toilet answered and refused (it is not in the routine, say)
+        // comes out of getUserErrorMessage as a refusal with its status, not as
+        // "could not reach": the view's log is the only place that shows whether
+        // a step reached the toilet.
+        throw device.userFacingError(error);
+      });
       if (step === 'start') started = true;
       if (step === 'save') finished = true;
       return {
@@ -141,25 +159,24 @@ class MeraComfortDriver extends Homey.Driver {
       if (!started || finished) return;
       // Saving commits the position currently shown on the toilet. If the user
       // never pressed Raise or Lower that is the position it already had, so
-      // this writes nothing new — and it is in any case the lesser harm next to
+      // this writes nothing new, and it is in any case the lesser harm next to
       // leaving the toilet unusable until someone finds the fuse.
       this.log('Repair view closed mid-calibration; closing the routine on the toilet');
       const result = await device.runLidCalibrationStep('save').catch(error => {
         this.error('Could not close the calibration routine; the toilet may stay in service mode', error);
         return null;
       });
-      // Whether saving is what ends the mode is still unproven. Parameter 7
-      // answers it: a non-zero reading here means the toilet is still in
-      // service mode after the routine was closed, and that belongs in the log
-      // rather than being discovered by someone reaching for the remote.
-      if (result && result.serviceState) {
-        this.error('Toilet still reports a service state after closing the calibration',
-          { serviceState: result.serviceState });
+      // Whether saving is what ends the mode is still unproven, and nothing
+      // the toilet reports is known to answer it. Parameter 7 was once taken
+      // for that; it is the arm cleaning status as far as anyone knows (see
+      // docs/PROTOCOL.md). Its value is logged as what it is, for the record.
+      if (result) {
+        this.log('Calibration routine closed on the way out', { parameter7: result.serviceState });
       }
     });
   }
 
-  // Returns what the scan saw, without deciding what to do about it — probe()
+  // Returns what the scan saw, without deciding what to do about it: probe()
   // reports it inside the pairing step, onPairListDevices() throws.
   async scanForAquaCleans(proxy) {
     const ble = proxy && proxy.host
@@ -192,11 +209,13 @@ class MeraComfortDriver extends Homey.Driver {
     return { outcome: 'ok', message: null, fresh };
   }
 
-  async onPairListDevices(proxy, pin = false) {
+  // explain: turns a failed scan into the error to show; the pairing session passes
+  // the one that words it for the user.
+  async onPairListDevices(proxy, pin = false, explain = error => error) {
     const ble = proxy && proxy.host
       ? this.homey.app.getBle(proxy.host, proxy.port)
       : this.homey.app.getBle();
-    const advertisements = await ble.discover();
+    const advertisements = await ble.discover().catch((error) => { throw explain(error); });
     const devices = advertisements.filter(isAquaClean);
 
     this.log(
@@ -214,7 +233,7 @@ class MeraComfortDriver extends Homey.Driver {
     });
 
     // Homey silently drops already-paired devices from the list, leaving
-    // "no devices found" — which points the user at signal strength and the
+    // "no devices found", which points the user at signal strength and the
     // proxy when the real answer is that the toilet is already added.
     const paired = new Set(this.getDevices().map(device => device.getData().id));
     const fresh = devices.filter(advertisement => !paired.has(advertisement.uuid));
@@ -246,7 +265,7 @@ class MeraComfortDriver extends Homey.Driver {
       // No capabilities list: Homey then applies the driver manifest in
       // manifest order. A hardcoded list here used to hand out the LEGACY
       // button.* ids, which every fresh pairing immediately migrated away
-      // from — and the migration decided the page order, not the manifest.
+      // from, and the migration decided the page order, not the manifest.
       settings: {
         advertisedName: advertisement.localName || '',
         serviceUuids: (advertisement.serviceUuids || []).join(', '),

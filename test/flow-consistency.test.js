@@ -2,7 +2,7 @@
 
 // Every Flow card declared in app.json must have a working handler. The flush
 // action was registered against a capability id that no code could execute,
-// so every run threw — this suite exists so that class of drift is caught
+// so every run threw. This suite exists so that class of drift is caught
 // before install, not on the toilet.
 
 const test = require('node:test');
@@ -53,11 +53,16 @@ const METHOD_BACKED_ACTIONS = {
   aquaclean_action_set_light_brightness: 'writeConfigSetting',
   aquaclean_action_set_lid_auto: 'writeConfigSetting',
   aquaclean_action_set_lid_sensor_range: 'writeConfigSetting',
+  aquaclean_action_set_water_hardness: 'writeConfigSetting',
+  aquaclean_action_set_odour_run_on: 'writeConfigSetting',
+  // A level for the visit in progress: its own writer, because nothing stored
+  // is touched and the read-back is of the session, not of a profile.
+  aquaclean_action_set_session_level: 'writeSessionSetting',
   aquaclean_action_reset_filter_counter: 'executeFilterReset',
   aquaclean_action_restart_proxy: 'pressProxyButton'
 };
 // The deterministic cards all land in setFunctionState(), which refuses any
-// function key it does not know — so the key matters as much as the card id.
+// function key it does not know, so the key matters as much as the card id.
 const FUNCTION_BACKED_ACTIONS = {
   aquaclean_action_anal_shower_start: 'anal_shower',
   aquaclean_action_anal_shower_stop: 'anal_shower',
@@ -92,7 +97,7 @@ test('every declared Flow action has a handler that can actually run', () => {
     );
 
     if (capabilityId) {
-      // executeControlCapability throws for ids missing from this map —
+      // executeControlCapability throws for ids missing from this map:
       // exactly the flush bug.
       assert.match(
         deviceSource,
@@ -216,7 +221,7 @@ test('every deprecated card still has a working handler', () => {
   for (const card of deprecated) {
     assert.ok(
       CAPABILITY_BACKED_ACTIONS[card.id] || FUNCTION_BACKED_ACTIONS[card.id],
-      `deprecated card "${card.id}" lost its handler — existing Flows would break`,
+      `deprecated card "${card.id}" lost its handler: existing Flows would break`,
     );
   }
 });
@@ -256,8 +261,8 @@ test('KNOWN DEFECT: sitting down makes "turn odour extraction on" a no-op', asyn
   // A Flow now asks for the fan. It is refused as "already on".
   await MeraComfortDevice.prototype.setFunctionState.call(device, 'odour_extraction', true);
   assert.deepEqual(toggles, [],
-    'the fan may well be off — the toilet ships with profile_odour_extraction '
-    + 'disabled — yet the action sends nothing because someone is seated');
+    'the fan may well be off: the toilet ships with profile_odour_extraction '
+    + 'disabled, yet the action sends nothing because someone is seated');
 });
 
 test('KNOWN DEFECT: "turn odour extraction on" sends a toggle that can stop a running fan', async () => {
@@ -277,15 +282,15 @@ test('KNOWN DEFECT: "turn odour extraction on" sends a toggle that can stop a ru
 
   await MeraComfortDevice.prototype.setFunctionState.call(device, 'odour_extraction', true);
   assert.deepEqual(toggles, ['aquaclean_button_odour_extraction'],
-    'the only command available is TOGGLE_ODOUR_EXTRACTION (code 12) — sent '
+    'the only command available is TOGGLE_ODOUR_EXTRACTION (code 12): sent '
     + 'against a belief, it turns a running fan off');
 });
 
 // ---------------------------------------------------------------------------
 // The odour Flow cards, after the product decision of the certification audit.
 //
-// WHY: the AquaClean protocol exposes exactly one odour operation — command 12,
-// TOGGLE_ODOUR_EXTRACTION — and reports no fan state back. decodeSystemParameters
+// WHY: the AquaClean protocol exposes exactly one odour operation: command 12,
+// TOGGLE_ODOUR_EXTRACTION, and reports no fan state back. decodeSystemParameters
 // returns odourExtractionIsRunning: null because there is no such parameter, not
 // because a read failed. A card promising "turn odour extraction on" therefore
 // cannot keep its promise: asked to turn the fan on while the app's inferred
@@ -304,7 +309,7 @@ test('the deterministic odour actions are retired but still present', () => {
     'aquaclean_action_odour_extraction_off'
   ]) {
     const card = odourCard(id);
-    assert.ok(card, `"${id}" must not be removed — existing Flows reference it`);
+    assert.ok(card, `"${id}" must not be removed: existing Flows reference it`);
     assert.equal(card.deprecated, true,
       `"${id}" promises determinism the toggle-only protocol cannot deliver, `
       + 'so it must not be offered for new Flows');

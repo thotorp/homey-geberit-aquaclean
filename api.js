@@ -2,6 +2,7 @@
 
 const { EsphomeApiClient } = require('./lib/esphome-api');
 const { isValidHost, isValidPort, DEFAULT_PORT } = require('./lib/proxy-config');
+const { localizedProxyError } = require('./lib/proxy-errors');
 
 module.exports = {
   // Brukes av innstillingssiden for å bekrefte at proxyen svarer før lagring.
@@ -9,8 +10,11 @@ module.exports = {
     const host = String(query.host || '').trim();
     const port = Number(query.port || DEFAULT_PORT);
 
-    if (!isValidHost(host)) throw new Error('invalid_host');
-    if (!isValidPort(port)) throw new Error('invalid_port');
+    // Both views show the message of a rejection as it is, behind "Could not reach
+    // the proxy:", so it is worded here, in the language of the Homey.
+    const target = { host, port };
+    if (!isValidHost(host)) throw localizedProxyError(homey, new Error('invalid_host'), target);
+    if (!isValidPort(port)) throw localizedProxyError(homey, new Error('invalid_port'), target);
 
     const client = new EsphomeApiClient({
       host,
@@ -30,6 +34,9 @@ module.exports = {
         macAddress: info.macAddress,
         bluetoothProxy: Number(info.bluetoothProxyFeatureFlags) > 0,
       };
+    } catch (error) {
+      homey.app.log('[proxy-test] failed:', (error && error.message) || error);
+      throw localizedProxyError(homey, error, target);
     } finally {
       await client.close().catch(() => {});
     }

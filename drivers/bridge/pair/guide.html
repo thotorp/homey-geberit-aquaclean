@@ -11,6 +11,7 @@
   .aq-intro h2 { margin: 0 0 12px; }
   .aq-intro ol { padding-left: 20px; }
   .aq-intro li { margin-bottom: 10px; }
+  .aq-before { margin: 0 0 12px; padding-left: 20px; }
   .aq-links { margin: 16px 0 0; padding-left: 20px; }
   .aq-links a { color: var(--homey-color-blue, #2a7de1); cursor: pointer; }
   .aq-note { opacity: 0.7; font-size: 0.9em; margin-top: 18px; }
@@ -18,22 +19,31 @@
 
 <div class="aq-intro">
   <p data-i18n="pair.bridge_guide.intro">This path uses a dedicated ESP32-S3 bridge that speaks the Geberit protocol itself and exposes the toilet over the ESPHome native API, so Homey, the physical remote, the Geberit Home app and Apple HomeKit can all work at once.</p>
-  <ol>
-    <li data-i18n="pair.bridge_guide.step_hardware">You need a dedicated ESP32-S3 with at least 8 MB flash (4 MB boards do not fit), placed within a few metres of the toilet.</li>
-    <li data-i18n="pair.bridge_guide.step_flash">Flash it from the browser installer below (no ESPHome, no compiling), then enter your WiFi in the same window.</li>
-    <li data-i18n="pair.bridge_guide.step_key">After flashing, open the bridge's /setup page, generate the API key and paste it on the next screen. Leave it blank for a plaintext build.</li>
-    <li data-i18n="pair.bridge_guide.step_models">Validated on AquaClean Sela. Mera, Tuma and Cama are supported through feature discovery but not individually verified; Alba (series 250) is not supported.</li>
+  <!-- What to know before buying or flashing anything: not steps, so not numbered. -->
+  <ul class="aq-before">
+    <li data-i18n="pair.bridge_guide.step_models">The firmware is validated on the AquaClean Sela. Mera, Tuma and Cama are supported through its feature discovery but not individually verified. The AquaClean 4000 and the Alba (series 250) are not supported.</li>
+    <li data-i18n="pair.bridge_guide.step_one_path">Use one path per toilet: the bridge keeps the toilet's only Bluetooth connection. If this toilet is already in Homey as an ESPHome proxy device, remove that device or unplug its ESP32 first. Flows and Insights do not carry over to the bridge device.</li>
     <li data-i18n="pair.bridge_guide.step_proxy_hint">Using an ESP32-C3 / C6 or classic ESP32 as a Bluetooth proxy instead? Go back and choose the ESPHome proxy device type.</li>
+  </ul>
+  <!-- The steps, in the order they are done. -->
+  <ol>
+    <li data-i18n="pair.bridge_guide.step_hardware">You need a dedicated ESP32-S3 with at least 8 MB flash (4 MB boards do not fit), placed within a few metres of the toilet. The installer has firmware for the M5Stack AtomS3 Lite (recommended), M5Stack AtomS3R, Seeed XIAO ESP32S3 and LilyGo T-Dongle-S3.</li>
+    <li data-i18n="pair.bridge_guide.step_flash">Flash it from the browser installer below (Chrome or Edge, no ESPHome, no compiling): choose the route "Native API" (an MQTT image cannot be added to Homey), your board and any language, press Install and enter your Wi-Fi in the same window. If the bridge knows no Wi-Fi afterwards, it opens the hotspot "AquaClean Setup".</li>
+    <li data-i18n="pair.bridge_guide.step_key">Then open http://aquaclean-xxxxxx.local/setup in a browser (on the hotspot: http://192.168.4.1/setup), press "Generate random key", copy the key and press "Save to bridge". Paste the key on the next screen. Leave it blank only if the firmware was built without encryption. Also choose your time zone on the bridge's web page (the same address without /setup): it starts at Europe/Amsterdam, and the bridge sets the toilet's clock from it.</li>
+    <li data-i18n="pair.bridge_guide.step_setup">After adding the device, open its repair screen (in the device settings): there you pair the bridge with the toilet and the remote control, and set up which phone or watch each user is recognized by.</li>
+    <li data-i18n="pair.bridge_guide.step_maintenance">Descaling, arm cleaning, the filter reset and the other maintenance functions only work while physical maintenance is switched on: accept the notice once on the bridge's /maintenance page during setup, then hold the maintenance key on the remote control. Their tiles appear the first time you do and stay on the device from then on. After 60 minutes maintenance switches itself off, and a press then only gives a message.</li>
   </ol>
   <ul class="aq-links">
-    <li><a id="lnk-installer" href="https://torp93.github.io/geberit-aquaclean-bridge-for-esp/" data-i18n="pair.bridge_guide.link_installer">Open the firmware installer</a></li>
-    <li><a id="lnk-repo" href="https://github.com/torp93/geberit-aquaclean-bridge-for-esp" data-i18n="pair.bridge_guide.link_repo">Firmware project and guide</a></li>
+    <li><a id="lnk-installer" href="https://thotorp.github.io/geberit-aquaclean-bridge-for-esp/" data-i18n="pair.bridge_guide.link_installer">Open the firmware installer</a></li>
+    <li><a id="lnk-repo" href="https://github.com/thotorp/geberit-aquaclean-bridge-for-esp" data-i18n="pair.bridge_guide.link_repo">Firmware project and guide</a></li>
     <li><a id="lnk-upstream" href="https://github.com/barloew/geberit-aquaclean-bridge-for-esp" data-i18n="pair.bridge_guide.link_upstream">Original bridge firmware by barloew (MIT)</a></li>
   </ul>
   <p class="aq-note" data-i18n="pair.bridge_guide.note">This path is experimental and not yet verified on real hardware. Continue and Homey will connect to the bridge.</p>
 </div>
 
 <script type="application/javascript">
+  // Wrapped in an IIFE because the views of a pairing session share one script scope.
+  (function () {
   function translate(key) {
     try {
       const text = Homey.__(key);
@@ -56,10 +66,18 @@
 
   // Open links in Homey's in-app popup. The pairing front-end has no openURL;
   // Homey.popup(url) is the documented way to show a remote website.
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest('a[href^="http"]');
-    if (!a) return;
-    e.preventDefault();
-    try { Homey.popup(a.href); } catch (_) { /* ignore */ }
-  });
+  // The views of one pairing session share one document and one script scope (as the
+  // repair views do), and a listener on the document outlives its view: registered by
+  // every view, a tap on a link would open it once per view shown so far. So it is
+  // registered once per document, by whichever of the app's views comes first.
+  if (!window.aqcLinkHandler) {
+    window.aqcLinkHandler = true;
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="http"]');
+      if (!a) return;
+      e.preventDefault();
+      try { Homey.popup(a.href); } catch (_) { /* ignore */ }
+    });
+  }
+  })();
 </script>

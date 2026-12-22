@@ -1,10 +1,14 @@
 # Files that ship in the repository but have no business inside the installed
-# app. Nothing here is reachable from a Homey — an installed app is not
-# browsable — so packaging them only makes the download bigger.
+# app. Nothing here is reachable from a Homey (an installed app is not
+# browsable), so packaging them only makes the download bigger.
 #
-# The ESPHome configuration lives on GitHub, and the app text points there.
+# The ESPHome configuration and the firmware guide live on GitHub, and the app
+# text points there. tools/ holds the generators that write app.json and the
+# tables in lib/; the app does not load them at runtime.
 esphome/
 docs/
 test/
 webinstall/
+firmware/
+tools/
 .github/

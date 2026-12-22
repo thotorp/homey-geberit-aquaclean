@@ -388,7 +388,7 @@ cannot backfill faults it never saw.
 - `aquaclean_error_code`: the raw number from parameter 6, with **Insights
   history** (step chart). Every change is a timestamped entry.
 - `aquaclean_error_text`: the manual's notation plus the description, in
-  English or Norwegian: `040B: Shower unit: spray arm drive lost its
+  the language of the Homey: `040B: Shower unit: spray arm drive lost its
   reference (missing/corroded magnet, wiring or defective module)`.
 - Only a read that actually carried parameter 6 may change either value. A
   missing parameter, malformed frame, timeout or unreachable toilet keeps the
@@ -401,8 +401,11 @@ cannot backfill faults it never saw.
 - Unknown codes stay visible as their hex value with a quote-this-to-service
   hint. Nothing maps an unknown value to "no error".
 
-Implementation: `lib/aquaclean-error-codes.js`, 149 entries, each with an
-English and a Norwegian description.
+Implementation: `lib/aquaclean-error-codes.js` reads one table per language
+from `lib/error-codes/<language>.json` (149 entries, plus the texts for "no
+error" and for an unknown code). `en.json` is the reference. A language
+without a table, or a code its table leaves out, reads in English. The bridge
+device type describes its faults from the same tables.
 
 ---
 

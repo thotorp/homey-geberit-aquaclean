@@ -138,7 +138,7 @@ test('parseAdvertisementData reverses 128-bit service UUIDs to display order', (
 });
 
 test('parseAdvertisementData survives a truncated advertisement', () => {
-  // Claims 20 bytes but only 3 follow — must not throw or loop forever.
+  // Claims 20 bytes but only 3 follow: must not throw or loop forever.
   const buffer = Buffer.from([0x14, 0x09, 0x41, 0x42]);
   assert.deepStrictEqual(parseAdvertisementData(buffer), { localName: '', serviceUuids: [] });
 });

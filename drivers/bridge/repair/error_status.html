@@ -1,0 +1,345 @@
+<!--
+  The status of a bridge device (firmware by barloew), in words: the fault the toilet
+  reports, whether the bridge is healthy and reaches the toilet, and the toilet's
+  identity to quote to Geberit. It is the first thing the repair screen shows, as on
+  the proxy device type, because it is the reason someone opens repair at all; the
+  other repair views are reached from here.
+
+  Four answers are kept apart: Homey cannot reach the bridge, the bridge cannot reach
+  the toilet, the toilet reports no fault, and nothing is known yet. Only one of them
+  means the toilet is fine. What is shown comes from the device (serviceStatus in
+  drivers/bridge/device.js, lib/bridge-service.js); the bridge pushes every change, so
+  the view only has to ask again now and then.
+
+  English text sits in the markup so a failing translation call degrades to readable
+  English rather than a blank screen. What the bridge says is written as text, never
+  as markup.
+-->
+<style>
+  .aqs { padding: 0 24px 24px; line-height: 1.5; }
+  .aqs .status { text-align: center; padding: 26px 16px; border-radius: 10px;
+                 border: 1px solid rgba(128,128,128,0.35); margin: 4px 0 18px; }
+  .aqs .status.ok { border-color: rgba(26,138,60,0.5); }
+  .aqs .status.fault { border-color: rgba(192,57,43,0.55); }
+  .aqs .status.unknown { border-color: rgba(128,128,128,0.45); }
+  .aqs .code { font-size: 1.9em; font-weight: 600; letter-spacing: 0.04em;
+               font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .aqs .status.ok .code, .aqs .status.unknown .code { font-size: 1.35em; font-family: inherit; letter-spacing: 0; }
+  .aqs .status.fault .code { color: #c0392b; }
+  .aqs .what { margin-top: 12px; font-size: 0.95em; }
+  .aqs .when { margin-top: 14px; font-size: 0.8em; opacity: 0.6; }
+  .aqs .label { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em;
+                opacity: 0.6; margin: 18px 0 6px; }
+  .aqs .buttons { display: flex; gap: 10px; margin-top: 10px; }
+  .aqs button { flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 12px;
+                font-size: 0.95em; border-radius: 6px; cursor: pointer;
+                border: 1px solid rgba(128,128,128,0.4); background: transparent;
+                color: inherit; }
+  .aqs button.primary { background: #0072BA; border-color: #0072BA; color: #fff; }
+  .aqs button.danger { border-color: rgba(192, 57, 43, 0.6); color: #c0392b; }
+  .aqs button[disabled] { opacity: 0.4; cursor: default; }
+  .aqs .note { margin-top: 16px; font-size: 0.82em; opacity: 0.7; }
+  .aqs .hint { margin: 6px 0 0; font-size: 0.82em; }
+  .aqs #aqs-log { margin-top: 12px; font-size: 0.88em; min-height: 1.5em; }
+  .aqs #aqs-log.bad { color: #c0392b; }
+  .aqs .facts { margin: 0 0 8px; font-size: 0.85em; }
+  .aqs .facts div { display: flex; justify-content: space-between; gap: 12px;
+                    padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.18); }
+  .aqs .facts dt { opacity: 0.6; }
+  .aqs .facts dd { margin: 0; text-align: right; overflow-wrap: anywhere;
+                   font-family: ui-monospace, Menlo, Consolas, monospace; }
+</style>
+
+<div class="aqs">
+  <div id="aqs-status" class="status unknown">
+    <div class="code" id="aqs-code">…</div>
+    <div class="what" id="aqs-what" data-i18n="repair.status.reading">Reading the status from the toilet…</div>
+    <div class="when" id="aqs-when"></div>
+  </div>
+
+  <!-- The toilet's own identity and its last fault in the bridge's words, so a fault
+       can be quoted to Geberit in full. -->
+  <div class="label" data-i18n="repair.bridge_status.toilet">Toilet</div>
+  <dl class="facts">
+    <div><dt data-i18n="repair.bridge_status.last_error">Last error, in the bridge's words</dt><dd id="aqs-error-text">-</dd></div>
+    <div><dt data-i18n="repair.pairing.toilet_connected">Toilet connected</dt><dd id="aqs-toilet">-</dd></div>
+    <div><dt data-i18n="repair.facts.signal">Bluetooth signal</dt><dd id="aqs-signal">-</dd></div>
+    <div><dt data-i18n="repair.facts.model">Model</dt><dd id="aqs-model">-</dd></div>
+    <div><dt data-i18n="repair.bridge_status.article">Article number</dt><dd id="aqs-article">-</dd></div>
+    <div><dt data-i18n="repair.facts.serial">Serial number</dt><dd id="aqs-serial">-</dd></div>
+    <div><dt data-i18n="repair.facts.firmware">Firmware</dt><dd id="aqs-firmware">-</dd></div>
+    <div><dt data-i18n="repair.bridge_status.production">Production date</dt><dd id="aqs-production">-</dd></div>
+    <div><dt data-i18n="repair.bridge_status.commissioning">Commissioning</dt><dd id="aqs-commissioning">-</dd></div>
+  </dl>
+
+  <div class="label" data-i18n="repair.bridge_status.bridge">Bridge</div>
+  <dl class="facts">
+    <div><dt data-i18n="repair.bridge_status.health">Bridge health</dt><dd id="aqs-health">-</dd></div>
+    <div><dt data-i18n="repair.bridge_status.problem">Bridge problem</dt><dd id="aqs-problem">-</dd></div>
+    <div><dt data-i18n="repair.lid.maintenance">Physical maintenance switched on</dt><dd id="aqs-maintenance">-</dd></div>
+    <div><dt data-i18n="repair.bridge_status.bridge_firmware">Bridge firmware</dt><dd id="aqs-bridge-firmware">-</dd></div>
+    <div><dt data-i18n="repair.bridge_status.address">Bridge address</dt><dd id="aqs-address">-</dd></div>
+    <div><dt data-i18n="repair.bridge_status.timezone">Bridge time zone</dt><dd id="aqs-timezone">-</dd></div>
+    <!-- How much of what the bridge lists this app recognized, and the firmware version
+         its table of entity names was made for. -->
+    <div><dt data-i18n="repair.bridge_status.match">Entities recognized</dt><dd id="aqs-match">-</dd></div>
+    <div><dt data-i18n="repair.bridge_status.table">App knows the firmware up to</dt><dd id="aqs-table">-</dd></div>
+  </dl>
+  <p id="aqs-newer" class="hint" hidden data-i18n="repair.bridge_status.newer">The bridge runs a newer firmware than this app knows. Functions it has added or renamed since may be missing here until the app is updated.</p>
+  <!-- The bridge sets the toilet's clock from its own time zone. It is only ever changed
+       by the button, never by itself. -->
+  <p id="aqs-tz-differs" class="hint" hidden data-i18n="repair.bridge_status.tz_differs">The bridge sets the toilet's clock from its own time zone, which is not the one Homey uses.</p>
+  <p id="aqs-tz-not-offered" class="hint" hidden data-i18n="repair.bridge_status.tz_not_offered">The bridge does not offer Homey's time zone. Choose the nearest one on the bridge's own web page.</p>
+  <div class="buttons" id="aqs-tz-row" hidden>
+    <button id="aqs-tz-set" data-i18n="repair.bridge_status.tz_set">Use Homey's time zone</button>
+  </div>
+
+  <div class="buttons">
+    <button id="aqs-refresh" data-i18n="repair.status.refresh">Check again</button>
+    <button id="aqs-reset" data-i18n="repair.status.reset">Reconnect</button>
+  </div>
+  <!-- A new bridge needs Pairing first, and the box above sends a user there when the
+       bridge does not reach the toilet: only then is a button highlighted. -->
+  <div class="buttons">
+    <button id="aqs-to-pairing" data-i18n="repair.pairing.title">Pairing</button>
+    <button id="aqs-to-users" data-i18n="repair.users.title">Users and profiles</button>
+  </div>
+  <div class="buttons">
+    <button id="aqs-to-lid" data-i18n="repair.lid.title">Calibrate lid</button>
+  </div>
+  <div class="buttons">
+    <button id="aqs-reread" data-i18n="repair.bridge_status.reread">Read everything from the toilet again</button>
+    <button id="aqs-restart" class="danger" data-i18n="repair.bridge_status.restart">Restart the bridge</button>
+  </div>
+  <div id="aqs-log"></div>
+
+  <p class="note" data-i18n="repair.status.note">The toilet reports only the most recent fault, with no history. Homey records every change under Insights.</p>
+</div>
+
+<script type="application/javascript">
+  // Wrapped in an IIFE because repair views share one JS scope: the other views declare
+  // the same helper names, and a second top-level declaration would throw.
+  (function () {
+  const FALLBACK = {
+    'repair.status.title': 'Status',
+    'repair.status.reading': 'Reading the status from the toilet…',
+    'repair.status.ok': 'No error',
+    'repair.status.okWhat': 'The toilet reports no fault.',
+    'repair.status.unreachableWhat': 'This is not the same as "no error". The status below may be out of date.',
+    'repair.status.unknownCode': 'Unknown code. Quote it to Geberit service.',
+    'repair.status.updated': 'Updated',
+    'repair.status.resetting': 'Reconnecting…',
+    'repair.bridge_status.offline': 'No connection to the bridge',
+    'repair.bridge_status.toilet_away': 'No connection to the toilet',
+    'repair.bridge_status.toilet_away_what': 'The bridge is online but does not reach the toilet over Bluetooth. What is shown below is what it last read. If this lasts, look at the Pairing screen.',
+    'repair.bridge_status.waiting': 'The bridge has not reported the status of the toilet yet.',
+    'repair.bridge_status.fault': 'Fault reported',
+    'repair.bridge_status.restart_confirm': 'Restart the bridge? Homey loses it for about half a minute and connects again by itself.',
+    'repair.bridge_status.restarting': 'The bridge is restarting. This takes about half a minute.',
+    'repair.setup.sending': 'Sending…',
+    'repair.setup.done': 'Done.',
+    'repair.setup.yes': 'Yes',
+    'repair.setup.no': 'No',
+    'repair.setup.unknown': 'Unknown',
+    'repair.setup.failed': 'Failed'
+  };
+
+  // A missing key comes back as the key itself, which would read as
+  // "repair.status.ok" on screen.
+  function t(key) {
+    try {
+      const text = Homey.__(key);
+      if (text && text !== key) return text;
+    } catch (error) { /* fall through */ }
+    return FALLBACK[key] || key;
+  }
+
+  for (const element of document.querySelectorAll('.aqs [data-i18n]')) {
+    const key = element.getAttribute('data-i18n');
+    let text = null;
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) text = value;
+    } catch (error) { /* keep the markup */ }
+    if (text) element.textContent = text;
+  }
+  try { Homey.setTitle(t('repair.status.title')); } catch (error) { /* Homey's own header */ }
+
+  const $ = (id) => document.getElementById('aqs-' + id);
+  const statusEl = $('status');
+  const codeEl = $('code');
+  const whatEl = $('what');
+  const whenEl = $('when');
+  const refreshBtn = $('refresh');
+  const resetBtn = $('reset');
+  const logEl = $('log');
+  let resetting = 0;   // until when (ms) a reconnect asked for here may still be under way
+  let busy = false;    // a command of this view is on its way
+  let restarting = false; // a restart was sent and the bridge has not gone away yet
+  let last = null;     // the status that is showing
+
+  function say(text, bad) {
+    logEl.textContent = text || '';
+    logEl.className = bad ? 'bad' : '';
+  }
+
+  function emit(name, data) {
+    return new Promise((resolve, reject) => {
+      Homey.emit(name, data || {}, (error, result) => (error ? reject(error) : resolve(result)));
+    });
+  }
+
+  // Another view was opened: this one's elements are gone, its timers and answers may
+  // still arrive.
+  const gone = () => !document.body.contains(statusEl);
+
+  function yesNo(value) {
+    if (value === true) return t('repair.setup.yes');
+    if (value === false) return t('repair.setup.no');
+    return t('repair.setup.unknown');
+  }
+
+  function setFact(id, value) {
+    $(id).textContent = (value === null || value === undefined || value === '') ? '-' : String(value);
+  }
+
+  function show(kind, code, what) {
+    statusEl.className = 'status ' + kind;
+    codeEl.textContent = code;
+    whatEl.textContent = what;
+  }
+
+  function render(result) {
+    if (gone()) return;
+    if (!result) {
+      show('unknown', '-', t('repair.setup.failed'));
+      return;
+    }
+    last = result;
+    // After a restart the bridge still answers for a moment: that is not "back again".
+    if (!result.reachable) restarting = false;
+    if (result.reachable && !restarting) resetting = 0;
+    if (!result.reachable && Date.now() < resetting) {
+      show('unknown', '…', t('repair.status.resetting'));
+    } else if (!result.reachable) {
+      // Why, in the device's own words, and that this is not "no error".
+      show('unknown', t('repair.bridge_status.offline'),
+        (result.cause ? result.cause + ' ' : '') + t('repair.status.unreachableWhat'));
+    } else if (result.toiletConnected === false) {
+      show('unknown', t('repair.bridge_status.toilet_away'), t('repair.bridge_status.toilet_away_what'));
+    } else if (!result.known) {
+      show('unknown', '-', t('repair.bridge_status.waiting'));
+    } else if (!result.present) {
+      show('ok', t('repair.status.ok'), t('repair.status.okWhat'));
+    } else {
+      // The manual's own notation, so it can be quoted to Geberit as it is.
+      let what = result.description || result.errorText || '';
+      if (!result.codeKnown) what = (what ? what + ' ' : '') + t('repair.status.unknownCode');
+      show('fault', result.hex || t('repair.bridge_status.fault'), what);
+    }
+    whenEl.textContent = result.updatedAt ? t('repair.status.updated') + ' ' + result.updatedAt : '';
+
+    const info = result.info || {};
+    const bridge = result.bridge || {};
+    const health = result.health || {};
+    setFact('error-text', result.errorText);
+    setFact('toilet', result.reachable ? yesNo(result.toiletConnected) : null);
+    setFact('signal', Number.isFinite(result.signal) ? result.signal + ' dBm' : null);
+    setFact('model', info.model);
+    setFact('article', info.article);
+    setFact('serial', info.serial);
+    setFact('firmware', info.firmware);
+    setFact('production', info.productionDate);
+    setFact('commissioning', info.commissioningDate);
+    setFact('health', health.label);
+    setFact('problem', health.problem === null || health.problem === undefined ? null : yesNo(health.problem));
+    setFact('maintenance', result.maintenance === null ? null : yesNo(result.maintenance));
+    setFact('bridge-firmware', bridge.firmware);
+    setFact('address', bridge.address);
+    // A toilet without a motorised lid has nothing to calibrate.
+    $('to-lid').hidden = result.lid === false;
+    // The one thing to do next when the bridge does not reach the toilet.
+    $('to-pairing').className = result.reachable && result.toiletConnected === false ? 'primary' : '';
+
+    const match = result.match;
+    setFact('match', match && match.matched !== null && match.listed !== null ? match.matched + ' / ' + match.listed : null);
+    setFact('table', match ? match.table : null);
+    $('newer').hidden = !(match && match.newer);
+    const zone = result.timezone;
+    setFact('timezone', zone ? zone.bridge : null);
+    $('tz-differs').hidden = !(zone && zone.differs);
+    $('tz-not-offered').hidden = !(zone && zone.differs && !zone.canSet);
+    $('tz-row').hidden = !(zone && zone.canSet);
+    $('tz-set').disabled = busy;
+    const actions = result.actions || {};
+    $('reread').disabled = busy || !actions.refresh || result.toiletConnected === false;
+    $('restart').disabled = busy || !actions.restart;
+  }
+
+  // One of the view's own commands: what it sends, and what to say when it is on its way.
+  function send(action, after) {
+    if (busy) return;
+    busy = true;
+    say(t('repair.setup.sending'));
+    if (last) render(last);
+    emit('service', { action: action }).then((next) => {
+      busy = false;
+      say(after || t('repair.setup.done'));
+      render(next);
+    }).catch((error) => {
+      busy = false;
+      restarting = false;
+      say(t('repair.setup.failed') + ': ' + ((error && error.message) || error), true);
+      if (last) render(last);
+    });
+  }
+
+  function load() {
+    return emit('getStatus').then(render).catch(() => render(null));
+  }
+
+  refreshBtn.addEventListener('click', () => {
+    refreshBtn.disabled = true;
+    load().then(() => { refreshBtn.disabled = false; });
+  });
+
+  // Reconnecting takes a few seconds; say so rather than looking frozen. The device
+  // answers at once, and the status that follows comes with the regular asking below.
+  resetBtn.addEventListener('click', () => {
+    resetBtn.disabled = true;
+    resetting = Date.now() + 15000;
+    show('unknown', '…', t('repair.status.resetting'));
+    whenEl.textContent = '';
+    emit('reconnect').then(render).catch(() => render(null)).then(() => {
+      setTimeout(() => { if (!gone()) resetBtn.disabled = false; }, 3000);
+    });
+  });
+
+  $('reread').addEventListener('click', () => send('refresh'));
+  $('tz-set').addEventListener('click', () => send('timezone'));
+  $('restart').addEventListener('click', () => {
+    const go = () => {
+      // The bridge will be away for a while: that is no fault to report.
+      resetting = Date.now() + 45000;
+      restarting = true;
+      send('restart', t('repair.bridge_status.restarting'));
+    };
+    try {
+      Homey.confirm(t('repair.bridge_status.restart_confirm'), 'warning', (error, yes) => { if (!error && yes) go(); });
+    } catch (error) {
+      if (window.confirm(t('repair.bridge_status.restart_confirm'))) go();
+    }
+  });
+
+  $('to-lid').addEventListener('click', () => Homey.showView('calibrate_lid'));
+  $('to-users').addEventListener('click', () => Homey.showView('users'));
+  $('to-pairing').addEventListener('click', () => Homey.showView('pairing'));
+
+  // The bridge reports changes as they happen, and the device keeps them: keep looking.
+  const timer = setInterval(() => {
+    if (gone()) { clearInterval(timer); return; }
+    load();
+  }, 4000);
+  load();
+  })();
+</script>

@@ -32,8 +32,8 @@ class GeberitAquaCleanApp extends Homey.App {
   // All BLE går gjennom ESPHome-proxyen, ikke Homeys egen radio.
   // Flaten er identisk med homey.ble for det driveren bruker.
   // One client per distinct proxy. Called with no arguments it uses the
-  // app-wide default address; called with a host/port — a device's own proxy,
-  // or a pairing scan — it returns the client for exactly that endpoint,
+  // app-wide default address; called with a host/port (a device's own proxy,
+  // or a pairing scan) it returns the client for exactly that endpoint,
   // creating it once and caching it. Several toilets on different proxies
   // therefore each get their own connection, with no shared slot to fight over.
   getBle(host, port) {
@@ -90,7 +90,7 @@ class GeberitAquaCleanApp extends Homey.App {
   // app-wide default is kept; a client left over from a pairing scan of a
   // mistyped or cancelled address, or from a proxy a device just moved off, is
   // dropped. Rebuilds are lazy, so pruning a still-wanted endpoint by mistake
-  // would only cost a reconnect — but the guard keeps everything on any error.
+  // would only cost a reconnect, but the guard keeps everything on any error.
   pruneBleClients() {
     const needed = new Set();
     try {
@@ -137,7 +137,7 @@ class GeberitAquaCleanApp extends Homey.App {
     };
 
     // A device that never gained the capability would otherwise answer
-    // "undefined is truthy" — false is the honest answer.
+    // "undefined is truthy": false is the honest answer.
     for (const [cardId, capabilityId] of Object.entries(booleanConditions)) {
       this.homey.flow.getConditionCard(cardId).registerRunListener(({ device }) =>
         (device.hasCapability(capabilityId)
@@ -210,7 +210,8 @@ class GeberitAquaCleanApp extends Homey.App {
     // the previous value keeps a flow from firing again on every later drop.
     for (const cardId of [
       'aquaclean_days_until_descaling_below',
-      'aquaclean_days_until_filter_below'
+      'aquaclean_days_until_filter_below',
+      'aquaclean_days_until_shower_lock_below'
     ]) {
       this.homey.flow.getDeviceTriggerCard(cardId).registerRunListener(
         (args, state) => state.current < args.days && state.previous >= args.days,
@@ -246,6 +247,13 @@ class GeberitAquaCleanApp extends Homey.App {
       .registerRunListener(({ device, setting, state, ...args }) =>
         device.writeConfigSetting(setting, state === 'on', profileFromArgs(args)));
 
+    // The same levels, but for the visit in progress: nothing stored changes,
+    // and the toilet returns to the profile's values for the next visit.
+    this.homey.flow
+      .getActionCard('aquaclean_action_set_session_level')
+      .registerRunListener(({ device, setting, value }) =>
+        device.writeSessionSetting(setting, Number(value)));
+
     // Device-wide settings: no profile, so the override stays null. The
     // dropdown ids are the wire values, which writeConfigSetting expects as
     // strings for a dropdown-kind setting.
@@ -253,7 +261,11 @@ class GeberitAquaCleanApp extends Homey.App {
       aquaclean_action_set_light_mode: ['light_mode', args => args.mode],
       aquaclean_action_set_light_colour: ['light_colour', args => args.colour],
       aquaclean_action_set_light_brightness: ['light_brightness', args => Number(args.value)],
-      aquaclean_action_set_lid_sensor_range: ['lid_sensor_range', args => Number(args.value)]
+      aquaclean_action_set_lid_sensor_range: ['lid_sensor_range', args => Number(args.value)],
+      aquaclean_action_set_water_hardness: ['water_hardness', args => args.hardness],
+      // Unlike the "run on" command, which only toggles, this states the
+      // outcome: the stored setting is written and read back.
+      aquaclean_action_set_odour_run_on: ['odour_run_on', args => args.state === 'on']
     };
     for (const [cardId, [settingId, pick]] of Object.entries(deviceWide)) {
       this.homey.flow.getActionCard(cardId).registerRunListener(args =>
@@ -281,7 +293,8 @@ class GeberitAquaCleanApp extends Homey.App {
   registerThresholdConditions() {
     const belowConditions = {
       aquaclean_condition_days_until_descaling: 'aquaclean_days_until_descaling',
-      aquaclean_condition_days_until_filter: 'aquaclean_days_until_filter'
+      aquaclean_condition_days_until_filter: 'aquaclean_days_until_filter',
+      aquaclean_condition_days_until_shower_lock: 'aquaclean_days_until_shower_lock'
     };
     for (const [cardId, capabilityId] of Object.entries(belowConditions)) {
       this.homey.flow.getConditionCard(cardId).registerRunListener(({ device, days }) => {
@@ -291,6 +304,29 @@ class GeberitAquaCleanApp extends Homey.App {
         return Number.isFinite(value) && value < days;
       });
     }
+
+    // The two readings that came with a "changed" trigger only. A Flow that
+    // starts from something else can ask as well: is an arm due for cleaning,
+    // is more than so many minutes of descaling left. No capability or no
+    // value answers false, as above.
+    this.homey.flow
+      .getConditionCard('aquaclean_condition_descaling_time_left')
+      .registerRunListener(({ device, minutes }) => {
+        const value = device.hasCapability('aquaclean_descaling_time_left')
+          ? device.getCapabilityValue('aquaclean_descaling_time_left')
+          : null;
+        return Number.isFinite(value) && value > minutes;
+      });
+
+    // The status is one of four; "is not OK" is how to ask for any arm.
+    this.homey.flow
+      .getConditionCard('aquaclean_condition_service_state')
+      .registerRunListener(({ device, state }) => {
+        const value = device.hasCapability('aquaclean_service_state')
+          ? device.getCapabilityValue('aquaclean_service_state')
+          : null;
+        return typeof value === 'string' && value !== '' && value === state;
+      });
 
     // Weaker means a more negative number: -95 dBm is weaker than -90 dBm.
     this.homey.flow

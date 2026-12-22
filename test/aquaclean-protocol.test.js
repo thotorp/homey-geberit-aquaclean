@@ -163,7 +163,7 @@ test('full session unlock and safe state poll complete over fragmented responses
   assert.equal(state.userIsSitting, true);
   assert.equal(state.analShowerIsRunning, true);
   assert.equal(state.ladyShowerIsRunning, false);
-  // Parameter 3 is the dryer — confirmed live on a Mera Comfort (RS30) where it
+  // Parameter 3 is the dryer: confirmed live on a Mera Comfort (RS30) where it
   // flipped 0 -> 1 on command 2 and back on Stop. It used to be reported as null.
   assert.equal(state.dryerIsRunning, true);
   assert.equal(state.descalingState, 2);
