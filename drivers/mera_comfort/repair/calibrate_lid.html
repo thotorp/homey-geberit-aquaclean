@@ -137,10 +137,13 @@
       }
       // Print the raw acknowledgement: this is the only evidence that the
       // command reached the toilet and was understood.
-      // Parameter 7 is the service state: 0 is normal operation, anything else
-      // means the toilet is still in the routine.
+      // System parameter 7 is printed raw, as "P7", for the record only. It is
+      // not known to say anything about this routine: by the bridge firmware's
+      // reading it is the arm cleaning status (the device page shows it as
+      // that), so a 3 here means two arms are due for cleaning, not that the
+      // toilet is still in the routine. Nothing the toilet reports tells that.
       write(step + ': code ' + result.code + ' → ' + JSON.stringify(result.response)
-        + '  [service ' + (result.serviceState === null ? '?' : result.serviceState) + ']');
+        + '  [P7 = ' + (result.serviceState === null || result.serviceState === undefined ? '?' : result.serviceState) + ']');
       if (step === 'start') { started = true; write(t('repair.calibrate.started')); }
       if (step === 'save') { write(t('repair.calibrate.saved')); }
       setBusy(false);

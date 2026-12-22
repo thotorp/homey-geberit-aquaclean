@@ -19,14 +19,12 @@
 
 <h1 class="homey-title" data-i18n="pair.bridge_connect.title">Connect to your AquaClean bridge</h1>
 <p class="homey-subtitle" data-i18n="pair.bridge_connect.subtitle">
-  Pick a discovered bridge, or type its address. The API encryption key is the
-  base64 key shown by the bridge's web installer (leave blank if the firmware was
-  built without encryption).
+  Pick a discovered bridge, or type its address. The API encryption key is the 44-character key you generated on the bridge's /setup page (leave blank if the firmware was built without encryption).
 </p>
 
 <div class="info">
   <span data-i18n="pair.bridge_connect.info">Flashed the bridge already? Pick it below or type its address, then paste the API key from its /setup page (leave blank for a plaintext build). Need to flash first?</span>
-  <a href="https://torp93.github.io/geberit-aquaclean-bridge-for-esp/" data-i18n="pair.bridge_connect.info_link">Open the firmware installer</a>.
+  <a href="https://thotorp.github.io/geberit-aquaclean-bridge-for-esp/" data-i18n="pair.bridge_connect.info_link">Open the firmware installer</a>.
 </div>
 
 <div class="field">
@@ -55,6 +53,9 @@
 <button id="save" class="homey-button-primary-full" data-i18n="pair.bridge_connect.connect">Connect</button>
 
 <script type="application/javascript">
+  // Wrapped in an IIFE because the views of a pairing session share one script scope:
+  // a second evaluation of a top-level `const $` (going back and forward) would throw.
+  (function () {
   const $ = (id) => document.getElementById(id);
 
   function tr(key, fallback) {
@@ -78,12 +79,19 @@
   function setError(msg) { $('error').textContent = msg || ''; }
 
   // Links open in Homey's in-app popup (no openURL in the pairing front-end).
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest('a[href^="http"]');
-    if (!a) return;
-    e.preventDefault();
-    try { Homey.popup(a.href); } catch (_) { /* ignore */ }
-  });
+  // The views of one pairing session share one document and one script scope (as the
+  // repair views do), and a listener on the document outlives its view: registered by
+  // every view, a tap on a link would open it once per view shown so far. So it is
+  // registered once per document, by whichever of the app's views comes first.
+  if (!window.aqcLinkHandler) {
+    window.aqcLinkHandler = true;
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="http"]');
+      if (!a) return;
+      e.preventDefault();
+      try { Homey.popup(a.href); } catch (_) { /* ignore */ }
+    });
+  }
 
   async function rescan() {
     setError(tr('pair.bridge_connect.scanning', 'Scanning the network...'));
@@ -140,4 +148,5 @@
   });
 
   rescan();
+  })();
 </script>

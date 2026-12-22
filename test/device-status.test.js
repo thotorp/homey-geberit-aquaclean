@@ -568,7 +568,7 @@ test('GATT setup discovers only the Geberit characteristics after service discov
     }
   };
   // discoverProtocolGatt wraps both discovery calls in withTimeout, which uses
-  // homey.setTimeout — the stub needs it or the test throws before asserting.
+  // homey.setTimeout: the stub needs it or the test throws before asserting.
   const device = {
     log: () => {},
     homey: {
@@ -672,10 +672,10 @@ test('status heartbeat is throttled while still advancing during healthy polling
 
   // Minute precision: the timestamp shows no seconds, because the full string
   // was truncated in the mobile app's sensor tile. Two heartbeats inside the
-  // same minute therefore render identically — correct, and worth pinning so
+  // same minute therefore render identically: correct, and worth pinning so
   // nobody "fixes" it by putting the seconds back.
   // No year, and the month as a word. Norwegian renders "18. aug, 20:32" and
-  // English "18 Aug, 20:32" — the day's ordinal dot belongs in one and not the
+  // English "18 Aug, 20:32": the day's ordinal dot belongs in one and not the
   // other, while the month's abbreviation dot is stripped from both. Same
   // reason as the seconds: every character saved is one the tile keeps.
   assert.match(values[1].value, /^\d{1,2}\.? \p{L}+, \d{2}:\d{2}$/u, values[1].value);
@@ -866,7 +866,7 @@ test('switching profile and a value in one save writes to the new profile', asyn
     error: () => {}
   };
 
-  // getSetting still reports profile 0 here — the save has not been committed.
+  // getSetting still reports profile 0 here: the save has not been committed.
   await MeraComfortDevice.prototype.writeConfigSetting.call(
     device, 'profile_oscillation', true, 3,
   );
@@ -1061,6 +1061,15 @@ test('background settings refresh does not extend keep-warm; init cache skips in
     getEditProfileId: () => 0,
     runProtocolOperation: MeraComfortDevice.prototype.runProtocolOperation,
     formatLocalTime: MeraComfortDevice.prototype.formatLocalTime,
+    // The two newer device settings are read at the end of the same session.
+    readOptionalConfigSettings: MeraComfortDevice.prototype.readOptionalConfigSettings,
+    optionalReadState: MeraComfortDevice.prototype.optionalReadState,
+    isOptionalReadEnabled: MeraComfortDevice.prototype.isOptionalReadEnabled,
+    noteOptionalRead: MeraComfortDevice.prototype.noteOptionalRead,
+    resetOptionalReads: MeraComfortDevice.prototype.resetOptionalReads,
+    noteOptionalConfigKnown: MeraComfortDevice.prototype.noteOptionalConfigKnown,
+    showOptionalConfigState: MeraComfortDevice.prototype.showOptionalConfigState,
+    optionalConfigKnown: MeraComfortDevice.prototype.optionalConfigKnown,
     applyConfigSettings: async () => {},
     applyMaintenance: async () => {},
     applyDeviceInformation: MeraComfortDevice.prototype.applyDeviceInformation,
@@ -1071,7 +1080,7 @@ test('background settings refresh does not extend keep-warm; init cache skips in
     setConnectionError: async () => {},
     setAvailable: async () => {},
     closeProtocolSession: async () => { session.keepWarmUntil = undefined; },
-    homey: { clearTimeout: () => {} },
+    homey: { clearTimeout: () => {}, __: key => key },
     log: () => {},
     error: () => {}
   };
@@ -1131,7 +1140,7 @@ test('connection is lost after 3 failures; the breaker presses proxy buttons aft
 
   await fail(); await fail();
   assert.deepEqual(states, ['reconnecting', 'reconnecting'],
-    'the first two failures are ordinary — no lost-trigger state yet');
+    'the first two failures are ordinary: no lost-trigger state yet');
 
   await fail();
   assert.equal(states[2], 'disconnected', 'the third failure means genuinely lost');
@@ -1147,12 +1156,12 @@ test('connection is lost after 3 failures; the breaker presses proxy buttons aft
   assert.ok(!pressed.includes('clear_ble_cache'),
     'automatic recovery must never trigger a factory reset');
 
-  // Five NEW failures escalate to a transport reset — but only after cooldown.
+  // Five NEW failures escalate to a transport reset, but only after cooldown.
   for (let i = 0; i < 5; i += 1) await fail();
   assert.deepEqual(pressed, ['restart_ble_proxy'], 'cooldown must hold the escalation back');
   assert.equal(resets, 0, 'cooldown must hold the transport reset back too');
 
-  // Stage 2: the app-restart equivalent — a transport reset, no button press.
+  // Stage 2: the app-restart equivalent: a transport reset, no button press.
   device._lastBreakerActionAt = Date.now() - (31 * 60 * 1000);
   for (let i = 0; i < 5; i += 1) await fail();
   assert.equal(resets, 1, 'persistent failure ends in a full transport reset');
@@ -1214,7 +1223,7 @@ test('a command that may already have been carried out says so', () => {
 
 // ---------------------------------------------------------------------------
 // Error-code history. The toilet exposes exactly one error datum over BLE:
-// SPL parameter 6, AC_STATUS_LAST_ERROR — no error history, no per-subsystem
+// SPL parameter 6, AC_STATUS_LAST_ERROR: no error history, no per-subsystem
 // registers (those are Alba-protocol DpIds, absent on a Mera Comfort). So the
 // only history that will ever exist is the one Homey records itself, and that
 // history is only as truthful as these rules:
@@ -1346,8 +1355,14 @@ test('retired capabilities keep their definitions until every device is clean', 
   }
 
   // Every capability the driver does carry must be defined, retired or not.
+  // alarm_problem is the one exception: it is Homey's own capability, defined
+  // by the platform, and must NOT be redefined here.
   for (const capabilityId of driver.capabilities) {
-    // Every capability is now the app's own, so all of them must be defined.
+    if (capabilityId === 'alarm_problem') {
+      assert.equal(appJson.capabilities[capabilityId], undefined,
+        'a system capability keeps Homey\'s definition');
+      continue;
+    }
     assert.ok(appJson.capabilities[capabilityId], `${capabilityId} has no definition`);
   }
 });
@@ -1411,11 +1426,17 @@ test('error codes render in the manual format, in both languages', () => {
   // A non-reading never fabricates a value.
   assert.equal(formatErrorCode(undefined, 'en'), null);
 
-  // Every catalog entry carries both languages — a missing translation would
-  // silently fall back to displaying undefined.
+  // Every catalog entry carries both source languages. The other languages are
+  // checked, all or nothing, in test/i18n-complete.test.js.
   for (const [code, entry] of Object.entries(CODES)) {
     assert.ok(entry.en && entry.no, `code ${Number(code).toString(16)} is missing a language`);
   }
+
+  // A language without a table of its own, or one Homey does not have, reads in
+  // English rather than as undefined.
+  assert.match(formatErrorCode(1035, 'xx').text, /^040B: Shower unit: spray arm drive/);
+  assert.equal(formatErrorCode(0, undefined).text, 'No error');
+  assert.equal(formatErrorCode(0, 'nb-NO').text, 'Ingen feil', 'a locale string for Norwegian');
 });
 
 test('a fault reaches the device page as text, and the triggers as tokens', async () => {
@@ -1469,7 +1490,7 @@ test('every manifest capability is reachable by the add lists', () => {
   // ensureCapabilities adds from hand-maintained lists; the manifest sweep
   // only removes. A capability declared in the manifest but absent from the
   // lists reaches fresh pairings and silently never appears on devices paired
-  // before it existed — exactly how aquaclean_error_text went missing.
+  // before it existed: exactly how aquaclean_error_text went missing.
   const appJson = JSON.parse(require('node:fs').readFileSync(
     require('node:path').join(__dirname, '..', 'app.json'), 'utf8',
   ));
@@ -1501,7 +1522,7 @@ test('every manifest capability is reachable by the add lists', () => {
 
 test('a capability added after pairing is moved back into manifest order', async () => {
   // Rebuilding only the diverging tail was tried on real hardware and did
-  // nothing — the array changed, the device page did not. The LINAK app hit
+  // nothing: the array changed, the device page did not. The LINAK app hit
   // the same wall, and the fix there was a full rebuild: remove every
   // capability, add them all back in order. This pins that behaviour.
   const manifest = ['a', 'b', 'error_code', 'error_text', 'raw'];
@@ -1523,7 +1544,7 @@ test('a capability added after pairing is moved back into manifest order', async
 
   assert.deepEqual(order, manifest, 'the list must end up in manifest order');
   assert.equal(removed.length, manifest.length,
-    'a partial rebuild does not move the page — everything is rebuilt');
+    'a partial rebuild does not move the page: everything is rebuilt');
 
   const before = removed.length;
   await MeraComfortDevice.prototype.alignCapabilityOrderToManifest.call(device);

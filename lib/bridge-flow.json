@@ -70,6 +70,11 @@
     "cap": "aqc_dryer_active"
   },
   {
+    "id": "bridge_dryer_toggle_press",
+    "kind": "press",
+    "cap": "aqc_dryer_toggle"
+  },
+  {
     "id": "bridge_stop_all_press",
     "kind": "press",
     "cap": "aqc_stop"
@@ -383,6 +388,42 @@
     "cap": "aqc_wc_water_heating"
   },
   {
+    "id": "bridge_profile_activate_press",
+    "kind": "press",
+    "profiles": {
+      "1": "aqc_profile_1_activate",
+      "2": "aqc_profile_2_activate",
+      "3": "aqc_profile_3_activate",
+      "4": "aqc_profile_4_activate",
+      "5": "aqc_profile_5_activate",
+      "6": "aqc_profile_6_activate"
+    }
+  },
+  {
+    "id": "bridge_profile_store_press",
+    "kind": "press",
+    "profiles": {
+      "1": "aqc_profile_1_store",
+      "2": "aqc_profile_2_store",
+      "3": "aqc_profile_3_store",
+      "4": "aqc_profile_4_store",
+      "5": "aqc_profile_5_store",
+      "6": "aqc_profile_6_store"
+    }
+  },
+  {
+    "id": "bridge_profile_delete_press",
+    "kind": "press",
+    "profiles": {
+      "1": "aqc_profile_1_clear",
+      "2": "aqc_profile_2_clear",
+      "3": "aqc_profile_3_clear",
+      "4": "aqc_profile_4_clear",
+      "5": "aqc_profile_5_clear",
+      "6": "aqc_profile_6_clear"
+    }
+  },
+  {
     "id": "bridge_profile_user_name_changed",
     "kind": "changed",
     "profiles": {
@@ -406,6 +447,322 @@
       "5": "aqc_profile_5_name",
       "6": "aqc_profile_6_name"
     }
+  },
+  {
+    "id": "bridge_profile_welcome_light_equals",
+    "kind": "equals",
+    "profiles": {
+      "1": "aqc_profile_1_welcome_light",
+      "2": "aqc_profile_2_welcome_light",
+      "3": "aqc_profile_3_welcome_light",
+      "4": "aqc_profile_4_welcome_light",
+      "5": "aqc_profile_5_welcome_light",
+      "6": "aqc_profile_6_welcome_light"
+    },
+    "options": [
+      {
+        "id": "Off",
+        "name": {
+          "en": "Off",
+          "no": "Av",
+          "nl": "Uit",
+          "de": "Aus",
+          "fr": "Arrêt",
+          "it": "Spento",
+          "es": "Apagado",
+          "pl": "Wył.",
+          "da": "Slukket",
+          "sv": "Av",
+          "ru": "Выкл.",
+          "ko": "꺼짐",
+          "ar": "إيقاف"
+        }
+      },
+      {
+        "id": "Blue",
+        "name": {
+          "en": "Blue",
+          "no": "Blå",
+          "nl": "Blauw",
+          "de": "Blau",
+          "fr": "Bleu",
+          "it": "Blu",
+          "es": "Azul",
+          "pl": "Niebieski",
+          "da": "Blå",
+          "sv": "Blå",
+          "ru": "Синий",
+          "ko": "파란색",
+          "ar": "أزرق"
+        }
+      },
+      {
+        "id": "Turquoise",
+        "name": {
+          "en": "Turquoise",
+          "no": "Turkis",
+          "nl": "Turquoise",
+          "de": "Türkis",
+          "fr": "Turquoise",
+          "it": "Turchese",
+          "es": "Turquesa",
+          "pl": "Turkusowy",
+          "da": "Turkis",
+          "sv": "Turkos",
+          "ru": "Бирюзовый",
+          "ko": "청록색",
+          "ar": "فيروزي"
+        }
+      },
+      {
+        "id": "Magenta",
+        "name": {
+          "en": "Magenta",
+          "no": "Magenta",
+          "nl": "Magenta",
+          "de": "Magenta",
+          "fr": "Magenta",
+          "it": "Magenta",
+          "es": "Magenta",
+          "pl": "Magenta",
+          "da": "Magenta",
+          "sv": "Magenta",
+          "ru": "Маджента",
+          "ko": "마젠타",
+          "ar": "أرجواني"
+        }
+      },
+      {
+        "id": "Orange",
+        "name": {
+          "en": "Orange",
+          "no": "Oransje",
+          "nl": "Oranje",
+          "de": "Orange",
+          "fr": "Orange",
+          "it": "Arancione",
+          "es": "Naranja",
+          "pl": "Pomarańczowy",
+          "da": "Orange",
+          "sv": "Orange",
+          "ru": "Оранжевый",
+          "ko": "주황색",
+          "ar": "برتقالي"
+        }
+      },
+      {
+        "id": "Yellow",
+        "name": {
+          "en": "Yellow",
+          "no": "Gul",
+          "nl": "Geel",
+          "de": "Gelb",
+          "fr": "Jaune",
+          "it": "Giallo",
+          "es": "Amarillo",
+          "pl": "Żółty",
+          "da": "Gul",
+          "sv": "Gul",
+          "ru": "Желтый",
+          "ko": "노란색",
+          "ar": "أصفر"
+        }
+      },
+      {
+        "id": "Warm white",
+        "name": {
+          "en": "Warm white",
+          "no": "Varmhvit",
+          "nl": "Warmwit",
+          "de": "Warmweiss",
+          "fr": "Blanc chaud",
+          "it": "Bianco caldo",
+          "es": "Blanco cálido",
+          "pl": "Biały ciepły",
+          "da": "Varmhvid",
+          "sv": "Varmvit",
+          "ru": "Теплый белый",
+          "ko": "웜화이트",
+          "ar": "أبيض دافئ"
+        }
+      },
+      {
+        "id": "White",
+        "name": {
+          "en": "White",
+          "no": "Hvit",
+          "nl": "Wit",
+          "de": "Weiss",
+          "fr": "Blanc",
+          "it": "Bianco",
+          "es": "Blanco",
+          "pl": "Biały",
+          "da": "Hvid",
+          "sv": "Vit",
+          "ru": "Белый",
+          "ko": "흰색",
+          "ar": "أبيض"
+        }
+      }
+    ]
+  },
+  {
+    "id": "bridge_profile_welcome_light_set",
+    "kind": "set",
+    "profiles": {
+      "1": "aqc_profile_1_welcome_light",
+      "2": "aqc_profile_2_welcome_light",
+      "3": "aqc_profile_3_welcome_light",
+      "4": "aqc_profile_4_welcome_light",
+      "5": "aqc_profile_5_welcome_light",
+      "6": "aqc_profile_6_welcome_light"
+    },
+    "options": [
+      {
+        "id": "Off",
+        "name": {
+          "en": "Off",
+          "no": "Av",
+          "nl": "Uit",
+          "de": "Aus",
+          "fr": "Arrêt",
+          "it": "Spento",
+          "es": "Apagado",
+          "pl": "Wył.",
+          "da": "Slukket",
+          "sv": "Av",
+          "ru": "Выкл.",
+          "ko": "꺼짐",
+          "ar": "إيقاف"
+        }
+      },
+      {
+        "id": "Blue",
+        "name": {
+          "en": "Blue",
+          "no": "Blå",
+          "nl": "Blauw",
+          "de": "Blau",
+          "fr": "Bleu",
+          "it": "Blu",
+          "es": "Azul",
+          "pl": "Niebieski",
+          "da": "Blå",
+          "sv": "Blå",
+          "ru": "Синий",
+          "ko": "파란색",
+          "ar": "أزرق"
+        }
+      },
+      {
+        "id": "Turquoise",
+        "name": {
+          "en": "Turquoise",
+          "no": "Turkis",
+          "nl": "Turquoise",
+          "de": "Türkis",
+          "fr": "Turquoise",
+          "it": "Turchese",
+          "es": "Turquesa",
+          "pl": "Turkusowy",
+          "da": "Turkis",
+          "sv": "Turkos",
+          "ru": "Бирюзовый",
+          "ko": "청록색",
+          "ar": "فيروزي"
+        }
+      },
+      {
+        "id": "Magenta",
+        "name": {
+          "en": "Magenta",
+          "no": "Magenta",
+          "nl": "Magenta",
+          "de": "Magenta",
+          "fr": "Magenta",
+          "it": "Magenta",
+          "es": "Magenta",
+          "pl": "Magenta",
+          "da": "Magenta",
+          "sv": "Magenta",
+          "ru": "Маджента",
+          "ko": "마젠타",
+          "ar": "أرجواني"
+        }
+      },
+      {
+        "id": "Orange",
+        "name": {
+          "en": "Orange",
+          "no": "Oransje",
+          "nl": "Oranje",
+          "de": "Orange",
+          "fr": "Orange",
+          "it": "Arancione",
+          "es": "Naranja",
+          "pl": "Pomarańczowy",
+          "da": "Orange",
+          "sv": "Orange",
+          "ru": "Оранжевый",
+          "ko": "주황색",
+          "ar": "برتقالي"
+        }
+      },
+      {
+        "id": "Yellow",
+        "name": {
+          "en": "Yellow",
+          "no": "Gul",
+          "nl": "Geel",
+          "de": "Gelb",
+          "fr": "Jaune",
+          "it": "Giallo",
+          "es": "Amarillo",
+          "pl": "Żółty",
+          "da": "Gul",
+          "sv": "Gul",
+          "ru": "Желтый",
+          "ko": "노란색",
+          "ar": "أصفر"
+        }
+      },
+      {
+        "id": "Warm white",
+        "name": {
+          "en": "Warm white",
+          "no": "Varmhvit",
+          "nl": "Warmwit",
+          "de": "Warmweiss",
+          "fr": "Blanc chaud",
+          "it": "Bianco caldo",
+          "es": "Blanco cálido",
+          "pl": "Biały ciepły",
+          "da": "Varmhvid",
+          "sv": "Varmvit",
+          "ru": "Теплый белый",
+          "ko": "웜화이트",
+          "ar": "أبيض دافئ"
+        }
+      },
+      {
+        "id": "White",
+        "name": {
+          "en": "White",
+          "no": "Hvit",
+          "nl": "Wit",
+          "de": "Weiss",
+          "fr": "Blanc",
+          "it": "Bianco",
+          "es": "Blanco",
+          "pl": "Biały",
+          "da": "Hvid",
+          "sv": "Vit",
+          "ru": "Белый",
+          "ko": "흰색",
+          "ar": "أبيض"
+        }
+      }
+    ]
   },
   {
     "id": "bridge_profile_user_recognized_on",
@@ -505,6 +862,36 @@
     }
   },
   {
+    "id": "bridge_orientation_light_on",
+    "kind": "on",
+    "cap": "aqc_orientation_light"
+  },
+  {
+    "id": "bridge_orientation_light_off",
+    "kind": "off",
+    "cap": "aqc_orientation_light"
+  },
+  {
+    "id": "bridge_orientation_light_is_on",
+    "kind": "is_on",
+    "cap": "aqc_orientation_light"
+  },
+  {
+    "id": "bridge_orientation_light_turn_on",
+    "kind": "turn_on",
+    "cap": "aqc_orientation_light"
+  },
+  {
+    "id": "bridge_orientation_light_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_orientation_light"
+  },
+  {
+    "id": "bridge_orientation_light_toggle",
+    "kind": "toggle",
+    "cap": "aqc_orientation_light"
+  },
+  {
     "id": "bridge_light_activation_changed",
     "kind": "changed",
     "cap": "aqc_light_activation",
@@ -515,10 +902,78 @@
     "kind": "equals",
     "cap": "aqc_light_activation",
     "options": [
-      "Off",
-      "On",
-      "Automatic",
-      "Time-controlled"
+      {
+        "id": "mode_1",
+        "name": {
+          "en": "Off",
+          "no": "Av",
+          "nl": "Uit",
+          "de": "Aus",
+          "fr": "Arrêt",
+          "it": "Spento",
+          "es": "Desconectado / Apagado",
+          "pl": "Wył.",
+          "da": "Slukket",
+          "sv": "Av",
+          "ru": "Выкл.",
+          "ko": "꺼짐",
+          "ar": "إيقاف"
+        }
+      },
+      {
+        "id": "mode_2",
+        "name": {
+          "en": "On",
+          "no": "På",
+          "nl": "Aan",
+          "de": "Ein",
+          "fr": "Marche",
+          "it": "Acceso",
+          "es": "Conectado / Encendido",
+          "pl": "Wł.",
+          "da": "Til",
+          "sv": "På",
+          "ru": "Вкл.",
+          "ko": "켜짐",
+          "ar": "تشغيل"
+        }
+      },
+      {
+        "id": "mode_3",
+        "name": {
+          "en": "Automatic / On approach",
+          "no": "Automatisk / Ved tilnærming",
+          "nl": "Automatisch / Bij nadering",
+          "de": "Automatisch / Bei Annäherung",
+          "fr": "Automatique / À l'approche",
+          "it": "Automatico / All'avvicinamento",
+          "es": "Automática / Al acercarse",
+          "pl": "Automatyczne / Przy zbliżaniu się",
+          "da": "Automatisk / Når man nærmer sig",
+          "sv": "Automatisk / Vid närmande",
+          "ru": "Автоматически / При приближении",
+          "ko": "자동 / 접근 시",
+          "ar": "تلقائي / عند الاقتراب"
+        }
+      },
+      {
+        "id": "mode_4",
+        "name": {
+          "en": "Time-controlled / In the dark",
+          "no": "Tidsstyrt / I mørket",
+          "nl": "Tijdsgestuurd / In het donker",
+          "de": "Zeitgesteuert / Bei Dunkelheit",
+          "fr": "Programmé / Dans l'obscurité",
+          "it": "Temporizzato / Al buio",
+          "es": "Programado / En la oscuridad",
+          "pl": "Sterowanie czasowe / W ciemności",
+          "da": "Tidsstyret / I mørke",
+          "sv": "Tidsstyrd / I mörker",
+          "ru": "С регулировкой времени / В темноте",
+          "ko": "시간 기반 제어 / 어두울 때",
+          "ar": "حسب الوقت / في الظلام"
+        }
+      }
     ]
   },
   {
@@ -526,10 +981,78 @@
     "kind": "set",
     "cap": "aqc_light_activation",
     "options": [
-      "Off",
-      "On",
-      "Automatic",
-      "Time-controlled"
+      {
+        "id": "mode_1",
+        "name": {
+          "en": "Off",
+          "no": "Av",
+          "nl": "Uit",
+          "de": "Aus",
+          "fr": "Arrêt",
+          "it": "Spento",
+          "es": "Desconectado / Apagado",
+          "pl": "Wył.",
+          "da": "Slukket",
+          "sv": "Av",
+          "ru": "Выкл.",
+          "ko": "꺼짐",
+          "ar": "إيقاف"
+        }
+      },
+      {
+        "id": "mode_2",
+        "name": {
+          "en": "On",
+          "no": "På",
+          "nl": "Aan",
+          "de": "Ein",
+          "fr": "Marche",
+          "it": "Acceso",
+          "es": "Conectado / Encendido",
+          "pl": "Wł.",
+          "da": "Til",
+          "sv": "På",
+          "ru": "Вкл.",
+          "ko": "켜짐",
+          "ar": "تشغيل"
+        }
+      },
+      {
+        "id": "mode_3",
+        "name": {
+          "en": "Automatic / On approach",
+          "no": "Automatisk / Ved tilnærming",
+          "nl": "Automatisch / Bij nadering",
+          "de": "Automatisch / Bei Annäherung",
+          "fr": "Automatique / À l'approche",
+          "it": "Automatico / All'avvicinamento",
+          "es": "Automática / Al acercarse",
+          "pl": "Automatyczne / Przy zbliżaniu się",
+          "da": "Automatisk / Når man nærmer sig",
+          "sv": "Automatisk / Vid närmande",
+          "ru": "Автоматически / При приближении",
+          "ko": "자동 / 접근 시",
+          "ar": "تلقائي / عند الاقتراب"
+        }
+      },
+      {
+        "id": "mode_4",
+        "name": {
+          "en": "Time-controlled / In the dark",
+          "no": "Tidsstyrt / I mørket",
+          "nl": "Tijdsgestuurd / In het donker",
+          "de": "Zeitgesteuert / Bei Dunkelheit",
+          "fr": "Programmé / Dans l'obscurité",
+          "it": "Temporizzato / Al buio",
+          "es": "Programado / En la oscuridad",
+          "pl": "Sterowanie czasowe / W ciemności",
+          "da": "Tidsstyret / I mørke",
+          "sv": "Tidsstyrd / I mörker",
+          "ru": "С регулировкой времени / В темноте",
+          "ko": "시간 기반 제어 / 어두울 때",
+          "ar": "حسب الوقت / في الظلام"
+        }
+      }
     ]
   },
   {
@@ -543,13 +1066,132 @@
     "kind": "equals",
     "cap": "aqc_light_color",
     "options": [
-      "Blue",
-      "Turquoise",
-      "Magenta",
-      "Orange",
-      "Yellow",
-      "Warm white",
-      "White"
+      {
+        "id": "Blue",
+        "name": {
+          "en": "Blue",
+          "no": "Blå",
+          "nl": "Blauw",
+          "de": "Blau",
+          "fr": "Bleu",
+          "it": "Blu",
+          "es": "Azul",
+          "pl": "Niebieski",
+          "da": "Blå",
+          "sv": "Blå",
+          "ru": "Синий",
+          "ko": "파란색",
+          "ar": "أزرق"
+        }
+      },
+      {
+        "id": "Turquoise",
+        "name": {
+          "en": "Turquoise",
+          "no": "Turkis",
+          "nl": "Turquoise",
+          "de": "Türkis",
+          "fr": "Turquoise",
+          "it": "Turchese",
+          "es": "Turquesa",
+          "pl": "Turkusowy",
+          "da": "Turkis",
+          "sv": "Turkos",
+          "ru": "Бирюзовый",
+          "ko": "청록색",
+          "ar": "فيروزي"
+        }
+      },
+      {
+        "id": "Magenta",
+        "name": {
+          "en": "Magenta",
+          "no": "Magenta",
+          "nl": "Magenta",
+          "de": "Magenta",
+          "fr": "Magenta",
+          "it": "Magenta",
+          "es": "Magenta",
+          "pl": "Magenta",
+          "da": "Magenta",
+          "sv": "Magenta",
+          "ru": "Маджента",
+          "ko": "마젠타",
+          "ar": "أرجواني"
+        }
+      },
+      {
+        "id": "Orange",
+        "name": {
+          "en": "Orange",
+          "no": "Oransje",
+          "nl": "Oranje",
+          "de": "Orange",
+          "fr": "Orange",
+          "it": "Arancione",
+          "es": "Naranja",
+          "pl": "Pomarańczowy",
+          "da": "Orange",
+          "sv": "Orange",
+          "ru": "Оранжевый",
+          "ko": "주황색",
+          "ar": "برتقالي"
+        }
+      },
+      {
+        "id": "Yellow",
+        "name": {
+          "en": "Yellow",
+          "no": "Gul",
+          "nl": "Geel",
+          "de": "Gelb",
+          "fr": "Jaune",
+          "it": "Giallo",
+          "es": "Amarillo",
+          "pl": "Żółty",
+          "da": "Gul",
+          "sv": "Gul",
+          "ru": "Желтый",
+          "ko": "노란색",
+          "ar": "أصفر"
+        }
+      },
+      {
+        "id": "Warm white",
+        "name": {
+          "en": "Warm white",
+          "no": "Varmhvit",
+          "nl": "Warmwit",
+          "de": "Warmweiss",
+          "fr": "Blanc chaud",
+          "it": "Bianco caldo",
+          "es": "Blanco cálido",
+          "pl": "Biały ciepły",
+          "da": "Varmhvid",
+          "sv": "Varmvit",
+          "ru": "Теплый белый",
+          "ko": "웜화이트",
+          "ar": "أبيض دافئ"
+        }
+      },
+      {
+        "id": "White",
+        "name": {
+          "en": "White",
+          "no": "Hvit",
+          "nl": "Wit",
+          "de": "Weiss",
+          "fr": "Blanc",
+          "it": "Bianco",
+          "es": "Blanco",
+          "pl": "Biały",
+          "da": "Hvid",
+          "sv": "Vit",
+          "ru": "Белый",
+          "ko": "흰색",
+          "ar": "أبيض"
+        }
+      }
     ]
   },
   {
@@ -557,13 +1199,132 @@
     "kind": "set",
     "cap": "aqc_light_color",
     "options": [
-      "Blue",
-      "Turquoise",
-      "Magenta",
-      "Orange",
-      "Yellow",
-      "Warm white",
-      "White"
+      {
+        "id": "Blue",
+        "name": {
+          "en": "Blue",
+          "no": "Blå",
+          "nl": "Blauw",
+          "de": "Blau",
+          "fr": "Bleu",
+          "it": "Blu",
+          "es": "Azul",
+          "pl": "Niebieski",
+          "da": "Blå",
+          "sv": "Blå",
+          "ru": "Синий",
+          "ko": "파란색",
+          "ar": "أزرق"
+        }
+      },
+      {
+        "id": "Turquoise",
+        "name": {
+          "en": "Turquoise",
+          "no": "Turkis",
+          "nl": "Turquoise",
+          "de": "Türkis",
+          "fr": "Turquoise",
+          "it": "Turchese",
+          "es": "Turquesa",
+          "pl": "Turkusowy",
+          "da": "Turkis",
+          "sv": "Turkos",
+          "ru": "Бирюзовый",
+          "ko": "청록색",
+          "ar": "فيروزي"
+        }
+      },
+      {
+        "id": "Magenta",
+        "name": {
+          "en": "Magenta",
+          "no": "Magenta",
+          "nl": "Magenta",
+          "de": "Magenta",
+          "fr": "Magenta",
+          "it": "Magenta",
+          "es": "Magenta",
+          "pl": "Magenta",
+          "da": "Magenta",
+          "sv": "Magenta",
+          "ru": "Маджента",
+          "ko": "마젠타",
+          "ar": "أرجواني"
+        }
+      },
+      {
+        "id": "Orange",
+        "name": {
+          "en": "Orange",
+          "no": "Oransje",
+          "nl": "Oranje",
+          "de": "Orange",
+          "fr": "Orange",
+          "it": "Arancione",
+          "es": "Naranja",
+          "pl": "Pomarańczowy",
+          "da": "Orange",
+          "sv": "Orange",
+          "ru": "Оранжевый",
+          "ko": "주황색",
+          "ar": "برتقالي"
+        }
+      },
+      {
+        "id": "Yellow",
+        "name": {
+          "en": "Yellow",
+          "no": "Gul",
+          "nl": "Geel",
+          "de": "Gelb",
+          "fr": "Jaune",
+          "it": "Giallo",
+          "es": "Amarillo",
+          "pl": "Żółty",
+          "da": "Gul",
+          "sv": "Gul",
+          "ru": "Желтый",
+          "ko": "노란색",
+          "ar": "أصفر"
+        }
+      },
+      {
+        "id": "Warm white",
+        "name": {
+          "en": "Warm white",
+          "no": "Varmhvit",
+          "nl": "Warmwit",
+          "de": "Warmweiss",
+          "fr": "Blanc chaud",
+          "it": "Bianco caldo",
+          "es": "Blanco cálido",
+          "pl": "Biały ciepły",
+          "da": "Varmhvid",
+          "sv": "Varmvit",
+          "ru": "Теплый белый",
+          "ko": "웜화이트",
+          "ar": "أبيض دافئ"
+        }
+      },
+      {
+        "id": "White",
+        "name": {
+          "en": "White",
+          "no": "Hvit",
+          "nl": "Wit",
+          "de": "Weiss",
+          "fr": "Blanc",
+          "it": "Bianco",
+          "es": "Blanco",
+          "pl": "Biały",
+          "da": "Hvid",
+          "sv": "Vit",
+          "ru": "Белый",
+          "ko": "흰색",
+          "ar": "أبيض"
+        }
+      }
     ]
   },
   {
@@ -593,11 +1354,96 @@
     "kind": "equals",
     "cap": "aqc_light_run_on",
     "options": [
-      "5 min",
-      "10 min",
-      "20 min",
-      "30 min",
-      "60 min"
+      {
+        "id": "5 min",
+        "name": {
+          "en": "5 min",
+          "no": "5 min",
+          "nl": "5 min",
+          "de": "5 min",
+          "fr": "5 min",
+          "it": "5 min",
+          "es": "5 min",
+          "pl": "5 min",
+          "da": "5 min",
+          "sv": "5 min",
+          "ru": "5 мин",
+          "ko": "5분",
+          "ar": "5 دقائق"
+        }
+      },
+      {
+        "id": "10 min",
+        "name": {
+          "en": "10 min",
+          "no": "10 min",
+          "nl": "10 min",
+          "de": "10 min",
+          "fr": "10 min",
+          "it": "10 min",
+          "es": "10 min",
+          "pl": "10 min",
+          "da": "10 min",
+          "sv": "10 min",
+          "ru": "10 мин",
+          "ko": "10분",
+          "ar": "10 دقائق"
+        }
+      },
+      {
+        "id": "20 min",
+        "name": {
+          "en": "20 min",
+          "no": "20 min",
+          "nl": "20 min",
+          "de": "20 min",
+          "fr": "20 min",
+          "it": "20 min",
+          "es": "20 min",
+          "pl": "20 min",
+          "da": "20 min",
+          "sv": "20 min",
+          "ru": "20 мин",
+          "ko": "20분",
+          "ar": "20 دقيقة"
+        }
+      },
+      {
+        "id": "30 min",
+        "name": {
+          "en": "30 min",
+          "no": "30 min",
+          "nl": "30 min",
+          "de": "30 min",
+          "fr": "30 min",
+          "it": "30 min",
+          "es": "30 min",
+          "pl": "30 min",
+          "da": "30 min",
+          "sv": "30 min",
+          "ru": "30 мин",
+          "ko": "30분",
+          "ar": "30 دقيقة"
+        }
+      },
+      {
+        "id": "60 min",
+        "name": {
+          "en": "60 min",
+          "no": "60 min",
+          "nl": "60 min",
+          "de": "60 min",
+          "fr": "60 min",
+          "it": "60 min",
+          "es": "60 min",
+          "pl": "60 min",
+          "da": "60 min",
+          "sv": "60 min",
+          "ru": "60 мин",
+          "ko": "60분",
+          "ar": "60 دقيقة"
+        }
+      }
     ]
   },
   {
@@ -605,12 +1451,141 @@
     "kind": "set",
     "cap": "aqc_light_run_on",
     "options": [
-      "5 min",
-      "10 min",
-      "20 min",
-      "30 min",
-      "60 min"
+      {
+        "id": "5 min",
+        "name": {
+          "en": "5 min",
+          "no": "5 min",
+          "nl": "5 min",
+          "de": "5 min",
+          "fr": "5 min",
+          "it": "5 min",
+          "es": "5 min",
+          "pl": "5 min",
+          "da": "5 min",
+          "sv": "5 min",
+          "ru": "5 мин",
+          "ko": "5분",
+          "ar": "5 دقائق"
+        }
+      },
+      {
+        "id": "10 min",
+        "name": {
+          "en": "10 min",
+          "no": "10 min",
+          "nl": "10 min",
+          "de": "10 min",
+          "fr": "10 min",
+          "it": "10 min",
+          "es": "10 min",
+          "pl": "10 min",
+          "da": "10 min",
+          "sv": "10 min",
+          "ru": "10 мин",
+          "ko": "10분",
+          "ar": "10 دقائق"
+        }
+      },
+      {
+        "id": "20 min",
+        "name": {
+          "en": "20 min",
+          "no": "20 min",
+          "nl": "20 min",
+          "de": "20 min",
+          "fr": "20 min",
+          "it": "20 min",
+          "es": "20 min",
+          "pl": "20 min",
+          "da": "20 min",
+          "sv": "20 min",
+          "ru": "20 мин",
+          "ko": "20분",
+          "ar": "20 دقيقة"
+        }
+      },
+      {
+        "id": "30 min",
+        "name": {
+          "en": "30 min",
+          "no": "30 min",
+          "nl": "30 min",
+          "de": "30 min",
+          "fr": "30 min",
+          "it": "30 min",
+          "es": "30 min",
+          "pl": "30 min",
+          "da": "30 min",
+          "sv": "30 min",
+          "ru": "30 мин",
+          "ko": "30분",
+          "ar": "30 دقيقة"
+        }
+      },
+      {
+        "id": "60 min",
+        "name": {
+          "en": "60 min",
+          "no": "60 min",
+          "nl": "60 min",
+          "de": "60 min",
+          "fr": "60 min",
+          "it": "60 min",
+          "es": "60 min",
+          "pl": "60 min",
+          "da": "60 min",
+          "sv": "60 min",
+          "ru": "60 мин",
+          "ko": "60분",
+          "ar": "60 دقيقة"
+        }
+      }
     ]
+  },
+  {
+    "id": "bridge_light_window_1_start_changed",
+    "kind": "changed",
+    "cap": "aqc_light_window_1_start",
+    "token": "string"
+  },
+  {
+    "id": "bridge_light_window_1_start_set",
+    "kind": "set",
+    "cap": "aqc_light_window_1_start"
+  },
+  {
+    "id": "bridge_light_window_1_end_changed",
+    "kind": "changed",
+    "cap": "aqc_light_window_1_end",
+    "token": "string"
+  },
+  {
+    "id": "bridge_light_window_1_end_set",
+    "kind": "set",
+    "cap": "aqc_light_window_1_end"
+  },
+  {
+    "id": "bridge_light_window_2_start_changed",
+    "kind": "changed",
+    "cap": "aqc_light_window_2_start",
+    "token": "string"
+  },
+  {
+    "id": "bridge_light_window_2_start_set",
+    "kind": "set",
+    "cap": "aqc_light_window_2_start"
+  },
+  {
+    "id": "bridge_light_window_2_end_changed",
+    "kind": "changed",
+    "cap": "aqc_light_window_2_end",
+    "token": "string"
+  },
+  {
+    "id": "bridge_light_window_2_end_set",
+    "kind": "set",
+    "cap": "aqc_light_window_2_end"
   },
   {
     "id": "bridge_lid_auto_open_on",
@@ -738,7 +1713,20 @@
   {
     "id": "bridge_descaling_state_equals",
     "kind": "equals",
-    "cap": "aqc_descaling_status"
+    "cap": "aqc_descaling_status",
+    "options": [
+      "Idle",
+      "Preparing",
+      "Waiting for user",
+      "Descaling",
+      "Flushing",
+      "Descaling 2",
+      "Waiting for user 1",
+      "Descaling 1",
+      "Waiting for user 2",
+      "Descaling or flushing"
+    ],
+    "free": true
   },
   {
     "id": "bridge_descaling_time_left_changed",
@@ -781,6 +1769,12 @@
     "id": "bridge_showers_until_unlock_above",
     "kind": "above",
     "cap": "aqc_showers_until_unlock"
+  },
+  {
+    "id": "bridge_descaling_requested_changed",
+    "kind": "changed",
+    "cap": "aqc_descaling_requested",
+    "token": "string"
   },
   {
     "id": "bridge_shower_count_changed",
@@ -871,6 +1865,17 @@
     "cap": "aqc_stat_seat_heating"
   },
   {
+    "id": "bridge_stat_lid_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_lid",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_lid_above",
+    "kind": "above",
+    "cap": "aqc_stat_lid"
+  },
+  {
     "id": "bridge_stat_users_changed",
     "kind": "changed",
     "cap": "aqc_stat_users",
@@ -880,6 +1885,27 @@
     "id": "bridge_stat_users_above",
     "kind": "above",
     "cap": "aqc_stat_users"
+  },
+  {
+    "id": "bridge_stat_profile_changed",
+    "kind": "changed",
+    "profiles": {
+      "1": "aqc_stat_profile_1",
+      "2": "aqc_stat_profile_2",
+      "3": "aqc_stat_profile_3",
+      "4": "aqc_stat_profile_4"
+    },
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_profile_above",
+    "kind": "above",
+    "profiles": {
+      "1": "aqc_stat_profile_1",
+      "2": "aqc_stat_profile_2",
+      "3": "aqc_stat_profile_3",
+      "4": "aqc_stat_profile_4"
+    }
   },
   {
     "id": "bridge_stat_last_shower_changed",
@@ -904,6 +1930,28 @@
     "cap": "aqc_stat_avg_shower"
   },
   {
+    "id": "bridge_stat_last_lady_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_last_lady",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_last_lady_above",
+    "kind": "above",
+    "cap": "aqc_stat_last_lady"
+  },
+  {
+    "id": "bridge_stat_avg_lady_changed",
+    "kind": "changed",
+    "cap": "aqc_stat_avg_lady",
+    "token": "number"
+  },
+  {
+    "id": "bridge_stat_avg_lady_above",
+    "kind": "above",
+    "cap": "aqc_stat_avg_lady"
+  },
+  {
     "id": "bridge_stat_last_sitting_changed",
     "kind": "changed",
     "cap": "aqc_stat_last_sitting",
@@ -924,6 +1972,12 @@
     "id": "bridge_stat_avg_sitting_above",
     "kind": "above",
     "cap": "aqc_stat_avg_sitting"
+  },
+  {
+    "id": "bridge_last_descaling_changed",
+    "kind": "changed",
+    "cap": "aqc_last_descaling",
+    "token": "string"
   },
   {
     "id": "bridge_descaling_count_changed",
@@ -953,6 +2007,16 @@
     "cap": "aqc_filter_reset"
   },
   {
+    "id": "bridge_odor_toggle_press",
+    "kind": "press",
+    "cap": "aqc_odor_toggle"
+  },
+  {
+    "id": "bridge_odor_run_on_toggle_press",
+    "kind": "press",
+    "cap": "aqc_odor_run_on_toggle"
+  },
+  {
     "id": "bridge_last_error_text_changed",
     "kind": "changed",
     "cap": "aqc_last_error",
@@ -961,7 +2025,11 @@
   {
     "id": "bridge_last_error_text_equals",
     "kind": "equals",
-    "cap": "aqc_last_error"
+    "cap": "aqc_last_error",
+    "options": [
+      "No error"
+    ],
+    "free": true
   },
   {
     "id": "bridge_service_state_changed",
@@ -972,7 +2040,14 @@
   {
     "id": "bridge_service_state_equals",
     "kind": "equals",
-    "cap": "aqc_arm_cleaning_status"
+    "cap": "aqc_arm_cleaning_status",
+    "options": [
+      "OK",
+      "Shower arm not cleaned",
+      "Dryer arm not cleaned",
+      "Shower and dryer arm not cleaned"
+    ],
+    "free": true
   },
   {
     "id": "bridge_arm_cleaning_start_press",
@@ -1015,9 +2090,60 @@
     "kind": "equals",
     "cap": "aqc_auto_flush",
     "options": [
-      "Off",
-      "On",
-      "Pre-flush"
+      {
+        "id": "Off",
+        "name": {
+          "en": "Off",
+          "no": "Av",
+          "nl": "Uit",
+          "de": "Aus",
+          "fr": "Arrêt",
+          "it": "Spento",
+          "es": "Apagado",
+          "pl": "Wył.",
+          "da": "Slukket",
+          "sv": "Av",
+          "ru": "Выкл.",
+          "ko": "꺼짐",
+          "ar": "إيقاف"
+        }
+      },
+      {
+        "id": "On",
+        "name": {
+          "en": "On",
+          "no": "På",
+          "nl": "Aan",
+          "de": "Ein",
+          "fr": "Marche",
+          "it": "Acceso",
+          "es": "Encendido",
+          "pl": "Wł.",
+          "da": "Til",
+          "sv": "På",
+          "ru": "Вкл.",
+          "ko": "켜짐",
+          "ar": "تشغيل"
+        }
+      },
+      {
+        "id": "Pre-flush",
+        "name": {
+          "en": "Pre-flush",
+          "no": "Forspyling",
+          "nl": "Voorspoelen",
+          "de": "Vorspülung",
+          "fr": "Pré-rinçage",
+          "it": "Prelavaggio",
+          "es": "Prelavado",
+          "pl": "Spłukiwanie wstępne",
+          "da": "Forskyl",
+          "sv": "Förspolning",
+          "ru": "Предварительный смыв",
+          "ko": "사용 전 수세",
+          "ar": "الشطف المسبق"
+        }
+      }
     ]
   },
   {
@@ -1025,9 +2151,60 @@
     "kind": "set",
     "cap": "aqc_auto_flush",
     "options": [
-      "Off",
-      "On",
-      "Pre-flush"
+      {
+        "id": "Off",
+        "name": {
+          "en": "Off",
+          "no": "Av",
+          "nl": "Uit",
+          "de": "Aus",
+          "fr": "Arrêt",
+          "it": "Spento",
+          "es": "Apagado",
+          "pl": "Wył.",
+          "da": "Slukket",
+          "sv": "Av",
+          "ru": "Выкл.",
+          "ko": "꺼짐",
+          "ar": "إيقاف"
+        }
+      },
+      {
+        "id": "On",
+        "name": {
+          "en": "On",
+          "no": "På",
+          "nl": "Aan",
+          "de": "Ein",
+          "fr": "Marche",
+          "it": "Acceso",
+          "es": "Encendido",
+          "pl": "Wł.",
+          "da": "Til",
+          "sv": "På",
+          "ru": "Вкл.",
+          "ko": "켜짐",
+          "ar": "تشغيل"
+        }
+      },
+      {
+        "id": "Pre-flush",
+        "name": {
+          "en": "Pre-flush",
+          "no": "Forspyling",
+          "nl": "Voorspoelen",
+          "de": "Vorspülung",
+          "fr": "Pré-rinçage",
+          "it": "Prelavaggio",
+          "es": "Prelavado",
+          "pl": "Spłukiwanie wstępne",
+          "da": "Forskyl",
+          "sv": "Förspolning",
+          "ru": "Предварительный смыв",
+          "ko": "사용 전 수세",
+          "ar": "الشطف المسبق"
+        }
+      }
     ]
   },
   {
@@ -1087,9 +2264,60 @@
     "kind": "equals",
     "cap": "aqc_water_hardness",
     "options": [
-      "Soft",
-      "Medium",
-      "Hard"
+      {
+        "id": "Soft",
+        "name": {
+          "en": "Soft",
+          "no": "Mykt",
+          "nl": "Zacht",
+          "de": "Weich",
+          "fr": "Douce",
+          "it": "Dolce",
+          "es": "Blanda",
+          "pl": "Miękka",
+          "da": "Blødt",
+          "sv": "Mjukt",
+          "ru": "Мягкая",
+          "ko": "연수",
+          "ar": "يسر"
+        }
+      },
+      {
+        "id": "Medium",
+        "name": {
+          "en": "Medium",
+          "no": "Middels",
+          "nl": "Medium",
+          "de": "Mittel",
+          "fr": "Moyenne",
+          "it": "Media",
+          "es": "Media",
+          "pl": "Średnio twarda",
+          "da": "Middel",
+          "sv": "Medel",
+          "ru": "Средняя",
+          "ko": "중수",
+          "ar": "متوسط"
+        }
+      },
+      {
+        "id": "Hard",
+        "name": {
+          "en": "Hard",
+          "no": "Hardt",
+          "nl": "Hard",
+          "de": "Hart",
+          "fr": "Dure",
+          "it": "Dura",
+          "es": "Dura",
+          "pl": "Twarda",
+          "da": "Hårdt",
+          "sv": "Hårt",
+          "ru": "Жесткая",
+          "ko": "경수",
+          "ar": "عسر"
+        }
+      }
     ]
   },
   {
@@ -1097,9 +2325,60 @@
     "kind": "set",
     "cap": "aqc_water_hardness",
     "options": [
-      "Soft",
-      "Medium",
-      "Hard"
+      {
+        "id": "Soft",
+        "name": {
+          "en": "Soft",
+          "no": "Mykt",
+          "nl": "Zacht",
+          "de": "Weich",
+          "fr": "Douce",
+          "it": "Dolce",
+          "es": "Blanda",
+          "pl": "Miękka",
+          "da": "Blødt",
+          "sv": "Mjukt",
+          "ru": "Мягкая",
+          "ko": "연수",
+          "ar": "يسر"
+        }
+      },
+      {
+        "id": "Medium",
+        "name": {
+          "en": "Medium",
+          "no": "Middels",
+          "nl": "Medium",
+          "de": "Mittel",
+          "fr": "Moyenne",
+          "it": "Media",
+          "es": "Media",
+          "pl": "Średnio twarda",
+          "da": "Middel",
+          "sv": "Medel",
+          "ru": "Средняя",
+          "ko": "중수",
+          "ar": "متوسط"
+        }
+      },
+      {
+        "id": "Hard",
+        "name": {
+          "en": "Hard",
+          "no": "Hardt",
+          "nl": "Hard",
+          "de": "Hart",
+          "fr": "Dure",
+          "it": "Dura",
+          "es": "Dura",
+          "pl": "Twarda",
+          "da": "Hårdt",
+          "sv": "Hårt",
+          "ru": "Жесткая",
+          "ko": "경수",
+          "ar": "عسر"
+        }
+      }
     ]
   },
   {
@@ -1116,6 +2395,589 @@
     "id": "bridge_remote_connected_is_on",
     "kind": "is_on",
     "cap": "aqc_remote_connected"
+  },
+  {
+    "id": "bridge_remote_button_any",
+    "kind": "any",
+    "cap": "aqc_remote_button",
+    "labels": {
+      "shower": {
+        "en": "Shower",
+        "nl": "Douche",
+        "de": "Dusche",
+        "fr": "Douchette",
+        "it": "Getto",
+        "sv": "Dusch",
+        "no": "Dusj",
+        "es": "Ducha",
+        "da": "Douche",
+        "ru": "Омывающая струя",
+        "pl": "Natrysk",
+        "ko": "비데",
+        "ar": "الدش"
+      },
+      "spray_minus": {
+        "en": "Spray −",
+        "nl": "Douchestraal −",
+        "de": "Duschstrahl −",
+        "fr": "Jet −",
+        "it": "Getto −",
+        "sv": "Stråle −",
+        "no": "Stråle −",
+        "es": "Chorro −",
+        "da": "Stråle −",
+        "ru": "Струя −",
+        "pl": "Strumień −",
+        "ko": "분사 −",
+        "ar": "الرذاذ −"
+      },
+      "spray_plus": {
+        "en": "Spray +",
+        "nl": "Douchestraal +",
+        "de": "Duschstrahl +",
+        "fr": "Jet +",
+        "it": "Getto +",
+        "sv": "Stråle +",
+        "no": "Stråle +",
+        "es": "Chorro +",
+        "da": "Stråle +",
+        "ru": "Струя +",
+        "pl": "Strumień +",
+        "ko": "분사 +",
+        "ar": "الرذاذ +"
+      },
+      "arm_back": {
+        "en": "Spray arm back",
+        "nl": "Douchearm terug",
+        "de": "Duscharm zurück",
+        "fr": "Bras de douchette arrière",
+        "it": "Astina indietro",
+        "sv": "Duscharm bakåt",
+        "no": "Dusjarm bakover",
+        "es": "Brazo-ducha atrás",
+        "da": "Douchearm tilbage",
+        "ru": "Штуцер назад",
+        "pl": "Ramię natryskowe do tyłu",
+        "ko": "비데 암 뒤로",
+        "ar": "ذراع الرش للخلف"
+      },
+      "arm_forward": {
+        "en": "Spray arm forward",
+        "nl": "Douchearm naar voren",
+        "de": "Duscharm vor",
+        "fr": "Bras de douchette avant",
+        "it": "Astina avanti",
+        "sv": "Duscharm framåt",
+        "no": "Dusjarm fremover",
+        "es": "Brazo-ducha adelante",
+        "da": "Douchearm frem",
+        "ru": "Штуцер вперед",
+        "pl": "Ramię natryskowe do przodu",
+        "ko": "비데 암 앞으로",
+        "ar": "ذراع الرش للأمام"
+      },
+      "lady_shower": {
+        "en": "Lady shower",
+        "nl": "Ladydouche",
+        "de": "Ladydusche",
+        "fr": "Douchette dame",
+        "it": "Getto Lady",
+        "sv": "Ladydusch",
+        "no": "Ladydusj",
+        "es": "Ducha femenina",
+        "da": "Ladydouche",
+        "ru": "Дамский душ",
+        "pl": "Natrysk damski",
+        "ko": "여성 세정",
+        "ar": "دش السيدات"
+      },
+      "profile_1": {
+        "en": "User profile 1",
+        "nl": "Gebruikersprofiel 1",
+        "de": "Benutzerprofil 1",
+        "fr": "Profil utilisateur 1",
+        "it": "Profilo utente 1",
+        "sv": "Användarprofil 1",
+        "no": "Brukerprofil 1",
+        "es": "Perfil de usuario 1",
+        "da": "Brugerprofil 1",
+        "ru": "Профиль пользователя 1",
+        "pl": "Profil użytkownika 1",
+        "ko": "사용자 프로필 1",
+        "ar": "ملف المستخدم 1"
+      },
+      "profile_2": {
+        "en": "User profile 2",
+        "nl": "Gebruikersprofiel 2",
+        "de": "Benutzerprofil 2",
+        "fr": "Profil utilisateur 2",
+        "it": "Profilo utente 2",
+        "sv": "Användarprofil 2",
+        "no": "Brukerprofil 2",
+        "es": "Perfil de usuario 2",
+        "da": "Brugerprofil 2",
+        "ru": "Профиль пользователя 2",
+        "pl": "Profil użytkownika 2",
+        "ko": "사용자 프로필 2",
+        "ar": "ملف المستخدم 2"
+      },
+      "profile_3": {
+        "en": "User profile 3",
+        "nl": "Gebruikersprofiel 3",
+        "de": "Benutzerprofil 3",
+        "fr": "Profil utilisateur 3",
+        "it": "Profilo utente 3",
+        "sv": "Användarprofil 3",
+        "no": "Brukerprofil 3",
+        "es": "Perfil de usuario 3",
+        "da": "Brugerprofil 3",
+        "ru": "Профиль пользователя 3",
+        "pl": "Profil użytkownika 3",
+        "ko": "사용자 프로필 3",
+        "ar": "ملف المستخدم 3"
+      },
+      "arrow_right": {
+        "en": "Arrow right",
+        "nl": "Pijl rechts",
+        "de": "Pfeil rechts",
+        "fr": "Flèche droite",
+        "it": "Freccia destra",
+        "sv": "Pil höger",
+        "no": "Pil høyre",
+        "es": "Flecha derecha",
+        "da": "Pil højre",
+        "ru": "Стрелка вправо",
+        "pl": "Strzałka w prawo",
+        "ko": "오른쪽 화살표",
+        "ar": "سهم لليمين"
+      },
+      "arrow_left": {
+        "en": "Arrow left",
+        "nl": "Pijl links",
+        "de": "Pfeil links",
+        "fr": "Flèche gauche",
+        "it": "Freccia sinistra",
+        "sv": "Pil vänster",
+        "no": "Pil venstre",
+        "es": "Flecha izquierda",
+        "da": "Pil venstre",
+        "ru": "Стрелка влево",
+        "pl": "Strzałka w lewo",
+        "ko": "왼쪽 화살표",
+        "ar": "سهم لليسار"
+      },
+      "arrow_down": {
+        "en": "Arrow down",
+        "nl": "Pijl omlaag",
+        "de": "Pfeil unten",
+        "fr": "Flèche bas",
+        "it": "Freccia giù",
+        "sv": "Pil ner",
+        "no": "Pil ned",
+        "es": "Flecha abajo",
+        "da": "Pil ned",
+        "ru": "Стрелка вниз",
+        "pl": "Strzałka w dół",
+        "ko": "아래쪽 화살표",
+        "ar": "سهم للأسفل"
+      },
+      "arrow_up": {
+        "en": "Arrow up",
+        "nl": "Pijl omhoog",
+        "de": "Pfeil oben",
+        "fr": "Flèche haut",
+        "it": "Freccia su",
+        "sv": "Pil upp",
+        "no": "Pil opp",
+        "es": "Flecha arriba",
+        "da": "Pil op",
+        "ru": "Стрелка вверх",
+        "pl": "Strzałka w górę",
+        "ko": "위쪽 화살표",
+        "ar": "سهم للأعلى"
+      },
+      "oscillation": {
+        "en": "Oscillating motion",
+        "nl": "Oscillerende beweging",
+        "de": "Oszillierbewegung",
+        "fr": "Mouvement oscillatoire",
+        "it": "Movimento oscillante",
+        "sv": "Oscillerande rörelse",
+        "no": "Pulserende bevegelse",
+        "es": "Movimiento oscilante",
+        "da": "Pulserende bevægelse",
+        "ru": "Маятниковый режим",
+        "pl": "Ruch oscylacyjny",
+        "ko": "이동 동작",
+        "ar": "حركة متذبذبة"
+      },
+      "orientation_light": {
+        "en": "Orientation light",
+        "nl": "Oriëntatielicht",
+        "de": "Orientierungslicht",
+        "fr": "Éclairage d'orientation",
+        "it": "Luce di cortesia",
+        "sv": "Orienteringsljus",
+        "no": "Orienteringslys",
+        "es": "Luz de orientación",
+        "da": "Orienteringslys",
+        "ru": "Подсветка",
+        "pl": "Światło orientacyjne",
+        "ko": "안내등",
+        "ar": "ضوء الإرشاد"
+      },
+      "ok": {
+        "en": "OK",
+        "nl": "OK",
+        "de": "OK",
+        "fr": "OK",
+        "it": "OK",
+        "sv": "OK",
+        "no": "OK",
+        "es": "OK",
+        "da": "OK",
+        "ru": "OK",
+        "pl": "OK",
+        "ko": "확인",
+        "ar": "موافق"
+      },
+      "temperature": {
+        "en": "Temperature",
+        "nl": "Temperatuur",
+        "de": "Temperatur",
+        "fr": "Température",
+        "it": "Temperatura",
+        "sv": "Temperatur",
+        "no": "Temperatur",
+        "es": "Temperatura",
+        "da": "Temperatur",
+        "ru": "Температура",
+        "pl": "Temperatura",
+        "ko": "온도",
+        "ar": "درجة الحرارة"
+      },
+      "home": {
+        "en": "Home",
+        "nl": "Home",
+        "de": "Home",
+        "fr": "Accueil",
+        "it": "Home",
+        "sv": "Hem",
+        "no": "Hjem",
+        "es": "Inicio",
+        "da": "Hjem",
+        "ru": "Главная",
+        "pl": "Start",
+        "ko": "홈",
+        "ar": "الرئيسية"
+      },
+      "maintenance": {
+        "en": "Care and maintenance",
+        "nl": "Onderhoud en verzorging",
+        "de": "Wartung und Pflege",
+        "fr": "Maintenance et entretien",
+        "it": "Manutenzione e cura",
+        "sv": "Skötsel och underhåll",
+        "no": "Pleie og vedlikehold",
+        "es": "Mantenimiento y cuidado",
+        "da": "Pleje og vedligeholdelse",
+        "ru": "Уход и техобслуживание",
+        "pl": "Pielęgnacja i konserwacja",
+        "ko": "관리 및 유지관리",
+        "ar": "العناية والصيانة"
+      },
+      "shower_long": {
+        "en": "Shower (long press)",
+        "nl": "Douche (lang ingedrukt)",
+        "de": "Dusche (lang gedrückt)",
+        "fr": "Douchette (appui long)",
+        "it": "Getto (pressione lunga)",
+        "sv": "Dusch (långt tryck)",
+        "no": "Dusj (langt trykk)",
+        "es": "Ducha (pulsación larga)",
+        "da": "Douche (langt tryk)",
+        "ru": "Омывающая струя (долгое нажатие)",
+        "pl": "Natrysk (długie naciśnięcie)",
+        "ko": "비데 (길게 누름)",
+        "ar": "الدش (ضغطة طويلة)"
+      },
+      "spray_minus_long": {
+        "en": "Spray − (long press)",
+        "nl": "Douchestraal − (lang ingedrukt)",
+        "de": "Duschstrahl − (lang gedrückt)",
+        "fr": "Jet − (appui long)",
+        "it": "Getto − (pressione lunga)",
+        "sv": "Stråle − (långt tryck)",
+        "no": "Stråle − (langt trykk)",
+        "es": "Chorro − (pulsación larga)",
+        "da": "Stråle − (langt tryk)",
+        "ru": "Струя − (долгое нажатие)",
+        "pl": "Strumień − (długie naciśnięcie)",
+        "ko": "분사 − (길게 누름)",
+        "ar": "الرذاذ − (ضغطة طويلة)"
+      },
+      "spray_plus_long": {
+        "en": "Spray + (long press)",
+        "nl": "Douchestraal + (lang ingedrukt)",
+        "de": "Duschstrahl + (lang gedrückt)",
+        "fr": "Jet + (appui long)",
+        "it": "Getto + (pressione lunga)",
+        "sv": "Stråle + (långt tryck)",
+        "no": "Stråle + (langt trykk)",
+        "es": "Chorro + (pulsación larga)",
+        "da": "Stråle + (langt tryk)",
+        "ru": "Струя + (долгое нажатие)",
+        "pl": "Strumień + (długie naciśnięcie)",
+        "ko": "분사 + (길게 누름)",
+        "ar": "الرذاذ + (ضغطة طويلة)"
+      },
+      "arm_back_long": {
+        "en": "Spray arm back (long press)",
+        "nl": "Douchearm terug (lang ingedrukt)",
+        "de": "Duscharm zurück (lang gedrückt)",
+        "fr": "Bras de douchette arrière (appui long)",
+        "it": "Astina indietro (pressione lunga)",
+        "sv": "Duscharm bakåt (långt tryck)",
+        "no": "Dusjarm bakover (langt trykk)",
+        "es": "Brazo-ducha atrás (pulsación larga)",
+        "da": "Douchearm tilbage (langt tryk)",
+        "ru": "Штуцер назад (долгое нажатие)",
+        "pl": "Ramię natryskowe do tyłu (długie naciśnięcie)",
+        "ko": "비데 암 뒤로 (길게 누름)",
+        "ar": "ذراع الرش للخلف (ضغطة طويلة)"
+      },
+      "arm_forward_long": {
+        "en": "Spray arm forward (long press)",
+        "nl": "Douchearm naar voren (lang ingedrukt)",
+        "de": "Duscharm vor (lang gedrückt)",
+        "fr": "Bras de douchette avant (appui long)",
+        "it": "Astina avanti (pressione lunga)",
+        "sv": "Duscharm framåt (långt tryck)",
+        "no": "Dusjarm fremover (langt trykk)",
+        "es": "Brazo-ducha adelante (pulsación larga)",
+        "da": "Douchearm frem (langt tryk)",
+        "ru": "Штуцер вперед (долгое нажатие)",
+        "pl": "Ramię natryskowe do przodu (długie naciśnięcie)",
+        "ko": "비데 암 앞으로 (길게 누름)",
+        "ar": "ذراع الرش للأمام (ضغطة طويلة)"
+      },
+      "lady_shower_long": {
+        "en": "Lady shower (long press)",
+        "nl": "Ladydouche (lang ingedrukt)",
+        "de": "Ladydusche (lang gedrückt)",
+        "fr": "Douchette dame (appui long)",
+        "it": "Getto Lady (pressione lunga)",
+        "sv": "Ladydusch (långt tryck)",
+        "no": "Ladydusj (langt trykk)",
+        "es": "Ducha femenina (pulsación larga)",
+        "da": "Ladydouche (langt tryk)",
+        "ru": "Дамский душ (долгое нажатие)",
+        "pl": "Natrysk damski (długie naciśnięcie)",
+        "ko": "여성 세정 (길게 누름)",
+        "ar": "دش السيدات (ضغطة طويلة)"
+      },
+      "profile_1_long": {
+        "en": "User profile 1 (long press)",
+        "nl": "Gebruikersprofiel 1 (lang ingedrukt)",
+        "de": "Benutzerprofil 1 (lang gedrückt)",
+        "fr": "Profil utilisateur 1 (appui long)",
+        "it": "Profilo utente 1 (pressione lunga)",
+        "sv": "Användarprofil 1 (långt tryck)",
+        "no": "Brukerprofil 1 (langt trykk)",
+        "es": "Perfil de usuario 1 (pulsación larga)",
+        "da": "Brugerprofil 1 (langt tryk)",
+        "ru": "Профиль пользователя 1 (долгое нажатие)",
+        "pl": "Profil użytkownika 1 (długie naciśnięcie)",
+        "ko": "사용자 프로필 1 (길게 누름)",
+        "ar": "ملف المستخدم 1 (ضغطة طويلة)"
+      },
+      "profile_2_long": {
+        "en": "User profile 2 (long press)",
+        "nl": "Gebruikersprofiel 2 (lang ingedrukt)",
+        "de": "Benutzerprofil 2 (lang gedrückt)",
+        "fr": "Profil utilisateur 2 (appui long)",
+        "it": "Profilo utente 2 (pressione lunga)",
+        "sv": "Användarprofil 2 (långt tryck)",
+        "no": "Brukerprofil 2 (langt trykk)",
+        "es": "Perfil de usuario 2 (pulsación larga)",
+        "da": "Brugerprofil 2 (langt tryk)",
+        "ru": "Профиль пользователя 2 (долгое нажатие)",
+        "pl": "Profil użytkownika 2 (długie naciśnięcie)",
+        "ko": "사용자 프로필 2 (길게 누름)",
+        "ar": "ملف المستخدم 2 (ضغطة طويلة)"
+      },
+      "profile_3_long": {
+        "en": "User profile 3 (long press)",
+        "nl": "Gebruikersprofiel 3 (lang ingedrukt)",
+        "de": "Benutzerprofil 3 (lang gedrückt)",
+        "fr": "Profil utilisateur 3 (appui long)",
+        "it": "Profilo utente 3 (pressione lunga)",
+        "sv": "Användarprofil 3 (långt tryck)",
+        "no": "Brukerprofil 3 (langt trykk)",
+        "es": "Perfil de usuario 3 (pulsación larga)",
+        "da": "Brugerprofil 3 (langt tryk)",
+        "ru": "Профиль пользователя 3 (долгое нажатие)",
+        "pl": "Profil użytkownika 3 (długie naciśnięcie)",
+        "ko": "사용자 프로필 3 (길게 누름)",
+        "ar": "ملف المستخدم 3 (ضغطة طويلة)"
+      },
+      "arrow_right_long": {
+        "en": "Arrow right (long press)",
+        "nl": "Pijl rechts (lang ingedrukt)",
+        "de": "Pfeil rechts (lang gedrückt)",
+        "fr": "Flèche droite (appui long)",
+        "it": "Freccia destra (pressione lunga)",
+        "sv": "Pil höger (långt tryck)",
+        "no": "Pil høyre (langt trykk)",
+        "es": "Flecha derecha (pulsación larga)",
+        "da": "Pil højre (langt tryk)",
+        "ru": "Стрелка вправо (долгое нажатие)",
+        "pl": "Strzałka w prawo (długie naciśnięcie)",
+        "ko": "오른쪽 화살표 (길게 누름)",
+        "ar": "سهم لليمين (ضغطة طويلة)"
+      },
+      "arrow_left_long": {
+        "en": "Arrow left (long press)",
+        "nl": "Pijl links (lang ingedrukt)",
+        "de": "Pfeil links (lang gedrückt)",
+        "fr": "Flèche gauche (appui long)",
+        "it": "Freccia sinistra (pressione lunga)",
+        "sv": "Pil vänster (långt tryck)",
+        "no": "Pil venstre (langt trykk)",
+        "es": "Flecha izquierda (pulsación larga)",
+        "da": "Pil venstre (langt tryk)",
+        "ru": "Стрелка влево (долгое нажатие)",
+        "pl": "Strzałka w lewo (długie naciśnięcie)",
+        "ko": "왼쪽 화살표 (길게 누름)",
+        "ar": "سهم لليسار (ضغطة طويلة)"
+      },
+      "arrow_down_long": {
+        "en": "Arrow down (long press)",
+        "nl": "Pijl omlaag (lang ingedrukt)",
+        "de": "Pfeil unten (lang gedrückt)",
+        "fr": "Flèche bas (appui long)",
+        "it": "Freccia giù (pressione lunga)",
+        "sv": "Pil ner (långt tryck)",
+        "no": "Pil ned (langt trykk)",
+        "es": "Flecha abajo (pulsación larga)",
+        "da": "Pil ned (langt tryk)",
+        "ru": "Стрелка вниз (долгое нажатие)",
+        "pl": "Strzałka w dół (długie naciśnięcie)",
+        "ko": "아래쪽 화살표 (길게 누름)",
+        "ar": "سهم للأسفل (ضغطة طويلة)"
+      },
+      "arrow_up_long": {
+        "en": "Arrow up (long press)",
+        "nl": "Pijl omhoog (lang ingedrukt)",
+        "de": "Pfeil oben (lang gedrückt)",
+        "fr": "Flèche haut (appui long)",
+        "it": "Freccia su (pressione lunga)",
+        "sv": "Pil upp (långt tryck)",
+        "no": "Pil opp (langt trykk)",
+        "es": "Flecha arriba (pulsación larga)",
+        "da": "Pil op (langt tryk)",
+        "ru": "Стрелка вверх (долгое нажатие)",
+        "pl": "Strzałka w górę (długie naciśnięcie)",
+        "ko": "위쪽 화살표 (길게 누름)",
+        "ar": "سهم للأعلى (ضغطة طويلة)"
+      },
+      "oscillation_long": {
+        "en": "Oscillating motion (long press)",
+        "nl": "Oscillerende beweging (lang ingedrukt)",
+        "de": "Oszillierbewegung (lang gedrückt)",
+        "fr": "Mouvement oscillatoire (appui long)",
+        "it": "Movimento oscillante (pressione lunga)",
+        "sv": "Oscillerande rörelse (långt tryck)",
+        "no": "Pulserende bevegelse (langt trykk)",
+        "es": "Movimiento oscilante (pulsación larga)",
+        "da": "Pulserende bevægelse (langt tryk)",
+        "ru": "Маятниковый режим (долгое нажатие)",
+        "pl": "Ruch oscylacyjny (długie naciśnięcie)",
+        "ko": "이동 동작 (길게 누름)",
+        "ar": "حركة متذبذبة (ضغطة طويلة)"
+      },
+      "orientation_light_long": {
+        "en": "Orientation light (long press)",
+        "nl": "Oriëntatielicht (lang ingedrukt)",
+        "de": "Orientierungslicht (lang gedrückt)",
+        "fr": "Éclairage d'orientation (appui long)",
+        "it": "Luce di cortesia (pressione lunga)",
+        "sv": "Orienteringsljus (långt tryck)",
+        "no": "Orienteringslys (langt trykk)",
+        "es": "Luz de orientación (pulsación larga)",
+        "da": "Orienteringslys (langt tryk)",
+        "ru": "Подсветка (долгое нажатие)",
+        "pl": "Światło orientacyjne (długie naciśnięcie)",
+        "ko": "안내등 (길게 누름)",
+        "ar": "ضوء الإرشاد (ضغطة طويلة)"
+      },
+      "ok_long": {
+        "en": "OK (long press)",
+        "nl": "OK (lang ingedrukt)",
+        "de": "OK (lang gedrückt)",
+        "fr": "OK (appui long)",
+        "it": "OK (pressione lunga)",
+        "sv": "OK (långt tryck)",
+        "no": "OK (langt trykk)",
+        "es": "OK (pulsación larga)",
+        "da": "OK (langt tryk)",
+        "ru": "OK (долгое нажатие)",
+        "pl": "OK (długie naciśnięcie)",
+        "ko": "확인 (길게 누름)",
+        "ar": "موافق (ضغطة طويلة)"
+      },
+      "temperature_long": {
+        "en": "Temperature (long press)",
+        "nl": "Temperatuur (lang ingedrukt)",
+        "de": "Temperatur (lang gedrückt)",
+        "fr": "Température (appui long)",
+        "it": "Temperatura (pressione lunga)",
+        "sv": "Temperatur (långt tryck)",
+        "no": "Temperatur (langt trykk)",
+        "es": "Temperatura (pulsación larga)",
+        "da": "Temperatur (langt tryk)",
+        "ru": "Температура (долгое нажатие)",
+        "pl": "Temperatura (długie naciśnięcie)",
+        "ko": "온도 (길게 누름)",
+        "ar": "درجة الحرارة (ضغطة طويلة)"
+      },
+      "home_long": {
+        "en": "Home (long press)",
+        "nl": "Home (lang ingedrukt)",
+        "de": "Home (lang gedrückt)",
+        "fr": "Accueil (appui long)",
+        "it": "Home (pressione lunga)",
+        "sv": "Hem (långt tryck)",
+        "no": "Hjem (langt trykk)",
+        "es": "Inicio (pulsación larga)",
+        "da": "Hjem (langt tryk)",
+        "ru": "Главная (долгое нажатие)",
+        "pl": "Start (długie naciśnięcie)",
+        "ko": "홈 (길게 누름)",
+        "ar": "الرئيسية (ضغطة طويلة)"
+      },
+      "maintenance_long": {
+        "en": "Care and maintenance (long press)",
+        "nl": "Onderhoud en verzorging (lang ingedrukt)",
+        "de": "Wartung und Pflege (lang gedrückt)",
+        "fr": "Maintenance et entretien (appui long)",
+        "it": "Manutenzione e cura (pressione lunga)",
+        "sv": "Skötsel och underhåll (långt tryck)",
+        "no": "Pleie og vedlikehold (langt trykk)",
+        "es": "Mantenimiento y cuidado (pulsación larga)",
+        "da": "Pleje og vedligeholdelse (langt tryk)",
+        "ru": "Уход и техобслуживание (долгое нажатие)",
+        "pl": "Pielęgnacja i konserwacja (długie naciśnięcie)",
+        "ko": "관리 및 유지관리 (길게 누름)",
+        "ar": "العناية والصيانة (ضغطة طويلة)"
+      }
+    },
+    "token": "string"
+  },
+  {
+    "id": "bridge_remote_button_one",
+    "kind": "one",
+    "cap": "aqc_remote_button"
   },
   {
     "id": "bridge_connected_on",
@@ -1157,6 +3019,24 @@
     "id": "bridge_reconnects_above",
     "kind": "above",
     "cap": "aqc_reconnects"
+  },
+  {
+    "id": "bridge_bridge_health_changed",
+    "kind": "changed",
+    "cap": "aqc_bridge_health",
+    "token": "string"
+  },
+  {
+    "id": "bridge_bridge_health_equals",
+    "kind": "equals",
+    "cap": "aqc_bridge_health",
+    "options": [
+      "OK",
+      "Degraded",
+      "Recovering",
+      "Needs power-cycle"
+    ],
+    "free": true
   },
   {
     "id": "bridge_bridge_problem_on",
@@ -1218,6 +3098,11 @@
     "cap": "aqc_active_user"
   },
   {
+    "id": "bridge_recognition_threshold_set",
+    "kind": "set",
+    "cap": "aqc_recognition_threshold"
+  },
+  {
     "id": "bridge_firmware_changed",
     "kind": "changed",
     "cap": "aqc_firmware",
@@ -1262,6 +3147,28 @@
     "cap": "aqc_serial"
   },
   {
+    "id": "bridge_production_date_changed",
+    "kind": "changed",
+    "cap": "aqc_production_date",
+    "token": "string"
+  },
+  {
+    "id": "bridge_production_date_equals",
+    "kind": "equals",
+    "cap": "aqc_production_date"
+  },
+  {
+    "id": "bridge_commissioning_date_changed",
+    "kind": "changed",
+    "cap": "aqc_commissioning_date",
+    "token": "string"
+  },
+  {
+    "id": "bridge_commissioning_date_equals",
+    "kind": "equals",
+    "cap": "aqc_commissioning_date"
+  },
+  {
     "id": "bridge_registration_changed",
     "kind": "changed",
     "cap": "aqc_registration",
@@ -1270,7 +3177,33 @@
   {
     "id": "bridge_registration_equals",
     "kind": "equals",
-    "cap": "aqc_registration"
+    "cap": "aqc_registration",
+    "options": [
+      "Not registered",
+      "Private",
+      "Public"
+    ],
+    "free": true
+  },
+  {
+    "id": "bridge_maintenance_mode_on",
+    "kind": "on",
+    "cap": "aqc_maintenance_mode"
+  },
+  {
+    "id": "bridge_maintenance_mode_off",
+    "kind": "off",
+    "cap": "aqc_maintenance_mode"
+  },
+  {
+    "id": "bridge_maintenance_mode_is_on",
+    "kind": "is_on",
+    "cap": "aqc_maintenance_mode"
+  },
+  {
+    "id": "bridge_maintenance_mode_turn_off",
+    "kind": "turn_off",
+    "cap": "aqc_maintenance_mode"
   },
   {
     "id": "bridge_homekit_enable_on",
@@ -1303,6 +3236,17 @@
     "cap": "aqc_homekit"
   },
   {
+    "id": "bridge_homekit_code_changed",
+    "kind": "changed",
+    "cap": "aqc_homekit_code",
+    "token": "string"
+  },
+  {
+    "id": "bridge_homekit_code_equals",
+    "kind": "equals",
+    "cap": "aqc_homekit_code"
+  },
+  {
     "id": "bridge_flush_press",
     "kind": "press",
     "cap": "aqc_flush"
@@ -1318,6 +3262,22 @@
     "id": "bridge_remote_last_button_equals",
     "kind": "equals",
     "cap": "aqc_remote_last_button"
+  },
+  {
+    "id": "bridge_shower_restricted_in_changed",
+    "kind": "changed",
+    "cap": "aqc_shower_restricted_in",
+    "token": "number"
+  },
+  {
+    "id": "bridge_shower_restricted_in_above",
+    "kind": "above",
+    "cap": "aqc_shower_restricted_in"
+  },
+  {
+    "id": "bridge_restart",
+    "kind": "press",
+    "cap": "aqc_restart"
   },
   {
     "id": "bridge_visit_longer_than",
@@ -1336,5 +3296,877 @@
     "kind": "below",
     "cap": "aqc_filter_days",
     "token": "number"
+  },
+  {
+    "id": "bridge_connection_lost",
+    "kind": "link_lost"
+  },
+  {
+    "id": "bridge_connection_restored",
+    "kind": "link_restored"
+  },
+  {
+    "id": "bridge_reachable",
+    "kind": "reachable"
+  },
+  {
+    "id": "bridge_shower_restricted_in_below",
+    "kind": "below",
+    "cap": "aqc_shower_restricted_in",
+    "token": "number"
+  },
+  {
+    "id": "bridge_shower_start",
+    "kind": "start",
+    "cap": "aqc_shower",
+    "active": "aqc_shower_active"
+  },
+  {
+    "id": "bridge_shower_stop",
+    "kind": "stop",
+    "cap": "aqc_shower",
+    "active": "aqc_shower_active"
+  },
+  {
+    "id": "bridge_lady_shower_start",
+    "kind": "start",
+    "cap": "aqc_lady_shower",
+    "active": "aqc_lady_shower_active"
+  },
+  {
+    "id": "bridge_lady_shower_stop",
+    "kind": "stop",
+    "cap": "aqc_lady_shower",
+    "active": "aqc_lady_shower_active"
+  },
+  {
+    "id": "bridge_dryer_start",
+    "kind": "start",
+    "cap": "aqc_dryer_toggle",
+    "active": "aqc_dryer_active"
+  },
+  {
+    "id": "bridge_dryer_stop",
+    "kind": "stop",
+    "cap": "aqc_dryer_toggle",
+    "active": "aqc_dryer_active"
+  },
+  {
+    "id": "bridge_fault_occurred",
+    "kind": "fault_on",
+    "cap": "aqc_last_error",
+    "token": "number"
+  },
+  {
+    "id": "bridge_fault_cleared",
+    "kind": "fault_off",
+    "cap": "aqc_last_error",
+    "token": "number"
+  },
+  {
+    "id": "bridge_has_fault",
+    "kind": "fault",
+    "cap": "aqc_last_error"
+  },
+  {
+    "id": "bridge_descaling_active",
+    "kind": "busy",
+    "cap": "aqc_descaling_status"
+  },
+  {
+    "id": "bridge_set_profile_level",
+    "kind": "stored_set",
+    "settings": {
+      "spray_intensity": {
+        "0": "aqc_default_spray_intensity",
+        "1": "aqc_profile_1_spray_intensity",
+        "2": "aqc_profile_2_spray_intensity",
+        "3": "aqc_profile_3_spray_intensity",
+        "4": "aqc_profile_4_spray_intensity",
+        "5": "aqc_profile_5_spray_intensity",
+        "6": "aqc_profile_6_spray_intensity"
+      },
+      "spray_arm_position": {
+        "0": "aqc_default_spray_arm_position",
+        "1": "aqc_profile_1_spray_arm_position",
+        "2": "aqc_profile_2_spray_arm_position",
+        "3": "aqc_profile_3_spray_arm_position",
+        "4": "aqc_profile_4_spray_arm_position",
+        "5": "aqc_profile_5_spray_arm_position",
+        "6": "aqc_profile_6_spray_arm_position"
+      },
+      "lady_spray_intensity": {
+        "0": "aqc_default_lady_spray_intensity",
+        "1": "aqc_profile_1_lady_spray_intensity",
+        "2": "aqc_profile_2_lady_spray_intensity",
+        "3": "aqc_profile_3_lady_spray_intensity",
+        "4": "aqc_profile_4_lady_spray_intensity",
+        "5": "aqc_profile_5_lady_spray_intensity",
+        "6": "aqc_profile_6_lady_spray_intensity"
+      },
+      "lady_spray_arm_position": {
+        "0": "aqc_default_lady_spray_arm_position",
+        "1": "aqc_profile_1_lady_spray_arm_position",
+        "2": "aqc_profile_2_lady_spray_arm_position",
+        "3": "aqc_profile_3_lady_spray_arm_position",
+        "4": "aqc_profile_4_lady_spray_arm_position",
+        "5": "aqc_profile_5_lady_spray_arm_position",
+        "6": "aqc_profile_6_lady_spray_arm_position"
+      },
+      "water_temperature": {
+        "0": "aqc_default_water_temperature",
+        "1": "aqc_profile_1_water_temperature",
+        "2": "aqc_profile_2_water_temperature",
+        "3": "aqc_profile_3_water_temperature",
+        "4": "aqc_profile_4_water_temperature",
+        "5": "aqc_profile_5_water_temperature",
+        "6": "aqc_profile_6_water_temperature"
+      },
+      "lady_water_temperature": {
+        "4": "aqc_profile_4_lady_water_temperature",
+        "5": "aqc_profile_5_lady_water_temperature",
+        "6": "aqc_profile_6_lady_water_temperature"
+      },
+      "seat_heating": {
+        "0": "aqc_default_seat_heating",
+        "1": "aqc_profile_1_seat_heating",
+        "2": "aqc_profile_2_seat_heating",
+        "3": "aqc_profile_3_seat_heating",
+        "4": "aqc_profile_4_seat_heating",
+        "5": "aqc_profile_5_seat_heating",
+        "6": "aqc_profile_6_seat_heating"
+      },
+      "dryer_temperature": {
+        "0": "aqc_default_dryer_temperature",
+        "1": "aqc_profile_1_dryer_temperature",
+        "2": "aqc_profile_2_dryer_temperature",
+        "3": "aqc_profile_3_dryer_temperature",
+        "4": "aqc_profile_4_dryer_temperature",
+        "5": "aqc_profile_5_dryer_temperature",
+        "6": "aqc_profile_6_dryer_temperature"
+      },
+      "dryer_intensity": {
+        "0": "aqc_default_dryer_intensity",
+        "1": "aqc_profile_1_dryer_intensity",
+        "2": "aqc_profile_2_dryer_intensity",
+        "3": "aqc_profile_3_dryer_intensity",
+        "4": "aqc_profile_4_dryer_intensity",
+        "5": "aqc_profile_5_dryer_intensity",
+        "6": "aqc_profile_6_dryer_intensity"
+      }
+    },
+    "labels": {
+      "spray_intensity": {
+        "en": "Spray intensity",
+        "no": "Dusjstyrke",
+        "nl": "Sprayintensiteit",
+        "de": "Strahlintensität",
+        "fr": "Intensité du jet",
+        "it": "Intensità getto",
+        "es": "Intensidad del chorro",
+        "pl": "Intensywność natrysku",
+        "da": "Sprayintensitet",
+        "sv": "Sprayintensitet",
+        "ru": "Интенсивность струи",
+        "ko": "분사 세기",
+        "ar": "شدة الرش"
+      },
+      "spray_arm_position": {
+        "en": "Spray arm position",
+        "no": "Dusjarmposisjon",
+        "nl": "Positie sprayarm",
+        "de": "Position des Spülarms",
+        "fr": "Position du bras de jet",
+        "it": "Posizione braccio getto",
+        "es": "Posición del brazo del chorro",
+        "pl": "Pozycja ramienia natrysku",
+        "da": "Sprayarmens position",
+        "sv": "Sprayarmens position",
+        "ru": "Положение штанги струи",
+        "ko": "분사 노즐 위치",
+        "ar": "موضع ذراع الرش"
+      },
+      "lady_spray_intensity": {
+        "en": "Lady spray intensity",
+        "no": "Styrke ladydusj",
+        "nl": "Sprayintensiteit lady",
+        "de": "Lady-Strahlintensität",
+        "fr": "Intensité du jet féminin",
+        "it": "Intensità getto lady",
+        "es": "Intensidad del chorro femenino",
+        "pl": "Intensywność natrysku damskiego",
+        "da": "Lady-sprayintensitet",
+        "sv": "Damsprayens intensitet",
+        "ru": "Интенсивность струи для женщин",
+        "ko": "여성 분사 세기",
+        "ar": "شدة رش السيدات"
+      },
+      "lady_spray_arm_position": {
+        "en": "Lady spray arm position",
+        "no": "Armposisjon ladydusj",
+        "nl": "Positie sprayarm lady",
+        "de": "Position des Lady-Spülarms",
+        "fr": "Position du bras de jet féminin",
+        "it": "Posizione braccio getto lady",
+        "es": "Posición del brazo del chorro femenino",
+        "pl": "Pozycja ramienia natrysku damskiego",
+        "da": "Lady-sprayarmens position",
+        "sv": "Damsprayarmens position",
+        "ru": "Положение штанги струи для женщин",
+        "ko": "여성 분사 노즐 위치",
+        "ar": "موضع ذراع رش السيدات"
+      },
+      "water_temperature": {
+        "en": "Water temperature",
+        "no": "Vanntemperatur",
+        "nl": "Watertemperatuur",
+        "de": "Wassertemperatur",
+        "fr": "Température de l'eau",
+        "it": "Temperatura dell'acqua",
+        "es": "Temperatura del agua",
+        "pl": "Temperatura wody",
+        "da": "Vandtemperatur",
+        "sv": "Vattentemperatur",
+        "ru": "Температура воды",
+        "ko": "물 온도",
+        "ar": "درجة حرارة الماء"
+      },
+      "lady_water_temperature": {
+        "en": "Lady shower water temperature",
+        "no": "Vanntemperatur ladydusj",
+        "nl": "Watertemperatuur ladydouche",
+        "de": "Wassertemperatur Ladydusche",
+        "fr": "Température de l'eau de la douchette dame",
+        "it": "Temperatura dell'acqua doccetta lady",
+        "es": "Temperatura del agua de la ducha femenina",
+        "pl": "Temperatura wody natrysku damskiego",
+        "da": "Vandtemperatur ladydouche",
+        "sv": "Vattentemperatur ladydusch",
+        "ru": "Температура воды дамского душа",
+        "ko": "여성 세정 물 온도",
+        "ar": "درجة حرارة ماء دش السيدات"
+      },
+      "seat_heating": {
+        "en": "Seat heating level",
+        "no": "Setevarmenivå",
+        "nl": "Niveau zitverwarming",
+        "de": "Stufe der Sitzheizung",
+        "fr": "Niveau de chauffage du siège",
+        "it": "Livello riscaldamento sedile",
+        "es": "Nivel de calefacción del asiento",
+        "pl": "Poziom podgrzewania deski",
+        "da": "Sædevarmeniveau",
+        "sv": "Sitsvärmenivå",
+        "ru": "Уровень подогрева сиденья",
+        "ko": "좌석 난방 단계",
+        "ar": "مستوى تدفئة المقعد"
+      },
+      "dryer_temperature": {
+        "en": "Dryer temperature",
+        "no": "Tørketemperatur",
+        "nl": "Drogertemperatuur",
+        "de": "Trocknertemperatur",
+        "fr": "Température du sèche-air",
+        "it": "Temperatura asciugatore",
+        "es": "Temperatura del secador",
+        "pl": "Temperatura suszarki",
+        "da": "Tørrertemperatur",
+        "sv": "Torktemperatur",
+        "ru": "Температура сушки",
+        "ko": "건조기 온도",
+        "ar": "درجة حرارة المجفف"
+      },
+      "dryer_intensity": {
+        "en": "Dryer intensity",
+        "no": "Tørkestyrke",
+        "nl": "Drogerintensiteit",
+        "de": "Trocknerintensität",
+        "fr": "Intensité du sèche-air",
+        "it": "Intensità asciugatore",
+        "es": "Intensidad del secador",
+        "pl": "Intensywność suszarki",
+        "da": "Tørrerintensitet",
+        "sv": "Torkintensitet",
+        "ru": "Интенсивность сушки",
+        "ko": "건조기 세기",
+        "ar": "شدة المجفف"
+      }
+    }
+  },
+  {
+    "id": "bridge_set_profile_switch",
+    "kind": "stored_switch",
+    "settings": {
+      "oscillating_spray": {
+        "0": "aqc_default_oscillating_spray",
+        "1": "aqc_profile_1_oscillating_spray",
+        "2": "aqc_profile_2_oscillating_spray",
+        "3": "aqc_profile_3_oscillating_spray",
+        "4": "aqc_profile_4_oscillating_spray",
+        "5": "aqc_profile_5_oscillating_spray",
+        "6": "aqc_profile_6_oscillating_spray"
+      },
+      "lady_oscillating_spray": {
+        "4": "aqc_profile_4_lady_oscillating_spray",
+        "5": "aqc_profile_5_lady_oscillating_spray",
+        "6": "aqc_profile_6_lady_oscillating_spray"
+      },
+      "dryer": {
+        "0": "aqc_default_dryer",
+        "1": "aqc_profile_1_dryer",
+        "2": "aqc_profile_2_dryer",
+        "3": "aqc_profile_3_dryer",
+        "4": "aqc_profile_4_dryer",
+        "5": "aqc_profile_5_dryer",
+        "6": "aqc_profile_6_dryer"
+      },
+      "odor_extraction": {
+        "0": "aqc_default_odor_extraction",
+        "1": "aqc_profile_1_odor_extraction",
+        "2": "aqc_profile_2_odor_extraction",
+        "3": "aqc_profile_3_odor_extraction",
+        "4": "aqc_profile_4_odor_extraction",
+        "5": "aqc_profile_5_odor_extraction",
+        "6": "aqc_profile_6_odor_extraction"
+      },
+      "seat_heating_on": {
+        "0": "aqc_default_seat_heating_on",
+        "1": "aqc_profile_1_seat_heating_on",
+        "2": "aqc_profile_2_seat_heating_on",
+        "3": "aqc_profile_3_seat_heating_on",
+        "4": "aqc_profile_4_seat_heating_on",
+        "5": "aqc_profile_5_seat_heating_on",
+        "6": "aqc_profile_6_seat_heating_on"
+      },
+      "preflush": {
+        "0": "aqc_default_preflush",
+        "1": "aqc_profile_1_preflush",
+        "2": "aqc_profile_2_preflush",
+        "3": "aqc_profile_3_preflush"
+      },
+      "wc_water_heating": {
+        "0": "aqc_default_wc_water_heating",
+        "1": "aqc_profile_1_wc_water_heating",
+        "2": "aqc_profile_2_wc_water_heating",
+        "3": "aqc_profile_3_wc_water_heating"
+      }
+    },
+    "labels": {
+      "oscillating_spray": {
+        "en": "Oscillating spray",
+        "no": "Oscillerende dusj",
+        "nl": "Oscillerende spray",
+        "de": "Oszillierender Strahl",
+        "fr": "Jet oscillant",
+        "it": "Getto oscillante",
+        "es": "Chorro oscilante",
+        "pl": "Natrysk oscylacyjny",
+        "da": "Oscillerende spray",
+        "sv": "Oscillerande spray",
+        "ru": "Колеблющаяся струя",
+        "ko": "진동 분사",
+        "ar": "الرش المتذبذب"
+      },
+      "lady_oscillating_spray": {
+        "en": "Lady shower oscillating spray",
+        "no": "Oscillerende ladydusj",
+        "nl": "Oscillerende ladydouche",
+        "de": "Oszillierende Ladydusche",
+        "fr": "Jet oscillant de la douchette dame",
+        "it": "Getto oscillante doccetta lady",
+        "es": "Chorro oscilante de la ducha femenina",
+        "pl": "Natrysk oscylacyjny damski",
+        "da": "Oscillerende ladydouche",
+        "sv": "Oscillerande ladydusch",
+        "ru": "Колеблющаяся струя дамского душа",
+        "ko": "여성 세정 진동 분사",
+        "ar": "الرش المتذبذب لدش السيدات"
+      },
+      "dryer": {
+        "en": "Dryer",
+        "no": "Tørker",
+        "nl": "Droger",
+        "de": "Trockner",
+        "fr": "Sèche-air",
+        "it": "Asciugatore",
+        "es": "Secador",
+        "pl": "Suszarka",
+        "da": "Tørrer",
+        "sv": "Tork",
+        "ru": "Сушка",
+        "ko": "건조기",
+        "ar": "المجفف"
+      },
+      "odor_extraction": {
+        "en": "Odor extraction",
+        "no": "Luktavsug",
+        "nl": "Geurafzuiging",
+        "de": "Geruchsabsaugung",
+        "fr": "Extraction des odeurs",
+        "it": "Aspirazione odori",
+        "es": "Extracción de olores",
+        "pl": "Odciąg zapachów",
+        "da": "Lugtudsugning",
+        "sv": "Luktutsug",
+        "ru": "Удаление запахов",
+        "ko": "탈취",
+        "ar": "شفط الروائح"
+      },
+      "seat_heating_on": {
+        "en": "Seat heating",
+        "no": "Setevarme",
+        "nl": "Zitverwarming",
+        "de": "Sitzheizung",
+        "fr": "Chauffage du siège",
+        "it": "Riscaldamento sedile",
+        "es": "Calefacción del asiento",
+        "pl": "Podgrzewanie deski",
+        "da": "Sædevarme",
+        "sv": "Sitsvärme",
+        "ru": "Подогрев сиденья",
+        "ko": "좌석 난방",
+        "ar": "تدفئة المقعد"
+      },
+      "preflush": {
+        "en": "Pre-flush",
+        "no": "Forspyling",
+        "nl": "Voorspoelen",
+        "de": "Vorspülung",
+        "fr": "Pré-rinçage",
+        "it": "Prerisciacquo",
+        "es": "Prelavado",
+        "pl": "Wstępne spłukiwanie",
+        "da": "Forskylning",
+        "sv": "Förspolning",
+        "ru": "Предварительный смыв",
+        "ko": "예비 물내림",
+        "ar": "الشطف المسبق"
+      },
+      "wc_water_heating": {
+        "en": "WC water heating",
+        "no": "WC-vannvarme",
+        "nl": "WC-waterverwarming",
+        "de": "WC-Wasserheizung",
+        "fr": "Chauffage de l'eau du WC",
+        "it": "Riscaldamento acqua WC",
+        "es": "Calentamiento del agua del WC",
+        "pl": "Podgrzewanie wody WC",
+        "da": "WC-vandopvarmning",
+        "sv": "WC-vattenvärmning",
+        "ru": "Подогрев воды WC",
+        "ko": "변기 물 가열",
+        "ar": "تدفئة ماء المرحاض"
+      }
+    }
+  },
+  {
+    "id": "bridge_profile_level_above",
+    "kind": "stored_above",
+    "settings": {
+      "spray_intensity": {
+        "0": "aqc_default_spray_intensity",
+        "1": "aqc_profile_1_spray_intensity",
+        "2": "aqc_profile_2_spray_intensity",
+        "3": "aqc_profile_3_spray_intensity",
+        "4": "aqc_profile_4_spray_intensity",
+        "5": "aqc_profile_5_spray_intensity",
+        "6": "aqc_profile_6_spray_intensity"
+      },
+      "spray_arm_position": {
+        "0": "aqc_default_spray_arm_position",
+        "1": "aqc_profile_1_spray_arm_position",
+        "2": "aqc_profile_2_spray_arm_position",
+        "3": "aqc_profile_3_spray_arm_position",
+        "4": "aqc_profile_4_spray_arm_position",
+        "5": "aqc_profile_5_spray_arm_position",
+        "6": "aqc_profile_6_spray_arm_position"
+      },
+      "lady_spray_intensity": {
+        "0": "aqc_default_lady_spray_intensity",
+        "1": "aqc_profile_1_lady_spray_intensity",
+        "2": "aqc_profile_2_lady_spray_intensity",
+        "3": "aqc_profile_3_lady_spray_intensity",
+        "4": "aqc_profile_4_lady_spray_intensity",
+        "5": "aqc_profile_5_lady_spray_intensity",
+        "6": "aqc_profile_6_lady_spray_intensity"
+      },
+      "lady_spray_arm_position": {
+        "0": "aqc_default_lady_spray_arm_position",
+        "1": "aqc_profile_1_lady_spray_arm_position",
+        "2": "aqc_profile_2_lady_spray_arm_position",
+        "3": "aqc_profile_3_lady_spray_arm_position",
+        "4": "aqc_profile_4_lady_spray_arm_position",
+        "5": "aqc_profile_5_lady_spray_arm_position",
+        "6": "aqc_profile_6_lady_spray_arm_position"
+      },
+      "water_temperature": {
+        "0": "aqc_default_water_temperature",
+        "1": "aqc_profile_1_water_temperature",
+        "2": "aqc_profile_2_water_temperature",
+        "3": "aqc_profile_3_water_temperature",
+        "4": "aqc_profile_4_water_temperature",
+        "5": "aqc_profile_5_water_temperature",
+        "6": "aqc_profile_6_water_temperature"
+      },
+      "lady_water_temperature": {
+        "4": "aqc_profile_4_lady_water_temperature",
+        "5": "aqc_profile_5_lady_water_temperature",
+        "6": "aqc_profile_6_lady_water_temperature"
+      },
+      "seat_heating": {
+        "0": "aqc_default_seat_heating",
+        "1": "aqc_profile_1_seat_heating",
+        "2": "aqc_profile_2_seat_heating",
+        "3": "aqc_profile_3_seat_heating",
+        "4": "aqc_profile_4_seat_heating",
+        "5": "aqc_profile_5_seat_heating",
+        "6": "aqc_profile_6_seat_heating"
+      },
+      "dryer_temperature": {
+        "0": "aqc_default_dryer_temperature",
+        "1": "aqc_profile_1_dryer_temperature",
+        "2": "aqc_profile_2_dryer_temperature",
+        "3": "aqc_profile_3_dryer_temperature",
+        "4": "aqc_profile_4_dryer_temperature",
+        "5": "aqc_profile_5_dryer_temperature",
+        "6": "aqc_profile_6_dryer_temperature"
+      },
+      "dryer_intensity": {
+        "0": "aqc_default_dryer_intensity",
+        "1": "aqc_profile_1_dryer_intensity",
+        "2": "aqc_profile_2_dryer_intensity",
+        "3": "aqc_profile_3_dryer_intensity",
+        "4": "aqc_profile_4_dryer_intensity",
+        "5": "aqc_profile_5_dryer_intensity",
+        "6": "aqc_profile_6_dryer_intensity"
+      }
+    },
+    "labels": {
+      "spray_intensity": {
+        "en": "Spray intensity",
+        "no": "Dusjstyrke",
+        "nl": "Sprayintensiteit",
+        "de": "Strahlintensität",
+        "fr": "Intensité du jet",
+        "it": "Intensità getto",
+        "es": "Intensidad del chorro",
+        "pl": "Intensywność natrysku",
+        "da": "Sprayintensitet",
+        "sv": "Sprayintensitet",
+        "ru": "Интенсивность струи",
+        "ko": "분사 세기",
+        "ar": "شدة الرش"
+      },
+      "spray_arm_position": {
+        "en": "Spray arm position",
+        "no": "Dusjarmposisjon",
+        "nl": "Positie sprayarm",
+        "de": "Position des Spülarms",
+        "fr": "Position du bras de jet",
+        "it": "Posizione braccio getto",
+        "es": "Posición del brazo del chorro",
+        "pl": "Pozycja ramienia natrysku",
+        "da": "Sprayarmens position",
+        "sv": "Sprayarmens position",
+        "ru": "Положение штанги струи",
+        "ko": "분사 노즐 위치",
+        "ar": "موضع ذراع الرش"
+      },
+      "lady_spray_intensity": {
+        "en": "Lady spray intensity",
+        "no": "Styrke ladydusj",
+        "nl": "Sprayintensiteit lady",
+        "de": "Lady-Strahlintensität",
+        "fr": "Intensité du jet féminin",
+        "it": "Intensità getto lady",
+        "es": "Intensidad del chorro femenino",
+        "pl": "Intensywność natrysku damskiego",
+        "da": "Lady-sprayintensitet",
+        "sv": "Damsprayens intensitet",
+        "ru": "Интенсивность струи для женщин",
+        "ko": "여성 분사 세기",
+        "ar": "شدة رش السيدات"
+      },
+      "lady_spray_arm_position": {
+        "en": "Lady spray arm position",
+        "no": "Armposisjon ladydusj",
+        "nl": "Positie sprayarm lady",
+        "de": "Position des Lady-Spülarms",
+        "fr": "Position du bras de jet féminin",
+        "it": "Posizione braccio getto lady",
+        "es": "Posición del brazo del chorro femenino",
+        "pl": "Pozycja ramienia natrysku damskiego",
+        "da": "Lady-sprayarmens position",
+        "sv": "Damsprayarmens position",
+        "ru": "Положение штанги струи для женщин",
+        "ko": "여성 분사 노즐 위치",
+        "ar": "موضع ذراع رش السيدات"
+      },
+      "water_temperature": {
+        "en": "Water temperature",
+        "no": "Vanntemperatur",
+        "nl": "Watertemperatuur",
+        "de": "Wassertemperatur",
+        "fr": "Température de l'eau",
+        "it": "Temperatura dell'acqua",
+        "es": "Temperatura del agua",
+        "pl": "Temperatura wody",
+        "da": "Vandtemperatur",
+        "sv": "Vattentemperatur",
+        "ru": "Температура воды",
+        "ko": "물 온도",
+        "ar": "درجة حرارة الماء"
+      },
+      "lady_water_temperature": {
+        "en": "Lady shower water temperature",
+        "no": "Vanntemperatur ladydusj",
+        "nl": "Watertemperatuur ladydouche",
+        "de": "Wassertemperatur Ladydusche",
+        "fr": "Température de l'eau de la douchette dame",
+        "it": "Temperatura dell'acqua doccetta lady",
+        "es": "Temperatura del agua de la ducha femenina",
+        "pl": "Temperatura wody natrysku damskiego",
+        "da": "Vandtemperatur ladydouche",
+        "sv": "Vattentemperatur ladydusch",
+        "ru": "Температура воды дамского душа",
+        "ko": "여성 세정 물 온도",
+        "ar": "درجة حرارة ماء دش السيدات"
+      },
+      "seat_heating": {
+        "en": "Seat heating level",
+        "no": "Setevarmenivå",
+        "nl": "Niveau zitverwarming",
+        "de": "Stufe der Sitzheizung",
+        "fr": "Niveau de chauffage du siège",
+        "it": "Livello riscaldamento sedile",
+        "es": "Nivel de calefacción del asiento",
+        "pl": "Poziom podgrzewania deski",
+        "da": "Sædevarmeniveau",
+        "sv": "Sitsvärmenivå",
+        "ru": "Уровень подогрева сиденья",
+        "ko": "좌석 난방 단계",
+        "ar": "مستوى تدفئة المقعد"
+      },
+      "dryer_temperature": {
+        "en": "Dryer temperature",
+        "no": "Tørketemperatur",
+        "nl": "Drogertemperatuur",
+        "de": "Trocknertemperatur",
+        "fr": "Température du sèche-air",
+        "it": "Temperatura asciugatore",
+        "es": "Temperatura del secador",
+        "pl": "Temperatura suszarki",
+        "da": "Tørrertemperatur",
+        "sv": "Torktemperatur",
+        "ru": "Температура сушки",
+        "ko": "건조기 온도",
+        "ar": "درجة حرارة المجفف"
+      },
+      "dryer_intensity": {
+        "en": "Dryer intensity",
+        "no": "Tørkestyrke",
+        "nl": "Drogerintensiteit",
+        "de": "Trocknerintensität",
+        "fr": "Intensité du sèche-air",
+        "it": "Intensità asciugatore",
+        "es": "Intensidad del secador",
+        "pl": "Intensywność suszarki",
+        "da": "Tørrerintensitet",
+        "sv": "Torkintensitet",
+        "ru": "Интенсивность сушки",
+        "ko": "건조기 세기",
+        "ar": "شدة المجفف"
+      }
+    }
+  },
+  {
+    "id": "bridge_profile_switch_is_on",
+    "kind": "stored_is_on",
+    "settings": {
+      "oscillating_spray": {
+        "0": "aqc_default_oscillating_spray",
+        "1": "aqc_profile_1_oscillating_spray",
+        "2": "aqc_profile_2_oscillating_spray",
+        "3": "aqc_profile_3_oscillating_spray",
+        "4": "aqc_profile_4_oscillating_spray",
+        "5": "aqc_profile_5_oscillating_spray",
+        "6": "aqc_profile_6_oscillating_spray"
+      },
+      "lady_oscillating_spray": {
+        "4": "aqc_profile_4_lady_oscillating_spray",
+        "5": "aqc_profile_5_lady_oscillating_spray",
+        "6": "aqc_profile_6_lady_oscillating_spray"
+      },
+      "dryer": {
+        "0": "aqc_default_dryer",
+        "1": "aqc_profile_1_dryer",
+        "2": "aqc_profile_2_dryer",
+        "3": "aqc_profile_3_dryer",
+        "4": "aqc_profile_4_dryer",
+        "5": "aqc_profile_5_dryer",
+        "6": "aqc_profile_6_dryer"
+      },
+      "odor_extraction": {
+        "0": "aqc_default_odor_extraction",
+        "1": "aqc_profile_1_odor_extraction",
+        "2": "aqc_profile_2_odor_extraction",
+        "3": "aqc_profile_3_odor_extraction",
+        "4": "aqc_profile_4_odor_extraction",
+        "5": "aqc_profile_5_odor_extraction",
+        "6": "aqc_profile_6_odor_extraction"
+      },
+      "seat_heating_on": {
+        "0": "aqc_default_seat_heating_on",
+        "1": "aqc_profile_1_seat_heating_on",
+        "2": "aqc_profile_2_seat_heating_on",
+        "3": "aqc_profile_3_seat_heating_on",
+        "4": "aqc_profile_4_seat_heating_on",
+        "5": "aqc_profile_5_seat_heating_on",
+        "6": "aqc_profile_6_seat_heating_on"
+      },
+      "preflush": {
+        "0": "aqc_default_preflush",
+        "1": "aqc_profile_1_preflush",
+        "2": "aqc_profile_2_preflush",
+        "3": "aqc_profile_3_preflush"
+      },
+      "wc_water_heating": {
+        "0": "aqc_default_wc_water_heating",
+        "1": "aqc_profile_1_wc_water_heating",
+        "2": "aqc_profile_2_wc_water_heating",
+        "3": "aqc_profile_3_wc_water_heating"
+      }
+    },
+    "labels": {
+      "oscillating_spray": {
+        "en": "Oscillating spray",
+        "no": "Oscillerende dusj",
+        "nl": "Oscillerende spray",
+        "de": "Oszillierender Strahl",
+        "fr": "Jet oscillant",
+        "it": "Getto oscillante",
+        "es": "Chorro oscilante",
+        "pl": "Natrysk oscylacyjny",
+        "da": "Oscillerende spray",
+        "sv": "Oscillerande spray",
+        "ru": "Колеблющаяся струя",
+        "ko": "진동 분사",
+        "ar": "الرش المتذبذب"
+      },
+      "lady_oscillating_spray": {
+        "en": "Lady shower oscillating spray",
+        "no": "Oscillerende ladydusj",
+        "nl": "Oscillerende ladydouche",
+        "de": "Oszillierende Ladydusche",
+        "fr": "Jet oscillant de la douchette dame",
+        "it": "Getto oscillante doccetta lady",
+        "es": "Chorro oscilante de la ducha femenina",
+        "pl": "Natrysk oscylacyjny damski",
+        "da": "Oscillerende ladydouche",
+        "sv": "Oscillerande ladydusch",
+        "ru": "Колеблющаяся струя дамского душа",
+        "ko": "여성 세정 진동 분사",
+        "ar": "الرش المتذبذب لدش السيدات"
+      },
+      "dryer": {
+        "en": "Dryer",
+        "no": "Tørker",
+        "nl": "Droger",
+        "de": "Trockner",
+        "fr": "Sèche-air",
+        "it": "Asciugatore",
+        "es": "Secador",
+        "pl": "Suszarka",
+        "da": "Tørrer",
+        "sv": "Tork",
+        "ru": "Сушка",
+        "ko": "건조기",
+        "ar": "المجفف"
+      },
+      "odor_extraction": {
+        "en": "Odor extraction",
+        "no": "Luktavsug",
+        "nl": "Geurafzuiging",
+        "de": "Geruchsabsaugung",
+        "fr": "Extraction des odeurs",
+        "it": "Aspirazione odori",
+        "es": "Extracción de olores",
+        "pl": "Odciąg zapachów",
+        "da": "Lugtudsugning",
+        "sv": "Luktutsug",
+        "ru": "Удаление запахов",
+        "ko": "탈취",
+        "ar": "شفط الروائح"
+      },
+      "seat_heating_on": {
+        "en": "Seat heating",
+        "no": "Setevarme",
+        "nl": "Zitverwarming",
+        "de": "Sitzheizung",
+        "fr": "Chauffage du siège",
+        "it": "Riscaldamento sedile",
+        "es": "Calefacción del asiento",
+        "pl": "Podgrzewanie deski",
+        "da": "Sædevarme",
+        "sv": "Sitsvärme",
+        "ru": "Подогрев сиденья",
+        "ko": "좌석 난방",
+        "ar": "تدفئة المقعد"
+      },
+      "preflush": {
+        "en": "Pre-flush",
+        "no": "Forspyling",
+        "nl": "Voorspoelen",
+        "de": "Vorspülung",
+        "fr": "Pré-rinçage",
+        "it": "Prerisciacquo",
+        "es": "Prelavado",
+        "pl": "Wstępne spłukiwanie",
+        "da": "Forskylning",
+        "sv": "Förspolning",
+        "ru": "Предварительный смыв",
+        "ko": "예비 물내림",
+        "ar": "الشطف المسبق"
+      },
+      "wc_water_heating": {
+        "en": "WC water heating",
+        "no": "WC-vannvarme",
+        "nl": "WC-waterverwarming",
+        "de": "WC-Wasserheizung",
+        "fr": "Chauffage de l'eau du WC",
+        "it": "Riscaldamento acqua WC",
+        "es": "Calentamiento del agua del WC",
+        "pl": "Podgrzewanie wody WC",
+        "da": "WC-vandopvarmning",
+        "sv": "WC-vattenvärmning",
+        "ru": "Подогрев воды WC",
+        "ko": "변기 물 가열",
+        "ar": "تدفئة ماء المرحاض"
+      }
+    }
+  },
+  {
+    "id": "bridge_link_device",
+    "kind": "enroll",
+    "profiles": {
+      "1": "aqc_profile_1_capture",
+      "2": "aqc_profile_2_capture",
+      "3": "aqc_profile_3_capture",
+      "4": "aqc_profile_4_capture",
+      "5": "aqc_profile_5_capture",
+      "6": "aqc_profile_6_capture"
+    }
+  },
+  {
+    "id": "bridge_profile_linked",
+    "kind": "is_on",
+    "profiles": {
+      "1": "aqc_profile_1_linked",
+      "2": "aqc_profile_2_linked",
+      "3": "aqc_profile_3_linked",
+      "4": "aqc_profile_4_linked",
+      "5": "aqc_profile_5_linked",
+      "6": "aqc_profile_6_linked"
+    }
   }
 ]

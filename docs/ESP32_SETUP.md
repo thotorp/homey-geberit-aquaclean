@@ -6,7 +6,7 @@ Bluetooth proxy, placed near the toilet. This guide takes you from a bare
 board to a working proxy the app can connect to.
 
 > **Just want it working?** The easiest way is to
-> **[flash from your browser](https://torp93.github.io/homey-geberit-aquaclean/)**:
+> **[flash from your browser](https://thotorp.github.io/homey-geberit-aquaclean/)**:
 > plug in an ESP32 board, click Install, enter your WiFi. No ESPHome, no Python,
 > no command line (Chrome or Edge only). This page is for people who would
 > rather compile it themselves or want the baked-in configuration.
@@ -260,9 +260,11 @@ proxy, read its Bluetooth traffic, restart it, or factory-reset it. That is an
 acceptable tradeoff on a trusted home network, which is what this is designed
 for, but it is a real one. If your LAN is shared with guests or untrusted
 devices, put the proxy (and ideally the toilet's Bluetooth range) on an isolated
-VLAN or IoT network. If you need authentication, compile the firmware yourself
-with an API encryption key and a `web_server` password and point the app at
-that; the app speaks the standard native API either way.
+VLAN or IoT network. An API encryption key is not an option for the proxy: the
+app's proxy client speaks the native API without encryption only, and the proxy
+test in pairing and in the app settings says so when it meets a node that has a
+key. A `web_server` password is fine, since the app does not use that page.
+If you want an encrypted connection, the ESP32-S3 bridge device type has one.
 
 ---
 

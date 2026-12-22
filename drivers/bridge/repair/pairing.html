@@ -1,0 +1,219 @@
+<!--
+  Pairing of the bridge (firmware by barloew) with the toilet and with the remote
+  control. Both are steps someone does once, standing at the toilet, so they are here
+  and not on Flow cards: the bridge has a button for the first and a switch and a
+  button for the second, and what has to be done at the toilet meanwhile is the part
+  that needs explaining. A new ESP has a new Bluetooth address, so after replacing the
+  board all three steps are due again.
+
+  English text sits in the markup so a failing translation call degrades to readable
+  English rather than a blank screen.
+-->
+<style>
+  .aqp { padding: 0 24px 24px; line-height: 1.5; }
+  .aqp p { margin: 0 0 12px; }
+  .aqp .small { font-size: 0.85em; opacity: 0.75; }
+  .aqp .warn { padding: 10px 12px; border-radius: 6px; font-size: 0.88em;
+               border: 1px solid rgba(192, 57, 43, 0.45); color: #c0392b; }
+  .aqp .label { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em;
+                opacity: 0.6; margin: 20px 0 6px; }
+  .aqp button { width: 100%; box-sizing: border-box; padding: 11px; font-size: 0.95em;
+                border-radius: 6px; cursor: pointer; margin-top: 8px;
+                border: 1px solid rgba(128,128,128,0.4); background: transparent; color: inherit; }
+  .aqp button.primary { background: #0072BA; border-color: #0072BA; color: #fff; }
+  .aqp button.danger { border-color: rgba(192, 57, 43, 0.6); color: #c0392b; }
+  .aqp button[disabled] { opacity: 0.4; cursor: default; }
+  .aqp .facts { margin: 0 0 4px; font-size: 0.88em; }
+  .aqp .facts div { display: flex; justify-content: space-between; gap: 12px;
+                    padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.18); }
+  .aqp .facts dt { opacity: 0.6; }
+  .aqp .facts dd { margin: 0; text-align: right; }
+  .aqp #aqp-log { margin-top: 16px; font-size: 0.88em; min-height: 1.5em; }
+  .aqp #aqp-log.bad { color: #c0392b; }
+</style>
+
+<div class="aqp">
+  <p id="aqp-offline" class="warn" hidden data-i18n="repair.setup.offline">Homey has no connection to the bridge right now. Nothing can be read or changed until it is back.</p>
+  <p data-i18n="repair.pairing.intro">Towards the toilet the bridge takes the place of the remote control, and towards the remote control and the Geberit Home app it takes the place of the toilet. Each of the three is paired once, in this order.</p>
+
+  <dl class="facts">
+    <div><dt data-i18n="repair.pairing.toilet_connected">Toilet connected</dt><dd id="aqp-toilet">-</dd></div>
+    <div><dt data-i18n="repair.pairing.remote_connected">Remote connected</dt><dd id="aqp-remote">-</dd></div>
+  </dl>
+
+  <div class="label" data-i18n="repair.pairing.step_toilet">1. Toilet</div>
+  <p class="small" data-i18n="repair.pairing.toilet_how">Press the button below, then switch the toilet off at its power switch for about 30 seconds and on again. The bridge pairs as soon as the toilet opens its pairing window. Holding the button on the bridge itself for 3 seconds does the same.</p>
+  <button id="aqp-pair-toilet" class="primary" data-i18n="repair.pairing.pair_toilet">Pair with the toilet</button>
+
+  <div class="label" data-i18n="repair.pairing.step_remote">2. Remote control</div>
+  <p class="small" data-i18n="repair.pairing.remote_how">Open the pairing window, then hold + on the remote control for about 30 seconds until it shows "Pairing ok". The window closes by itself after two minutes.</p>
+  <p id="aqp-no-remote" class="small" hidden data-i18n="repair.pairing.no_remote">This bridge lists no remote control functions: its firmware was built without the remote control link.</p>
+  <button id="aqp-remote-start" class="primary" data-i18n="repair.pairing.remote_start">Open the pairing window</button>
+  <button id="aqp-remote-stop" data-i18n="repair.pairing.remote_stop">Close the pairing window</button>
+  <button id="aqp-remote-forget" class="danger" data-i18n="repair.pairing.remote_forget">Forget the remote control</button>
+
+  <div class="label" data-i18n="repair.pairing.step_app">3. Geberit Home app</div>
+  <p class="small" data-i18n="repair.pairing.app_how">In the app, remove the toilet and add it again. When the app asks for it, hold + on the remote control: the bridge passes that on and the app connects.</p>
+
+  <!-- The bridge picks the Geberit toilet with the strongest signal and keeps it. For a
+       bridge that was moved, or that holds on to a neighbour's toilet. -->
+  <div class="label" data-i18n="repair.pairing.other_toilet">Another toilet</div>
+  <p class="small" data-i18n="repair.pairing.other_how">The bridge remembers the toilet it found first. If it was moved to another toilet, or took a neighbour's, let it search again, pair it with the right toilet as in step 1, and then let it find out again which functions that toilet has.</p>
+  <button id="aqp-search" class="danger" data-i18n="repair.pairing.search_toilet">Search for a nearby toilet</button>
+  <button id="aqp-rediscover" data-i18n="repair.pairing.rediscover">Rediscover functions</button>
+
+  <button id="aqp-to-users" style="margin-top:20px" data-i18n="repair.users.title">Users and profiles</button>
+  <button id="aqp-to-status" data-i18n="repair.status.title">Status</button>
+  <div id="aqp-log"></div>
+</div>
+
+<script type="application/javascript">
+  // Wrapped in an IIFE because repair views share one JS scope: the other view declares
+  // the same helper names, and a second top-level declaration would throw.
+  (function () {
+  const FALLBACK = {
+    'repair.pairing.title': 'Pairing',
+    'repair.pairing.toilet_started': 'The bridge is waiting for the toilet. Switch the toilet off for about 30 seconds and on again now.',
+    'repair.pairing.remote_open': 'The pairing window is open.',
+    'repair.pairing.remote_forget_confirm': 'Remove the pairing with the remote control? It stops working through the bridge until it is paired again.',
+    'repair.pairing.search_confirm': 'Forget the toilet the bridge is connected to and search for a nearby one? Until a toilet is found and paired, nothing can be read or controlled.',
+    'repair.pairing.search_started': 'The bridge is searching for a toilet. Pair it as in step 1 when it has found one.',
+    'repair.pairing.rediscover_started': 'The bridge is finding out which functions the toilet has. Its list of functions may change, and tiles this toilet does not have go away after a few minutes.',
+    'repair.setup.yes': 'Yes',
+    'repair.setup.no': 'No',
+    'repair.setup.unknown': 'Unknown',
+    'repair.setup.sending': 'Sending…',
+    'repair.setup.done': 'Done.',
+    'repair.setup.failed': 'Failed'
+  };
+
+  // A missing key comes back as the key itself.
+  function t(key) {
+    try {
+      const text = Homey.__(key);
+      if (text && text !== key) return text;
+    } catch (error) { /* fall through */ }
+    return FALLBACK[key] || key;
+  }
+
+  for (const element of document.querySelectorAll('.aqp [data-i18n]')) {
+    const key = element.getAttribute('data-i18n');
+    let text = null;
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) text = value;
+    } catch (error) { /* keep the markup */ }
+    if (text) element.textContent = text;
+  }
+  try { Homey.setTitle(t('repair.pairing.title')); } catch (error) { /* Homey's own header */ }
+
+  const $ = (id) => document.getElementById('aqp-' + id);
+  const logEl = $('log');
+  let setup = null;
+  let busy = false;
+  let note = '';   // what the last command asks the user to do now
+  let letGo = false; // after "search": the bridge has dropped the toilet it had
+
+  function say(text, bad) {
+    logEl.textContent = text || '';
+    logEl.className = bad ? 'bad' : '';
+  }
+
+  function emit(name, data) {
+    return new Promise((resolve, reject) => {
+      Homey.emit(name, data || {}, (error, result) => (error ? reject(error) : resolve(result)));
+    });
+  }
+
+  function yesNo(value) {
+    if (value === true) return t('repair.setup.yes');
+    if (value === false) return t('repair.setup.no');
+    return t('repair.setup.unknown');
+  }
+
+  // Another view was opened: this one's elements are gone, its timers and answers may
+  // still arrive.
+  const gone = () => !document.body.contains(logEl);
+
+  function render(next) {
+    if (next) setup = next;
+    if (!setup || gone()) return;
+    const off = !setup.reachable;
+    const pairing = setup.pairing;
+    $('offline').hidden = !off;
+    $('toilet').textContent = yesNo(setup.toiletConnected);
+    $('remote').textContent = pairing.remoteConnected === null && !pairing.canPairRemote ? '-' : yesNo(pairing.remoteConnected);
+    $('pair-toilet').disabled = busy || off || !pairing.canPairToilet;
+    $('no-remote').hidden = off || pairing.canPairRemote;
+    $('remote-start').disabled = busy || off || !pairing.canPairRemote || pairing.remotePairing === true;
+    $('remote-stop').disabled = busy || off || !pairing.canPairRemote || pairing.remotePairing !== true;
+    $('remote-forget').disabled = busy || off || !pairing.canUnpairRemote;
+    $('search').disabled = busy || off || !pairing.canSearchToilet;
+    // Finding out the functions takes a toilet to ask.
+    $('rediscover').disabled = busy || off || !pairing.canRediscover || setup.toiletConnected !== true;
+    // The toilet answered: nothing left to wait for.
+    if (note === 'toilet' && setup.toiletConnected === true) note = '';
+    if (note === 'remote' && pairing.remotePairing === false) note = '';
+    // A search starts with the old toilet still connected: it is over when a toilet
+    // is connected again after the bridge has let that one go.
+    if (note === 'search' && setup.toiletConnected === false) letGo = true;
+    if (note === 'search' && letGo && setup.toiletConnected === true) note = '';
+    if (!busy && note === 'toilet') say(t('repair.pairing.toilet_started'));
+    if (!busy && note === 'remote' && pairing.remotePairing === true) say(t('repair.pairing.remote_open'));
+    if (!busy && note === 'search') say(t('repair.pairing.search_started'));
+    if (!busy && note === 'rediscover') say(t('repair.pairing.rediscover_started'));
+  }
+
+  function refresh() {
+    return emit('getSetup').then(render).catch((error) => say(t('repair.setup.failed') + ': ' + (error.message || error), true));
+  }
+
+  function send(data, then) {
+    if (busy) return;
+    busy = true;
+    say(t('repair.setup.sending'));
+    render();
+    emit('setup', data).then((next) => {
+      busy = false;
+      note = then || '';
+      say(t('repair.setup.done'));
+      render(next);
+      setTimeout(refresh, 1200);
+    }).catch((error) => {
+      busy = false;
+      say(t('repair.setup.failed') + ': ' + (error.message || error), true);
+      render();
+    });
+  }
+
+  $('pair-toilet').addEventListener('click', () => send({ action: 'pair_toilet' }, 'toilet'));
+  $('remote-start').addEventListener('click', () => send({ action: 'pair_remote', value: true }, 'remote'));
+  $('remote-stop').addEventListener('click', () => send({ action: 'pair_remote', value: false }));
+  $('remote-forget').addEventListener('click', () => {
+    const go = () => send({ action: 'unpair_remote' });
+    try {
+      Homey.confirm(t('repair.pairing.remote_forget_confirm'), 'warning', (error, yes) => { if (!error && yes) go(); });
+    } catch (error) {
+      if (window.confirm(t('repair.pairing.remote_forget_confirm'))) go();
+    }
+  });
+  $('search').addEventListener('click', () => {
+    const go = () => { letGo = false; send({ action: 'search_toilet' }, 'search'); };
+    try {
+      Homey.confirm(t('repair.pairing.search_confirm'), 'warning', (error, yes) => { if (!error && yes) go(); });
+    } catch (error) {
+      if (window.confirm(t('repair.pairing.search_confirm'))) go();
+    }
+  });
+  $('rediscover').addEventListener('click', () => send({ action: 'rediscover' }, 'rediscover'));
+  $('to-users').addEventListener('click', () => Homey.showView('users'));
+  $('to-status').addEventListener('click', () => Homey.showView('error_status'));
+
+  // The toilet and the remote control connect on their own time: keep looking.
+  const timer = setInterval(() => {
+    if (gone()) { clearInterval(timer); return; }
+    if (!busy) refresh();
+  }, 4000);
+  refresh();
+  })();
+</script>

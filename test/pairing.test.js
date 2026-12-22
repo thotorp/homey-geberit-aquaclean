@@ -52,7 +52,7 @@ test('every pair view in app.json exists on disk', () => {
 });
 
 // Repair views live in their OWN repair/ folder, not alongside the pairing
-// views — HomeyCompose resolves drivers/<id>/<pairType>/ for pairType in
+// views: HomeyCompose resolves drivers/<id>/<pairType>/ for pairType in
 // ['pair', 'repair']. Putting the file in pair/ makes Homey answer
 // "unknown_error_getting_file" on the phone, and `homey app validate` says
 // nothing: it never looks at the repair array at all.
@@ -147,7 +147,7 @@ test('the pair flow reaches the device list', () => {
       path.join(__dirname, '..', 'drivers', 'mera_comfort', 'pair', `${view.id}.html`), 'utf8',
     );
     assert.match(html, /Homey\.showView\(/,
-      `"${view.id}" has neither navigation.next nor a showView() call — the flow stops there`);
+      `"${view.id}" has neither navigation.next nor a showView() call: the flow stops there`);
   }
 });
 
@@ -197,7 +197,7 @@ test('a bad address is refused rather than stored', async () => {
 // their toilet. These tests pin the three outcomes apart.
 
 // Resolve against the real locale file, the way Homey does: the key in, the
-// raw string out — placeholders left untouched. A stub that interpolated for
+// raw string out: placeholders left untouched. A stub that interpolated for
 // free would have hidden the very bug these tests exist for.
 const locale = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'locales', 'en.json'), 'utf8'),
@@ -270,7 +270,7 @@ test('probe reports the outcome instead of throwing, so the step can retry', asy
   const result = await session.handlers.probe();
   assert.equal(result.outcome, 'already_added');
   assert.match(result.message, /Geberit AC PRO/,
-    'the token must be filled in — this is what reached the phone as {{name}}');
+    'the token must be filled in: this is what reached the phone as {{name}}');
   assert.doesNotMatch(result.message, /\{\{/, 'no placeholder may survive');
 });
 

@@ -12,89 +12,280 @@ const {
   SPECS,
   CONTROL_KINDS,
   ESP_CLASS_BY_KIND,
-  matchStandalone,
-  profileFromRssi,
-  matchProfileSibling,
-  isProfileSiblingCandidate,
+  matchEntities,
+  groupOfSpec,
+  TABLE,
 } = require('../lib/entity-map');
 
 const KNOWN_KINDS = new Set([
   'button', 'switch', 'number', 'enum', 'binsensor', 'numsensor', 'textsensor', 'text', 'daycount',
+  'light', 'timestamp', 'time', 'event',
 ]);
 
-// An ESPHome entity as device.js sees it: a type (class) and a config object.
-const ent = (type, config) => ({ type, config });
+// An ESPHome entity as the bridge link lists it: a class and its config.
+const ent = (type, name, deviceId = 0, extra = {}) => ({ type, config: { name, deviceId, key: 1, ...extra } });
 
-const aButton = SPECS.find((s) => s.kind === 'button' && s.objectId);
-const aSibling = SPECS.find((s) => s.objectId === null && s.profile);
+// The sub-devices of an English firmware, as DeviceInfo lists them.
+const EN_DEVICES = [
+  { deviceId: 10, name: 'AquaClean Toilet' },
+  { deviceId: 11, name: 'Active session' },
+  { deviceId: 12, name: 'Physical maintenance' },
+  ...[1, 2, 3, 4, 5, 6].map((p) => ({ deviceId: 20 + p, name: `User profile ${p}` })),
+];
+const NB_DEVICES = [
+  { deviceId: 10, name: 'AquaClean Toalett' },
+  { deviceId: 11, name: 'Aktiv økt' },
+  { deviceId: 12, name: 'Fysisk vedlikehold' },
+  ...[1, 2, 3, 4, 5, 6].map((p) => ({ deviceId: 20 + p, name: `Brukerprofil ${p}` })),
+];
 
-// --- matchStandalone --------------------------------------------------------
+const caps = (report) => Object.fromEntries(report.bound.map((b) => [b.spec.cap, b.entity]));
+const spec = (cap) => SPECS.find((s) => s.cap === cap);
 
-test('matchStandalone resolves by object_id', () => {
-  const e = ent(ESP_CLASS_BY_KIND[aButton.kind], { objectId: aButton.objectId });
-  assert.equal(matchStandalone(e).cap, aButton.cap);
+// --- matchEntities: the name table ---------------------------------------------
+
+test('an English firmware with sub-devices matches by sub-device and name', () => {
+  const shower = ent('Button', 'Start or stop shower', 11);
+  const model = ent('TextSensor', 'Model', 10);
+  const problem = ent('BinarySensor', 'Bridge problem', 0);
+  const report = matchEntities([shower, model, problem], EN_DEVICES);
+  assert.equal(caps(report).aqc_shower, shower);
+  assert.equal(caps(report).aqc_model, model);
+  assert.equal(caps(report).aqc_bridge_problem, problem);
+  assert.ok(report.bound.every((b) => b.via === 'table'));
+  assert.equal(report.flat, false);
 });
 
-test('matchStandalone is case-insensitive on object_id', () => {
-  const e = ent(ESP_CLASS_BY_KIND[aButton.kind], { objectId: aButton.objectId.toUpperCase() });
-  assert.equal(matchStandalone(e).cap, aButton.cap);
+test('a Norwegian firmware matches as well: names and sub-devices are translated', () => {
+  const intensity = ent('Number', 'Strålestyrke', 11);
+  const seated = ent('BinarySensor', 'Bruker registrert', 11);
+  const visits = ent('Sensor', 'Toalettbesøk totalt', 10);
+  const report = matchEntities([intensity, seated, visits], NB_DEVICES);
+  assert.equal(caps(report).aqc_spray_intensity, intensity);
+  assert.equal(caps(report).aqc_user_present, seated);
+  assert.equal(caps(report).aqc_stat_users, visits);
+  assert.deepEqual(report.devices.find((d) => d.deviceId === 11), {
+    deviceId: 11, name: 'Aktiv økt', group: 'session', via: 'name',
+  });
 });
 
-test('matchStandalone falls back to the English name when object_id is absent', () => {
-  const e = ent(ESP_CLASS_BY_KIND[aButton.kind], { name: aButton.name });
-  assert.equal(matchStandalone(e).cap, aButton.cap);
+test('every name in the table finds its spec on a sub-device of its group', () => {
+  const deviceOfGroup = new Map();
+  for (const [name, group] of Object.entries(TABLE.devices)) if (!deviceOfGroup.has(group)) deviceOfGroup.set(group, name);
+  let checked = 0;
+  for (const [name, target] of Object.entries(TABLE.names)) {
+    for (const index of [].concat(target)) {
+      const key = TABLE.keys[index];
+      const expected = SPECS.find((s) => s.bridgeKey === key || (s.altKeys || []).includes(key));
+      const group = TABLE.keyGroup[index];
+      const devices = group === 0 ? [] : [{ deviceId: 7, name: deviceOfGroup.get(group) }];
+      // One more entity on a sub-device, so the session is not taken for a flat build.
+      const other = ent('Sensor', 'something else', 99);
+      const e = ent(ESP_CLASS_BY_KIND[expected.kind], name, group === 0 ? 0 : 7);
+      const report = matchEntities([e, other], [...devices, { deviceId: 99, name: 'Elsewhere' }]);
+      assert.equal(report.bound.length, 1, `${JSON.stringify(name)} (${key}) did not match`);
+      assert.equal(report.bound[0].spec, expected, `${JSON.stringify(name)} matched ${report.bound[0].spec.cap}`);
+      assert.equal(report.bound[0].via, 'table');
+      checked += 1;
+    }
+  }
+  assert.ok(checked > 2500, `only ${checked} names checked`);
 });
 
-test('matchStandalone rejects a right id on the wrong ESPHome class', () => {
-  const e = ent('not_a_real_class', { objectId: aButton.objectId });
-  assert.equal(matchStandalone(e), null);
+test('a Korean build shows translated names and matches (the object_id is not needed)', () => {
+  const flush = Object.entries(TABLE.names).find(([name, t]) => TABLE.keys[t] === 'flush' && /[\uac00-\ud7af]/.test(name));
+  const toilet = Object.entries(TABLE.devices).find(([name, g]) => TABLE.groups[g] === 'toilet' && /[\uac00-\ud7af]/.test(name));
+  assert.ok(flush && toilet, 'the table has Korean names');
+  const e = ent('Button', flush[0], 5);
+  assert.equal(caps(matchEntities([e], [{ deviceId: 5, name: toilet[0] }])).aqc_flush, e);
 });
 
-test('matchStandalone returns null for an unknown entity', () => {
-  const e = ent(ESP_CLASS_BY_KIND[aButton.kind], { objectId: 'no_such_object_id_anywhere' });
-  assert.equal(matchStandalone(e), null);
+test('a name in decomposed Unicode or with stray spaces still matches', () => {
+  const e = ent('Number', ` ${'Strålestyrke'.normalize('NFD')} `, 11);
+  assert.equal(caps(matchEntities([e], NB_DEVICES)).aqc_spray_intensity, e);
 });
 
-test('matchStandalone honours altIds when present', () => {
-  const withAlt = SPECS.find((s) => Array.isArray(s.altIds) && s.altIds.length);
-  if (!withAlt) return; // data may not use altIds; nothing to assert
-  const e = ent(ESP_CLASS_BY_KIND[withAlt.kind], { objectId: withAlt.altIds[0] });
-  assert.equal(matchStandalone(e).cap, withAlt.cap);
+// --- matchEntities: sub-devices keep same-named entities apart ---------------------
+
+test('a stored profile setting never takes the place of the live session control', () => {
+  const session = ent('Number', 'Spray intensity', 11);
+  const stored = [1, 2, 3].map((p) => ent('Number', 'Spray intensity', 20 + p));
+  const defaults = ent('Number', 'Default spray intensity', 10);
+  const stray = ent('Number', 'Spray intensity', 10); // not a real name on the toilet; must not bind
+  for (const order of [[session, ...stored, defaults, stray], [...stored, stray, defaults, session]]) {
+    const report = matchEntities(order, EN_DEVICES);
+    assert.equal(caps(report).aqc_spray_intensity, session);
+    // Each stored copy is its own Flow-only entity, told apart by its sub-device.
+    for (const p of [1, 2, 3]) assert.equal(caps(report)[`aqc_profile_${p}_spray_intensity`], stored[p - 1]);
+    assert.equal(caps(report).aqc_default_spray_intensity, defaults);
+    assert.equal(report.bound.length, 5);
+    assert.equal(report.duplicates.length, 0, 'entities of other sub-devices are not even candidates');
+    assert.deepEqual(report.unmatched.map((u) => u.entity), [stray]);
+  }
 });
 
-// --- profileFromRssi --------------------------------------------------------
-
-test('profileFromRssi reads the profile number from the RSSI object_id', () => {
-  assert.equal(profileFromRssi(ent('sensor', { objectId: 'device_signal_user_profile_3' })), 3);
+test('with only profile copies listed, the session capability stays unbound', () => {
+  const report = matchEntities([ent('Switch', 'Dryer', 21), ent('Switch', 'Tørker', 22)], EN_DEVICES);
+  assert.deepEqual(Object.keys(caps(report)).sort(), ['aqc_profile_1_dryer', 'aqc_profile_2_dryer']);
+  assert.ok(report.missing.includes(spec('aqc_dryer')));
 });
 
-test('profileFromRssi falls back to the friendly name', () => {
-  assert.equal(profileFromRssi(ent('sensor', { name: 'Device signal user profile 2' })), 2);
+test('the six profiles keep their own Recognized, Seated, User and signal entities', () => {
+  const entities = [];
+  for (let p = 6; p >= 1; p--) { // listed in reverse, to show the order does not matter
+    entities.push(ent('BinarySensor', 'Recognized', 20 + p), ent('BinarySensor', 'Seated', 20 + p));
+    entities.push(ent('Text', 'User', 20 + p), ent('Sensor', `Device signal user profile ${p}`, 20 + p));
+  }
+  const bound = caps(matchEntities(entities, EN_DEVICES));
+  for (let p = 1; p <= 6; p++) {
+    assert.equal(bound[`aqc_profile_${p}_recognized`].config.deviceId, 20 + p);
+    assert.equal(bound[`aqc_profile_${p}_seated`].config.deviceId, 20 + p);
+    assert.equal(bound[`aqc_profile_${p}_name`].config.deviceId, 20 + p);
+    assert.equal(bound[`aqc_profile_${p}_rssi`].config.deviceId, 20 + p);
+  }
 });
 
-test('profileFromRssi returns null for a non-RSSI entity', () => {
-  assert.equal(profileFromRssi(ent('sensor', { objectId: 'water_hardness' })), null);
-  assert.equal(profileFromRssi(ent('sensor', {})), null);
+test('one capability binds to one entity; a second candidate is reported, not bound', () => {
+  const first = ent('Button', 'Flush', 10);
+  const second = ent('Button', 'Flush', 10, { key: 2 });
+  const report = matchEntities([first, second], EN_DEVICES);
+  assert.equal(caps(report).aqc_flush, first);
+  assert.equal(report.bound.length, 1);
+  assert.deepEqual(report.duplicates.map((d) => [d.spec.cap, d.entity, d.winner]), [['aqc_flush', second, first]]);
 });
 
-// --- per-profile siblings ---------------------------------------------------
-
-test('matchProfileSibling resolves a colliding sibling once the profile is known', () => {
-  assert.ok(aSibling, 'expected at least one per-profile sibling spec');
-  const e = ent(ESP_CLASS_BY_KIND[aSibling.kind], { name: aSibling.name });
-  assert.equal(matchProfileSibling(aSibling.profile, e).cap, aSibling.cap);
+test('"Stop shower" (a toilet without dryer) and "Stop shower and dryer" share one capability', () => {
+  const noDryer = ent('Button', 'Stop shower', 11);
+  assert.equal(caps(matchEntities([noDryer], EN_DEVICES)).aqc_stop, noDryer);
+  const withDryer = ent('Button', 'Stop shower and dryer', 11);
+  const both = matchEntities([withDryer, noDryer], EN_DEVICES);
+  assert.equal(caps(both).aqc_stop, withDryer);
+  assert.equal(both.duplicates.length, 1);
 });
 
-test('matchProfileSibling returns null for the wrong profile number', () => {
-  const e = ent(ESP_CLASS_BY_KIND[aSibling.kind], { name: aSibling.name });
-  assert.equal(matchProfileSibling(aSibling.profile + 100, e), null);
+test('the right name on the wrong ESPHome class is not bound', () => {
+  const report = matchEntities([ent('Sensor', 'Flush', 10)], EN_DEVICES);
+  assert.equal(report.bound.length, 0);
+  assert.deepEqual(report.unmatched.map((u) => u.reason), ['wrong class']);
 });
 
-test('isProfileSiblingCandidate flags a colliding name but not a standalone one', () => {
-  const candidate = ent(ESP_CLASS_BY_KIND[aSibling.kind], { name: aSibling.name });
-  assert.ok(isProfileSiblingCandidate(candidate));
-  const standalone = ent(ESP_CLASS_BY_KIND[aButton.kind], { name: 'a name no sibling uses' });
-  assert.ok(!isProfileSiblingCandidate(standalone));
+test('an entity of the ESP itself does not match a sub-device name while sub-devices are in use', () => {
+  const report = matchEntities([ent('Button', 'Flush', 0), ent('Number', 'Spray intensity', 0), ent('Sensor', 'Showers total', 10)], EN_DEVICES);
+  assert.deepEqual(Object.keys(caps(report)), ['aqc_stat_showers']);
+});
+
+// --- matchEntities: sub_devices false ------------------------------------------------
+
+test('without sub-devices the session names are plain and the others carry a prefix', () => {
+  const entities = [
+    ent('Number', 'Spray intensity'),
+    ent('Number', 'User profile 1 Spray intensity'),
+    ent('TextSensor', 'AquaClean Toilet Model'),
+    ent('BinarySensor', 'User profile 2 Recognized'),
+    ent('Sensor', 'User profile 2 Device signal user profile 2'),
+    ent('Button', 'Physical maintenance Start descaling'),
+    ent('BinarySensor', 'Bridge problem'),
+  ];
+  const report = matchEntities(entities, []);
+  assert.equal(report.flat, true);
+  const bound = caps(report);
+  assert.equal(bound.aqc_spray_intensity, entities[0]);
+  assert.equal(bound.aqc_model, entities[2]);
+  assert.equal(bound.aqc_profile_2_recognized, entities[3]);
+  assert.equal(bound.aqc_profile_2_rssi, entities[4]);
+  assert.equal(bound.aqc_descaling_start, entities[5]);
+  assert.equal(bound.aqc_bridge_problem, entities[6]);
+  assert.equal(bound.aqc_profile_1_spray_intensity, entities[1], 'the stored copy is the profile\'s, by its prefix');
+  assert.deepEqual(report.unmatched, []);
+});
+
+test('without sub-devices a Norwegian firmware matches through its own prefixes', () => {
+  const model = ent('TextSensor', 'AquaClean Toalett Modell');
+  const recognized = ent('BinarySensor', 'Brukerprofil 2 Gjenkjent');
+  const stored = ent('Number', 'Brukerprofil 2 Strålestyrke');
+  const report = matchEntities([model, stored, recognized, ent('Number', 'Strålestyrke')], []);
+  assert.equal(caps(report).aqc_model, model);
+  assert.equal(caps(report).aqc_profile_2_recognized, recognized);
+  assert.equal(caps(report).aqc_spray_intensity.config.name, 'Strålestyrke');
+  assert.equal(caps(report).aqc_profile_2_spray_intensity, stored);
+  assert.deepEqual(report.unmatched, []);
+});
+
+// --- matchEntities: a sub-device with an unknown name ---------------------------------
+
+test('a profile sub-device with an unknown name is recognized by its signal entity, in any language', () => {
+  const devices = [{ deviceId: 11, name: 'Aktiv økt' }, { deviceId: 33, name: 'Renamed profile' }];
+  const rssi = ent('Sensor', 'Enhetssignal brukerprofil 3', 33);
+  const signal = Object.entries(TABLE.names).find(([name, t]) => TABLE.keys[t] === 'profile_3_user_rssi' && name === rssi.config.name);
+  assert.ok(signal, 'the Norwegian signal name is in the table');
+  const recognized = ent('BinarySensor', 'Gjenkjent', 33);
+  const stored = ent('Number', 'Strålestyrke', 33);
+  const report = matchEntities([stored, recognized, rssi], devices);
+  assert.deepEqual(report.devices.find((d) => d.deviceId === 33), {
+    deviceId: 33, name: 'Renamed profile', group: 'profile_3', via: 'entities',
+  });
+  assert.equal(caps(report).aqc_profile_3_rssi, rssi);
+  assert.equal(caps(report).aqc_profile_3_recognized, recognized);
+  assert.equal(caps(report).aqc_spray_intensity, undefined, 'its stored setting is still not the session control');
+  assert.equal(caps(report).aqc_profile_3_spray_intensity, stored);
+});
+
+test('a session sub-device that is missing from the device list is recognized by its entities', () => {
+  const seated = ent('BinarySensor', 'User detected', 44);
+  const intensity = ent('Number', 'Spray intensity', 44);
+  const report = matchEntities([intensity, seated], []);
+  assert.equal(report.devices[0].group, 'session');
+  assert.equal(caps(report).aqc_spray_intensity, intensity);
+});
+
+test('nothing binds from a sub-device that cannot be identified', () => {
+  const report = matchEntities([ent('Number', 'Spray intensity', 55), ent('Switch', 'Dryer', 55)], [{ deviceId: 55, name: 'Mystery' }]);
+  assert.equal(report.bound.length, 0);
+  assert.deepEqual(report.unmatched.map((u) => u.reason), ['unknown sub-device', 'unknown sub-device']);
+});
+
+// --- matchEntities: the English fallback -------------------------------------------
+
+test('an altName the table does not know matches by English name, inside the spec\'s group', () => {
+  const problem = spec('alarm_problem');
+  assert.ok(problem.altNames.includes('Toilet problem'));
+  const home = EN_DEVICES.find((d) => TABLE.devices[d.name] === groupOfSpec(problem));
+  const e = ent('BinarySensor', 'toilet PROBLEM', home.deviceId);
+  const report = matchEntities([e], EN_DEVICES);
+  assert.equal(caps(report).alarm_problem, e);
+  assert.equal(report.bound[0].via, 'english');
+  const elsewhere = matchEntities([ent('BinarySensor', 'Toilet problem', 21)], EN_DEVICES);
+  assert.equal(elsewhere.bound.length, 0, 'not from another sub-device');
+});
+
+test('an object_id still matches when a firmware sends one and renamed the entity', () => {
+  const e = ent('Button', 'Spyl nå', 10, { objectId: 'FLUSH' });
+  const report = matchEntities([e], EN_DEVICES);
+  assert.equal(caps(report).aqc_flush, e);
+  assert.equal(report.bound[0].via, 'english');
+});
+
+test('the table wins over the fallback, whatever the listing order', () => {
+  const byId = ent('Button', 'Renamed', 10, { objectId: 'flush' });
+  const byName = ent('Button', 'Flush', 10, { key: 2 });
+  const report = matchEntities([byId, byName], EN_DEVICES);
+  assert.equal(caps(report).aqc_flush, byName);
+  assert.deepEqual(report.duplicates.map((d) => d.entity), [byId]);
+});
+
+test('an unknown entity is reported, and every spec without an entity is listed as missing', () => {
+  const report = matchEntities([ent('Sensor', 'No such thing', 11)], EN_DEVICES);
+  assert.deepEqual(report.unmatched.map((u) => [u.group, u.reason]), [['session', 'no spec']]);
+  const backed = SPECS.filter((s) => s.kind !== 'daycount');
+  assert.equal(report.missing.length, backed.length);
+  assert.ok(!report.missing.some((s) => s.kind === 'daycount'), 'a day counter never waits for an entity');
+});
+
+test('matchEntities copes with nothing at all', () => {
+  const report = matchEntities(undefined, undefined);
+  assert.equal(report.bound.length, 0);
+  assert.equal(report.flat, true);
+  assert.doesNotThrow(() => matchEntities([{ type: 'Sensor' }, { type: 'Light', config: {} }], [{}]));
 });
 
 // --- SPECS integrity --------------------------------------------------------
@@ -119,24 +310,43 @@ test('every non-system kind maps to an ESPHome class, except the derived day cou
   }
 });
 
-test('every day counter derives from a lifetime total and borrows a proxy title', () => {
+test('every day counter derives from a lifetime total and borrows a proxy title, except the shower\'s', () => {
   const app = require('../app.json');
   const counters = SPECS.filter((s) => s.kind === 'daycount');
   assert.equal(counters.length, 5);
   for (const s of counters) {
     const source = SPECS.find((x) => x.cap === s.from);
     assert.ok(source && source.kind === 'numsensor' && source.cat === 'statistics', `${s.cap} from ${s.from}`);
-    assert.ok(app.capabilities[s.i18nFrom], `${s.cap} borrows ${s.i18nFrom}`);
-    assert.deepEqual(app.capabilities[s.cap].title, app.capabilities[s.i18nFrom].title, s.cap);
     assert.equal(s.objectId, undefined);
     assert.equal(s.bridgeKey, undefined);
+    if (s.cap === 'aqc_anal_today') continue;
+    assert.ok(app.capabilities[s.i18nFrom], `${s.cap} borrows ${s.i18nFrom}`);
+    // Borrowed in every language except the two the spec writes itself: the bridge
+    // spells "odor" as the firmware does, the proxy "odour".
+    assert.deepEqual(app.capabilities[s.cap].title, { ...app.capabilities[s.i18nFrom].title, ...s.title }, s.cap);
   }
+  // The bridge says "shower" where the proxy says "anal shower", and the toilet has a
+  // "Showers today" of its own (the firmware's shower_count): the app's count since
+  // midnight has a title of its own, in every language, that is neither.
+  const LANGS = ['en', 'no', 'nl', 'de', 'fr', 'it', 'es', 'pl', 'da', 'sv', 'ru', 'ko', 'ar'];
+  const own = app.capabilities.aqc_anal_today.title;
+  assert.equal(SPECS.find((s) => s.cap === 'aqc_anal_today').i18nFrom, undefined);
+  assert.equal(own.en, 'Showers since midnight');
+  assert.equal(own.no, 'Dusjer siden midnatt');
+  for (const l of LANGS) {
+    assert.ok(own[l], `aqc_anal_today title ${l}`);
+    assert.notEqual(own[l], app.capabilities.aqc_showers_today.title[l], `${l}: the same title as the toilet's own counter`);
+    assert.notEqual(own[l], app.capabilities.aquaclean_anal_today.title[l], `${l}: still the proxy's "anal shower"`);
+    if (l !== 'en') assert.notEqual(own[l], own.en, `${l} is English`);
+  }
+  assert.ok(!/anal/i.test(LANGS.map((l) => own[l]).join(' ')));
 });
 
 test('day counters are not candidates for entity matching', () => {
-  const { STANDALONE } = require('../lib/entity-map');
+  const { STANDALONE, ENTITY_SPECS } = require('../lib/entity-map');
   assert.ok(STANDALONE.length > 0);
   assert.deepEqual(STANDALONE.filter((s) => s.kind === 'daycount').map((s) => s.cap), []);
+  assert.deepEqual(ENTITY_SPECS.filter((s) => s.kind === 'daycount').map((s) => s.cap), []);
 });
 
 test('every entity-backed spec has a bridgeKey', () => {

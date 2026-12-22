@@ -165,9 +165,26 @@ Two warnings from experience, both now handled by the app:
   the way out.
 - The toilet reports no lid position over Bluetooth, so neither the app nor
   anything else can read the angle back. Watch the lid, not a screen.
+- No indicator of the routine itself is known either: nothing the toilet reports
+  says whether it is still in it. The repair screen prints system parameter 7
+  after every step as `P7`, for the record only. That parameter stayed 0 through
+  the whole diagnostics run, and by the bridge firmware's reading it is the arm
+  cleaning status (1 shower arm, 2 dryer arm, 3 both not cleaned; see
+  [PROTOCOL.md](PROTOCOL.md)), which is how the device page shows it. A `P7 = 3`
+  after "Save position" therefore means two arms are due for cleaning, not that
+  the save failed.
 
 The remote is the more reliable route. The app's version exists for the case
 where the remote is not to hand.
+
+One more piece of evidence on which routine this is: the bridge firmware by barloew,
+whose entity list follows the device definitions of the Geberit Home app, names
+commands 33 to 36 "Adjust lid opening angle", "Save lid opening angle", "Lid opening
+angle larger" and "Lid opening angle smaller", and has a separate command 11,
+"Calibrate lid". That points at commands 33 to 36 being the opening angle of the
+`[Care and maintenance]` route, and command 11 the calibration. It is still not
+confirmed on a toilet. The bridge device type offers both from its own repair screen
+(**Calibrate lid**), under the firmware's names.
 
 ## Related
 

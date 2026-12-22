@@ -1,0 +1,242 @@
+<!--
+  The two lid routines of a bridge device (firmware by barloew), for toilets with a
+  motorised lid: adjusting the opening angle (start, larger or smaller while watching,
+  save) and the lid calibration the toilet runs by itself. They live in the repair
+  flow, as on the proxy device type, because the first is a sequence and neither should
+  be reachable from a tile or a Flow.
+
+  The bridge accepts these commands only while physical maintenance is switched on,
+  which can only be done at the toilet. So the view first says where things stand
+  (bridge, toilet, maintenance) and how to switch maintenance on, and keeps asking: the
+  bridge drops its connection for a moment when maintenance comes on, and the buttons
+  appear by themselves after that.
+
+  The toilet confirms nothing, so nothing here claims success: a step that was sent
+  says "sent", and a step that was refused says why, in the device's own words
+  (lidCommand in drivers/bridge/device.js). An opening angle that is open is saved by
+  the device when this screen is closed; if it is still open when the view is opened
+  again, the view says so first.
+
+  English text sits in the markup so a failing translation call degrades to readable
+  English rather than a blank screen.
+-->
+<style>
+  .aql { padding: 0 24px 24px; line-height: 1.5; }
+  .aql p { margin: 0 0 12px; }
+  .aql .small { font-size: 0.85em; opacity: 0.75; }
+  .aql .warn { padding: 10px 12px; border-radius: 6px; font-size: 0.88em;
+               border: 1px solid rgba(192, 57, 43, 0.45); color: #c0392b; }
+  .aql .label { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em;
+                opacity: 0.6; margin: 22px 0 6px; }
+  .aql .step-label { font-size: 0.8em; opacity: 0.6; margin: 14px 0 6px; }
+  /* box-sizing matters: without it the padding and border are added on top of the
+     100% width, and every button runs past the right edge of the page. */
+  .aql button { width: 100%; box-sizing: border-box; padding: 12px; font-size: 0.95em;
+                border-radius: 6px; cursor: pointer; border: 1px solid rgba(128,128,128,0.4);
+                background: transparent; color: inherit; }
+  .aql button.primary { background: #0072BA; border-color: #0072BA; color: #fff; }
+  .aql button[disabled] { opacity: 0.4; cursor: default; }
+  .aql .nudge { display: flex; gap: 10px; }
+  .aql .nudge button { flex: 1 1 0; width: auto; min-width: 0; }
+  .aql .facts { margin: 0 0 4px; font-size: 0.88em; }
+  .aql .facts div { display: flex; justify-content: space-between; gap: 12px;
+                    padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.18); }
+  .aql .facts dt { opacity: 0.6; }
+  .aql .facts dd { margin: 0; text-align: right; }
+  .aql .url { font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  .aql #aql-log { margin-top: 18px; white-space: pre-wrap; font-size: 0.85em; line-height: 1.5;
+                  max-height: 9em; overflow-y: auto; }
+  .aql #aql-log.bad { color: #c0392b; }
+</style>
+
+<div class="aql">
+  <p id="aql-offline" class="warn" hidden data-i18n="repair.setup.offline">Homey has no connection to the bridge right now. Nothing can be read or changed until it is back.</p>
+  <p id="aql-open" class="warn" hidden data-i18n="repair.lid.still_open">The adjustment of the opening angle was started and has not been saved yet. Until it is saved the toilet may not work normally and its remote control may stay locked. Press Save position. If that button is greyed out, switch physical maintenance on again first.</p>
+
+  <p data-i18n="repair.lid.intro">For toilets with an automatic lid, such as the Mera Comfort. Both routines move the lid, so use them only while you stand at the toilet. The toilet reports nothing about them back: watch the lid, not this screen.</p>
+  <p class="warn" data-i18n="repair.lid.warning">Make sure nobody sits on the toilet or can use it meanwhile, and keep hands, children and pets away from the lid. You use these functions at your own risk.</p>
+
+  <dl class="facts">
+    <div><dt data-i18n="repair.pairing.toilet_connected">Toilet connected</dt><dd id="aql-toilet">-</dd></div>
+    <div><dt data-i18n="repair.lid.maintenance">Physical maintenance switched on</dt><dd id="aql-maintenance">-</dd></div>
+    <div id="aql-offset-row" hidden><dt data-i18n="repair.lid.offset">Stored lid offset</dt><dd id="aql-offset">-</dd></div>
+  </dl>
+
+  <div id="aql-gate" hidden>
+    <div class="label" data-i18n="repair.lid.gate_title">First: switch physical maintenance on</div>
+    <p class="small" data-i18n="repair.lid.gate_how">The bridge only accepts these commands while physical maintenance is switched on, and that can only be done at the toilet. Once: accept the notice on the bridge's /maintenance page (a bridge built from your own YAML sets maintenance_disclaimer_accepted instead). Then, with the remote control paired to the bridge, hold its maintenance key. Homey loses the bridge for a few seconds, and this screen continues by itself. Maintenance switches itself off again after 60 minutes.</p>
+    <button id="aql-page" data-i18n="repair.lid.gate_page">Open the maintenance page of the bridge</button>
+    <p id="aql-url" class="small url"></p>
+  </div>
+  <p id="aql-no-lid" class="small" hidden data-i18n="repair.lid.no_lid">Physical maintenance is on, but the bridge lists no lid routines. According to the bridge this toilet has no automatic lid.</p>
+
+  <div class="label" data-i18n="repair.lid.angle_title">Opening angle of the lid</div>
+  <p class="small" data-i18n="repair.lid.angle_how">Sets how far the lid opens, one step at a time. Use it when the open lid touches the wall or does not stay open.</p>
+  <p class="small" data-i18n="repair.calibrate.warning">Starting this puts the toilet into a service mode: normal operation stops and its own remote is locked out until the routine finishes. Close this screen and the app finishes it for you, keeping the position currently shown.</p>
+  <div class="step-label" data-i18n="repair.calibrate.step1">Step 1: start</div>
+  <button id="aql-start" class="primary" disabled data-i18n="repair.lid.angle_start">Start the adjustment</button>
+  <div class="step-label" data-i18n="repair.calibrate.step2">Step 2: adjust while watching the lid</div>
+  <div class="nudge">
+    <button id="aql-up" disabled data-i18n="repair.lid.angle_up">Larger</button>
+    <button id="aql-down" disabled data-i18n="repair.lid.angle_down">Smaller</button>
+  </div>
+  <div class="step-label" data-i18n="repair.calibrate.step3">Step 3: keep the position</div>
+  <button id="aql-save" class="primary" disabled data-i18n="repair.calibrate.save">Save position</button>
+
+  <div class="label" data-i18n="repair.lid.calibrate_title">Calibration of the lid</div>
+  <p class="small" data-i18n="repair.lid.calibrate_how">Sends the toilet's own lid calibration command. The lid can move by itself while it runs, and nothing reports when it is finished. This command has not been tried with this app on a real toilet yet: stay clear of the lid and watch it.</p>
+  <button id="aql-calibrate" disabled data-i18n="repair.lid.calibrate">Calibrate the lid</button>
+
+  <div class="label" data-i18n="repair.lid.finish_title">When you are done</div>
+  <p class="small" data-i18n="repair.lid.finish_how">Switch physical maintenance off again, so that the maintenance functions are locked. Homey loses the bridge for a few seconds when you do.</p>
+  <button id="aql-maintenance-off" disabled data-i18n="repair.lid.maintenance_off">Switch physical maintenance off</button>
+
+  <button id="aql-to-status" style="margin-top:20px" data-i18n="repair.status.title">Status</button>
+  <div id="aql-log"></div>
+</div>
+
+<script type="application/javascript">
+  // Wrapped in an IIFE because repair views share one JS scope: the other views declare
+  // the same helper names, and a second top-level declaration would throw.
+  (function () {
+  const FALLBACK = {
+    'repair.lid.title': 'Calibrate lid',
+    'repair.lid.angle_started': 'Adjustment started. Use Larger and Smaller, then save.',
+    'repair.lid.sent': 'Sent to the bridge. The toilet does not confirm it: watch the lid.',
+    'repair.lid.calibrate_confirm': 'Start the lid calibration now? The lid can move by itself.',
+    'repair.lid.maintenance_ended': 'Physical maintenance is switched off.',
+    'repair.calibrate.saved': 'Position saved. The toilet is back to normal operation.',
+    'repair.setup.yes': 'Yes',
+    'repair.setup.no': 'No',
+    'repair.setup.unknown': 'Unknown',
+    'repair.setup.sending': 'Sending…',
+    'repair.setup.failed': 'Failed'
+  };
+
+  // A missing key comes back as the key itself.
+  function t(key) {
+    try {
+      const text = Homey.__(key);
+      if (text && text !== key) return text;
+    } catch (error) { /* fall through */ }
+    return FALLBACK[key] || key;
+  }
+
+  for (const element of document.querySelectorAll('.aql [data-i18n]')) {
+    const key = element.getAttribute('data-i18n');
+    let text = null;
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) text = value;
+    } catch (error) { /* keep the markup */ }
+    if (text) element.textContent = text;
+  }
+  try { Homey.setTitle(t('repair.lid.title')); } catch (error) { /* Homey's own header */ }
+
+  const $ = (id) => document.getElementById('aql-' + id);
+  const logEl = $('log');
+  let lid = null;
+  let busy = false;
+
+  // The log keeps every line: it is the only record of what was sent.
+  function write(line, bad) {
+    logEl.textContent = (logEl.textContent ? logEl.textContent + '\n' : '') + line;
+    logEl.className = bad ? 'bad' : '';
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function emit(name, data) {
+    return new Promise((resolve, reject) => {
+      Homey.emit(name, data || {}, (error, result) => (error ? reject(error) : resolve(result)));
+    });
+  }
+
+  function yesNo(value) {
+    if (value === true) return t('repair.setup.yes');
+    if (value === false) return t('repair.setup.no');
+    return t('repair.setup.unknown');
+  }
+
+  // Another view was opened: this one's elements are gone, its timers and answers may
+  // still arrive.
+  const gone = () => !document.body.contains(logEl);
+
+  function render(next) {
+    if (next) lid = next;
+    if (!lid || gone()) return;
+    const off = !lid.reachable;
+    const steps = lid.steps || {};
+    $('offline').hidden = !off;
+    $('open').hidden = !lid.open;
+    $('toilet').textContent = off ? '-' : yesNo(lid.toiletConnected);
+    $('maintenance').textContent = lid.maintenance === null ? '-' : yesNo(lid.maintenance);
+    $('offset-row').hidden = lid.offset === null || lid.offset === undefined;
+    $('offset').textContent = lid.offset === null || lid.offset === undefined ? '-' : String(lid.offset);
+    $('gate').hidden = lid.maintenance !== false;
+    $('page').hidden = !lid.maintenanceUrl;
+    $('url').textContent = lid.maintenanceUrl || '';
+    const anyStep = Object.keys(steps).some((step) => steps[step]);
+    $('no-lid').hidden = !(lid.maintenance === true && !anyStep);
+    // "Larger", "smaller" and "save" stay locked until the adjustment has been started,
+    // so a stray press cannot change the position on its own.
+    $('start').disabled = busy || !steps.start || lid.open;
+    $('up').disabled = busy || !steps.up || !lid.open;
+    $('down').disabled = busy || !steps.down || !lid.open;
+    $('save').disabled = busy || !steps.save || !lid.open;
+    $('calibrate').disabled = busy || !steps.calibrate || lid.open;
+    // Never hide the buttons while the opening angle is open.
+    $('maintenance-off').disabled = busy || lid.maintenance !== true || lid.open;
+  }
+
+  function refresh() {
+    return emit('getLid').then(render).catch((error) => write(t('repair.setup.failed') + ': ' + (error.message || error), true));
+  }
+
+  function send(step, label, done) {
+    if (busy) return;
+    busy = true;
+    render();
+    write(label + ': ' + t('repair.setup.sending'));
+    emit('lid', { step: step }).then((next) => {
+      busy = false;
+      write(label + ': ' + (done || t('repair.lid.sent')));
+      render(next);
+    }).catch((error) => {
+      busy = false;
+      // Refused, with the reason in the device's own words: nothing was sent.
+      write(label + ': ' + t('repair.setup.failed') + ': ' + (error.message || error), true);
+      render();
+      refresh();
+    });
+  }
+
+  const labelOf = (id) => $(id).textContent;
+  $('start').addEventListener('click', () => send('start', labelOf('start'), t('repair.lid.angle_started')));
+  $('up').addEventListener('click', () => send('up', labelOf('up')));
+  $('down').addEventListener('click', () => send('down', labelOf('down')));
+  $('save').addEventListener('click', () => send('save', labelOf('save'), t('repair.calibrate.saved')));
+  $('calibrate').addEventListener('click', () => {
+    const go = () => send('calibrate', labelOf('calibrate'));
+    try {
+      Homey.confirm(t('repair.lid.calibrate_confirm'), 'warning', (error, yes) => { if (!error && yes) go(); });
+    } catch (error) {
+      if (window.confirm(t('repair.lid.calibrate_confirm'))) go();
+    }
+  });
+  $('maintenance-off').addEventListener('click', () => send('maintenance_off', labelOf('maintenance-off'), t('repair.lid.maintenance_ended')));
+  // The consent page is the bridge's own, on the local network. The pairing and repair
+  // front-end has no openURL: Homey.popup(url) is the documented way to open a link.
+  $('page').addEventListener('click', () => {
+    if (!lid || !lid.maintenanceUrl) return;
+    try { Homey.popup(lid.maintenanceUrl); } catch (error) { /* the address is shown below the button */ }
+  });
+  $('to-status').addEventListener('click', () => Homey.showView('error_status'));
+
+  // Maintenance comes on at the toilet and the bridge reconnects: keep looking.
+  const timer = setInterval(() => {
+    if (gone()) { clearInterval(timer); return; }
+    if (!busy) refresh();
+  }, 3000);
+  refresh();
+  })();
+</script>
