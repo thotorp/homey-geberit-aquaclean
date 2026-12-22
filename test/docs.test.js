@@ -382,7 +382,13 @@ test('the README explains proxy or bridge, sets up both and answers questions ab
     /at least 8 MB flash/,
     /Route: Native API/, /AquaClean Setup/, /192\.168\.4\.1\/setup/, /Generate random key/,
     /AquaClean 4000/, /Alba/, /\/maintenance/,
-    /not yet been run against real hardware/, // honest about the bridge
+    /one first run on real hardware/, // honest about the bridge: one run, and what it showed
+    /the toilet refused to pair with the bridge/, /the remote control could\s+not be passed through to the toilet/,
+    // The remote control paired with the bridge: what it did, what it cost, and the way out.
+    /the bridge itself carried out the keys it knows/,
+    /lost the toilet\s+every few seconds for eleven minutes/, /press \*\*Forget the remote control\*\* on the repair\s+screen \*\*Pairing\*\*/,
+    /orientation light cannot be switched on a\s+Mera Comfort/, /hung once after\s+moving to another Wi-Fi access point/,
+    /Most of the driver has still not been looked\s+at on hardware/,
     /\*\*Proxy: /, /\*\*Bridge: /, // the FAQ covers both
   ];
   for (const pattern of mustSay) assert.match(README, pattern);
@@ -406,7 +412,9 @@ test('the firmware guide gives the route, the language advice, the key, the hots
 
 test('nothing in the documentation overstates what the bridge driver covers', () => {
   const changelog = json('.homeychangelog.json');
-  for (const text_ of [README, FIRMWARE, read('README.txt'), read('README.no.txt'), ...Object.values(changelog['1.15.0']), ...Object.values(changelog['1.15.2']), ...Object.values(changelog['1.16.0'])]) {
+  for (const text_ of [README, FIRMWARE, read('README.txt'), read('README.no.txt'), ...Object.values(changelog['1.15.0']), ...Object.values(changelog['1.15.2']), ...Object.values(changelog['1.16.0']), ...Object.values(changelog['1.16.1'])]) {
+    // The first hardware run was one toilet, one board and one test build.
+    assert.ok(!/\b(fully|now) (verified|tested|confirmed) on real hardware/i.test(text_), 'verified on real hardware');
     assert.ok(!/every (bridge )?function/i.test(text_), 'every function');
     assert.ok(!/hver funksjon mappes|alle bridge-funksjoner/i.test(text_));
     assert.ok(!/no external dependencies/i.test(text_));
@@ -436,6 +444,20 @@ test('nothing in the documentation overstates what the bridge driver covers', ()
   assert.ok(app.flow.triggers.some((card) => card.id === 'bridge_remote_button_any'), 'the remote button trigger');
   assert.equal(app.version, pkg.version);
   assert.ok(Object.keys(changelog).includes(app.version), 'no entry was added or removed for the current version');
+  // 1.16.1: what the first hardware run showed, the bad news included, in 13 languages.
+  assert.equal(app.version, '1.16.1');
+  assert.equal(Object.keys(changelog)[0], '1.16.1', 'the newest entry comes first');
+  assert.deepEqual(Object.keys(changelog['1.16.1']).sort(), [...LANGS].sort());
+  const news = changelog['1.16.1'];
+  assert.match(news.en, /first run on real hardware, on one Mera Comfort with a test build of the bridge firmware/);
+  assert.match(news.en, /the toilet refused to pair with the bridge, so the remote control could not be passed through to the toilet/);
+  assert.match(news.en, /the bridge can hang after moving to another Wi-Fi access point/);
+  assert.match(news.no, /nektet toalettet å koble seg sammen med bridgen, så fjernkontrollen kunne ikke sendes videre til toalettet/);
+  for (const lang of LANGS) {
+    assert.ok(news[lang].includes('Mera Comfort') && news[lang].includes('ESP32-S3'), `1.16.1 ${lang}: names the toilet and the board`);
+    if (lang !== 'en') assert.notEqual(news[lang], news.en, `1.16.1 ${lang} is English`);
+    assert.ok(news[lang].length < changelog['1.16.0'][lang].length, `1.16.1 ${lang}: a short entry`);
+  }
 });
 
 // --- fix round 2: what the README says the app presses, sets and has checked -------------------------
@@ -451,13 +473,20 @@ test('the README does not say the app presses the clear-cache button, which is a
   assert.ok(!/pressProxyButton\('clear_ble_cache'\)/.test(device) && !/pressProxyButton\('clear_ble_cache'\)/.test(read('app.js')));
 });
 
-test('the bridge time zone can be set from the repair screen, and both guides say so', () => {
+test('the bridge time zone is kept equal to Homey\'s by a device setting, can be set from the repair screen, and both guides say so', () => {
+  const setting = app.drivers.find((driver) => driver.id === 'bridge').settings
+    .flatMap((group) => group.children || []).find((child) => child.id === 'sync_timezone');
   for (const [file, markdown] of [['README.md', README], ['firmware/README.md', FIRMWARE]]) {
     assert.ok(!/Homey cannot set it/.test(markdown), `${file}: no longer true`);
+    assert.ok(!/Homey never changes it by\s+itself/.test(markdown), `${file}: no longer true since the device setting`);
     assert.match(markdown, /Use Homey's time zone/, file);
     assert.match(markdown, /Europe\/Amsterdam/, file);
+    // The setting the guides name is the one in the device settings, by its label.
+    assert.ok(markdown.replace(/\s+/g, ' ').includes(`**${setting.label.en}**`), `${file}: names the setting`);
+    assert.match(markdown, /on by default/, file);
   }
-  assert.match(README, /Homey never changes it by\s+itself/);
+  assert.equal(setting.value, true);
+  assert.ok(!read('drivers/bridge/repair/error_status.html').includes('never by itself'));
   // The button the guides name is the one in the view, in the words of the locale file.
   assert.equal(text('en', 'repair.bridge_status.tz_set'), "Use Homey's time zone");
   assert.ok(read('drivers/bridge/repair/error_status.html').includes('data-i18n="repair.bridge_status.tz_set"'));
@@ -582,8 +611,22 @@ test('the store text is two paragraphs without a link in every language, and say
   }
   assert.match(en, /never both/);
   assert.match(no, /aldri begge/);
-  assert.match(en, /not yet verified on real hardware/);
-  assert.match(no, /ikke verifisert på ekte maskinvare/);
+  // One run on one toilet, and what a buyer of a board has to know from it.
+  assert.match(en, /it has had one first run on real hardware, on a Mera Comfort, where the toilet refused to pair with the bridge, so the remote control could not be passed through to the toilet/);
+  assert.match(no, /én første kjøring på ekte maskinvare, på en Mera Comfort, der toalettet nektet å koble seg sammen med bridgen, så fjernkontrollen ikke kunne sendes videre til toalettet/);
+  for (const file of ['README.txt', ...storeTexts()]) {
+    assert.equal((read(file).match(/Mera Comfort/g) || []).length, 2, `${file}: the proxy's toilet and the bridge's first run`);
+  }
+  assert.ok(!/not yet verified/.test(en) && !/ikke verifisert/.test(no));
+  // The pairing guide says the same, right before a bridge is added.
+  assert.equal(text('en', 'pair.bridge_guide.note'), 'This path is experimental. With this app it has had one first run on real hardware, '
+    + 'on a Mera Comfort, where the toilet refused to pair with the bridge, so the remote control could not be passed through to the toilet. '
+    + 'Continue and Homey will connect to the bridge.');
+  assert.ok(read('drivers/bridge/pair/guide.html').includes(text('en', 'pair.bridge_guide.note')));
+  for (const lang of LANGS) {
+    assert.ok(text(lang, 'pair.bridge_guide.note').includes('Mera Comfort'), `${lang}: the pairing note names the toilet of the first run`);
+    if (lang !== 'en') assert.notEqual(text(lang, 'pair.bridge_guide.note'), text('en', 'pair.bridge_guide.note'), lang);
+  }
   assert.match(pkg.description, /proxy/i);
   assert.match(pkg.description, /bridge firmware by barloew/);
 });

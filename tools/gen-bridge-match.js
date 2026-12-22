@@ -79,6 +79,7 @@ const ENGLISH_DEVICES = {
 const EXTRA = {
   remote_last_button: 'session',
   shower_restricted_in: 'toilet',
+  raw_status: 'toilet',
   lid_offset: 'maintenance',
   search_toilet: '',
   rediscover: 'toilet',

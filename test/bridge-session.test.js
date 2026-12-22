@@ -10,7 +10,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
-  BridgeDriver, ENTITY_SPECS, DEVICES, INFO, spec, deviceIdOf, session, device, state,
+  BridgeDriver, ENTITY_SPECS, DEVICES, INFO, spec, deviceIdOf, session, device, state, seat,
 } = require('./bridge-harness');
 const { SPECS } = require('../lib/bridge-entities');
 const { matchEntities } = require('../lib/entity-map');
@@ -30,7 +30,7 @@ test('a session binds every listed entity, makes the device available and logs o
   assert.equal(dev._entityByCapability.size, ENTITY_SPECS.length);
   assert.equal(dev._entityByCapability.get('aqc_spray_intensity'), s.byCap('aqc_spray_intensity'));
   s.byCap('aqc_spray_intensity').emit('state', state(4));
-  s.byCap('aqc_user_present').emit('state', state(true));
+  seat(s, true);
   assert.equal(dev.values.aqc_spray_intensity, 4);
   assert.equal(dev.values.aqc_user_present, true);
   assert.equal(dev.logs.filter((l) => l.includes('---- bridge session summary ----')).length, 1);

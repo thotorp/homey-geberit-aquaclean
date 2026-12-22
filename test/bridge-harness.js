@@ -16,12 +16,14 @@ const BridgeDevice = require('../drivers/bridge/device');
 const BridgeDriver = require('../drivers/bridge/driver');
 Module._load = originalLoad;
 
-const { SPECS, ESP_CLASS_BY_KIND, isCapability } = require('../lib/bridge-entities');
+const { SPECS, ESP_CLASS_BY_KIND, DERIVED_KINDS, isCapability } = require('../lib/bridge-entities');
 const optionTable = require('../lib/bridge-options');
 const { TABLE, groupOfSpec } = require('../lib/entity-map');
 const { BridgeEntity } = require('../lib/bridge-link');
 
-const ENTITY_SPECS = SPECS.filter((s) => s.kind !== 'daycount');
+// The specs an entity can back: not what the device works out itself (the day counters,
+// the odor status).
+const ENTITY_SPECS = SPECS.filter((s) => !DERIVED_KINDS.has(s.kind));
 // The specs that are Homey capabilities (not the Flow-only ones).
 const CAPABILITIES = SPECS.filter(isCapability).map((s) => s.cap);
 const spec = (cap) => SPECS.find((s) => s.cap === cap);
@@ -170,6 +172,28 @@ async function device({
 
 const state = (value) => ({ state: value, missingState: false });
 
+// The toilet's raw status text as the test bridge sent it for a Mera Comfort (first
+// hardware run, 2026-12-22): twelve index:value pairs, 8 to 10 not reported (-1).
+// values: { index: value } to set, e.g. { 0: 1 } for someone seated.
+const rawStatus = (values = {}) => {
+  const all = [0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, 0];
+  for (const [index, value] of Object.entries(values)) all[Number(index)] = value;
+  return all.map((value, index) => `${index}:${value}`).join(' ');
+};
+
+/**
+ * A change of the seat as the firmware reports it (hub.cpp handle_status_): the
+ * "User detected" sensor first, then the raw status text, in the same moment. Each
+ * only if the session lists it. status: further raw status values ({ 9: 0 }).
+ */
+function seat(s, seated, status = {}) {
+  const sensor = s.byCap('aqc_user_present');
+  const raw = s.byCap('aqc_raw_status');
+  if (sensor) sensor.emit('state', state(seated));
+  if (raw) raw.emit('state', state(rawStatus({ ...status, 0: seated ? 1 : 0 })));
+}
+
 module.exports = {
   BridgeDevice, BridgeDriver, FakeLink, ENTITY_SPECS, CAPABILITIES, DEVICES, INFO, spec, deviceIdOf, englishOptions, session, device, state,
+  rawStatus, seat,
 };

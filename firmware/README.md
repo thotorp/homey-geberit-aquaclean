@@ -11,8 +11,8 @@ You flash that firmware yourself; this app only talks to it afterwards. Everythi
 is optional: if you use the ESPHome proxy device type, you do not need any of this.
 
 This path is experimental. The firmware is validated by its author; this app's bridge
-driver is built from the firmware's source and has not been run against a real board
-yet.
+driver is built from the firmware's source and has had one first run against a real
+board (see [Testing on real hardware](#testing-on-real-hardware)).
 
 ## Before you start
 
@@ -42,8 +42,10 @@ whose firmware does all the Bluetooth and Geberit-protocol work.
 - A dedicated **ESP32-S3 with at least 8 MB flash** (4 MB boards do not fit), with no
   other Bluetooth work on it. The installer has firmware for four boards: M5Stack AtomS3
   Lite (recommended by the firmware's author, validated by him), LilyGo T-Dongle-S3
-  (validated by him), M5Stack AtomS3R and Seeed XIAO ESP32S3 (both build, untested on
-  hardware; the XIAO needs its U.FL antenna connected).
+  (validated by him), M5Stack AtomS3R (builds, untested on hardware) and Seeed XIAO
+  ESP32S3 (builds, not tested by the firmware's author; this app's first hardware run
+  was on one, with a test build of the firmware and not with the installer's image;
+  the XIAO needs its U.FL antenna connected).
 - One bridge per toilet, placed close to it (Bluetooth about -60 dBm ideal, -80 dBm
   minimum), on USB power and 2.4 GHz Wi-Fi.
 - An ESP32-C3 / C6 / classic ESP32 does **not** run this firmware. Use the ESPHome
@@ -67,9 +69,11 @@ whose firmware does all the Bluetooth and Geberit-protocol work.
    `http://192.168.4.1/setup`). Press **Generate random key**, copy it, and **Save to
    bridge**. This is the API encryption key, 44 characters of base64.
    The installer firmware starts in the time zone Europe/Amsterdam, and the bridge
-   sets the toilet's clock from it. Set yours on the bridge's web page (the same
-   address without `/setup`), or after step 3 on the device's repair screen in Homey:
-   **Status** shows the bridge's time zone and has **Use Homey's time zone**.
+   sets the toilet's clock from it. After step 3 the app sets the bridge's time zone
+   to Homey's each time it connects (the device setting **Keep the bridge's time zone
+   equal to Homey's**, on by default). With that setting off, set it on the bridge's
+   web page (the same address without `/setup`), or on the device's repair screen in
+   Homey: **Status** shows the bridge's time zone and has **Use Homey's time zone**.
 3. **Add the device.** In Homey: **Add device -> Geberit AquaClean -> AquaClean
    (ESP32-S3 bridge)**. Let it discover the bridge (or type `aquaclean-xxxxxx.local`
    or its IP address), paste the API key and connect.
@@ -186,9 +190,29 @@ Home Assistant tracks. Use the firmware's own tools for those.
 
 ## Testing on real hardware
 
-The app's bridge driver has not run against a real board yet. The checks to make, with
-the log line or screen result to expect for each, are in
-[docs/BRIDGE_TEST_PLAN.md](../docs/BRIDGE_TEST_PLAN.md).
+The app's bridge driver has had one run against a real board: a Mera Comfort with a
+test build of the firmware (1.38.0-test3) on a Seeed XIAO ESP32-S3, on 2026-12-22.
+Pairing in Homey, the encrypted link, the recognition of the entities, the values and
+the lid command worked. What did not:
+
+- The orientation light cannot be switched on a Mera Comfort with this firmware: the
+  toilet does not report whether it is lit, and the firmware then drops the command.
+  The app now refuses the command with that reason.
+- Passing the remote control through the bridge did not work: the toilet refused to
+  pair with the bridge. With the remote control paired with the bridge, the bridge
+  itself carried out the keys it knows (the shower, Lady shower, spray intensity and
+  arm position keys were seen to work; it does not know the dryer, odor extraction and
+  fourth profile keys).
+- After a restart of the bridge with the remote control still paired, the bridge lost
+  the toilet every few seconds for eleven minutes, until "Unpair remote control" was
+  pressed on the bridge. In Homey that button is **Forget the remote control** on the
+  repair screen **Pairing**.
+- The bridge hung once after moving to another Wi-Fi access point, until it was
+  restarted. The app now says that the bridge has probably hung, instead of pointing
+  at the API key.
+
+The checks to make, with the log line or screen result to expect for each, and the
+results of that run, are in [docs/BRIDGE_TEST_PLAN.md](../docs/BRIDGE_TEST_PLAN.md).
 
 ## Reference config
 

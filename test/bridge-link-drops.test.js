@@ -178,6 +178,9 @@ describe('a session the bridge ends on purpose', { concurrency: true }, () => {
     try {
       link.connect();
       await until(() => events.length === 1, 'the first session');
+      // Let the bridge read what the link sent after the listing: closing a socket with
+      // unread data resets the connection, which the link reports as an error.
+      await sleep(100);
       // What the firmware does when maintenance is switched: it closes its API clients.
       for (const socket of bridge.sockets) socket.destroy();
       const dropped = Date.now();

@@ -27,8 +27,15 @@ function device() {
   dev._seen = new Set();
   dev._reported = new Map();
   dev.homey = { __: (key) => key, app: {} };
+  dev._status = null;
+  dev._presence = {
+    firmware: undefined, spoke: false, source: null, mismatch: false,
+  };
+  dev._presenceTimer = null;
   dev.errors = [];
   dev.error = (...args) => dev.errors.push(args.join(' '));
+  dev.logs = [];
+  dev.log = (...args) => dev.logs.push(args.join(' '));
   dev.values = {};
   dev.hasCapability = () => true;
   dev.setCapabilityValue = async (cap, value) => { dev.values[cap] = value; };

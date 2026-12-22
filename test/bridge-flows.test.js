@@ -166,8 +166,9 @@ test('a card names its capability as the tile does, in every language', () => {
   // "Next descaling in") where the tiles use this app's.
   // Sentences of their own (tools/bridge-flow-texts.js): the two session switches, the
   // buttons whose tile is a bare noun, and the binary sensors, which are not switched.
+  // The odor status the device works out takes the proxy's three cards as they are.
   const worded = new Set(['aqc_dryer', 'aqc_odor', 'aqc_shower', 'aqc_lady_shower', 'aqc_stop', 'aqc_flush', 'aqc_filter_reset',
-    'aqc_arm_cleaning_next', 'aqc_restart', ...SPECS.filter((s) => s.kind === 'binsensor').map((s) => s.cap)]);
+    'aqc_arm_cleaning_next', 'aqc_restart', ...SPECS.filter((s) => s.kind === 'binsensor' || s.kind === 'appstate').map((s) => s.cap)]);
   let checked = 0;
   for (const entry of CARDS) {
     if (!entry.cap || !app.capabilities[entry.cap] || worded.has(entry.cap)) continue;
@@ -330,8 +331,8 @@ test('German, French, Italian and Spanish put the name beside a colon, so nothin
   let checked = 0;
   for (const entry of CARDS) {
     if (!entry.cap || !app.capabilities[entry.cap] || !kinds.includes(entry.kind)) continue;
-    // Worded as a whole: the sensors and the two session switches.
-    if (SPECS.find((s) => s.cap === entry.cap).kind === 'binsensor' || ['aqc_dryer', 'aqc_odor'].includes(entry.cap)) continue;
+    // Worded as a whole: the sensors, the odor status and the two session switches.
+    if (['binsensor', 'appstate'].includes(SPECS.find((s) => s.cap === entry.cap).kind) || ['aqc_dryer', 'aqc_odor'].includes(entry.cap)) continue;
     const c = cardOf(entry.id);
     for (const l of Object.keys(SENTENCES)) {
       const subject = subjectOf(entry.cap, l);

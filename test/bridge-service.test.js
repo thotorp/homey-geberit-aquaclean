@@ -14,7 +14,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const {
-  BridgeDriver, DEVICES, INFO, spec, deviceIdOf, session, device, state,
+  BridgeDriver, DEVICES, INFO, spec, deviceIdOf, session, device, state, seat,
 } = require('./bridge-harness');
 const { SPECS, LID_SERVICE_SPECS, isCapability } = require('../lib/bridge-entities');
 const { TABLE, groupOfSpec, matchEntities } = require('../lib/entity-map');
@@ -52,7 +52,7 @@ async function live({
   await tick();
   if (maintenance) s.byCap('aqc_maintenance_mode').emit('state', state(true));
   if (toilet !== null) s.byCap('aqc_toilet_connected').emit('state', state(toilet));
-  if (seated !== null) s.byCap('aqc_user_present').emit('state', state(seated));
+  if (seated !== null) seat(s, seated);
   await tick();
   return { dev, s };
 }
@@ -866,9 +866,16 @@ const withZone = (name = 'Time zone', options = ZONES) => ({
   // The harness lists an extra entity by name only: its options are set afterwards.
   options,
 });
-async function liveWithZone({ zone = 'Europe/Amsterdam', homeyZone = 'Europe/Oslo', name = 'Time zone', options = ZONES } = {}) {
+// sync: the device setting "keep the bridge's time zone equal to Homey's". It is on by
+// default in the app; here it is off unless asked for, so what the status view shows
+// of a differing zone can be looked at.
+async function liveWithZone({
+  zone = 'Europe/Amsterdam', homeyZone = 'Europe/Oslo', name = 'Time zone', options = ZONES, sync = false,
+} = {}) {
   const dev = await device({
-    settings: { host: '192.168.1.50', port: 6053, encryption_key: '' },
+    settings: {
+      host: '192.168.1.50', port: 6053, encryption_key: '', ...(sync === null ? {} : { sync_timezone: sync }),
+    },
     before: (d) => { d.homey.clock = { getTimezone: () => homeyZone }; },
   });
   const s = session({ extra: withZone(name, options).extra });
@@ -953,9 +960,9 @@ test('the time zone select is found by what it offers, whatever the firmware cal
   assert.match(plain.logs.join('\n'), /time zone: the bridge lists no time zone select/);
 });
 
-test('the time zone is only ever changed on request, to Homey\'s, and refused when the bridge does not offer it', async () => {
+test('with the setting off the time zone is only changed on request, to Homey\'s, and refused when the bridge does not offer it', async () => {
   const { dev, s, select } = await liveWithZone();
-  assert.deepEqual(s.sent, [], 'a differing zone is shown, never corrected by itself');
+  assert.deepEqual(s.sent, [], 'a differing zone is shown, and not corrected with the setting off');
   await dev.serviceCommand('timezone');
   assert.deepEqual(s.sent.map((c) => [c.entity, c.fields]), [[select, { state: 'Europe/Oslo' }]]);
   assert.match(dev.logs.join('\n'), /time zone: the bridge was set from Europe\/Amsterdam to Homey's Europe\/Oslo/);
@@ -972,12 +979,102 @@ test('the time zone is only ever changed on request, to Homey\'s, and refused wh
   await assert.rejects(dev.serviceCommand('timezone'), /error\.bridge\.refused/);
 });
 
+// On the first hardware run the test build was on Europe/London in Norway, and the log
+// shows "Setting the toilet clock (local time)" after every session of the Geberit app:
+// the toilet's clock an hour off. So the app keeps the two equal, unless told not to.
+test('the bridge\'s time zone is set to Homey\'s when a session starts, once, by default', async () => {
+  const { dev, s, select } = await liveWithZone({ zone: 'Europe/London', sync: null });
+  assert.deepEqual(s.sent.map((c) => [c.entity, c.fields]), [[select, { state: 'Europe/Oslo' }]]);
+  const set = dev.logs.filter((line) => /time zone: the bridge was on Europe\/London; set to Homey's Europe\/Oslo/.test(line));
+  assert.equal(set.length, 1, 'one line in the log');
+  assert.match(dev.logs.join('\n'), /the device setting that keeps the two equal is on/);
+  // The select answers with its new state: nothing more to do.
+  select.state = { state: 'Europe/Oslo' };
+  select.emit('state', { state: 'Europe/Oslo' });
+  assert.equal(s.sent.length, 1);
+  assert.deepEqual(dev.serviceStatus().timezone, {
+    bridge: 'Europe/Oslo', homey: 'Europe/Oslo', differs: false, canSet: false,
+  });
+  // Changed on the bridge's own web page later in the session: left alone until the next one.
+  select.state = { state: 'UTC' };
+  select.emit('state', { state: 'UTC' });
+  assert.equal(s.sent.length, 1);
+  assert.deepEqual(dev.errors, []);
+
+  // Explicitly on is the same; equal already is nothing to do and nothing to log.
+  const on = await liveWithZone({ zone: 'Europe/London', sync: true });
+  assert.deepEqual(on.s.sent.map((c) => c.fields), [{ state: 'Europe/Oslo' }]);
+  const equal = await liveWithZone({ zone: 'Europe/Oslo', sync: true });
+  assert.deepEqual(equal.s.sent, []);
+  assert.doesNotMatch(equal.dev.logs.join('\n'), /time zone: the bridge was on/);
+});
+
+test('a time zone the bridge does not offer is logged once and left; so is one that is not known', async () => {
+  const { dev, s } = await liveWithZone({ homeyZone: 'Asia/Seoul', sync: true });
+  assert.deepEqual(s.sent, []);
+  const line = /time zone: the bridge is on Europe\/Amsterdam and does not offer Homey's Asia\/Seoul; left as it is/;
+  assert.equal(dev.logs.filter((l) => line.test(l)).length, 1);
+  // The next session says nothing new.
+  dev.links[0].emit('disconnected');
+  const again = session({ extra: withZone().extra });
+  const select = zoneSelect(again);
+  select.config.optionsList = ZONES;
+  dev.links[0].emit('session', again);
+  await tick();
+  select.state = { state: 'Europe/Amsterdam' };
+  select.emit('state', { state: 'Europe/Amsterdam' });
+  assert.deepEqual(again.sent, []);
+  assert.equal(dev.logs.filter((l) => line.test(l)).length, 1);
+
+  // Homey's own zone unknown, a select that never says where it is, a bridge without one.
+  const unknown = await liveWithZone({ homeyZone: null, sync: true });
+  assert.deepEqual(unknown.s.sent, []);
+  const silent = await liveWithZone({ zone: null, sync: true });
+  assert.deepEqual(silent.s.sent, []);
+  const none = await live({ options: { settings: { host: '192.168.1.50', port: 6053, encryption_key: '', sync_timezone: true } } });
+  assert.deepEqual(none.s.sent, []);
+  for (const each of [unknown, silent, none]) assert.deepEqual(each.dev.errors, []);
+});
+
+test('the setting is a checkbox that is on by default, in every language, and switching it on acts at once', async () => {
+  const setting = bridgeDriver.settings.flatMap((group) => group.children || []).find((child) => child.id === 'sync_timezone');
+  assert.deepEqual([setting.type, setting.value], ['checkbox', true]);
+  for (const lang of LANGS) {
+    assert.ok(setting.label[lang] && setting.hint[lang], lang);
+    if (lang !== 'en') {
+      assert.notEqual(setting.label[lang], setting.label.en, lang);
+      assert.notEqual(setting.hint[lang], setting.hint.en, lang);
+    }
+    assert.ok(!/\u2014| \u2013 /.test(setting.label[lang] + setting.hint[lang]), `${lang}: a dash`);
+  }
+  assert.equal(setting.label.en, 'Keep the bridge\'s time zone equal to Homey\'s');
+  assert.equal(setting.label.no, 'Hold bridgens tidssone lik Homeys');
+  assert.match(setting.hint.en, /The bridge sets the toilet's clock from its own time zone/);
+
+  // Off: a differing zone is left. Switched on with the session running: set right then.
+  const { dev, s, select } = await liveWithZone({ zone: 'Europe/London', sync: false });
+  assert.deepEqual(s.sent, []);
+  assert.match(dev.logs.join('\n'), /the device setting that keeps the two equal is off/);
+  const newSettings = { ...dev.settings, sync_timezone: true };
+  await dev.onSettings({ newSettings, changedKeys: ['sync_timezone'] });
+  dev.settings = newSettings; // Homey stores them once onSettings has returned
+  await dev.runTimers(0);
+  assert.deepEqual(s.sent.map((c) => [c.entity, c.fields]), [[select, { state: 'Europe/Oslo' }]]);
+  assert.equal(dev.links.length, 1, 'no reconnect for it');
+  // Switched off again: nothing is sent, and nothing is undone.
+  await dev.onSettings({ newSettings: { ...newSettings, sync_timezone: false }, changedKeys: ['sync_timezone'] });
+  await dev.runTimers(0);
+  assert.equal(s.sent.length, 1);
+});
+
 test('restarting the bridge and re-reading the toilet: a Flow card, the status view, and the same checks', async () => {
   const restart = SPECS.find((x) => x.cap === 'aqc_restart');
   assert.deepEqual([restart.kind, restart.flowOnly, restart.bridgeKey, restart.name, groupOf(restart)], ['button', true, 'restart', 'Restart', '']);
   // ESPHome's own button: one English name in every build language.
   assert.equal(TABLE.keys[TABLE.names.Restart], 'restart');
-  assert.deepEqual(commandGate(restart), { toilet: false, seated: false, maintenance: false });
+  assert.deepEqual(commandGate(restart), {
+    toilet: false, seated: false, maintenance: false, lightState: false,
+  });
   const entry = CARDS.find((c) => c.cap === 'aqc_restart');
   assert.deepEqual([entry.id, entry.kind], ['bridge_restart', 'press']);
   const cardDef = app.flow.actions.find((c) => c.id === 'bridge_restart');

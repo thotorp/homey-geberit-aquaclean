@@ -92,6 +92,8 @@ test('what sets up recognition and pairing has no tiles, and the key specs are m
     'search_toilet', 'rediscover', 'refresh_settings',
     // Four counters that are tiles and nothing more.
     'stat_oscillation', 'stat_lady_oscillation', 'stat_cleaning', 'stat_system_flush',
+    // The toilet's raw status: read by the device, neither a tile nor a card.
+    'raw_status',
   ].sort());
   // On the ESP itself, as the firmware puts them (__init__.py ESP_ONLY and _TO_MAIN).
   for (const cap of ['aqc_recognition_threshold', 'aqc_capture_android', 'aqc_pair_toilet', 'aqc_remote_pairing', 'aqc_remote_unpair']) {
