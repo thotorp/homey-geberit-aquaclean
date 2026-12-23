@@ -94,6 +94,8 @@ test('what sets up recognition and pairing has no tiles, and the key specs are m
     'stat_oscillation', 'stat_lady_oscillation', 'stat_cleaning', 'stat_system_flush',
     // The toilet's raw status: read by the device, neither a tile nor a card.
     'raw_status',
+    // The two buttons of the owner's own firmware builds: the repair views press them.
+    'app_pairing', 'maintenance_exit',
   ].sort());
   // On the ESP itself, as the firmware puts them (__init__.py ESP_ONLY and _TO_MAIN).
   for (const cap of ['aqc_recognition_threshold', 'aqc_capture_android', 'aqc_pair_toilet', 'aqc_remote_pairing', 'aqc_remote_unpair']) {
@@ -471,7 +473,7 @@ test('the overview gives the views every profile, with ranges and options from t
   assert.deepEqual(first.welcome.options.slice(0, 2), [{ id: 'Off', name: 'Av' }, { id: 'Blue', name: 'Blå' }]);
   assert.equal(first.settings.length, 14);
   assert.deepEqual(first.settings.find((x) => x.id === 'spray_intensity'), {
-    id: 'spray_intensity', kind: 'number', label: 'Dusjstyrke', value: 2, min: 1, max: 3, step: 1,
+    id: 'spray_intensity', kind: 'number', label: 'Styrke analdusj', value: 2, min: 1, max: 3, step: 1,
   });
   assert.deepEqual(first.settings.find((x) => x.id === 'dryer'), { id: 'dryer', kind: 'switch', label: 'Tørker', value: true });
   assert.equal(first.settings.find((x) => x.id === 'seat_heating').value, null, 'not reported yet');
@@ -479,9 +481,16 @@ test('the overview gives the views every profile, with ranges and options from t
   assert.ok(fourth.settings.some((x) => x.id === 'lady_water_temperature') && !fourth.settings.some((x) => x.id === 'preflush'));
   assert.equal(view.defaults.settings.length, 14);
   assert.equal(view.defaults.settings.find((x) => x.id === 'water_temperature').value, 4);
+  // The harness's session lists everything the app knows, so also the button of the
+  // owner's own firmware builds that opens the window for the Geberit Home app.
   assert.deepEqual(view.pairing, {
     canPairToilet: true, canPairRemote: false, remotePairing: null, canUnpairRemote: false, remoteConnected: null,
-    canSearchToilet: true, canRediscover: true,
+    canSearchToilet: true, canRediscover: true, canAddApp: true,
+  });
+  // Apple Home: listed, not reported yet, and the page at the address the device has
+  // (none here: this device was given no address).
+  assert.deepEqual(view.homekit, {
+    listed: true, on: null, code: null, url: null,
   });
   // Plain data, as it has to cross to the view.
   assert.deepEqual(JSON.parse(JSON.stringify(view)), view);
@@ -637,7 +646,7 @@ test('the repair views are declared, exist, name only real locale keys and write
   // Every action a view sends is one the device knows.
   const pairingView = fs.readFileSync(path.join(ROOT, 'drivers', 'bridge', 'repair', 'pairing.html'), 'utf8');
   const actions = [...new Set([...(usersView + pairingView).matchAll(/action: '([a-z_]+)'/g)].map((m) => m[1]))].sort();
-  assert.deepEqual(actions, ['clear', 'key', 'link', 'name', 'pair_remote', 'pair_toilet', 'rediscover', 'search_toilet', 'store', 'stored', 'threshold', 'unlink', 'unpair_remote', 'welcome']);
+  assert.deepEqual(actions, ['add_app', 'clear', 'homekit', 'key', 'link', 'name', 'pair_remote', 'pair_toilet', 'rediscover', 'search_toilet', 'store', 'stored', 'threshold', 'unlink', 'unpair_remote', 'welcome']);
   const deviceSource = fs.readFileSync(path.join(ROOT, 'drivers', 'bridge', 'device.js'), 'utf8');
   for (const action of actions) assert.ok(deviceSource.includes(`case '${action}':`), `setupCommand lacks ${action}`);
 });
@@ -684,4 +693,291 @@ test('the README points at the repair views for users, profiles and pairing', ()
     assert.match(text, /Users and profiles/);
     assert.ok(!/\u2014| \u2013 /.test(text.split('\n').filter((line) => /Users and profiles|stored setting|linked device|Identity Resolving/i.test(line)).join('\n')));
   }
+});
+
+// --- 1.16.2: the Geberit Home app and Apple Home in the Pairing view -----------------------------
+
+const { OWN_BUILD_SPECS } = require('../lib/bridge-entities');
+const vm = require('node:vm');
+
+const OWN_BUILD_CAPS = OWN_BUILD_SPECS.map((s) => s.cap);
+// Not a real setup code: the form the firmware shows one in (homekit.cpp).
+const SETUP_CODE = '123-45-678';
+
+test('the two buttons of the owner\'s own firmware builds: no tile, no card, and found on whichever sub-device lists them', () => {
+  assert.deepEqual(OWN_BUILD_SPECS.map((s) => [s.cap, s.bridgeKey, s.name]), [
+    ['aqc_app_pairing', 'app_pairing', 'Add Geberit Home app'], ['aqc_maintenance_exit', 'maintenance_exit', 'Exit maintenance'],
+  ]);
+  for (const s of OWN_BUILD_SPECS) {
+    assert.deepEqual([s.kind, s.flowOnly, s.noCards, s.anyGroup], ['button', true, true, true], s.cap);
+    assert.ok(!isCapability(s) && !(s.cap in app.capabilities) && !bridgeDriver.capabilities.includes(s.cap), `${s.cap} must not be a tile`);
+    assert.equal(JSON.stringify(CARDS).includes(`"${s.cap}"`), false, `${s.cap} must have no Flow card`);
+    assert.ok(s.title.en && s.title.no, s.cap);
+    // In the name table with its one English name, like the raw status (EXTRA of the generator).
+    assert.equal(TABLE.keys[TABLE.names[s.name]], s.bridgeKey, s.cap);
+    assert.equal(Object.keys(TABLE.names).filter((name) => [].concat(TABLE.names[name]).includes(TABLE.keys.indexOf(s.bridgeKey))).length, 1, s.cap);
+  }
+  assert.deepEqual(SPECS.filter((s) => s.anyGroup).map((s) => s.cap), OWN_BUILD_CAPS, 'nothing else is matched across sub-devices');
+
+  // Wherever the firmware puts them: on the ESP itself, in the session, under maintenance.
+  const base = session({ without: OWN_BUILD_CAPS });
+  for (const group of ['', 'session', 'maintenance', 'toilet']) {
+    const deviceId = group ? DEVICES.find((d) => d.group === group).deviceId : 0;
+    const entities = [
+      ...base.entities,
+      { type: 'Button', config: { key: 9001, name: 'Add Geberit Home app', deviceId } },
+      { type: 'Button', config: { key: 9002, name: 'Exit maintenance', deviceId } },
+    ];
+    const report = matchEntities(entities, base.devices);
+    const bound = (cap) => report.bound.find((b) => b.spec.cap === cap);
+    assert.equal(bound('aqc_app_pairing').entity.config.key, 9001, `on "${group}"`);
+    assert.equal(bound('aqc_maintenance_exit').entity.config.key, 9002, `on "${group}"`);
+    assert.deepEqual(report.unmatched, [], `on "${group}"`);
+    assert.deepEqual(report.duplicates, [], `on "${group}"`);
+  }
+  // Another kind of entity by that name is not the button, and barloew's firmware has neither.
+  const wrong = matchEntities([...base.entities, { type: 'Switch', config: { key: 9003, name: 'Exit maintenance', deviceId: 0 } }], base.devices);
+  assert.ok(!wrong.bound.some((b) => b.spec.cap === 'aqc_maintenance_exit'));
+  assert.deepEqual(wrong.unmatched.map((u) => u.entity.config.key), [9003]);
+  const plain = matchEntities(base.entities, base.devices);
+  assert.deepEqual(plain.missing.map((s) => s.cap), OWN_BUILD_CAPS);
+  // An ordinary spec is still only taken on its own sub-device.
+  const stray = matchEntities([{ type: 'Button', config: { key: 1, name: 'Pair with toilet', deviceId: DEVICES.find((d) => d.group === 'session').deviceId } }], base.devices);
+  assert.deepEqual(stray.bound, []);
+});
+
+test('opening the window for the Geberit Home app: a button of the bridge when it has one, an explanation when it has not', async () => {
+  const { dev, s } = await live();
+  assert.equal(dev.setupOverview().pairing.canAddApp, true);
+  assert.equal(await dev.setupCommand({ action: 'add_app' }), true);
+  assert.deepEqual(s.sent.map((c) => [c.entity.name, c.entity.type, c.fields.state]), [['Add Geberit Home app', 'Button', undefined]]);
+  assert.match(dev.logs.join('\n'), /pairing: the bridge was told to open the window for adding the toilet in the Geberit Home app/);
+  // It is the bridge's own business: no toilet needed.
+  s.byCap('aqc_toilet_connected').emit('state', state(false));
+  await dev.setupCommand({ action: 'add_app' });
+  assert.equal(s.sent.length, 2);
+
+  // barloew's firmware lists no such button: nothing to press, and said so.
+  const plain = await live({ sessionOptions: { without: OWN_BUILD_CAPS } });
+  assert.equal(plain.dev.setupOverview().pairing.canAddApp, false);
+  await assert.rejects(plain.dev.setupCommand({ action: 'add_app' }), /error\.bridge\.not_on_toilet/);
+  assert.deepEqual(plain.s.sent, []);
+  const away = (await device()).setupOverview();
+  assert.equal(away.pairing.canAddApp, false);
+});
+
+test('Apple Home in the overview: the switch, the setup code out of the firmware\'s text, and the bridge\'s own page', async () => {
+  assert.equal(users.setupCodeOf(''), null);
+  assert.equal(users.setupCodeOf(undefined), null);
+  assert.equal(users.setupCodeOf(null), null);
+  assert.equal(users.setupCodeOf(SETUP_CODE), SETUP_CODE);
+  assert.equal(users.setupCodeOf(`${SETUP_CODE} \u00b7 http://192.168.1.50/homekit`), SETUP_CODE, 'the address the firmware adds is left out');
+
+  const { dev, s } = await live({ options: { settings: { host: '192.168.1.50', port: 6053, encryption_key: '' } } });
+  assert.deepEqual(dev.setupOverview().homekit, {
+    listed: true, on: null, code: null, url: 'http://192.168.1.50/homekit',
+  });
+  s.byCap('aqc_homekit').emit('state', state(false));
+  s.byCap('aqc_homekit_code').emit('state', state(''));
+  assert.deepEqual(dev.setupOverview().homekit, {
+    listed: true, on: false, code: null, url: 'http://192.168.1.50/homekit',
+  });
+  // Switched on from the view: the firmware's switch, on the ESP itself, without the toilet.
+  s.sent.length = 0;
+  assert.equal(await dev.setupCommand({ action: 'homekit', value: true }), true);
+  assert.deepEqual(s.sent.map((c) => [c.entity.name, c.fields.state]), [['Apple Home', true]]);
+  s.byCap('aqc_homekit').emit('state', state(true));
+  s.byCap('aqc_homekit_code').emit('state', state(`${SETUP_CODE} \u00b7 http://192.168.1.50/homekit`));
+  assert.deepEqual(dev.setupOverview().homekit, {
+    listed: true, on: true, code: SETUP_CODE, url: 'http://192.168.1.50/homekit',
+  });
+  await dev.setupCommand({ action: 'homekit', value: false });
+  assert.deepEqual(s.sent.map((c) => [c.entity.name, c.fields.state]), [['Apple Home', true], ['Apple Home', false]]);
+  assert.match(dev.logs.join('\n'), /pairing: Apple Home on the bridge was switched off; the bridge restarts/);
+  // Plain data, and a host that is no address gives no link.
+  const view = dev.setupOverview();
+  assert.deepEqual(JSON.parse(JSON.stringify(view)), view);
+  assert.equal(users.overview({ reachable: true, entity: () => undefined, value: () => undefined, target: { host: 'a b' } }).homekit.url, null);
+
+  // A firmware built without HomeKit lists neither.
+  const none = await live({ sessionOptions: { without: ['aqc_homekit', 'aqc_homekit_code'] } });
+  assert.deepEqual(none.dev.setupOverview().homekit, {
+    listed: false, on: null, code: null, url: null,
+  });
+  await assert.rejects(none.dev.setupCommand({ action: 'homekit', value: true }), /error\.bridge\./);
+});
+
+/**
+ * Runs the Pairing view's own script against a recording DOM, as test/bridge-service.test.js
+ * does for the other views: every element with an id, and every element with a
+ * data-i18n key. answer(event, data) is what the driver's handler returns.
+ */
+function pairingView(answer, lang = 'en') {
+  const html = fs.readFileSync(path.join(ROOT, 'drivers', 'bridge', 'repair', 'pairing.html'), 'utf8');
+  const script = /<script type="application\/javascript">([\s\S]*?)<\/script>/.exec(html)[1];
+  const locale = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', `${lang}.json`), 'utf8'));
+  const elements = new Map();
+  const translated = [];
+  for (const [, attributes, own] of html.matchAll(/<(?:p|div|dl|dd|dt|button)\b([^>]*)>([^<]*)/g)) {
+    const id = (/\sid="([^"]+)"/.exec(attributes) || [])[1];
+    const key = (/data-i18n="([^"]+)"/.exec(attributes) || [])[1] || null;
+    if (!id && !key) continue;
+    const listeners = {};
+    const element = {
+      id,
+      key,
+      textContent: own.replace(/&quot;/g, '"'),
+      className: (/class="([^"]*)"/.exec(attributes) || [])[1] || '',
+      hidden: /\shidden(\s|$)/.test(attributes),
+      disabled: /\sdisabled(\s|$)/.test(attributes),
+      getAttribute(attribute) { return attribute === 'data-i18n' ? this.key : null; },
+      addEventListener(type, fn) { listeners[type] = fn; },
+      click() { if (!this.disabled && !this.hidden && listeners.click) listeners.click.call(this); },
+    };
+    if (id) elements.set(id, element);
+    if (key) translated.push(element);
+  }
+  const page = {
+    calls: [], popups: [], confirms: [], intervals: [], pending: [],
+  };
+  const Homey = {
+    __: (key) => { const value = key.split('.').reduce((node, part) => (node ? node[part] : undefined), locale); return value === undefined ? key : value; },
+    setTitle() {},
+    emit(event, data, callback) {
+      page.calls.push([event, JSON.parse(JSON.stringify(data))]);
+      page.pending.push(Promise.resolve().then(() => answer(event, data)).then((result) => callback(null, result), (error) => callback(error)));
+    },
+    showView() {},
+    popup(url) { page.popups.push(url); },
+    confirm(message, icon, callback) { page.confirms.push(message); callback(null, true); },
+  };
+  vm.runInNewContext(script, {
+    Homey,
+    document: {
+      body: { contains: () => true },
+      getElementById: (id) => { if (!elements.has(id)) throw new Error(`pairing: no element ${id}`); return elements.get(id); },
+      querySelectorAll: () => translated,
+    },
+    window: {},
+    setInterval: (fn) => { page.intervals.push(fn); return page.intervals.length; },
+    clearInterval: () => {},
+    setTimeout: () => 0,
+    Date,
+  });
+  page.$ = (id) => elements.get(`aqp-${id}`);
+  page.settle = async () => {
+    do {
+      while (page.pending.length) await page.pending.shift();
+      await tick();
+    } while (page.pending.length);
+  };
+  page.again = async () => { page.intervals[0](); await page.settle(); };
+  page.sent = () => page.calls.filter(([event]) => event === 'setup').map(([, data]) => data);
+  return page;
+}
+
+const pairingState = ({ pairing = {}, homekit = {}, ...changes } = {}) => ({
+  reachable: true,
+  toiletConnected: true,
+  pairing: {
+    canPairToilet: true, canPairRemote: true, remotePairing: false, canUnpairRemote: true, remoteConnected: true, canSearchToilet: true, canRediscover: true, canAddApp: false, ...pairing,
+  },
+  homekit: {
+    listed: true, on: false, code: null, url: 'http://192.168.1.50/homekit', ...homekit,
+  },
+  ...changes,
+});
+
+test('the Pairing view, Geberit Home app: the button of a firmware that has one, else why the window cannot be opened from here', async () => {
+  let current = pairingState();
+  const page = pairingView(() => current);
+  await page.settle();
+  // barloew's firmware: the steps, no button, and what that firmware needs instead.
+  assert.equal(page.$('app-open').hidden, true);
+  assert.equal(page.$('app-button-how').hidden, true);
+  assert.equal(page.$('app-remote-only').hidden, false);
+  assert.match(page.$('app-remote-only').textContent, /long press of \+ on the remote control.*accepted the bridge.*Mera Comfort.*barloew's firmware 1\.38\.0/);
+  page.$('app-open').click();
+  assert.deepEqual(page.sent(), [], 'a hidden button sends nothing');
+
+  // A firmware with the button: pressed from here, and told what to do in the next minute.
+  current = pairingState({ pairing: { canAddApp: true } });
+  await page.again();
+  assert.equal(page.$('app-open').hidden, false);
+  assert.equal(page.$('app-button-how').hidden, false);
+  assert.equal(page.$('app-remote-only').hidden, true);
+  assert.match(page.$('app-open').className, /primary/);
+  page.$('app-open').click();
+  assert.equal(page.$('app-open').disabled, true, 'nothing can be pressed while it is under way');
+  await page.settle();
+  assert.deepEqual(page.sent(), [{ action: 'add_app' }]);
+  assert.equal(page.$('app-open').disabled, false);
+  assert.equal(page.$('log').textContent, 'The window is open for about 60 seconds. Add the toilet in the Geberit Home app now.');
+
+  // The bridge away: neither the button nor the explanation, which is about a firmware.
+  current = pairingState({ reachable: false, pairing: { canAddApp: true } });
+  await page.again();
+  assert.deepEqual([page.$('app-open').hidden, page.$('app-remote-only').hidden, page.$('offline').hidden], [true, true, false]);
+
+  // The steps themselves, as the owner asked for them.
+  const how = fs.readFileSync(path.join(ROOT, 'locales', 'en.json'), 'utf8');
+  assert.match(JSON.parse(how).repair.pairing.app_how, /remove the old toilet and add it again.*hold \+ on the remote control.*window of about 60 seconds/);
+});
+
+test('the Pairing view, Apple Home: state, switch with a warning before the restart, setup code and the page with the QR code', async () => {
+  let current = pairingState();
+  const page = pairingView(() => current);
+  await page.settle();
+  assert.equal(page.$('homekit').textContent, 'No');
+  assert.deepEqual([page.$('homekit-on').disabled, page.$('homekit-off').disabled], [false, true]);
+  assert.deepEqual([page.$('homekit-code-row').hidden, page.$('homekit-page').hidden, page.$('homekit-none').hidden], [true, true, true]);
+  assert.equal(page.$('homekit-url').textContent, '');
+
+  // Switched on: no question asked, and the code and the page appear when the bridge reports them.
+  page.$('homekit-on').click();
+  await page.settle();
+  assert.deepEqual(page.sent(), [{ action: 'homekit', value: true }]);
+  assert.deepEqual(page.confirms, []);
+  current = pairingState({ homekit: { on: true, code: SETUP_CODE } });
+  await page.again();
+  assert.equal(page.$('homekit').textContent, 'Yes');
+  assert.deepEqual([page.$('homekit-on').disabled, page.$('homekit-off').disabled], [true, false]);
+  assert.equal(page.$('homekit-code-row').hidden, false);
+  assert.equal(page.$('homekit-code').textContent, SETUP_CODE);
+  assert.equal(page.$('homekit-page').hidden, false);
+  assert.equal(page.$('homekit-url').textContent, 'http://192.168.1.50/homekit');
+  assert.equal(page.$('log').textContent, 'Apple Home is switched on. Add the accessory in the Home app with the setup code or the QR code.');
+  // The link opens with Homey.popup, the only way a repair view can open one.
+  page.$('homekit-page').click();
+  assert.deepEqual(page.popups, ['http://192.168.1.50/homekit']);
+
+  // Switched off: asked first, because the bridge restarts.
+  page.$('homekit-off').click();
+  await page.settle();
+  assert.deepEqual(page.confirms, ['Switch Apple Home off? The bridge restarts, and Homey loses it for about half a minute.']);
+  assert.deepEqual(page.sent().at(-1), { action: 'homekit', value: false });
+  current = pairingState({ reachable: false });
+  await page.again();
+  assert.equal(page.$('log').textContent, 'Apple Home is switched off. The bridge is restarting.');
+  assert.deepEqual([page.$('homekit').textContent, page.$('homekit-on').disabled, page.$('homekit-off').disabled, page.$('homekit-page').hidden], ['-', true, true, true]);
+
+  // A firmware without the switch says so and offers nothing.
+  current = pairingState({ homekit: { listed: false, on: null, url: 'http://192.168.1.50/homekit' } });
+  await page.again();
+  assert.equal(page.$('homekit-none').hidden, false);
+  assert.deepEqual([page.$('homekit-on').disabled, page.$('homekit-off').disabled, page.$('homekit-page').hidden], [true, true, true]);
+
+  // The markup: opened with Homey.popup and never openURL, the restart and the warning said.
+  const html = fs.readFileSync(path.join(ROOT, 'drivers', 'bridge', 'repair', 'pairing.html'), 'utf8');
+  assert.ok(html.includes('Homey.popup(url)') && !/openURL\(/.test(html));
+  for (const key of ['repair.pairing.homekit_restart', 'repair.pairing.homekit_uncertified', 'repair.pairing.homekit_how']) assert.ok(html.includes(`data-i18n="${key}"`), key);
+  const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', 'en.json'), 'utf8')).repair.pairing;
+  assert.match(en.homekit_restart, /Switching Apple Home off restarts the bridge/);
+  assert.match(en.homekit_uncertified, /not certified\. That is expected/);
+  // Norwegian, through the same script.
+  const norsk = pairingView(() => pairingState({ homekit: { on: true, code: SETUP_CODE } }), 'no');
+  await norsk.settle();
+  assert.equal(norsk.$('homekit').textContent, 'Ja');
+  assert.equal(norsk.$('homekit-on').textContent, 'Slå på Apple Home');
+  assert.equal(norsk.$('homekit-page').textContent, 'Åpne siden med QR-koden');
 });

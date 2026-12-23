@@ -924,6 +924,9 @@ test('the gates follow the firmware: who needs the toilet, the seat, or maintena
     // ESPHome's restart button, and searching for a toilet, which is what one does
     // when the bridge has none (__init__.py ESP_ONLY).
     'aqc_restart', 'aqc_search_toilet',
+    // The two buttons only the owner's own firmware builds have: filed on the ESP
+    // itself, so neither waits for the toilet (lib/bridge-entities.js OWN_BUILD_SPECS).
+    'aqc_app_pairing', 'aqc_maintenance_exit',
     ...profiles.flatMap((p) => ['name', 'welcome_light', 'capture', 'key', 'clear'].map((what) => `aqc_profile_${p}_${what}`)),
     // What profiles 4 to 6 store is kept on the bridge (KIND_LOCAL in write_setting).
     ...SPECS.filter((s) => s.stored && s.stored.profile >= 4).map((s) => s.cap),

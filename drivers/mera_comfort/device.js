@@ -672,11 +672,11 @@ const INSIGHTS_CAPABILITY_OPTIONS = Object.freeze({
     preventInsights: false,
     insightsTitleTrue: {
       en: 'Lady shower running',
-      no: 'Ladydusj pågår'
+      no: 'Damedusj pågår'
     },
     insightsTitleFalse: {
       en: 'Lady shower off',
-      no: 'Ladydusj av'
+      no: 'Damedusj av'
     }
   },
   aquaclean_odour_extraction_running: {

@@ -7,7 +7,7 @@ const app = require('../app.json');
 const CARDS = require('../lib/bridge-flow.json');
 const { SPECS } = require('../lib/bridge-entities');
 const {
-  PRESS_TITLES, PRESS_TILE_IS_ACTION, SENSOR_TITLES, SENTENCES, SHOWER_WORD,
+  PRESS_TITLES, PRESS_TILE_IS_ACTION, SENSOR_TITLES, SENTENCES,
 } = require('../tools/bridge-flow-texts');
 const { BridgeFlows, capOf, argValue } = require('../lib/bridge-flows');
 
@@ -186,7 +186,7 @@ test('a card names its capability as the tile does, in every language', () => {
   // The trigger of a value is exactly the tile's title in the source's sentence.
   const days = bridgeCards.find((c) => c.id === 'bridge_days_until_descaling_changed');
   assert.equal(days.title.en, 'Days until descaling changed');
-  assert.equal(bridgeCards.find((c) => c.id === 'bridge_spray_intensity_changed').title.no, 'Dusjstyrke endret seg');
+  assert.equal(bridgeCards.find((c) => c.id === 'bridge_spray_intensity_changed').title.no, 'Styrke analdusj endret seg');
   assert.equal(bridgeCards.find((c) => c.id === 'bridge_dryer_intensity_changed').title.de, 'Trocknerintensität: Wert geändert');
 });
 
@@ -197,8 +197,8 @@ const plain = (title) => title.replace(/!\{\{([^|}]*)\|[^}]*\}\}/g, '$1');
 test('a button\'s card says what pressing it does: no bare noun among the actions', () => {
   // "Shower", "Lady shower" and "Stop" were Then-cards, beside "Start the shower".
   const expected = {
-    bridge_shower_toggle_press: ['Start or stop shower', 'Start eller stopp dusj'],
-    bridge_lady_shower_toggle_press: ['Start or stop lady shower', 'Start eller stopp ladydusj'],
+    bridge_shower_toggle_press: ['Start or stop anal shower', 'Start eller stopp analdusj'],
+    bridge_lady_shower_toggle_press: ['Start or stop lady shower', 'Start eller stopp damedusj'],
     bridge_stop_all_press: ['Stop shower and dryer', 'Stopp dusj og tørker'],
     bridge_flush_press: ['Flush the toilet', 'Spyl toalettet'],
   };
@@ -226,16 +226,19 @@ test('a button\'s card says what pressing it does: no bare noun among the action
       }
     }
   }
-  // The shower is one word on the bridge: its tiles, its cards, its counter.
+  // The anal shower is one word on both device types: the cards about it are the
+  // proxy's, and the toggle's card names it as its tile does.
   const actions = app.flow.actions.filter((c) => c.id.startsWith('bridge_'));
+  for (const [id, from] of [['bridge_shower_start', 'aquaclean_action_anal_shower_start'], ['bridge_shower_stop', 'aquaclean_action_anal_shower_stop'],
+    ['bridge_shower_active_on', 'aquaclean_anal_shower_running_true'], ['bridge_shower_active_off', 'aquaclean_anal_shower_running_false'],
+    ['bridge_shower_active_is_on', 'aquaclean_condition_anal_shower']]) {
+    const proxy = allCards.find((c) => c.id === from);
+    assert.deepEqual(cardOf(id).title, proxy.title, id);
+    assert.deepEqual(cardOf(id).hint, proxy.hint, id);
+  }
   for (const l of LANGS) {
-    const theirs = SHOWER_WORD[l][0].toLowerCase();
-    for (const c of bridgeCards) {
-      for (const text of [c.title[l], (c.hint || {})[l]].filter(Boolean)) assert.ok(!text.toLowerCase().includes(theirs), `${c.id}.${l}: ${text}`);
-    }
-    for (const [cap, def] of Object.entries(app.capabilities)) {
-      if (cap.startsWith('aqc_')) assert.ok(!def.title[l].toLowerCase().includes(theirs), `${cap}.${l}: ${def.title[l]}`);
-    }
+    const word = l === 'no' ? 'analdusj' : app.capabilities.aqc_shower.title[l].toLowerCase();
+    assert.ok(cardOf('bridge_shower_toggle_press').title[l].toLowerCase().includes(word), `${l}: ${cardOf('bridge_shower_toggle_press').title[l]}`);
   }
   assert.ok(actions.length > 80);
 });
@@ -270,9 +273,10 @@ test('a binary sensor is not "turned on": its cards say what happens', () => {
   assert.deepEqual(cardOf('bridge_seated_off').title, allCards.find((c) => c.id === 'aquaclean_user_sitting_false').title);
   assert.deepEqual(cardOf('bridge_dryer_active_is_on').title, allCards.find((c) => c.id === 'aquaclean_condition_dryer').title);
   assert.deepEqual(cardOf('bridge_lady_shower_active_on').title, allCards.find((c) => c.id === 'aquaclean_lady_shower_running_true').title);
-  assert.equal(cardOf('bridge_shower_active_on').title.en, 'The shower starts');
-  assert.equal(cardOf('bridge_shower_active_off').title.no, 'Dusjen stopper');
-  assert.equal(cardOf('bridge_shower_active_is_on').title.en, 'The shower !{{is|isn\'t}} running');
+  assert.equal(cardOf('bridge_shower_active_on').title.en, 'The anal shower starts');
+  assert.equal(cardOf('bridge_shower_active_off').title.no, 'Analdusjen stopper');
+  assert.equal(cardOf('bridge_shower_active_is_on').title.en, 'The anal shower !{{is|isn\'t}} running');
+  assert.equal(cardOf('bridge_lady_shower_active_on').title.no, 'Damedusjen starter');
   // Five are worded for the bridge.
   assert.deepEqual(Object.keys(SENSOR_TITLES).sort(), ['app_connected', 'bridge_problem', 'connected', 'remote_connected', 'spray_calibration']);
   assert.equal(cardOf('bridge_connected_on').title.en, 'The toilet connects to the bridge');

@@ -24,6 +24,9 @@
 //     button must be listed in PRESS_TILE_IS_ACTION), and the binary sensors, which
 //     the source words like switches (SENSOR_TITLES, or the proxy's card through
 //     FROM_PROXY with `inPlace`);
+//   - names the keys of the remote control as this app does (REMOTE_KEYS in
+//     tools/bridge-flow-texts.js): the two shower keys after their tiles, and the keys
+//     the source does not list (dryer, odor extraction, fourth profile);
 //   - gives a capability the source has no card item for "changed"/"equals" cards built
 //     from a template card of the same kind, with the source's localized entity name
 //     swapped for our capability title (taken from app.json, all 13 languages);
@@ -77,7 +80,7 @@ const {
 const {
   USER_HINTS, STORED_LABEL_FROM_PROXY, STORED_LABELS, STORED_TEXT, LINK_DEVICE,
   SESSION_SWITCH_TITLES, PROFILE_CARD_TITLES, PRESS_TITLES, PRESS_TILE_IS_ACTION, SENSOR_TITLES,
-  SHOWER_WORD, SENTENCES, OWN_CARDS, QUOTES, ODOR_RUNNING_TEXT,
+  SENTENCES, OWN_CARDS, QUOTES, ODOR_RUNNING_TEXT, REMOTE_KEYS,
 } = require('./bridge-flow-texts');
 
 // Titles worded in tools/bridge-flow-texts.js, by source item id and then card kind.
@@ -375,10 +378,11 @@ const LINK_TEXT = {
 // proxy card's title, titleFormatted or hint (it must carry all 13 languages); `en`
 // replaces only the English of such a field, where the proxy spells a word the British
 // way ("odour") and the bridge's tiles as the firmware does ("odor"). Other
-// fields (`active`) go into the map entry as they are. `shower`: the card speaks of the
-// proxy's "anal shower", which the bridge calls "shower" (SHOWER_WORD). `inPlace`: the
+// fields (`active`) go into the map entry as they are. `inPlace`: the
 // card takes the place, and the id, of the source's card of that id (a binary sensor,
-// which the source words like a switch), where the source has it in its list.
+// which the source words like a switch), where the source has it in its list. The
+// cards about the two showers are the proxy's word for word, so both device types say
+// "the anal shower" and "the lady shower".
 //   start / stop   press the toggle button `cap` only when the sensor `active` says the
 //                  function is not running / is running: the firmware only has toggles
 //   fault_on / fault_off / fault   the toilet's fault, read from the "Last error" text
@@ -391,8 +395,8 @@ const FROM_PROXY = [
   { from: 'aquaclean_connection_restored', id: 'connection_restored', kind: 'link_restored', text: LINK_TEXT.restored },
   { from: 'aquaclean_condition_connected', id: 'reachable', kind: 'reachable', text: LINK_TEXT.reachable },
   { from: 'aquaclean_days_until_descaling_below', id: 'shower_restricted_in_below', kind: 'below', cap: 'aqc_shower_restricted_in', text: RESTRICTED_TEXT },
-  { from: 'aquaclean_action_anal_shower_start', id: 'shower_start', kind: 'start', cap: 'aqc_shower', active: 'aqc_shower_active', shower: true },
-  { from: 'aquaclean_action_anal_shower_stop', id: 'shower_stop', kind: 'stop', cap: 'aqc_shower', active: 'aqc_shower_active', shower: true },
+  { from: 'aquaclean_action_anal_shower_start', id: 'shower_start', kind: 'start', cap: 'aqc_shower', active: 'aqc_shower_active' },
+  { from: 'aquaclean_action_anal_shower_stop', id: 'shower_stop', kind: 'stop', cap: 'aqc_shower', active: 'aqc_shower_active' },
   { from: 'aquaclean_action_lady_shower_start', id: 'lady_shower_start', kind: 'start', cap: 'aqc_lady_shower', active: 'aqc_lady_shower_active' },
   { from: 'aquaclean_action_lady_shower_stop', id: 'lady_shower_stop', kind: 'stop', cap: 'aqc_lady_shower', active: 'aqc_lady_shower_active' },
   { from: 'aquaclean_action_dryer_start', id: 'dryer_start', kind: 'start', cap: 'aqc_dryer_toggle', active: 'aqc_dryer_active' },
@@ -404,9 +408,9 @@ const FROM_PROXY = [
   { from: 'aquaclean_user_sitting_true', id: 'seated_on', kind: 'on', cap: 'aqc_user_present', inPlace: true },
   { from: 'aquaclean_user_sitting_false', id: 'seated_off', kind: 'off', cap: 'aqc_user_present', inPlace: true },
   { from: 'aquaclean_condition_user_sitting', id: 'seated_is_on', kind: 'is_on', cap: 'aqc_user_present', inPlace: true },
-  { from: 'aquaclean_anal_shower_running_true', id: 'shower_active_on', kind: 'on', cap: 'aqc_shower_active', inPlace: true, shower: true },
-  { from: 'aquaclean_anal_shower_running_false', id: 'shower_active_off', kind: 'off', cap: 'aqc_shower_active', inPlace: true, shower: true },
-  { from: 'aquaclean_condition_anal_shower', id: 'shower_active_is_on', kind: 'is_on', cap: 'aqc_shower_active', inPlace: true, shower: true },
+  { from: 'aquaclean_anal_shower_running_true', id: 'shower_active_on', kind: 'on', cap: 'aqc_shower_active', inPlace: true },
+  { from: 'aquaclean_anal_shower_running_false', id: 'shower_active_off', kind: 'off', cap: 'aqc_shower_active', inPlace: true },
+  { from: 'aquaclean_condition_anal_shower', id: 'shower_active_is_on', kind: 'is_on', cap: 'aqc_shower_active', inPlace: true },
   { from: 'aquaclean_lady_shower_running_true', id: 'lady_shower_active_on', kind: 'on', cap: 'aqc_lady_shower_active', inPlace: true },
   { from: 'aquaclean_lady_shower_running_false', id: 'lady_shower_active_off', kind: 'off', cap: 'aqc_lady_shower_active', inPlace: true },
   { from: 'aquaclean_condition_lady_shower', id: 'lady_shower_active_is_on', kind: 'is_on', cap: 'aqc_lady_shower_active', inPlace: true },
@@ -694,6 +698,53 @@ function main() {
     }
     return null;
   }
+  // The keys of the remote control as this app names them (REMOTE_KEYS): the labels of
+  // every key in all 13 languages, and the keys the source does not list. item: the
+  // source's item of the event entity, with its own labels.
+  function remoteKeys(item) {
+    const LONG = '_long';
+    const labels = clone(item.labels);
+    for (const [key, label] of Object.entries(labels)) allLangs(label, `source label of ${key}`);
+    // What the source puts after a key's name for its long press, per language.
+    const suffix = {};
+    for (const l of LANGS) {
+      const short = (labels.shower || {})[l];
+      const long = (labels[`shower${LONG}`] || {})[l];
+      if (typeof short !== 'string' || typeof long !== 'string' || !long.startsWith(short) || long.length === short.length) {
+        fail(`cannot read the long press suffix from the source's labels of "shower" (${l})`);
+      }
+      suffix[l] = long.slice(short.length);
+    }
+    const put = (key, label, where) => {
+      labels[key] = allLangs(label, where);
+      labels[key + LONG] = Object.fromEntries(LANGS.map((l) => [l, labels[key][l] + suffix[l]]));
+    };
+    for (const [key, cap] of Object.entries(REMOTE_KEYS.tiles)) {
+      if (!labels[key] || !labels[key + LONG]) fail(`REMOTE_KEYS.tiles names "${key}", which is no key of the source`);
+      const title = (app.capabilities[cap] || {}).title;
+      if (!title) fail(`REMOTE_KEYS.tiles: ${cap} has no title; run tools/gen-app-json.js first`);
+      put(key, title, `title of ${cap}`);
+    }
+    const added = [];
+    const add = (key, label, where) => {
+      if (labels[key] || labels[key + LONG]) fail(`"${key}" is a key of the source now: take it out of REMOTE_KEYS`);
+      put(key, label, where);
+      added.push(key);
+    };
+    for (const [key, label] of Object.entries(REMOTE_KEYS.added)) add(key, label, `REMOTE_KEYS.added.${key}`);
+    for (const [key, { like, from, to }] of Object.entries(REMOTE_KEYS.numbered)) {
+      const base = labels[like];
+      if (!base) fail(`REMOTE_KEYS.numbered.${key}: "${like}" is no key of the source`);
+      const label = {};
+      for (const l of LANGS) {
+        if (base[l].split(from).length !== 2) fail(`REMOTE_KEYS.numbered.${key}: the ${l} label of "${like}" does not have "${from}" exactly once`);
+        label[l] = base[l].replace(from, () => to);
+      }
+      add(key, label, `REMOTE_KEYS.numbered.${key}`);
+    }
+    return { labels, added, LONG };
+  }
+
   const usedTitles = new Set();
   const placed = new Set(); // FROM_PROXY cards that took the place of a source card
 
@@ -762,8 +813,28 @@ function main() {
       const hint = hintFor(item, spec, kind);
       if (hint && !card.hint) card.hint = clone(hint);
       // The remote control's buttons: the "any button" trigger names the button in its
-      // token, in the user's language (the labels of the source, all 13 languages).
-      const extra = kind === 'any' && item.labels ? { labels: item.labels } : {};
+      // token, in the user's language, and the "specific button" trigger lists them all
+      // (the labels of the source with this app's own, all 13 languages: remoteKeys).
+      const remote = item.labels ? remoteKeys(item) : null;
+      if (remote && kind === 'one') {
+        const arg = (card.args || []).find((x) => x.name === 'button');
+        if (!arg || !Array.isArray(arg.values)) fail(`${item.id}_one has no button dropdown`);
+        const ids = arg.values.map((v) => v.id);
+        // The source lists the short presses first, then the long ones.
+        const firstLong = ids.findIndex((id) => id.endsWith(remote.LONG));
+        if (firstLong < 1 || ids.slice(firstLong).some((id) => !id.endsWith(remote.LONG))) fail(`${item.id}_one: the buttons are not listed short presses first`);
+        const order = [...ids.slice(0, firstLong), ...remote.added, ...ids.slice(firstLong), ...remote.added.map((key) => key + remote.LONG)];
+        if (order.length !== Object.keys(remote.labels).length) fail(`${item.id}_one: the dropdown and the labels do not list the same buttons`);
+        arg.values = order.map((id) => {
+          if (!remote.labels[id]) fail(`${item.id}_one: no label for "${id}"`);
+          return { id, label: remote.labels[id] };
+        });
+      }
+      if (remote && kind === 'any') {
+        // The example of the token is a button's name, as the token gives it.
+        for (const token of card.tokens || []) if (token.name === 'button') token.example = remote.labels.shower.en;
+      }
+      const extra = remote && kind === 'any' ? { labels: remote.labels } : {};
       addCard(card, `${item.id}_${kind}`, kind, target, spec, extra);
     }
   }
@@ -868,28 +939,6 @@ function main() {
       if (!card[field] || typeof card[field].en !== 'string') fail(`${own.id}: the proxy card has no ${field} to give another English`);
       if (typeof text !== 'string' || !text || /\u2014| \u2013 /.test(text)) fail(`${own.id}: its English ${field} is empty or has a dash`);
       card[field].en = text;
-    }
-    if (own.shower) {
-      // The proxy's "anal shower" is the bridge's "shower": in the title, and wherever
-      // else the card says it.
-      for (const field of ['title', 'titleFormatted', 'hint']) {
-        if (!card[field]) continue;
-        for (const l of LANGS) {
-          const [theirs, ours] = SHOWER_WORD[l] || [];
-          if (!theirs) fail(`SHOWER_WORD lacks ${l}`);
-          const s = card[field][l];
-          if (typeof s !== 'string') fail(`${own.id}: ${field}.${l} is missing`);
-          const at = s.toLowerCase().indexOf(theirs.toLowerCase());
-          if (at < 0) {
-            if (field === 'title') fail(`${own.id}: title.${l} "${s}" does not contain "${theirs}" (SHOWER_WORD)`);
-            continue;
-          }
-          const found = s.slice(at, at + theirs.length);
-          const capital = found[0] !== found[0].toLowerCase() && theirs[0] === theirs[0].toLowerCase();
-          card[field][l] = s.slice(0, at) + (capital ? ours[0].toUpperCase() + ours.slice(1) : ours) + s.slice(at + theirs.length);
-          if (card[field][l].toLowerCase().includes(theirs.toLowerCase())) fail(`${own.id}: ${field}.${l} names "${theirs}" twice`);
-        }
-      }
     }
     if (own.inPlace) placed.add(own.id);
     const extra = {};

@@ -9,7 +9,10 @@
   which can only be done at the toilet. So the view first says where things stand
   (bridge, toilet, maintenance) and how to switch maintenance on, and keeps asking: the
   bridge drops its connection for a moment when maintenance comes on, and the buttons
-  appear by themselves after that.
+  appear by themselves after that. Which key of the remote control switches it on
+  depends on the firmware, and one remote control has no such key: the view says both.
+  "Exit maintenance" hides the maintenance functions again (endMaintenance in
+  drivers/bridge/device.js).
 
   The toilet confirms nothing, so nothing here claims success: a step that was sent
   says "sent", and a step that was refused says why, in the device's own words
@@ -65,6 +68,8 @@
   <div id="aql-gate" hidden>
     <div class="label" data-i18n="repair.lid.gate_title">First: switch physical maintenance on</div>
     <p class="small" data-i18n="repair.lid.gate_how">The bridge only accepts these commands while physical maintenance is switched on, and that can only be done at the toilet. Once: accept the notice on the bridge's /maintenance page (a bridge built from your own YAML sets maintenance_disclaimer_accepted instead). Then, with the remote control paired to the bridge, hold its maintenance key. Homey loses the bridge for a few seconds, and this screen continues by itself. Maintenance switches itself off again after 60 minutes.</p>
+    <p class="small" data-i18n="repair.lid.unlock_key">With barloew's firmware, physical maintenance is switched on at the toilet with a long press of the maintenance key of the remote control. The remote control of a Sela has that key. The remote control of a Mera Comfort does not, so there it cannot be switched on.</p>
+    <p class="small" data-i18n="repair.lid.unlock_arrow">With the app author's own firmware builds for the Mera Comfort (1.38.0-mera3 and later): hold the down arrow on the back of the remote control for three seconds.</p>
     <button id="aql-page" data-i18n="repair.lid.gate_page">Open the maintenance page of the bridge</button>
     <p id="aql-url" class="small url"></p>
   </div>
@@ -89,7 +94,7 @@
 
   <div class="label" data-i18n="repair.lid.finish_title">When you are done</div>
   <p class="small" data-i18n="repair.lid.finish_how">Switch physical maintenance off again, so that the maintenance functions are locked. Homey loses the bridge for a few seconds when you do.</p>
-  <button id="aql-maintenance-off" disabled data-i18n="repair.lid.maintenance_off">Switch physical maintenance off</button>
+  <button id="aql-maintenance-off" disabled data-i18n="repair.lid.maintenance_off">Exit maintenance</button>
 
   <button id="aql-to-status" style="margin-top:20px" data-i18n="repair.status.title">Status</button>
   <div id="aql-log"></div>
@@ -185,7 +190,7 @@
     $('save').disabled = busy || !steps.save || !lid.open;
     $('calibrate').disabled = busy || !steps.calibrate || lid.open;
     // Never hide the buttons while the opening angle is open.
-    $('maintenance-off').disabled = busy || lid.maintenance !== true || lid.open;
+    $('maintenance-off').disabled = busy || !lid.canExitMaintenance || lid.open;
   }
 
   function refresh() {
