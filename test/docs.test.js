@@ -35,6 +35,12 @@ const pkg = json('package.json');
 const EM_DASH = '\u2014';
 const SPACED_EN_DASH = ' \u2013 ';
 
+// The bridge firmware is credited as its project, which is what its author asked for:
+// "barloew" followed by anything but the rest of the repository name credits a person.
+const PROJECT = 'barloew/geberit-aquaclean-bridge-for-esp';
+const PROJECT_URL = `https://github.com/${PROJECT}`;
+const PERSON = /barloew(?!\/geberit-aquaclean-bridge-for-esp(?![\w-]))/i;
+
 // --- the locale files, all thirteen ---------------------------------------------------------------
 
 test('all 13 locale files carry the same keys, none empty, with the same placeholders', () => {
@@ -444,9 +450,20 @@ test('nothing in the documentation overstates what the bridge driver covers', ()
   assert.ok(app.flow.triggers.some((card) => card.id === 'bridge_remote_button_any'), 'the remote button trigger');
   assert.equal(app.version, pkg.version);
   assert.ok(Object.keys(changelog).includes(app.version), 'no entry was added or removed for the current version');
+  // 1.16.3: one sentence in 13 languages, on how the bridge firmware is credited.
+  assert.equal(app.version, '1.16.3');
+  assert.deepEqual(Object.keys(changelog).slice(0, 3), ['1.16.3', '1.16.2', '1.16.1'], 'the newest entry comes first');
+  assert.deepEqual(Object.keys(changelog['1.16.3']), LANGS);
+  assert.equal(changelog['1.16.3'].en, `The bridge firmware is now credited as the project ${PROJECT}, at its author's request.`);
+  assert.match(changelog['1.16.3'].no, /krediteres nå som prosjektet barloew\/geberit-aquaclean-bridge-for-esp, etter ønske fra forfatteren\.$/);
+  for (const lang of LANGS) {
+    const entry = changelog['1.16.3'][lang];
+    assert.ok(entry.includes(PROJECT) && !PERSON.test(entry), `1.16.3 ${lang}: names the project`);
+    if (lang !== 'en') assert.notEqual(entry, changelog['1.16.3'].en, `1.16.3 ${lang} is English`);
+    assert.match(entry, /^[^.!?。]+\.$/, `1.16.3 ${lang}: one sentence`);
+    assert.ok(!/\u2014| \u2013 /.test(entry), `1.16.3 ${lang}: a dash`);
+  }
   // 1.16.2: what the second hardware run led to, in 13 languages, as a short entry.
-  assert.equal(app.version, '1.16.2');
-  assert.deepEqual(Object.keys(changelog).slice(0, 2), ['1.16.2', '1.16.1'], 'the newest entry comes first');
   assert.deepEqual(Object.keys(changelog['1.16.2']).sort(), [...LANGS].sort());
   const latest = changelog['1.16.2'];
   assert.match(latest.en, /second run on real hardware, on the same Mera Comfort/);
@@ -529,8 +546,9 @@ test('the hardware checks of the bridge driver are in the repository, linked, an
     'Capabilities the model does not have', 'Address changes, unplugging and restarting', 'Dates and counters']) {
     assert.match(plan, new RegExp(`^## \\d+\\. ${section}`, 'm'), section);
   }
-  // Credit by handle only.
-  assert.match(plan, /bridge firmware by barloew/);
+  // The credit names the project, with its link, and no person.
+  assert.match(plan, /bridge firmware of the open source project\s+\[barloew\/geberit-aquaclean-bridge-for-esp\]\(https:\/\/github\.com\/barloew\/geberit-aquaclean-bridge-for-esp\)/);
+  assert.ok(!PERSON.test(plan), 'the test plan names the project, not its author');
 
   // The log lines it tells a tester to look for are lines the app writes.
   const source = ['drivers/bridge/device.js', 'drivers/bridge/driver.js', 'lib/bridge-report.js', 'lib/bridge-link.js']
@@ -611,8 +629,12 @@ test('the store text is two paragraphs without a link in every language, and say
   assert.ok(read('drivers/mera_comfort/pair/start.html').includes(`href="https://${owner}.github.io/homey-geberit-aquaclean"`));
   assert.ok(read('drivers/bridge/pair/guide.html').includes(`href="https://${owner}.github.io/geberit-aquaclean-bridge-for-esp/"`));
   for (const field of ['homepage', 'source', 'support']) assert.match(app[field], /^https:\/\/github\.com\//, field);
-  // The credits are in the manifest, by GitHub handle.
-  assert.deepEqual(app.contributors.developers.map((d) => d.name), ['barloew', 'jens62']);
+  // The credits are in the manifest: the bridge firmware as its project (its author asked
+  // for that, 1.16.3), with the project's address, and jens62 by GitHub handle.
+  assert.deepEqual(app.contributors.developers, [
+    { name: PROJECT, website: PROJECT_URL },
+    { name: 'jens62' },
+  ]);
   for (const name of fs.readdirSync(ROOT)) {
     const match = /^README\.(.+)\.txt$/.exec(name);
     if (match) assert.ok(LANGS.includes(match[1]) && match[1] !== 'en', `${name} is not a language Homey reads`);
@@ -624,11 +646,12 @@ test('the store text is two paragraphs without a link in every language, and say
     assert.ok(value.length < 1800, `${file}: short (${value.length} characters)`);
     assert.ok(!/\*\*|\]\(|^#|`/m.test(value), `${file}: plain text, no Markdown`);
     assert.ok(!/jens62/.test(value), `${file}: credits belong in the manifest`);
-    // Names of products, people and boards stay as they are, in Latin letters.
-    for (const word of ['barloew', 'ESP32-S3', 'ESP32', 'Mera Comfort', 'Geberit AG', 'ESPHome', 'Bluetooth', 'Homey', 'Geberit AquaClean']) {
+    // Names of products, projects and boards stay as they are, in Latin letters.
+    for (const word of [PROJECT, 'ESP32-S3', 'ESP32', 'Mera Comfort', 'Geberit AG', 'ESPHome', 'Bluetooth', 'Homey', 'Geberit AquaClean']) {
       assert.ok(value.includes(word), `${file}: ${word}`);
     }
-    assert.equal((value.match(/barloew/g) || []).length, 1, `${file}: the firmware's author is named once, by handle`);
+    assert.equal((value.match(/barloew/g) || []).length, 1, `${file}: the firmware is named once, as its project`);
+    assert.ok(!PERSON.test(value), `${file}: the project, not its author`);
   }
   assert.match(en, /never both/);
   assert.match(no, /aldri begge/);
@@ -649,7 +672,67 @@ test('the store text is two paragraphs without a link in every language, and say
     if (lang !== 'en') assert.notEqual(text(lang, 'pair.bridge_guide.note'), text('en', 'pair.bridge_guide.note'), lang);
   }
   assert.match(pkg.description, /proxy/i);
-  assert.match(pkg.description, /bridge firmware by barloew/);
+  assert.match(pkg.description, /bridge firmware of the open source project barloew\/geberit-aquaclean-bridge-for-esp\./);
+});
+
+// --- the credit for the bridge firmware (1.16.3) ----------------------------------------------------------
+
+test('what a user reads credits the bridge firmware as the project barloew/geberit-aquaclean-bridge-for-esp, never as a person', () => {
+  // Every string of the manifest and of the locale files, each with where it stands.
+  const strings = [];
+  const walk = (value, where) => {
+    if (typeof value === 'string') strings.push([where, value]);
+    else if (value && typeof value === 'object') for (const [key, inner] of Object.entries(value)) walk(inner, `${where}.${key}`);
+  };
+  walk(app, 'app.json');
+  for (const lang of LANGS) walk(json(`locales/${lang}.json`), `locales/${lang}.json`);
+  walk({ description: pkg.description }, 'package.json');
+  // The store texts, and the views of the bridge driver as a user sees them: without
+  // the comments and the scripts, which are the app's own notes and code.
+  for (const file of ['README.txt', ...storeTexts()]) strings.push([file, read(file)]);
+  const views = [];
+  for (const folder of ['pair', 'repair']) {
+    for (const name of fs.readdirSync(path.join(ROOT, 'drivers', 'bridge', folder))) views.push(`drivers/bridge/${folder}/${name}`);
+  }
+  assert.ok(views.length >= 6, `bridge views found: ${views.length}`);
+  for (const file of views) {
+    strings.push([file, read(file).replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')]);
+  }
+  let named = 0;
+  for (const [where, value] of strings) {
+    if (!/barloew/i.test(value)) continue;
+    named += 1;
+    assert.ok(!PERSON.test(value), `${where}: credits "barloew" without the project name: ${value.slice(0, 160)}`);
+  }
+  // 3 texts in 13 locale files, 13 store texts, the views' English fallbacks, the
+  // manifest's contributor (name and address) and the package description.
+  assert.ok(named >= 3 * LANGS.length + LANGS.length + 4 + 2 + 1, `strings that name the project: ${named}`);
+  // The check itself tells the two apart.
+  for (const bad of ['firmware by barloew (MIT)', "barloew's firmware", 'av barloew:', 'barloew/geberit-aquaclean-bridge-for-esphome', 'Barloew']) assert.ok(PERSON.test(bad), bad);
+  for (const good of [PROJECT, PROJECT_URL, `the project ${PROJECT}.`, `(${PROJECT})`]) assert.ok(!PERSON.test(good), good);
+
+  // The link is where a link is allowed: on the pairing guide, opened through Homey.popup.
+  const guide = read('drivers/bridge/pair/guide.html');
+  assert.ok(guide.includes(`<a id="lnk-upstream" href="${PROJECT_URL}" data-i18n="pair.bridge_guide.link_upstream">${text('en', 'pair.bridge_guide.link_upstream')}</a>`));
+  assert.match(guide, /Homey\.popup\(a\.href\)/);
+  assert.equal(text('en', 'pair.bridge_guide.link_upstream'), `Original bridge firmware: the project ${PROJECT} (open source, MIT)`);
+  assert.equal(text('no', 'pair.bridge_guide.link_upstream'), `Original bridge-firmware: prosjektet ${PROJECT} (åpen kildekode, MIT)`);
+  for (const lang of LANGS) {
+    for (const key of ['pair.bridge_guide.link_upstream', 'repair.pairing.app_remote_only', 'repair.lid.unlock_key']) {
+      assert.ok(text(lang, key).includes(PROJECT), `${lang}: ${key} names the project`);
+      if (lang !== 'en') assert.notEqual(text(lang, key), text('en', key), `${lang}: ${key} is English`);
+    }
+    assert.ok(text(lang, 'pair.bridge_guide.link_upstream').includes('MIT'), `${lang}: the licence`);
+  }
+  // The documents a reader opens say the same, with the link.
+  for (const file of ['README.md', 'firmware/README.md', 'THIRD_PARTY_NOTICES.md', 'docs/BRIDGE_TEST_PLAN.md', 'docs/PROTOCOL.md', 'docs/REMOTE_MENU.md']) {
+    const value = read(file);
+    assert.ok(value.includes(`[${PROJECT}](${PROJECT_URL})`), `${file}: the project with its link`);
+    assert.ok(!PERSON.test(value), `${file}: names the project, not its author`);
+  }
+  // The formal copyright line of the notices keeps its generic form.
+  assert.match(NOTICES, /^### barloew\/geberit-aquaclean-bridge-for-esp\r?$/m);
+  assert.match(NOTICES, /MIT License \(Copyright \(c\) 2026 the geberit-aquaclean-bridge-for-esp authors\)\./);
 });
 
 // --- links (rank 15) ------------------------------------------------------------------------------------

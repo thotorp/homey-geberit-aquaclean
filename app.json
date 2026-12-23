@@ -1,6 +1,6 @@
 {
   "id": "com.thomastorp.geberit-aquaclean",
-  "version": "1.16.2",
+  "version": "1.16.3",
   "compatibility": ">=12.2.0",
   "sdk": 3,
   "platforms": [
@@ -6583,7 +6583,8 @@
   "contributors": {
     "developers": [
       {
-        "name": "barloew"
+        "name": "barloew/geberit-aquaclean-bridge-for-esp",
+        "website": "https://github.com/barloew/geberit-aquaclean-bridge-for-esp"
       },
       {
         "name": "jens62"

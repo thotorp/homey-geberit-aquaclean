@@ -144,21 +144,21 @@ the one direct runtime dependency listed under
 library's message-id table at start-up from the library's own `api.proto`; nothing in
 `node_modules` is modified.
 
-### geberit-aquaclean-bridge-for-esp (barloew)
+### barloew/geberit-aquaclean-bridge-for-esp
 
-The Bridge device type is a Homey client for the ESP32-S3 bridge firmware
-**geberit-aquaclean-bridge-for-esp** by **barloew**
-(<https://github.com/barloew/geberit-aquaclean-bridge-for-esp>), MIT License
-(Copyright (c) 2026 the geberit-aquaclean-bridge-for-esp authors).
+The Bridge device type is a Homey client for the ESP32-S3 bridge firmware of the open
+source project
+[barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp),
+MIT License (Copyright (c) 2026 the geberit-aquaclean-bridge-for-esp authors).
 
 All Bluetooth and Geberit-protocol work for this path is done by that firmware; the app
 only consumes the entities it exposes. The entity names, object ids and capability
 layout in `lib/bridge-entities.js` were derived from that project. `firmware/` holds
-barloew's reference ESPHome config (MIT) for convenience; the firmware itself is
+that project's reference ESPHome config (MIT) for convenience; the firmware itself is
 built with ESPHome (GPL-3.0 core) and is not vendored here. Users flash it from our own
 fork's web installer (<https://thotorp.github.io/geberit-aquaclean-bridge-for-esp/>), a
-fork of barloew's upstream project kept pinned and under our control; all
-Bluetooth and Geberit-protocol work remains his.
+fork of the upstream project kept pinned and under our control; all
+Bluetooth and Geberit-protocol work remains that project's.
 
 The Bridge device type's Flow cards, including their titles in all 13 languages, are
 taken from the Homey app in that repository (`homey/`, MIT, upstream commit `e7167b1`):

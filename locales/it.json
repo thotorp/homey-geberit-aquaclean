@@ -146,7 +146,7 @@
       "note": "Questa modalità è sperimentale. Con questa app ha avuto una prima prova su hardware reale, su un Mera Comfort, in cui il WC ha rifiutato l'abbinamento con il bridge, quindi non è stato possibile inoltrare il telecomando al WC. Continua e Homey si collegherà al bridge.",
       "link_installer": "Apri l'installer del firmware",
       "link_repo": "Progetto firmware e guida",
-      "link_upstream": "Firmware del bridge originale di barloew (MIT)"
+      "link_upstream": "Firmware del bridge originale: il progetto barloew/geberit-aquaclean-bridge-for-esp (open source, MIT)"
     },
     "proxy": {
       "title": "Proxy Bluetooth",
@@ -295,7 +295,7 @@
       "app_button_how": "Questo bridge può aprire quella finestra anche da qui, senza il telecomando.",
       "app_open": "Apri la finestra per l'app Geberit Home",
       "app_opened": "La finestra è aperta per circa 60 secondi. Aggiungi ora il WC nell'app Geberit Home.",
-      "app_remote_only": "Il firmware di questo bridge può aprire quella finestra solo con una pressione lunga di + sul telecomando, e solo se il WC ha accettato il bridge come proprio telecomando (passo 1). Su un Mera Comfort questo non ha funzionato con il firmware 1.38.0 di barloew.",
+      "app_remote_only": "Il firmware di questo bridge può aprire quella finestra solo con una pressione lunga di + sul telecomando, e solo se il WC ha accettato il bridge come proprio telecomando (passo 1). Su un Mera Comfort questo non ha funzionato con il firmware 1.38.0 del progetto barloew/geberit-aquaclean-bridge-for-esp.",
       "homekit_title": "Apple Home",
       "homekit_how": "Il bridge può mostrare il WC come accessorio nell'app Casa di Apple. Attiva Apple Home qui, poi aggiungi l'accessorio nell'app Casa con il codice di configurazione o con il codice QR nella pagina del bridge.",
       "homekit_none": "Questo bridge non elenca alcun interruttore Apple Home: il suo firmware è stato compilato senza.",
@@ -353,7 +353,7 @@
       "offset": "Offset del coperchio salvato",
       "gate_title": "Prima: attiva la manutenzione fisica",
       "gate_how": "Il bridge accetta questi comandi solo mentre la manutenzione fisica è attiva, e questo si può fare solo al WC. Una sola volta: accetta l'avviso nella pagina /maintenance del bridge (un bridge compilato dal tuo YAML imposta invece maintenance_disclaimer_accepted). Poi, con il telecomando abbinato al bridge, tieni premuto il suo tasto di manutenzione. Homey perde il bridge per qualche secondo e questa schermata prosegue da sola. La manutenzione si disattiva da sola dopo 60 minuti.",
-      "unlock_key": "Con il firmware di barloew la manutenzione fisica si attiva dal WC con una pressione lunga del tasto di manutenzione del telecomando. Il telecomando di un Sela ha quel tasto. Quello di un Mera Comfort non lo ha, quindi lì non si può attivare.",
+      "unlock_key": "Con il firmware del progetto barloew/geberit-aquaclean-bridge-for-esp la manutenzione fisica si attiva dal WC con una pressione lunga del tasto di manutenzione del telecomando. Il telecomando di un Sela ha quel tasto. Quello di un Mera Comfort non lo ha, quindi lì non si può attivare.",
       "unlock_arrow": "Con le build del firmware dell'autore di questa app per il Mera Comfort (1.38.0-mera3 e successive): tieni premuta per tre secondi la freccia giù sul retro del telecomando.",
       "gate_page": "Apri la pagina di manutenzione del bridge",
       "no_lid": "La manutenzione fisica è attiva, ma il bridge non elenca procedure per il coperchio. Secondo il bridge questo WC non ha un coperchio automatico.",

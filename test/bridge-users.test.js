@@ -896,7 +896,7 @@ test('the Pairing view, Geberit Home app: the button of a firmware that has one,
   assert.equal(page.$('app-open').hidden, true);
   assert.equal(page.$('app-button-how').hidden, true);
   assert.equal(page.$('app-remote-only').hidden, false);
-  assert.match(page.$('app-remote-only').textContent, /long press of \+ on the remote control.*accepted the bridge.*Mera Comfort.*barloew's firmware 1\.38\.0/);
+  assert.match(page.$('app-remote-only').textContent, /long press of \+ on the remote control.*accepted the bridge.*Mera Comfort.*firmware 1\.38\.0 of the project barloew\/geberit-aquaclean-bridge-for-esp\.$/);
   page.$('app-open').click();
   assert.deepEqual(page.sent(), [], 'a hidden button sends nothing');
 

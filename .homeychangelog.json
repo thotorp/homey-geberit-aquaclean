@@ -1,4 +1,19 @@
 {
+  "1.16.3": {
+    "en": "The bridge firmware is now credited as the project barloew/geberit-aquaclean-bridge-for-esp, at its author's request.",
+    "no": "Bridge-firmwaren krediteres nå som prosjektet barloew/geberit-aquaclean-bridge-for-esp, etter ønske fra forfatteren.",
+    "nl": "De bridge-firmware wordt nu vermeld als het project barloew/geberit-aquaclean-bridge-for-esp, op verzoek van de auteur.",
+    "de": "Die Bridge-Firmware wird jetzt als das Projekt barloew/geberit-aquaclean-bridge-for-esp genannt, auf Wunsch ihres Autors.",
+    "fr": "Le firmware du bridge est désormais crédité en tant que projet barloew/geberit-aquaclean-bridge-for-esp, à la demande de son auteur.",
+    "it": "Il firmware del bridge è ora accreditato come progetto barloew/geberit-aquaclean-bridge-for-esp, su richiesta del suo autore.",
+    "es": "El firmware del bridge se acredita ahora como el proyecto barloew/geberit-aquaclean-bridge-for-esp, a petición de su autor.",
+    "pl": "Firmware mostka jest teraz wymieniane jako projekt barloew/geberit-aquaclean-bridge-for-esp, na prośbę jego autora.",
+    "da": "Bridge-firmwaren krediteres nu som projektet barloew/geberit-aquaclean-bridge-for-esp, efter ønske fra forfatteren.",
+    "sv": "Bridge-firmwaren nämns nu som projektet barloew/geberit-aquaclean-bridge-for-esp, på utvecklarens begäran.",
+    "ru": "Прошивка моста теперь указывается как проект barloew/geberit-aquaclean-bridge-for-esp, по просьбе её автора.",
+    "ko": "브리지 펌웨어는 이제 제작자의 요청에 따라 barloew/geberit-aquaclean-bridge-for-esp 프로젝트로 표기됩니다.",
+    "ar": "يُنسب البرنامج الثابت للجسر الآن إلى المشروع barloew/geberit-aquaclean-bridge-for-esp، بناءً على طلب مؤلفه."
+  },
   "1.16.2": {
     "en": "Bridge (ESP32-S3): second run on real hardware, on the same Mera Comfort. The two showers have the same names on both device types: \"Anal shower\" and \"Lady shower\". The remote control Flow cards know the dryer, odor extraction and fourth profile keys of the Mera Comfort's remote control, for bridge firmware that reports them, and \"Odor extraction running\" follows a short press of the odor extraction key. The Pairing screen has new sections for the Geberit Home app and for Apple Home (switch, setup code, link to the page with the QR code). Status and Calibrate lid say how physical maintenance is switched on at the toilet and have an \"Exit maintenance\" button.",
     "no": "Bridge (ESP32-S3): andre kjøring på ekte maskinvare, på den samme Mera Comfort. De to dusjene heter det samme på begge enhetstyper: «Analdusj» og «Damedusj». Flow-kortene for fjernkontrollen kjenner tastene for tørker, luktavsug og fjerde profil på fjernkontrollen til Mera Comfort, for bridge-firmware som melder dem, og «Luktavsug går» følger et kort trykk på luktavsugtasten. Skjermen Sammenkobling har nye deler for Geberit Home-appen og for Apple Home (bryter, oppsettkode, lenke til siden med QR-koden). Status og Kalibrer lokket forklarer hvordan fysisk vedlikehold slås på ved toalettet, og har knappen «Avslutt vedlikehold».",

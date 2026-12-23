@@ -1,8 +1,9 @@
 # Bridge driver: what to check on real hardware
 
 The "ESP32-S3 bridge" device type was built from the source of the
-[bridge firmware by barloew](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
-and is covered by tests against a simulated bridge. It has had two runs against a real
+bridge firmware of the open source project
+[barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
+(the upstream firmware below) and is covered by tests against a simulated bridge. It has had two runs against a real
 board, on 2026-12-22 and 2026-12-23: what they showed is at the end, under
 [Results of the first hardware run](BRIDGE_TEST_PLAN.md#11-results-of-the-first-hardware-run-2026-12-22)
 and
@@ -102,14 +103,14 @@ Sit down (or cover the sensor) for these.
    windows: set a time from a Flow card and read it back on the device page. On a
    toilet that does not report whether the light is lit (a Mera Comfort), switching the
    tile must fail with "This toilet does not report whether the orientation light is on
-   ..." and the tile must not flip. That is with barloew's firmware, which drops the
+   ..." and the tile must not flip. That is with the upstream firmware, which drops the
    command. A firmware build whose version ends in "-mera" and a number sends the
    toggle anyway: there the tile must switch the light, and the bridge logs "toggle
    sent ... without knowing the result".
 7. **Remote control buttons.** Press buttons on the remote: the trigger "A remote
    control button was pressed" fires once per press with the button's name. The two
    shower keys are named "Anal shower" and "Lady shower", like the tiles. With a
-   firmware that reports them (not barloew's 1.38.0), the dryer key, the odor extraction
+   firmware that reports them (not the upstream 1.38.0), the dryer key, the odor extraction
    key and the fourth profile key of a Mera Comfort's remote control fire as "Dryer",
    "Odor extraction" and "User profile 4", and each can be picked in "A specific remote
    control button was pressed".
@@ -149,7 +150,7 @@ Sit down (or cover the sensor) for these.
    when pressed. Log: `maintenance: switched the bridge's maintenance switch off`, or
    with a firmware that lists an "Exit maintenance" button `maintenance: pressed the
    bridge's "Exit maintenance" button`. Both views say with which key maintenance is
-   switched on: with barloew's firmware the maintenance key of the remote control,
+   switched on: with the upstream firmware the maintenance key of the remote control,
    which the remote control of a Mera Comfort does not have.
 
 ## 5. Calibrate lid (at your own risk, maintenance on)
@@ -192,7 +193,7 @@ Sit down (or cover the sensor) for these.
    functions again`. Afterwards the bridge may list other entities; the tiles follow
    within a few minutes (see pruning below).
 4. **Read everything from the toilet again** (Status view): the values refresh.
-5. **Geberit Home app.** With barloew's firmware the section says that the window for
+5. **Geberit Home app.** With the upstream firmware the section says that the window for
    the app only opens on a long press of + that reaches the toilet. With a firmware
    that lists a button "Add Geberit Home app" the view has "Open the window for the
    Geberit Home app" instead: press it, add the toilet in the app within about 60
@@ -346,11 +347,11 @@ the firmware in another language than English, and every other toilet model.
 ## 12. Results of the second hardware run (2026-12-23)
 
 The same Mera Comfort and XIAO ESP32-S3, this time with the app owner's own firmware
-build 1.38.0-mera2: barloew's firmware (its main branch at commit 0773b4a) with changes
+build 1.38.0-mera2: the upstream firmware (its main branch at commit 0773b4a) with changes
 for the Mera Comfort, English, Route: Native API. It was flashed over the air at
 00:47:23, with this app at version 1.16.1. The bridge's own event stream was recorded
 from 00:44; the times below are from it, as far as 03:44. That build is not
-barloew's release, so what it does says nothing about the firmware users install.
+an upstream release, so what it does says nothing about the firmware users install.
 
 Seen in the bridge's recording:
 
@@ -363,7 +364,7 @@ Seen in the bridge's recording:
   151 of them are followed by "handed to the bridge once, as a command instead of
   pass-through"; a profile key is carried out on its release (next item), and the arrow
   keys send nothing.
-- **The keys barloew's 1.38.0 logs as "unknown" have names**: the dryer key (9
+- **The keys the upstream 1.38.0 logs as "unknown" have names**: the dryer key (9
   presses), the odor extraction key (once, at 01:16:01; at 01:16:04 the session's "Odor
   extraction" went on) and the fourth profile key (6 presses). They arrive in the
   event entity as "dryer", "odor_extraction" and "profile_4".
@@ -408,7 +409,7 @@ Not confirmed, or not tried:
 
 - **Pass-through.** No attempt to pair the bridge with the toilet is in the recording,
   and no key reached the toilet as a key. So the window for the Geberit Home app, which
-  barloew's firmware opens on a long press of + that is passed through, could not be
+  the upstream firmware opens on a long press of + that is passed through, could not be
   opened. The only two "App connected" lines (00:51:08 and 00:52:06) are the remote
   control in its pairing window, before the bridge had learned it.
 - **Physical maintenance.** The consent on the bridge's maintenance page was stored at
@@ -439,5 +440,5 @@ named "Add Geberit Home app" and "Exit maintenance" on any sub-device. If the br
 lists them, the session summary names `aqc_app_pairing` and `aqc_maintenance_exit`
 among the matched entities, the Pairing view shows "Open the window for the Geberit
 Home app", and "Exit maintenance" logs that it pressed the bridge's button. If the
-build names them differently, neither is found, and the app behaves as with barloew's
+build names them differently, neither is found, and the app behaves as with the upstream
 firmware.

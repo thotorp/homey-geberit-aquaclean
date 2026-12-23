@@ -177,7 +177,8 @@ Two warnings from experience, both now handled by the app:
 The remote is the more reliable route. The app's version exists for the case
 where the remote is not to hand.
 
-One more piece of evidence on which routine this is: the bridge firmware by barloew,
+One more piece of evidence on which routine this is: the bridge firmware of the
+project [barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp),
 whose entity list follows the device definitions of the Geberit Home app, names
 commands 33 to 36 "Adjust lid opening angle", "Save lid opening angle", "Lid opening
 angle larger" and "Lid opening angle smaller", and has a separate command 11,
