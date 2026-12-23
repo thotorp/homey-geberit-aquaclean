@@ -11,6 +11,10 @@
   drivers/bridge/device.js, lib/bridge-service.js); the bridge pushes every change, so
   the view only has to ask again now and then.
 
+  Physical maintenance, which the maintenance functions need, can only be switched on
+  at the toilet: the view says with which key of the remote control (it depends on the
+  firmware), and has the button that leaves maintenance again.
+
   English text sits in the markup so a failing translation call degrades to readable
   English rather than a blank screen. What the bridge says is written as text, never
   as markup.
@@ -96,6 +100,13 @@
     <button id="aqs-tz-set" data-i18n="repair.bridge_status.tz_set">Use Homey's time zone</button>
   </div>
 
+  <!-- How physical maintenance is switched on at the toilet, and the way out of it. -->
+  <p class="hint" data-i18n="repair.lid.unlock_key">With barloew's firmware, physical maintenance is switched on at the toilet with a long press of the maintenance key of the remote control. The remote control of a Sela has that key. The remote control of a Mera Comfort does not, so there it cannot be switched on.</p>
+  <p class="hint" data-i18n="repair.lid.unlock_arrow">With the app author's own firmware builds for the Mera Comfort (1.38.0-mera3 and later): hold the down arrow on the back of the remote control for three seconds.</p>
+  <div class="buttons">
+    <button id="aqs-exit-maintenance" disabled data-i18n="repair.lid.maintenance_off">Exit maintenance</button>
+  </div>
+
   <div class="buttons">
     <button id="aqs-refresh" data-i18n="repair.status.refresh">Check again</button>
     <button id="aqs-reset" data-i18n="repair.status.reset">Reconnect</button>
@@ -138,6 +149,7 @@
     'repair.bridge_status.fault': 'Fault reported',
     'repair.bridge_status.restart_confirm': 'Restart the bridge? Homey loses it for about half a minute and connects again by itself.',
     'repair.bridge_status.restarting': 'The bridge is restarting. This takes about half a minute.',
+    'repair.lid.maintenance_ended': 'Physical maintenance is switched off.',
     'repair.setup.sending': 'Sending…',
     'repair.setup.done': 'Done.',
     'repair.setup.yes': 'Yes',
@@ -274,6 +286,7 @@
     $('tz-row').hidden = !(zone && zone.canSet);
     $('tz-set').disabled = busy;
     const actions = result.actions || {};
+    $('exit-maintenance').disabled = busy || !result.canExitMaintenance;
     $('reread').disabled = busy || !actions.refresh || result.toiletConnected === false;
     $('restart').disabled = busy || !actions.restart;
   }
@@ -318,6 +331,7 @@
   });
 
   $('reread').addEventListener('click', () => send('refresh'));
+  $('exit-maintenance').addEventListener('click', () => send('exit_maintenance', t('repair.lid.maintenance_ended')));
   $('tz-set').addEventListener('click', () => send('timezone'));
   $('restart').addEventListener('click', () => {
     const go = () => {

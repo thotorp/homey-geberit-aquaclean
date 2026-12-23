@@ -2,9 +2,11 @@
 
 The "ESP32-S3 bridge" device type was built from the source of the
 [bridge firmware by barloew](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
-and is covered by tests against a simulated bridge. It has had one run against a real
-board, on 2026-12-22: what that run showed is at the end, under
-[Results of the first hardware run](BRIDGE_TEST_PLAN.md#11-results-of-the-first-hardware-run-2026-12-22).
+and is covered by tests against a simulated bridge. It has had two runs against a real
+board, on 2026-12-22 and 2026-12-23: what they showed is at the end, under
+[Results of the first hardware run](BRIDGE_TEST_PLAN.md#11-results-of-the-first-hardware-run-2026-12-22)
+and
+[Results of the second hardware run](BRIDGE_TEST_PLAN.md#12-results-of-the-second-hardware-run-2026-12-23).
 Most of this list is still open. It is the list of things that only a real bridge and
 a real toilet can confirm, in the order you meet them, each with what the app log or
 the screen should show.
@@ -83,13 +85,13 @@ The proxy device type has its own list in
 
 Sit down (or cover the sensor) for these.
 
-1. **Seat gate.** With nobody seated, press "Start or stop shower". Expected: "This only
+1. **Seat gate.** With nobody seated, press the tile "Anal shower". Expected: "This only
    works while someone is seated on the toilet, so the command was not sent." The same
    for the lady shower and the dryer.
-2. **Toggle buttons.** Seated: shower, lady shower, dryer, stop. The tiles "Shower
-   active", "Dryer running" follow within a second or two.
-3. **Start and stop cards.** "Start the shower" while it runs does nothing; "Stop the
-   shower" while it is stopped does nothing. The same for lady shower and dryer. This
+2. **Toggle buttons.** Seated: anal shower, lady shower, dryer, stop. The tiles "Anal
+   shower active", "Dryer running" follow within a second or two.
+3. **Start and stop cards.** "Start the anal shower" while it runs does nothing; "Stop the anal shower"
+   while it is stopped does nothing. The same for lady shower and dryer. This
    is the check that the firmware's running states are the right ones to decide from.
 4. **Session levels.** Change spray intensity, arm position, water temperature, seat
    heating and dryer temperature from Homey while seated: the toilet follows, and the
@@ -100,9 +102,17 @@ Sit down (or cover the sensor) for these.
    windows: set a time from a Flow card and read it back on the device page. On a
    toilet that does not report whether the light is lit (a Mera Comfort), switching the
    tile must fail with "This toilet does not report whether the orientation light is on
-   ..." and the tile must not flip.
+   ..." and the tile must not flip. That is with barloew's firmware, which drops the
+   command. A firmware build whose version ends in "-mera" and a number sends the
+   toggle anyway: there the tile must switch the light, and the bridge logs "toggle
+   sent ... without knowing the result".
 7. **Remote control buttons.** Press buttons on the remote: the trigger "A remote
-   control button was pressed" fires once per press with the button's name.
+   control button was pressed" fires once per press with the button's name. The two
+   shower keys are named "Anal shower" and "Lady shower", like the tiles. With a
+   firmware that reports them (not barloew's 1.38.0), the dryer key, the odor extraction
+   key and the fourth profile key of a Mera Comfort's remote control fire as "Dryer",
+   "Odor extraction" and "User profile 4", and each can be picked in "A specific remote
+   control button was pressed".
 8. **Faults.** If the toilet shows a fault: the "Last error" text, the problem alarm and
    the Status view agree. A log line `the "Last error" text "..." is neither a fault code
    nor a known "no error"` means the firmware words it in a way this app does not know:
@@ -114,7 +124,9 @@ Sit down (or cover the sensor) for these.
    nobody seated: on, and off again after the run-on time. Switch "Odor extraction
    enabled this session" off while seated: the tile goes off; check that the fan does
    too. "Odor extraction today" counts a start at once and does not count it twice
-   when the bridge has read the toilet's own counter after the visit.
+   when the bridge has read the toilet's own counter after the visit. With a firmware
+   that reports the odor extraction key of the remote control: a short press of that
+   key flips the tile exactly like the button in Homey, and a long press does not.
 
 ## 4. Toilet link and maintenance
 
@@ -132,6 +144,13 @@ Sit down (or cover the sensor) for these.
    Status view says maintenance is on. After 60 minutes it switches itself off.
 4. **Switching it off from Homey** works; switching it on from Homey gives "Physical
    maintenance can only be switched on at the toilet ...".
+5. **Exit maintenance.** The button of that name in the Status view and in Calibrate
+   lid is greyed out while maintenance is off, and hides the maintenance tiles again
+   when pressed. Log: `maintenance: switched the bridge's maintenance switch off`, or
+   with a firmware that lists an "Exit maintenance" button `maintenance: pressed the
+   bridge's "Exit maintenance" button`. Both views say with which key maintenance is
+   switched on: with barloew's firmware the maintenance key of the remote control,
+   which the remote control of a Mera Comfort does not have.
 
 ## 5. Calibrate lid (at your own risk, maintenance on)
 
@@ -173,6 +192,18 @@ Sit down (or cover the sensor) for these.
    functions again`. Afterwards the bridge may list other entities; the tiles follow
    within a few minutes (see pruning below).
 4. **Read everything from the toilet again** (Status view): the values refresh.
+5. **Geberit Home app.** With barloew's firmware the section says that the window for
+   the app only opens on a long press of + that reaches the toilet. With a firmware
+   that lists a button "Add Geberit Home app" the view has "Open the window for the
+   Geberit Home app" instead: press it, add the toilet in the app within about 60
+   seconds. Log: `pairing: the bridge was told to open the window for adding the toilet
+   in the Geberit Home app`.
+6. **Apple Home.** The row shows whether the bridge's Apple Home switch is on. Switch
+   it on: the setup code appears, and "Open the page with the QR code" opens the
+   bridge's own `/homekit` page. The Home app warns about an accessory that is not
+   certified, which is expected. Switching it off asks first, restarts the bridge, and
+   Homey is back after about half a minute. Log: `pairing: Apple Home on the bridge
+   was switched off; the bridge restarts`.
 
 ## 8. Capabilities the model does not have
 
@@ -311,3 +342,102 @@ What version 1.16.1 changes because of it. None of this has been on the hardware
 
 Everything else in this list was not looked at in that run and is still open. So is
 the firmware in another language than English, and every other toilet model.
+
+## 12. Results of the second hardware run (2026-12-23)
+
+The same Mera Comfort and XIAO ESP32-S3, this time with the app owner's own firmware
+build 1.38.0-mera2: barloew's firmware (its main branch at commit 0773b4a) with changes
+for the Mera Comfort, English, Route: Native API. It was flashed over the air at
+00:47:23, with this app at version 1.16.1. The bridge's own event stream was recorded
+from 00:44; the times below are from it, as far as 03:44. That build is not
+barloew's release, so what it does says nothing about the firmware users install.
+
+Seen in the bridge's recording:
+
+- **The remote control paired with the bridge** in the first pairing window after the
+  update: window open at 00:51:02, "Remote control ... learned" at 00:52:36, "Pairing
+  done, pairing window closed" at 00:52:37. The bridge then read the remote control's
+  layout by UUID (buttons at 0x0026) and stored it at 00:52:41.
+- **The bridge carried out every key itself, still without pass-through.** All 199 key
+  presses in the recording are logged with "toilet not reachable as remote control".
+  151 of them are followed by "handed to the bridge once, as a command instead of
+  pass-through"; a profile key is carried out on its release (next item), and the arrow
+  keys send nothing.
+- **The keys barloew's 1.38.0 logs as "unknown" have names**: the dryer key (9
+  presses), the odor extraction key (once, at 01:16:01; at 01:16:04 the session's "Odor
+  extraction" went on) and the fourth profile key (6 presses). They arrive in the
+  event entity as "dryer", "odor_extraction" and "profile_4".
+- **Profile keys load their profile**: "short press, the bridge loads profile N into the
+  session" 37 times, for all four keys.
+- **The round key moves the lid while the seat is empty**: 27 times "the seat is empty,
+  so the round key opens or closes the lid", and not once "Shower only works while
+  someone is seated".
+- **The Mera's remote control reports a held key as a long press**: "Button 0f
+  arrow_down state 1" at 01:29:00 and at 01:29:14, the only two in the recording.
+- **The bridge kept the toilet across a restart with the remote control paired.** It
+  restarted at 01:38:27; "Toilet connected" was on in every state dump after that
+  (01:39:02, 01:39:45), and the reconnection counter read 0 in all fourteen dumps of
+  the recording. On the first run this is where the toilet dropped the bridge every
+  few seconds.
+- **The orientation light takes commands.** At 01:40:36 the firmware logged "the toilet
+  does not report whether it is lit; toggle sent for "on" without knowing the result".
+  Brightness, colour and activation mode were changed between 01:39:41 and 01:42:32,
+  each acknowledged with its new value. Where the commands came from is not in the
+  recording.
+- **Apple Home.** Switched on at 01:38:24 ("HomeKit started"). Switched off at
+  01:38:26, which restarted the bridge ("HomeKit off, restarting"); what switched it
+  off is not in the recording. On again at 01:43:05, pairing started at 01:43:50,
+  paired at 01:43:59. From 01:44:20 commands from Apple Home arrived (odor extraction,
+  dryer, shower, Lady shower).
+- **Linking a phone**: an iPhone to profile 1 (capture from 01:12:59, "IRK stored" at
+  01:13:12) and an Android phone to profile 2 (from 03:28:38, stored at 03:29:00).
+- **The time zone** select of the bridge read Europe/Oslo in every state dump. That is
+  also this build's default, so the recording cannot tell whether Homey set it.
+- **280 entities** were listed by the bridge.
+
+Reported by the tester from Homey, with nothing in the bridge's recording to check it
+against:
+
+- "User detected" followed the seat (section 2, item 7).
+- "Odor extraction running" was on with someone seated (section 3, item 9).
+- Status showed 245 of 280 entities recognized.
+- The orientation light reacted on the toilet to on and off, brightness and colour,
+  switched from the bridge's web page.
+
+Not confirmed, or not tried:
+
+- **Pass-through.** No attempt to pair the bridge with the toilet is in the recording,
+  and no key reached the toilet as a key. So the window for the Geberit Home app, which
+  barloew's firmware opens on a long press of + that is passed through, could not be
+  opened. The only two "App connected" lines (00:51:08 and 00:52:06) are the remote
+  control in its pairing window, before the bridge had learned it.
+- **Physical maintenance.** The consent on the bridge's maintenance page was stored at
+  01:26:27, but maintenance was never switched on: the Mera's remote control has no
+  maintenance key, and no entity of the "Physical maintenance" sub-device appears in
+  the recording. Calibrate lid, descaling and the other maintenance functions are
+  still untried on hardware (sections 4 and 5).
+- **Storing a profile** with a long press of a profile key: that build does not do it.
+- **The orientation light from Homey.** App 1.16.1 refuses the tile on a toilet that
+  does not report its light, so Homey could not switch it.
+
+What version 1.16.2 changes because of it. None of this has been on the hardware yet:
+
+- The two showers are "Anal shower" and "Lady shower" on both device types (Norwegian
+  "Analdusj" and "Damedusj"), also for the keys of the remote control.
+- The dryer, odor extraction and fourth profile keys can be used in the remote control
+  Flow cards (section 3, item 7), and a short press of the odor extraction key flips
+  "Odor extraction running" (section 3, item 9).
+- The orientation light tile sends its command to a firmware build whose version ends
+  in "-mera" and a number (section 3, item 6).
+- The Pairing view has a section for the Geberit Home app and one for Apple Home
+  (section 7, items 5 and 6), and Status and Calibrate lid have "Exit maintenance" and
+  say how maintenance is switched on (section 4, item 5).
+
+Still to check on the first bridge that runs the build after this one (1.38.0-mera3):
+its two new buttons did not exist when 1.16.2 was written. The app looks for buttons
+named "Add Geberit Home app" and "Exit maintenance" on any sub-device. If the bridge
+lists them, the session summary names `aqc_app_pairing` and `aqc_maintenance_exit`
+among the matched entities, the Pairing view shows "Open the window for the Geberit
+Home app", and "Exit maintenance" logs that it pressed the bridge's button. If the
+build names them differently, neither is found, and the app behaves as with barloew's
+firmware.

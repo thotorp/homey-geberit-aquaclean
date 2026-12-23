@@ -24,7 +24,6 @@ const { faultOf, describeFault, NO_ERROR } = require('../lib/bridge-faults');
 const { CODES } = require('../lib/aquaclean-error-codes');
 const CARDS = require('../lib/bridge-flow.json');
 const app = require('../app.json');
-const { SHOWER_WORD } = require('../tools/bridge-flow-texts');
 
 const LANGS = ['en', 'no', 'nl', 'de', 'fr', 'it', 'es', 'pl', 'da', 'sv', 'ru', 'ko', 'ar'];
 const ROOT = path.join(__dirname, '..');
@@ -87,8 +86,9 @@ test('a Flow-only spec is no capability of the driver, and every other spec is',
   // user recognition and pairing (5, and 5 per profile), and the lid routines of the
   // repair view with the lid offset (6), and restarting the bridge with the three
   // buttons for a bridge on the wrong toilet (4), and the toilet's raw status, which
-  // only the device reads (1).
-  assert.equal(flowOnly.length, 13 + 98 + 35 + 6 + 4 + 1);
+  // only the device reads (1), and the two buttons of the owner's own firmware builds
+  // that the repair views press (2).
+  assert.equal(flowOnly.length, 13 + 98 + 35 + 6 + 4 + 1 + 2);
   assert.deepEqual(bridgeDriver.capabilities, SPECS.filter(isCapability).map((x) => x.cap));
   for (const cap of flowOnly) {
     assert.ok(!(cap in app.capabilities), `${cap} must not be defined as a capability`);
@@ -205,23 +205,15 @@ test('start and stop cards exist for both showers and the dryer, cloned from the
       assert.deepEqual([entry.kind, entry.cap, entry.active], [kind, cap, active]);
       const c = appCard(entry.id);
       const proxy = appCard(`aquaclean_action_${name === 'shower' ? 'anal_shower' : name}_${kind}`);
+      // The proxy's cards word for word: the anal shower is called that on both device types.
+      assert.deepEqual(c.title, proxy.title);
+      assert.deepEqual(c.hint, proxy.hint);
       if (name === 'shower') {
-        // The proxy's "anal shower" is the bridge's "shower", as on its tiles.
-        for (const lang of LANGS) {
-          const [theirs, ours] = SHOWER_WORD[lang];
-          for (const field of ['title', 'hint']) {
-            assert.ok(proxy[field][lang].toLowerCase().includes(theirs.toLowerCase()), `proxy ${field} ${lang}`);
-            assert.ok(!c[field][lang].toLowerCase().includes(theirs.toLowerCase()), `${entry.id} ${field} ${lang}: ${c[field][lang]}`);
-            assert.ok(c[field][lang].toLowerCase().includes(ours.toLowerCase()), `${entry.id} ${field} ${lang}: ${c[field][lang]}`);
-            assert.equal(c[field][lang].length, proxy[field][lang].length - theirs.length + ours.length, `${entry.id} ${field} ${lang}: only the word differs`);
-          }
-        }
-        assert.equal(c.title.en, kind === 'start' ? 'Start the shower' : 'Stop the shower');
-        assert.equal(c.title.no, kind === 'start' ? 'Start dusjen' : 'Stopp dusjen');
-        assert.equal(c.hint.en, kind === 'start' ? 'Does nothing if the shower is already running.' : 'Stops only the shower. Other functions keep running.');
-      } else {
-        assert.deepEqual(c.title, proxy.title);
-        assert.deepEqual(c.hint, proxy.hint);
+        assert.equal(c.title.en, kind === 'start' ? 'Start the anal shower' : 'Stop the anal shower');
+        assert.equal(c.title.no, kind === 'start' ? 'Start analdusjen' : 'Stopp analdusjen');
+        assert.equal(c.hint.en, kind === 'start' ? 'Does nothing if the anal shower is already running.' : 'Stops only the anal shower. Other functions keep running.');
+      } else if (name === 'lady_shower') {
+        assert.equal(c.title.no, kind === 'start' ? 'Start damedusjen' : 'Stopp damedusjen');
       }
       assert.deepEqual(c.args, [{ name: 'device', type: 'device', filter: 'driver_id=bridge' }]);
       for (const lang of LANGS) assert.ok(c.title[lang] && c.hint[lang], `${entry.id} ${lang}`);
@@ -791,7 +783,7 @@ test('a remote control button fires "any button" with its label and the card of 
   button.emit('event', 'profile_2_long');
   button.emit('event', 'unknown'); // a code the firmware cannot name
   const any = homey.fired.filter((f) => f.id === 'bridge_remote_button_any');
-  assert.deepEqual(any.map((f) => f.tokens), [{ button: 'Dusj', long: false }, { button: card('bridge_remote_button_any').labels.profile_2_long.no, long: true }]);
+  assert.deepEqual(any.map((f) => f.tokens), [{ button: 'Analdusj', long: false }, { button: card('bridge_remote_button_any').labels.profile_2_long.no, long: true }]);
   assert.match(any[1].tokens.button, /2/);
   const one = homey.fired.filter((f) => f.id === 'bridge_remote_button_one');
   assert.equal(one.length, 2);
@@ -1123,4 +1115,98 @@ test('every boolean bridge capability that is logged in Insights says what its t
   assert.equal(app.capabilities.aqc_toilet_connected.insightsTitleFalse.fr, `${app.capabilities.aqc_toilet_connected.title.fr} : non`);
   // A button is not logged, and has none.
   assert.equal(app.capabilities.aqc_shower.insightsTitleTrue, undefined);
+});
+
+// Second hardware run (2026-12-23, the same Mera Comfort, the owner's own firmware build
+// 1.38.0-mera2): that firmware sends the toggle although the toilet does not report the
+// light, the light reacted, and the log said "toggle sent ... without knowing the result".
+test('a toilet that does not report its light: a firmware build that sends the toggle anyway gets the command', async () => {
+  const { INFO } = require('./bridge-harness');
+  const { dev, s } = await live({ sessionOptions: { info: { ...INFO, projectVersion: '1.38.0-mera2' } } });
+  const light = s.byCap('aqc_orientation_light');
+  light.emit('state', { state: false });
+  await dev.listeners.aqc_orientation_light(true);
+  assert.equal(sentBy(s, 'aqc_orientation_light').length, 1, 'the command goes to the bridge');
+});
+
+// --- 1.16.2: the keys only some firmware builds report ------------------------------------------
+
+// Second hardware run (2026-12-23, a Mera Comfort, the owner's own firmware build
+// 1.38.0-mera2): the Mera's remote control has a dryer key, an odor extraction key and a
+// fourth profile key, and that firmware reports them as the events "dryer",
+// "odor_extraction" and "profile_4" (and "..._long"). barloew's 1.38.0 lists none of them.
+const { REMOTE_KEYS } = require('../tools/bridge-flow-texts');
+
+test('the remote control\'s cards know the dryer, odor extraction and fourth profile keys, in 13 languages', async () => {
+  const dropdown = appCard('bridge_remote_button_one').args.find((a) => a.name === 'button');
+  const ids = dropdown.values.map((v) => v.id);
+  const added = ['dryer', 'odor_extraction', 'profile_4'];
+  // The source's keys keep their ids and their order; the new ones follow the short
+  // presses, their long presses the long ones.
+  const firstLong = ids.findIndex((id) => id.endsWith('_long'));
+  assert.deepEqual(ids.slice(firstLong - 3, firstLong), added);
+  assert.deepEqual(ids.slice(-3), added.map((id) => `${id}_long`));
+  assert.deepEqual(ids.slice(0, 6), ['shower', 'spray_minus', 'spray_plus', 'arm_back', 'arm_forward', 'lady_shower']);
+  assert.equal(ids.length, 44);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.slice(0, firstLong).every((id) => ids.includes(`${id}_long`)), 'every key has its long press');
+
+  const { labels } = card('bridge_remote_button_any');
+  assert.deepEqual(Object.keys(labels).sort(), [...ids].sort(), 'the token names every button the dropdown lists');
+  for (const v of dropdown.values) assert.deepEqual(v.label, labels[v.id], v.id);
+  for (const id of ids) {
+    for (const lang of LANGS) {
+      assert.ok(labels[id][lang], `${id} ${lang}`);
+      assert.ok(!/\u2014| \u2013 /.test(labels[id][lang]), `${id} ${lang}: a dash`);
+    }
+  }
+  assert.deepEqual([labels.dryer.en, labels.dryer.no, labels.odor_extraction.en, labels.odor_extraction.no], ['Dryer', 'Tørker', 'Odor extraction', 'Luktavsug']);
+  assert.deepEqual([labels.profile_4.en, labels.profile_4.no, labels.profile_4.de], ['User profile 4', 'Brukerprofil 4', 'Benutzerprofil 4']);
+  assert.equal(labels.profile_4_long.en, 'User profile 4 (long press)');
+  assert.equal(labels.odor_extraction_long.no, 'Luktavsug (langt trykk)');
+  for (const lang of LANGS) {
+    // Named like the keys the source has: the fourth profile as the third, a long press
+    // as the source's long presses, and translated.
+    assert.equal(labels.profile_4[lang], labels.profile_3[lang].replace('3', '4'), lang);
+    const suffix = labels.profile_3_long[lang].slice(labels.profile_3[lang].length);
+    for (const id of added) assert.equal(labels[`${id}_long`][lang], labels[id][lang] + suffix, `${id}_long ${lang}`);
+    if (lang !== 'en') {
+      assert.notEqual(labels.dryer[lang], labels.dryer.en, `dryer ${lang}`);
+      assert.notEqual(labels.odor_extraction[lang], labels.odor_extraction.en, `odor_extraction ${lang}`);
+    }
+    // The two shower keys are called what their tiles are called.
+    assert.equal(labels.shower[lang], app.capabilities.aqc_shower.title[lang], lang);
+    assert.equal(labels.lady_shower[lang], app.capabilities.aqc_lady_shower.title[lang], lang);
+  }
+  assert.deepEqual(REMOTE_KEYS.tiles, { shower: 'aqc_shower', lady_shower: 'aqc_lady_shower' });
+  assert.equal(appCard('bridge_remote_button_any').tokens.find((t) => t.name === 'button').example, 'Anal shower');
+});
+
+test('a key only the newer firmware reports fires both cards with its name; a firmware that never sends it changes nothing', async () => {
+  const { s, homey } = await live({ language: 'no' });
+  const button = s.byCap('aqc_remote_button');
+  button.emit('event', 'dryer');
+  button.emit('event', 'odor_extraction_long');
+  button.emit('event', 'profile_4');
+  const any = homey.fired.filter((f) => f.id === 'bridge_remote_button_any');
+  assert.deepEqual(any.map((f) => f.tokens), [
+    { button: 'Tørker', long: false }, { button: 'Luktavsug (langt trykk)', long: true }, { button: 'Brukerprofil 4', long: false },
+  ]);
+  const one = homey.fired.filter((f) => f.id === 'bridge_remote_button_one');
+  const { run } = homey.cards.get('bridge_remote_button_one');
+  assert.equal(await run({ button: 'dryer' }, one[0].state), true);
+  assert.equal(await run({ button: 'dryer_long' }, one[0].state), false);
+  assert.equal(await run({ button: 'odor_extraction_long' }, one[1].state), true);
+  assert.equal(await run({ button: 'odor_extraction' }, one[1].state), false);
+  assert.equal(await run({ button: 'profile_4' }, one[2].state), true);
+  assert.equal(await run({ button: 'profile_3' }, one[2].state), false);
+  // An older firmware: the keys it knows fire as before, and a Flow on a new key just never runs.
+  const old = await live();
+  old.s.byCap('aqc_remote_button').emit('event', 'shower');
+  const fired = old.homey.fired.filter((f) => f.id === 'bridge_remote_button_one');
+  assert.equal(fired.length, 1);
+  const older = old.homey.cards.get('bridge_remote_button_one').run;
+  assert.equal(await older({ button: 'shower' }, fired[0].state), true);
+  for (const id of ['dryer', 'odor_extraction', 'profile_4']) assert.equal(await older({ button: id }, fired[0].state), false, id);
+  assert.deepEqual(old.dev.errors, []);
 });

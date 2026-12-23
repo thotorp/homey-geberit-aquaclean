@@ -314,7 +314,7 @@ test('every non-system kind maps to an ESPHome class, except the derived day cou
   }
 });
 
-test('every day counter derives from a lifetime total and borrows a proxy title, except the shower\'s', () => {
+test('every day counter derives from a lifetime total and borrows a proxy title', () => {
   const app = require('../app.json');
   const counters = SPECS.filter((s) => s.kind === 'daycount');
   assert.equal(counters.length, 5);
@@ -323,27 +323,93 @@ test('every day counter derives from a lifetime total and borrows a proxy title,
     assert.ok(source && source.kind === 'numsensor' && source.cat === 'statistics', `${s.cap} from ${s.from}`);
     assert.equal(s.objectId, undefined);
     assert.equal(s.bridgeKey, undefined);
-    if (s.cap === 'aqc_anal_today') continue;
     assert.ok(app.capabilities[s.i18nFrom], `${s.cap} borrows ${s.i18nFrom}`);
     // Borrowed in every language except the two the spec writes itself: the bridge
     // spells "odor" as the firmware does, the proxy "odour".
     assert.deepEqual(app.capabilities[s.cap].title, { ...app.capabilities[s.i18nFrom].title, ...s.title }, s.cap);
   }
-  // The bridge says "shower" where the proxy says "anal shower", and the toilet has a
-  // "Showers today" of its own (the firmware's shower_count): the app's count since
-  // midnight has a title of its own, in every language, that is neither.
+  // The anal shower is called that on both device types (decided 2026-12-23), so its
+  // count is the proxy's "Anal shower today" in every language. The toilet has a
+  // "Showers today" of its own (the firmware's shower_count), which is another title.
   const LANGS = ['en', 'no', 'nl', 'de', 'fr', 'it', 'es', 'pl', 'da', 'sv', 'ru', 'ko', 'ar'];
   const own = app.capabilities.aqc_anal_today.title;
-  assert.equal(SPECS.find((s) => s.cap === 'aqc_anal_today').i18nFrom, undefined);
-  assert.equal(own.en, 'Showers since midnight');
-  assert.equal(own.no, 'Dusjer siden midnatt');
+  assert.equal(SPECS.find((s) => s.cap === 'aqc_anal_today').i18nFrom, 'aquaclean_anal_today');
+  assert.equal(own.en, 'Anal shower today');
+  assert.equal(own.no, 'Analdusj i dag');
   for (const l of LANGS) {
     assert.ok(own[l], `aqc_anal_today title ${l}`);
     assert.notEqual(own[l], app.capabilities.aqc_showers_today.title[l], `${l}: the same title as the toilet's own counter`);
-    assert.notEqual(own[l], app.capabilities.aquaclean_anal_today.title[l], `${l}: still the proxy's "anal shower"`);
+    assert.equal(own[l], app.capabilities.aquaclean_anal_today.title[l], `${l}: the proxy's title`);
     if (l !== 'en') assert.notEqual(own[l], own.en, `${l} is English`);
   }
-  assert.ok(!/anal/i.test(LANGS.map((l) => own[l]).join(' ')));
+});
+
+// The names of the two showers, decided by the owner on 2026-12-23: "Anal shower" and
+// "Lady shower", in Norwegian "Analdusj" and "Damedusj", the same words on both device
+// types. The firmware still calls its entities "Shower" and "Lady shower": the names an
+// entity is matched by (spec.name, lib/bridge-match.json) are not the titles.
+test('the two showers are "Anal shower" / "Analdusj" and "Lady shower" / "Damedusj" on both device types', () => {
+  const app = require('../app.json');
+  const LANGS = ['en', 'no', 'nl', 'de', 'fr', 'it', 'es', 'pl', 'da', 'sv', 'ru', 'ko', 'ar'];
+  const title = (cap) => app.capabilities[cap].title;
+  assert.deepEqual([title('aqc_shower').en, title('aqc_shower').no], ['Anal shower', 'Analdusj']);
+  assert.deepEqual([title('aqc_lady_shower').en, title('aqc_lady_shower').no], ['Lady shower', 'Damedusj']);
+  assert.deepEqual([title('aquaclean_button_anal_shower').en, title('aquaclean_button_anal_shower').no], ['Anal shower', 'Analdusj']);
+  assert.deepEqual([title('aquaclean_button_lady_shower').en, title('aquaclean_button_lady_shower').no], ['Lady shower', 'Damedusj']);
+  // One word per language for each shower, whichever device type shows it.
+  for (const l of LANGS) {
+    assert.equal(title('aqc_shower')[l], title('aquaclean_anal_shower_running')[l], `anal shower ${l}`);
+    assert.equal(title('aqc_lady_shower')[l], title('aquaclean_lady_shower_running')[l], `lady shower ${l}`);
+    assert.notEqual(title('aqc_shower')[l], title('aqc_lady_shower')[l], l);
+  }
+  // Where the bridge has a tile for each shower, the anal shower's says which it is: in
+  // every language it differs from the title it had as plain "shower" by more than case.
+  const pairs = [['aqc_shower', 'aqc_lady_shower'], ['aqc_shower_active', 'aqc_lady_shower_active'],
+    ['aqc_stat_showers', 'aqc_stat_lady_showers'], ['aqc_stat_oscillation', 'aqc_stat_lady_oscillation'],
+    ['aqc_stat_last_shower', 'aqc_stat_last_lady'], ['aqc_stat_avg_shower', 'aqc_stat_avg_lady'], ['aqc_anal_today', 'aqc_lady_today']];
+  const ANAL = {
+    en: /anal/i, no: /anal/i, nl: /anale/i, de: /anal/i, fr: /anale/i, it: /anal/i, es: /anal/i, pl: /analn/i, da: /anal/i, sv: /anal/i, ru: /анальн/i, ko: /항문/, ar: /الشرجي|شرجي/,
+  };
+  for (const [anal, lady] of pairs) {
+    for (const l of LANGS) {
+      assert.match(title(anal)[l], ANAL[l], `${anal} ${l}: ${title(anal)[l]}`);
+      assert.ok(!ANAL[l].test(title(lady)[l]), `${lady} ${l}: ${title(lady)[l]}`);
+    }
+  }
+  // The level and the arm of each shower: the other languages say "spray", which is not
+  // the name of a shower, but the Norwegian titles are built on "dusj" and so name theirs.
+  for (const [anal, lady, noun] of [['aqc_spray_intensity', 'aqc_lady_spray_intensity', 'Styrke'], ['aqc_spray_arm_position', 'aqc_lady_spray_arm_position', 'Armposisjon']]) {
+    assert.equal(title(anal).no, `${noun} analdusj`);
+    assert.equal(title(lady).no, `${noun} damedusj`);
+  }
+  // So no Norwegian text of a bridge capability or Flow card has the old words for the
+  // anal shower's level and arm (the remote's "Dusjarm bakover" moves either shower's arm).
+  const bridgeNo = Object.entries(app.capabilities).filter(([id]) => id.startsWith('aqc_')).map(([, c]) => c.title.no);
+  for (const kind of ['triggers', 'conditions', 'actions']) {
+    for (const card of app.flow[kind].filter((c) => c.id.startsWith('bridge_'))) {
+      for (const field of ['title', 'titleFormatted']) if (card[field]) bridgeNo.push(card[field].no);
+      for (const arg of card.args || []) for (const value of arg.values || []) bridgeNo.push(value.label ? value.label.no : value.title.no);
+    }
+  }
+  assert.ok(bridgeNo.length > 500, `${bridgeNo.length} Norwegian bridge texts`);
+  for (const text of bridgeNo) assert.ok(!/dusjstyrke|dusjarmposisjon/i.test(text), text);
+  // No Norwegian text of the app says "Ladydusj" any more, in any spelling.
+  const norwegian = [];
+  (function walk(v) {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) (k === 'no' && typeof x === 'string' ? norwegian.push(x) : walk(x));
+  })(app);
+  (function walk(v) {
+    if (typeof v === 'string') norwegian.push(v);
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  })(require('../locales/no.json'));
+  assert.ok(norwegian.length > 1500, `${norwegian.length} Norwegian texts`);
+  for (const text of norwegian) assert.ok(!/lady-?dusj|anal-dusj/i.test(text), text);
+  // The entities are still found by the firmware's own names.
+  assert.equal(SPECS.find((s) => s.cap === 'aqc_shower').name, 'Start or stop shower');
+  assert.equal(SPECS.find((s) => s.cap === 'aqc_shower_active').name, 'Shower active');
+  const TABLE = require('../lib/bridge-match.json');
+  assert.ok(TABLE.names['Start eller stopp dusj'] !== undefined && TABLE.names['Start eller stopp ladydusj'] !== undefined, 'the firmware\'s Norwegian names');
 });
 
 test('day counters and the odor status are not candidates for entity matching', () => {

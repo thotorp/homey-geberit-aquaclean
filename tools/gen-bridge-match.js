@@ -15,7 +15,8 @@
 //                         for the keys in EXTRA, which the upstream table leaves out
 //                         (without it their names are carried over from the existing
 //                         lib/bridge-match.json), and for lib/bridge-options.json, which
-//                         is only written when the directory is given.
+//                         is only written when the directory is given. A key in
+//                         EXTRA_NAMES needs neither: no lang file names it yet.
 //   --firmware, --commit  the firmware version the names were taken from (project
 //                         version in packages/provisioning.yaml of that checkout) and
 //                         its commit. Written into the table ("firmware"), so the app
@@ -84,6 +85,19 @@ const EXTRA = {
   search_toilet: '',
   rediscover: 'toilet',
   refresh_settings: 'toilet',
+  // Only the owner's own builds of the firmware have these two (1.38.0-mera3 and later;
+  // lib/bridge-entities.js OWN_BUILD_SPECS). The group is where this table files them:
+  // the matcher takes them on any sub-device (spec.anyGroup).
+  app_pairing: '',
+  maintenance_exit: '',
+};
+
+// Keys of EXTRA that no lang file of the firmware names: their one name, the English
+// one (those builds are English). Used when the lang directory has no name for the key
+// in any language, or is not given; once the lang files name the key, theirs are taken.
+const EXTRA_NAMES = {
+  app_pairing: 'Add Geberit Home app',
+  maintenance_exit: 'Exit maintenance',
 };
 
 // Entities that are not the component's own, so no lang file names them: ESPHome
@@ -237,6 +251,17 @@ function main() {
     const group = EXTRA[key];
     if (group === undefined) fail(`${key} is not in the upstream match table; add it to EXTRA with its group`);
     groupOfKey.set(key, group);
+    const ownName = EXTRA_NAMES[key];
+    const files = langDir ? fs.readdirSync(langDir).filter((f) => f.endsWith('.yaml')).sort() : [];
+    const named = files.some((file) => readLang(path.join(langDir, file)).names[key]);
+    if (ownName && !named) {
+      const id = `${group}${SEP}${ownName}`;
+      if (byGroupName.has(id) && byGroupName.get(id) !== key) fail(`${JSON.stringify(ownName)} already names ${byGroupName.get(id)}`);
+      byGroupName.set(id, key);
+      namesOfKey.get(key).add(ownName);
+      console.log(`${key}: no lang file names it; its name is ${JSON.stringify(ownName)} (EXTRA_NAMES)`);
+      continue;
+    }
     if (langDir) {
       for (const file of fs.readdirSync(langDir).filter((f) => f.endsWith('.yaml')).sort()) {
         const lang = readLang(path.join(langDir, file));

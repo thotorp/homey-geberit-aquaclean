@@ -16,7 +16,9 @@ const vm = require('node:vm');
 const {
   BridgeDriver, DEVICES, INFO, spec, deviceIdOf, session, device, state, seat,
 } = require('./bridge-harness');
-const { SPECS, LID_SERVICE_SPECS, isCapability } = require('../lib/bridge-entities');
+const {
+  SPECS, LID_SERVICE_SPECS, OWN_BUILD_SPECS, isCapability,
+} = require('../lib/bridge-entities');
 const { TABLE, groupOfSpec, matchEntities } = require('../lib/entity-map');
 const { BridgeEntity } = require('../lib/bridge-link');
 const { commandGate } = require('../lib/bridge-gates');
@@ -38,15 +40,20 @@ const MAINTENANCE_ONLY = [...SPECS.filter((s) => groupOf(s) === 'maintenance').m
 const LID_CAPS = SPECS.filter((s) => /^lid_/.test(s.bridgeKey || '')).map((s) => s.cap);
 const HOUR = 60 * 60 * 1000;
 
+// The two buttons barloew's firmware does not have (the owner's own builds do).
+const OWN_BUILD_CAPS = OWN_BUILD_SPECS.map((s) => s.cap);
+
 /**
  * A device with an address in a session. maintenance: whether physical maintenance is
- * switched on; toilet / seated: reported right away (null: not reported).
+ * switched on; toilet / seated: reported right away (null: not reported). ownBuild: the
+ * bridge runs one of the owner's own firmware builds, which list two more buttons;
+ * without it the session is barloew's firmware.
  */
 async function live({
-  options = {}, sessionOptions = {}, maintenance = true, toilet = true, seated = false,
+  options = {}, sessionOptions = {}, maintenance = true, toilet = true, seated = false, ownBuild = false,
 } = {}) {
   const dev = await device({ settings: { host: '192.168.1.50', port: 6053, encryption_key: '' }, ...options });
-  const without = [...(sessionOptions.without || []), ...(maintenance ? [] : MAINTENANCE_ONLY)];
+  const without = [...(sessionOptions.without || []), ...(maintenance ? [] : MAINTENANCE_ONLY), ...(ownBuild ? [] : OWN_BUILD_CAPS)];
   const s = session({ ...sessionOptions, without });
   dev.links[0].emit('session', s);
   await tick();
@@ -258,6 +265,7 @@ test('the lid view is told where things stand: bridge, toilet, maintenance and w
     steps: {
       calibrate: false, start: false, up: false, down: false, save: false,
     },
+    canExitMaintenance: false,
     open: false,
     abandoned: false,
     offset: null,
@@ -267,6 +275,7 @@ test('the lid view is told where things stand: bridge, toilet, maintenance and w
   const on = await live();
   lid = on.dev.lidOverview();
   assert.equal(lid.maintenance, true);
+  assert.equal(lid.canExitMaintenance, true);
   assert.deepEqual(lid.steps, {
     calibrate: true, start: true, up: true, down: true, save: true,
   });
@@ -678,22 +687,27 @@ function view(name, { lang = 'en', broken = false, answer } = {}) {
   };
 }
 
-const lidState = (changes = {}) => ({
-  reachable: true,
-  cause: null,
-  toiletConnected: true,
-  seated: false,
-  maintenance: true,
-  lid: true,
-  steps: {
-    calibrate: true, start: true, up: true, down: true, save: true,
-  },
-  open: false,
-  abandoned: false,
-  offset: null,
-  maintenanceUrl: 'http://192.168.1.50/maintenance',
-  ...changes,
-});
+const lidState = (changes = {}) => {
+  const lid = {
+    reachable: true,
+    cause: null,
+    toiletConnected: true,
+    seated: false,
+    maintenance: true,
+    lid: true,
+    steps: {
+      calibrate: true, start: true, up: true, down: true, save: true,
+    },
+    open: false,
+    abandoned: false,
+    offset: null,
+    maintenanceUrl: 'http://192.168.1.50/maintenance',
+    ...changes,
+  };
+  // As barloew's firmware has it: maintenance can be left while it is on.
+  if (!('canExitMaintenance' in changes)) lid.canExitMaintenance = lid.maintenance === true;
+  return lid;
+};
 const NO_STEPS = {
   calibrate: false, start: false, up: false, down: false, save: false,
 };
@@ -838,6 +852,7 @@ const statusState = (changes = {}) => ({
   },
   signal: -61,
   maintenance: false,
+  canExitMaintenance: false,
   lid: true,
   info: {
     model: 'AquaClean Mera Comfort', article: '146.21x.xx.1', serial: 'HB1234', firmware: 'RS28.0', productionDate: '11.03.2019', commissioningDate: '02.05.2019',
@@ -1368,7 +1383,9 @@ test('the new texts exist in all 13 languages, translated, with the names of the
     'error.bridge.lid_not_started', 'error.bridge.lid_angle_open', 'error.bridge.lid_seated', 'warning.bridge.lid_unsaved',
     ...flat(LOCALE.en.repair.bridge_status, 'repair.bridge_status.'), ...flat(LOCALE.en.repair.lid, 'repair.lid.'),
   ];
-  assert.equal(keys.length, 44 + 11);
+  // 44 of the status view and its messages, 11 of the lid view, and since 1.16.2 the
+  // two texts that say how physical maintenance is switched on at the toilet.
+  assert.equal(keys.length, 44 + 11 + 2);
   // Short labels that are the same word in several languages ("Bridge", "Toilet", "WC").
   const mayEqualEnglish = (value) => value.length < 30;
   for (const key of keys) {
@@ -1417,4 +1434,115 @@ test('the documentation describes the status and the lid routines, and no longer
   assert.match(readme, /Homey refuses to start a lid routine while the seat is\s+occupied/);
   assert.match(readme, /have not been\s+run against a real toilet/);
   assert.match(firmware, /Adjust lid opening angle/);
+});
+
+// --- 1.16.2: leaving maintenance, and how it is switched on at the toilet -----------------------
+
+test('"Exit maintenance" presses the button of a firmware that has one, and switches the maintenance switch off on any other', async () => {
+  // barloew's firmware: the maintenance switch, which can only be switched off.
+  const plain = await live();
+  assert.equal(plain.dev.serviceStatus().canExitMaintenance, true);
+  assert.equal(plain.dev.lidOverview().canExitMaintenance, true);
+  assert.equal(await plain.dev.endMaintenance(), true);
+  assert.deepEqual(sent(plain.s), [['Physical maintenance', deviceIdOf(spec('aqc_maintenance_mode')), false]]);
+  assert.match(plain.dev.logs.join('\n'), /maintenance: switched the bridge's maintenance switch off/);
+  const off = await live({ maintenance: false });
+  assert.equal(off.dev.serviceStatus().canExitMaintenance, false);
+  assert.equal(off.dev.lidOverview().canExitMaintenance, false);
+
+  // One of the owner's own builds: the button, and not the switch. An opening angle
+  // that is open is saved first, as before.
+  const own = await live({ ownBuild: true });
+  const exit = spec('aqc_maintenance_exit');
+  assert.deepEqual([exit.kind, exit.flowOnly, exit.noCards, exit.name], ['button', true, true, 'Exit maintenance']);
+  assert.ok(own.s.byCap('aqc_maintenance_exit'), 'the session lists the button');
+  await own.dev.lidCommand('start');
+  sent(own.s);
+  assert.equal(await own.dev.endMaintenance(), true);
+  assert.deepEqual(sent(own.s), [
+    ['Save lid opening angle', MAINTENANCE_DEVICE, undefined],
+    ['Exit maintenance', deviceIdOf(exit), undefined],
+  ]);
+  assert.match(own.dev.logs.join('\n'), /maintenance: pressed the bridge's "Exit maintenance" button/);
+  // Such a firmware may list the button while its switch is not listed: it can be pressed.
+  const bare = await live({ ownBuild: true, maintenance: false });
+  assert.equal(bare.dev.serviceStatus().maintenance, false);
+  assert.equal(bare.dev.serviceStatus().canExitMaintenance, true);
+  await bare.dev.endMaintenance();
+  assert.deepEqual(sent(bare.s), [['Exit maintenance', deviceIdOf(exit), undefined]]);
+  // Away: nothing to leave, and nothing claimed.
+  own.dev.links[0].emit('disconnected');
+  await tick();
+  assert.equal(own.dev.serviceStatus().canExitMaintenance, false);
+  assert.equal(own.dev.lidOverview().canExitMaintenance, false);
+  await assert.rejects(own.dev.endMaintenance(), /error\.bridge\./);
+  for (const each of [plain, off, own, bare]) assert.deepEqual(each.dev.errors, []);
+});
+
+test('the status view can leave maintenance too: the same command, through the repair session', async () => {
+  const { dev, s } = await live();
+  const { driver, handlers } = await repairSession(dev);
+  const answer = await handlers.service({ action: 'exit_maintenance' });
+  assert.deepEqual(sent(s), [['Physical maintenance', 0, false]]);
+  assert.deepEqual(answer, dev.serviceStatus());
+  assert.deepEqual(driver.logs, ['repair: service exit_maintenance']);
+  assert.equal(await dev.serviceCommand('exit_maintenance'), true);
+
+  // The view: the button is there, greyed out until maintenance is on, and says what happened.
+  let current = statusState();
+  const calls = [];
+  const page = view('error_status', { answer: (event, data) => { calls.push([event, JSON.parse(JSON.stringify(data))]); return current; } });
+  await page.settle();
+  const button = page.$('aqs-exit-maintenance');
+  assert.equal(button.textContent, 'Exit maintenance');
+  assert.equal(button.disabled, true);
+  button.click();
+  assert.deepEqual(calls.filter(([event]) => event === 'service'), [], 'a disabled button sends nothing');
+  current = statusState({ maintenance: true, canExitMaintenance: true });
+  page.$('aqs-refresh').click();
+  await page.settle();
+  assert.equal(button.disabled, false);
+  current = statusState();
+  button.click();
+  await page.settle();
+  assert.deepEqual(calls.filter(([event]) => event === 'service'), [['service', { action: 'exit_maintenance' }]]);
+  assert.equal(page.$('aqs-log').textContent, 'Physical maintenance is switched off.');
+  assert.equal(button.disabled, true);
+
+  // The lid view's button is the same one, by the same name.
+  const lidPage = view('calibrate_lid', { lang: 'no', answer: () => lidState() });
+  await lidPage.settle();
+  assert.equal(lidPage.$('aql-maintenance-off').textContent, 'Avslutt vedlikehold');
+  assert.equal(lidPage.$('aql-maintenance-off').disabled, false);
+  // A firmware whose button is listed while maintenance reads "off": it can still be pressed.
+  const bare = view('calibrate_lid', { answer: () => lidState({ maintenance: false, steps: NO_STEPS, canExitMaintenance: true }) });
+  await bare.settle();
+  assert.equal(bare.$('aql-maintenance-off').disabled, false);
+});
+
+test('both maintenance views say how maintenance is switched on at the toilet, per firmware, in 13 languages', () => {
+  const lidView = fs.readFileSync(path.join(ROOT, 'drivers', 'bridge', 'repair', 'calibrate_lid.html'), 'utf8');
+  const statusView = fs.readFileSync(path.join(ROOT, 'drivers', 'bridge', 'repair', 'error_status.html'), 'utf8');
+  for (const html of [lidView, statusView]) {
+    for (const key of ['repair.lid.unlock_key', 'repair.lid.unlock_arrow', 'repair.lid.maintenance_off']) {
+      assert.ok(html.includes(`data-i18n="${key}"`), key);
+    }
+  }
+  // In the lid view it is part of "first: switch maintenance on", after the consent.
+  const gate = lidView.slice(lidView.indexOf('id="aql-gate"'), lidView.indexOf('id="aql-no-lid"'));
+  assert.ok(gate.indexOf('repair.lid.gate_how') < gate.indexOf('repair.lid.unlock_key') && gate.indexOf('repair.lid.unlock_key') < gate.indexOf('repair.lid.unlock_arrow'));
+  assert.equal(text('en', 'repair.lid.maintenance_off'), 'Exit maintenance');
+  assert.equal(text('no', 'repair.lid.maintenance_off'), 'Avslutt vedlikehold');
+  assert.match(text('en', 'repair.lid.unlock_key'), /barloew's firmware.*long press of the maintenance key.*Sela has that key.*Mera Comfort does not/);
+  assert.match(text('en', 'repair.lid.unlock_arrow'), /1\.38\.0-mera3 and later.*down arrow on the back of the remote control for three seconds/);
+  assert.match(text('no', 'repair.lid.unlock_arrow'), /pil ned på baksiden av fjernkontrollen i tre sekunder/);
+  for (const lang of LANGS) {
+    // The firmware, the two models and the build are named as they are in every language.
+    const key = text(lang, 'repair.lid.unlock_key');
+    for (const word of ['barloew', 'Sela', 'Mera Comfort']) assert.ok(key.includes(word), `${lang}: ${word}`);
+    const arrow = text(lang, 'repair.lid.unlock_arrow');
+    for (const word of ['Mera Comfort', '1.38.0-mera3']) assert.ok(arrow.includes(word), `${lang}: ${word}`);
+    assert.match(arrow, lang === 'ko' ? /3초/ : /\S/, lang);
+    if (lang !== 'en') assert.notEqual(text(lang, 'repair.lid.maintenance_off'), 'Exit maintenance', lang);
+  }
 });

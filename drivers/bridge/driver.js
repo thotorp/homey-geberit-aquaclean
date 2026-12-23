@@ -64,8 +64,9 @@ class BridgeDriver extends Homey.Driver {
       return device.serviceStatus();
     });
 
-    // Restarting the bridge, making it read the toilet's settings again, or giving it
-    // Homey's time zone. An error reaches the view as the device worded it.
+    // Restarting the bridge, making it read the toilet's settings again, giving it
+    // Homey's time zone, or leaving physical maintenance. An error reaches the view as
+    // the device worded it.
     session.setHandler('service', async (data) => {
       const action = String((data && data.action) || '').slice(0, 20);
       this.log(`repair: service ${action || '?'}`);

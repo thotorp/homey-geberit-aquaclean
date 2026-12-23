@@ -87,7 +87,7 @@ const STORED_LABEL_FROM_PROXY = {
 const STORED_LABELS = {
   lady_water_temperature: T(
     'Lady shower water temperature',
-    'Vanntemperatur ladydusj',
+    'Vanntemperatur damedusj',
     'Watertemperatuur ladydouche',
     'Wassertemperatur Ladydusche',
     "Température de l'eau de la douchette dame",
@@ -102,7 +102,7 @@ const STORED_LABELS = {
   ),
   lady_oscillating_spray: T(
     'Lady shower oscillating spray',
-    'Oscillerende ladydusj',
+    'Oscillerende damedusj',
     'Oscillerende ladydouche',
     'Oszillierende Ladydusche',
     'Jet oscillant de la douchette dame',
@@ -724,30 +724,30 @@ const PROFILE_CARD_TITLES = {
 // 3. The press card of a button whose tile is not an action phrase. A button's card is
 // named after its tile, which works where the tile says what pressing it does ("Start
 // or stop dryer", "Open or close lid": PRESS_TILE_IS_ACTION) and not where the tile is
-// a bare noun: a Then-card titled "Shower", "Stop" or "Flush" says nothing of what it
-// does. These say it, in the words of the tiles. By source item id.
+// a bare noun: a Then-card titled "Anal shower", "Stop" or "Flush" says nothing of what
+// it does. These say it, in the words of the tiles. By source item id.
 const PRESS_TITLES = {
   shower_toggle: {
     press: T(
-      'Start or stop shower',
-      'Start eller stopp dusj',
-      'Douche starten of stoppen',
-      'Dusche starten oder stoppen',
-      'Démarrer ou arrêter la douchette',
-      'Avvia o ferma la doccetta',
-      'Iniciar o detener la ducha',
-      'Uruchom lub zatrzymaj prysznic',
-      'Start eller stop douche',
-      'Starta eller stoppa dusch',
-      'Запустить или остановить душ',
-      '세정 시작 또는 정지',
-      'تشغيل أو إيقاف الدش',
+      'Start or stop anal shower',
+      'Start eller stopp analdusj',
+      'Anale douche starten of stoppen',
+      'Analdusche starten oder stoppen',
+      'Démarrer ou arrêter la douchette anale',
+      'Avvia o ferma la doccetta anale',
+      'Iniciar o detener la ducha anal',
+      'Uruchom lub zatrzymaj prysznic analny',
+      'Start eller stop analdouche',
+      'Starta eller stoppa analdusch',
+      'Запустить или остановить душ для анальной зоны',
+      '항문 세정 시작 또는 정지',
+      'تشغيل أو إيقاف الدش الشرجي',
     ),
   },
   lady_shower_toggle: {
     press: T(
       'Start or stop lady shower',
-      'Start eller stopp ladydusj',
+      'Start eller stopp damedusj',
       'Ladydouche starten of stoppen',
       'Ladydusche starten oder stoppen',
       'Démarrer ou arrêter la douchette féminine',
@@ -841,8 +841,8 @@ const PRESS_TILE_IS_ACTION = new Set([
 // 4. The binary sensors. The source gives them the sentences of a switch ("User detected
 // turned on", "Toilet connected is on/off"), and a sensor is not switched: something
 // happens. Four of them have a card with the same meaning on the proxy device type and
-// take its words (FROM_PROXY in the generator, with the bridge's word for the shower:
-// SHOWER_WORD below). The other five are worded here. By source item id.
+// take its words (FROM_PROXY in the generator), so both device types say "the anal
+// shower" and "the lady shower". The other five are worded here. By source item id.
 const SENSOR = (on, off, isOn) => ({ on, off, is_on: isOn });
 const SENSOR_TITLES = {
   remote_connected: SENSOR(
@@ -1084,27 +1084,6 @@ const SENSOR_TITLES = {
   ),
 };
 
-// What the proxy device type calls the shower ("anal shower", beside its "lady shower")
-// and what the bridge calls it (its tiles say "Shower", as the firmware does), per
-// language, as the words stand in the proxy's cards: [proxy's, bridge's]. A card cloned
-// from the proxy with `shower: true` has the one swapped for the other in its title and
-// hint, keeping a capital first letter; the generator fails when a title lacks the word.
-const SHOWER_WORD = {
-  en: ['anal shower', 'shower'],
-  no: ['analdusjen', 'dusjen'],
-  nl: ['anale douche', 'douche'],
-  de: ['Analdusche', 'Dusche'],
-  fr: ['douchette anale', 'douchette'],
-  it: ['doccetta anale', 'doccetta'],
-  es: ['ducha anal', 'ducha'],
-  pl: ['prysznic analny', 'prysznic'],
-  da: ['analdouchen', 'douchen'],
-  sv: ['analduschen', 'duschen'],
-  ru: ['душ для анальной зоны', 'душ'],
-  ko: ['항문 세정', '세정'],
-  ar: ['الدش الشرجي', 'الدش'],
-};
-
 // 5. The sentence around the name, in German, French, Italian and Spanish. The source
 // puts its entity name into a sentence ("{name} wurde eingeschaltet", "Activer {name}",
 // "{name} est supérieur à ..."), which is only right for the names it was written for:
@@ -1266,6 +1245,59 @@ const ODOR_RUNNING_TEXT = {
   },
 };
 
+// ---- the remote control's keys -----------------------------------------------------------------
+// The source's two cards for the event entity "Remote control button" name every key
+// (the dropdown of "a specific button was pressed", the token of "a button was pressed").
+// Three things about those names are this app's own:
+//   tiles     a key that starts a function with a tile is called what that tile is
+//             called (its title in app.json, all 13 languages), so the key, the tile and
+//             the cards say "Anal shower" and "Lady shower" alike. The firmware's event
+//             types stay "shower" and "lady_shower".
+//   added     keys the source does not list, with their names. The Mera Comfort's remote
+//             control has a dryer key, an odor extraction key and a fourth profile key;
+//             a firmware that knows them reports "dryer", "odor_extraction" and
+//             "profile_4" (the owner's own builds do, from 1.38.0-mera1). A firmware that
+//             never sends them leaves their cards silent, nothing more.
+//   numbered  an added key named like one of the source's with another number.
+// Every key also has a long press ("<key>_long"): its name is the key's with what the
+// source puts after its own keys (" (long press)", read from its labels).
+const REMOTE_KEYS = {
+  tiles: { shower: 'aqc_shower', lady_shower: 'aqc_lady_shower' },
+  added: {
+    dryer: T(
+      'Dryer',
+      'Tørker',
+      'Droger',
+      'Trockner',
+      'Sèche-air',
+      'Asciugatore',
+      'Secador',
+      'Suszarka',
+      'Tørrer',
+      'Tork',
+      'Сушка',
+      '건조기',
+      'المجفف',
+    ),
+    odor_extraction: T(
+      'Odor extraction',
+      'Luktavsug',
+      'Geurafzuiging',
+      'Geruchsabsaugung',
+      'Extraction des odeurs',
+      'Aspirazione odori',
+      'Extracción de olores',
+      'Odciąg zapachów',
+      'Lugtudsugning',
+      'Luktutsug',
+      'Удаление запахов',
+      '탈취',
+      'شفط الروائح',
+    ),
+  },
+  numbered: { profile_4: { like: 'profile_3', from: '3', to: '4' } },
+};
+
 // The quoted name in the hint of "The bridge is reachable": the generator puts the
 // title of the tile "Toilet connected" there, in each language's own quotation marks.
 const QUOTES = {
@@ -1275,6 +1307,6 @@ const QUOTES = {
 
 module.exports = {
   USER_HINTS, STORED_LABEL_FROM_PROXY, STORED_LABELS, STORED_TEXT, LINK_DEVICE,
-  SESSION_SWITCH_TITLES, PROFILE_CARD_TITLES, PRESS_TITLES, PRESS_TILE_IS_ACTION, SENSOR_TITLES, SHOWER_WORD, SENTENCES,
-  OWN_CARDS, QUOTES, ODOR_RUNNING_TEXT,
+  SESSION_SWITCH_TITLES, PROFILE_CARD_TITLES, PRESS_TITLES, PRESS_TILE_IS_ACTION, SENSOR_TITLES, SENTENCES,
+  OWN_CARDS, QUOTES, ODOR_RUNNING_TEXT, REMOTE_KEYS,
 };

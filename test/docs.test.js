@@ -412,7 +412,7 @@ test('the firmware guide gives the route, the language advice, the key, the hots
 
 test('nothing in the documentation overstates what the bridge driver covers', () => {
   const changelog = json('.homeychangelog.json');
-  for (const text_ of [README, FIRMWARE, read('README.txt'), read('README.no.txt'), ...Object.values(changelog['1.15.0']), ...Object.values(changelog['1.15.2']), ...Object.values(changelog['1.16.0']), ...Object.values(changelog['1.16.1'])]) {
+  for (const text_ of [README, FIRMWARE, read('README.txt'), read('README.no.txt'), ...Object.values(changelog['1.15.0']), ...Object.values(changelog['1.15.2']), ...Object.values(changelog['1.16.0']), ...Object.values(changelog['1.16.1']), ...Object.values(changelog['1.16.2'])]) {
     // The first hardware run was one toilet, one board and one test build.
     assert.ok(!/\b(fully|now) (verified|tested|confirmed) on real hardware/i.test(text_), 'verified on real hardware');
     assert.ok(!/every (bridge )?function/i.test(text_), 'every function');
@@ -444,9 +444,30 @@ test('nothing in the documentation overstates what the bridge driver covers', ()
   assert.ok(app.flow.triggers.some((card) => card.id === 'bridge_remote_button_any'), 'the remote button trigger');
   assert.equal(app.version, pkg.version);
   assert.ok(Object.keys(changelog).includes(app.version), 'no entry was added or removed for the current version');
+  // 1.16.2: what the second hardware run led to, in 13 languages, as a short entry.
+  assert.equal(app.version, '1.16.2');
+  assert.deepEqual(Object.keys(changelog).slice(0, 2), ['1.16.2', '1.16.1'], 'the newest entry comes first');
+  assert.deepEqual(Object.keys(changelog['1.16.2']).sort(), [...LANGS].sort());
+  const latest = changelog['1.16.2'];
+  assert.match(latest.en, /second run on real hardware, on the same Mera Comfort/);
+  assert.match(latest.en, /"Anal shower" and "Lady shower"/);
+  assert.match(latest.no, /«Analdusj» og «Damedusj»/);
+  assert.match(latest.en, /dryer, odor extraction and fourth profile keys.*for bridge firmware that reports them/);
+  assert.match(latest.en, /Geberit Home app and for Apple Home/);
+  assert.match(latest.en, /"Exit maintenance" button/);
+  const view = (lang, key) => text(lang, key);
+  for (const lang of LANGS) {
+    assert.ok(latest[lang].includes('Mera Comfort') && latest[lang].includes('ESP32-S3'), `1.16.2 ${lang}: names the toilet and the board`);
+    if (lang !== 'en') assert.notEqual(latest[lang], latest.en, `1.16.2 ${lang} is English`);
+    assert.ok(latest[lang].length < changelog['1.16.1'][lang].length, `1.16.2 ${lang}: a short entry`);
+    assert.ok(!/\u2014| \u2013 /.test(latest[lang]), `1.16.2 ${lang}: a dash`);
+    // It names the showers, the status, the views and the button as the app shows them.
+    for (const word of [app.capabilities.aqc_shower.title[lang], app.capabilities.aqc_lady_shower.title[lang], app.capabilities.aqc_odor_running.title[lang],
+      view(lang, 'repair.pairing.title'), view(lang, 'repair.lid.title'), view(lang, 'repair.lid.maintenance_off'), 'Geberit Home', 'Apple Home']) {
+      assert.ok(latest[lang].includes(word), `1.16.2 ${lang}: ${word}`);
+    }
+  }
   // 1.16.1: what the first hardware run showed, the bad news included, in 13 languages.
-  assert.equal(app.version, '1.16.1');
-  assert.equal(Object.keys(changelog)[0], '1.16.1', 'the newest entry comes first');
   assert.deepEqual(Object.keys(changelog['1.16.1']).sort(), [...LANGS].sort());
   const news = changelog['1.16.1'];
   assert.match(news.en, /first run on real hardware, on one Mera Comfort with a test build of the bridge firmware/);
@@ -541,7 +562,7 @@ test('the hardware checks of the bridge driver are in the repository, linked, an
     assert.ok(starts.some((start) => text('en', key).startsWith(start)), `${key} is quoted by its first words`);
   }
   for (const title of ['A remote control button was pressed', 'The connection to the bridge is lost',
-    'The connection to the bridge is restored', 'Restart the bridge', 'Set a profile level', 'Start the shower', 'Stop the shower']) {
+    'The connection to the bridge is restored', 'Restart the bridge', 'Set a profile level', 'Start the anal shower', 'Stop the anal shower']) {
     assert.ok(flat.includes(`"${title}"`), title);
     assert.ok([...app.flow.triggers, ...app.flow.actions].some((card) => card.id.startsWith('bridge_') && card.title.en === title), title);
   }

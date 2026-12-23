@@ -339,12 +339,18 @@ A new bridge is not yet known to the toilet. Open the device's repair screen in 
 (in the device settings) and go to **Pairing**. It walks you through pairing the
 bridge with the toilet (the toilet has to be switched off for about 30 seconds and on
 again), then the remote control with the bridge, and tells you how to add the toilet
-to the Geberit Home app again.
+to the Geberit Home app again: the bridge opens a window of about 60 seconds for the
+app on a long press of + on the remote control, once that press reaches the toilet.
+
+The same screen has a section for **Apple Home**: the firmware's switch, the setup
+code while it is on, and a link to the bridge's own page with the QR code. The Home
+app warns that the accessory is not certified, which is expected. Switching Apple Home
+off restarts the bridge.
 
 On the first hardware run (a Mera Comfort, test build 1.38.0-test3 of the firmware)
 this step did not succeed: the toilet refused to pair with the bridge, so the remote
 control could not be passed through to the toilet. With the remote control paired with
-the bridge, the bridge itself carried out the keys it knows (the shower, Lady shower,
+the bridge, the bridge itself carried out the keys it knows (the anal shower, Lady shower,
 spray intensity and arm position keys were seen to work; it does not know the dryer,
 odor extraction and fourth profile keys). After a restart of the bridge with the
 remote control still paired, the bridge lost the toilet every few seconds for eleven
@@ -376,8 +382,11 @@ the toilet, so the firmware hides them until you unlock them:
    `http://<bridge-address>/maintenance`.
 2. At the toilet: hold the maintenance key on the remote control. The bridge drops
    its connection for a moment and comes back with the maintenance entities. The
-   first time, their tiles appear in Homey.
-3. Maintenance ends after 60 minutes, with another long press of the key, with the
+   first time, their tiles appear in Homey. The remote control of a Sela has that
+   key. The remote control of a Mera Comfort does not, so with this firmware
+   maintenance cannot be switched on there.
+3. Maintenance ends after 60 minutes, with another long press of the key, with
+   **Exit maintenance** on the repair screens **Status** and **Calibrate lid** or the
    **Physical maintenance** switch in Homey (which can only switch it off), or when
    the bridge restarts.
 
@@ -493,7 +502,7 @@ They now have to connect through the bridge. Pair them again from the repair scr
 **Pairing**. On a Mera Comfort with the test firmware of the first hardware run that
 did not work: the toilet refused to pair with the bridge, so the remote control could
 not be passed through to the toilet. With the remote control paired with the bridge,
-the bridge itself carried out the keys it knows (the shower, Lady shower, spray
+the bridge itself carried out the keys it knows (the anal shower, Lady shower, spray
 intensity and arm position keys were seen to work), and not the dryer, odor extraction
 and fourth profile keys, which it does not know.
 

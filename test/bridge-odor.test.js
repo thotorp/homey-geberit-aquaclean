@@ -491,3 +491,80 @@ test('the condition answers from what the app worked out, and fails when it cann
   dev._onDisconnected();
   assert.throws(condition, /error\.bridge\./, 'without the bridge nothing is known of the seat');
 });
+
+// --- 1.16.2: the odor key of the remote control -----------------------------------------------------
+
+// Second hardware run (2026-12-23, a Mera Comfort, the owner's own firmware build
+// 1.38.0-mera2): the odor extraction key of the Mera's remote control arrived as the
+// event "odor_extraction" of the "Remote control button" entity, and the bridge carried
+// it out as its odor command (log 01:16:01). The status follows a short press of that
+// key exactly as it follows the odor button in Homey.
+const remoteKey = (s, type) => s.byCap('aqc_remote_button').emit('event', type);
+
+test('a short press of the remote control\'s odor key flips the status like the button in Homey does', async () => {
+  const { dev, s } = await live();
+  // Nobody seated: on, for the run-on time.
+  remoteKey(s, 'odor_extraction');
+  assert.equal(dev.values[CAP], true);
+  assert.deepEqual(dev.odor(), ['on']);
+  assert.equal(runOnTimers(dev), 1);
+  await dev.runTimers(RUN_ON_MS);
+  assert.deepEqual(dev.odor(), ['on', 'off']);
+  // Pressed again before it runs out: off, and no timer left.
+  remoteKey(s, 'odor_extraction');
+  remoteKey(s, 'odor_extraction');
+  assert.equal(dev.values[CAP], false);
+  assert.equal(runOnTimers(dev), 0);
+  assert.deepEqual(dev.odor(), ['on', 'off', 'on', 'off']);
+  // The key and the button are the same toggle: one starts it, the other stops it.
+  remoteKey(s, 'odor_extraction');
+  await dev.sendBridgeCommand('aqc_odor_toggle', true);
+  assert.equal(dev.values[CAP], false);
+  assert.deepEqual(dev.odor(), ['on', 'off', 'on', 'off', 'on', 'off']);
+
+  // During a visit: switched off with the key, it stays off when they get up.
+  seat(s, true);
+  assert.equal(dev.values[CAP], true);
+  remoteKey(s, 'odor_extraction');
+  assert.equal(dev.values[CAP], false);
+  seat(s, false);
+  assert.equal(runOnTimers(dev), 0);
+  // The app only listened: the key itself sent nothing to the bridge.
+  assert.equal(s.sent.filter((c) => c.entity !== s.byCap('aqc_odor_toggle')).length, 0);
+  assert.equal(s.sent.length, 1, 'the one press of the button in Homey');
+  assert.equal(dev.values.aqc_odour_today, 4, 'each start counts today, as a start from Homey does');
+  assert.deepEqual(dev.errors, []);
+});
+
+test('the odor key changes nothing when it cannot have done anything: a long press, other keys, no toilet, no odor extraction', async () => {
+  const { dev, s } = await live();
+  for (const type of ['odor_extraction_long', 'dryer', 'shower', 'profile_4', 'unknown', '', null]) remoteKey(s, type);
+  assert.equal(dev.values[CAP], false);
+  assert.deepEqual(dev.odor(), []);
+  // The bridge has lost the toilet: it carries no key out.
+  s.byCap('aqc_toilet_connected').emit('state', state(false));
+  remoteKey(s, 'odor_extraction');
+  assert.equal(dev.values[CAP], false);
+  assert.deepEqual(dev.odor(), []);
+  assert.equal(runOnTimers(dev), 0);
+  s.byCap('aqc_toilet_connected').emit('state', state(true));
+  remoteKey(s, 'odor_extraction');
+  assert.equal(dev.values[CAP], true);
+
+  // An entity of an earlier session is not heard.
+  dev._onDisconnected();
+  const again = await start(dev);
+  const before = dev.values[CAP];
+  remoteKey(s, 'odor_extraction');
+  assert.equal(dev.values[CAP], before);
+  remoteKey(again, 'odor_extraction');
+  assert.equal(dev.values[CAP], !before);
+
+  // A toilet without odor extraction: the key is an event like any other.
+  const none = await live({ sessionOptions: { without: ['aqc_odor_toggle', 'aqc_odor', 'aqc_odor_run_on_toggle', 'aqc_odor_run_on'] } });
+  remoteKey(none.s, 'odor_extraction');
+  assert.ok(none.dev.values[CAP] === undefined || none.dev.values[CAP] === null, 'no status without odor extraction');
+  assert.deepEqual(none.dev.odor(), []);
+  assert.deepEqual(none.dev.errors, []);
+  assert.deepEqual(dev.errors, []);
+});

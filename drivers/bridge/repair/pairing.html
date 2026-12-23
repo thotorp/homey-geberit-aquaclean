@@ -6,6 +6,12 @@
   that needs explaining. A new ESP has a new Bluetooth address, so after replacing the
   board all three steps are due again.
 
+  Two more things are set up once and live here for the same reason. The Geberit Home
+  app is added through a window the bridge opens for about 60 seconds: on a long press
+  of + that reaches the toilet, or, with a firmware that has a button for it, from this
+  view. And Apple Home: the firmware's switch for it, the setup code and a link to the
+  bridge's own page with the QR code.
+
   English text sits in the markup so a failing translation call degrades to readable
   English rather than a blank screen.
 -->
@@ -28,6 +34,7 @@
                     padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.18); }
   .aqp .facts dt { opacity: 0.6; }
   .aqp .facts dd { margin: 0; text-align: right; }
+  .aqp .url { font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
   .aqp #aqp-log { margin-top: 16px; font-size: 0.88em; min-height: 1.5em; }
   .aqp #aqp-log.bad { color: #c0392b; }
 </style>
@@ -53,7 +60,27 @@
   <button id="aqp-remote-forget" class="danger" data-i18n="repair.pairing.remote_forget">Forget the remote control</button>
 
   <div class="label" data-i18n="repair.pairing.step_app">3. Geberit Home app</div>
-  <p class="small" data-i18n="repair.pairing.app_how">In the app, remove the toilet and add it again. When the app asks for it, hold + on the remote control: the bridge passes that on and the app connects.</p>
+  <p class="small" data-i18n="repair.pairing.app_how">In the Geberit Home app, remove the old toilet and add it again. When the app asks for it, hold + on the remote control: the bridge then opens a window of about 60 seconds in which the app can add the toilet.</p>
+  <!-- A firmware with a button for it opens that window from here. Any other only on
+       the long press of +, and only when that press reaches the toilet. -->
+  <p id="aqp-app-button-how" class="small" hidden data-i18n="repair.pairing.app_button_how">This bridge can also open that window from here, without the remote control.</p>
+  <button id="aqp-app-open" class="primary" hidden data-i18n="repair.pairing.app_open">Open the window for the Geberit Home app</button>
+  <p id="aqp-app-remote-only" class="small" hidden data-i18n="repair.pairing.app_remote_only">The firmware of this bridge can only open that window with a long press of + on the remote control, and only when the toilet has accepted the bridge as its remote control (step 1). On a Mera Comfort that did not work with barloew's firmware 1.38.0.</p>
+
+  <!-- Apple Home: the firmware's own HomeKit, switched on the bridge. -->
+  <div class="label" data-i18n="repair.pairing.homekit_title">Apple Home</div>
+  <p class="small" data-i18n="repair.pairing.homekit_how">The bridge can show the toilet as an accessory in Apple's Home app. Switch Apple Home on here, then add the accessory in the Home app with the setup code or with the QR code on the bridge's own page.</p>
+  <p id="aqp-homekit-none" class="small" hidden data-i18n="repair.pairing.homekit_none">This bridge lists no Apple Home switch: its firmware was built without it.</p>
+  <dl class="facts">
+    <div><dt data-i18n="repair.pairing.homekit_state">Apple Home switched on</dt><dd id="aqp-homekit">-</dd></div>
+    <div id="aqp-homekit-code-row" hidden><dt data-i18n="repair.pairing.homekit_code">Setup code</dt><dd id="aqp-homekit-code">-</dd></div>
+  </dl>
+  <button id="aqp-homekit-on" class="primary" data-i18n="repair.pairing.homekit_on">Switch Apple Home on</button>
+  <button id="aqp-homekit-off" class="danger" data-i18n="repair.pairing.homekit_off">Switch Apple Home off</button>
+  <p class="small" style="margin-top:8px" data-i18n="repair.pairing.homekit_restart">Switching Apple Home off restarts the bridge: Homey loses it for about half a minute and connects again by itself.</p>
+  <button id="aqp-homekit-page" hidden data-i18n="repair.pairing.homekit_page">Open the page with the QR code</button>
+  <p id="aqp-homekit-url" class="small url"></p>
+  <p class="small" data-i18n="repair.pairing.homekit_uncertified">The Home app warns that the accessory is not certified. That is expected: add it anyway.</p>
 
   <!-- The bridge picks the Geberit toilet with the strongest signal and keeps it. For a
        bridge that was moved, or that holds on to a neighbour's toilet. -->
@@ -79,6 +106,10 @@
     'repair.pairing.search_confirm': 'Forget the toilet the bridge is connected to and search for a nearby one? Until a toilet is found and paired, nothing can be read or controlled.',
     'repair.pairing.search_started': 'The bridge is searching for a toilet. Pair it as in step 1 when it has found one.',
     'repair.pairing.rediscover_started': 'The bridge is finding out which functions the toilet has. Its list of functions may change, and tiles this toilet does not have go away after a few minutes.',
+    'repair.pairing.app_opened': 'The window is open for about 60 seconds. Add the toilet in the Geberit Home app now.',
+    'repair.pairing.homekit_off_confirm': 'Switch Apple Home off? The bridge restarts, and Homey loses it for about half a minute.',
+    'repair.pairing.homekit_started': 'Apple Home is switched on. Add the accessory in the Home app with the setup code or the QR code.',
+    'repair.pairing.homekit_stopped': 'Apple Home is switched off. The bridge is restarting.',
     'repair.setup.yes': 'Yes',
     'repair.setup.no': 'No',
     'repair.setup.unknown': 'Unknown',
@@ -112,7 +143,9 @@
   let setup = null;
   let busy = false;
   let note = '';   // what the last command asks the user to do now
+  let noteAt = 0;  // when that command was sent
   let letGo = false; // after "search": the bridge has dropped the toilet it had
+  const APP_WINDOW_MS = 60000; // how long the bridge keeps the window for the app open
 
   function say(text, bad) {
     logEl.textContent = text || '';
@@ -151,6 +184,22 @@
     $('search').disabled = busy || off || !pairing.canSearchToilet;
     // Finding out the functions takes a toilet to ask.
     $('rediscover').disabled = busy || off || !pairing.canRediscover || setup.toiletConnected !== true;
+    // The Geberit Home app: the button of a firmware that has one, else why there is none.
+    $('app-button-how').hidden = off || !pairing.canAddApp;
+    $('app-open').hidden = off || !pairing.canAddApp;
+    $('app-open').disabled = busy;
+    $('app-remote-only').hidden = off || Boolean(pairing.canAddApp);
+    // Apple Home: the switch, the setup code while it is on, the page with the QR code.
+    const homekit = setup.homekit || {};
+    const homekitOn = !off && homekit.listed && homekit.on === true;
+    $('homekit-none').hidden = off || Boolean(homekit.listed);
+    $('homekit').textContent = off || !homekit.listed ? '-' : yesNo(homekit.on);
+    $('homekit-code-row').hidden = !(homekitOn && homekit.code);
+    $('homekit-code').textContent = homekitOn && homekit.code ? homekit.code : '-';
+    $('homekit-on').disabled = busy || off || !homekit.listed || homekit.on === true;
+    $('homekit-off').disabled = busy || !homekitOn;
+    $('homekit-page').hidden = !(homekitOn && homekit.url);
+    $('homekit-url').textContent = homekitOn && homekit.url ? homekit.url : '';
     // The toilet answered: nothing left to wait for.
     if (note === 'toilet' && setup.toiletConnected === true) note = '';
     if (note === 'remote' && pairing.remotePairing === false) note = '';
@@ -158,10 +207,15 @@
     // is connected again after the bridge has let that one go.
     if (note === 'search' && setup.toiletConnected === false) letGo = true;
     if (note === 'search' && letGo && setup.toiletConnected === true) note = '';
+    // The window for the app closes by itself; what was said about it goes with it.
+    if (note === 'app' && Date.now() - noteAt > APP_WINDOW_MS) { note = ''; if (!busy) say(''); }
     if (!busy && note === 'toilet') say(t('repair.pairing.toilet_started'));
     if (!busy && note === 'remote' && pairing.remotePairing === true) say(t('repair.pairing.remote_open'));
     if (!busy && note === 'search') say(t('repair.pairing.search_started'));
     if (!busy && note === 'rediscover') say(t('repair.pairing.rediscover_started'));
+    if (!busy && note === 'app') say(t('repair.pairing.app_opened'));
+    if (!busy && note === 'homekit_on' && homekit.on === true) say(t('repair.pairing.homekit_started'));
+    if (!busy && note === 'homekit_off') say(t('repair.pairing.homekit_stopped'));
   }
 
   function refresh() {
@@ -176,6 +230,7 @@
     emit('setup', data).then((next) => {
       busy = false;
       note = then || '';
+      noteAt = Date.now();
       say(t('repair.setup.done'));
       render(next);
       setTimeout(refresh, 1200);
@@ -206,6 +261,23 @@
     }
   });
   $('rediscover').addEventListener('click', () => send({ action: 'rediscover' }, 'rediscover'));
+  $('app-open').addEventListener('click', () => send({ action: 'add_app' }, 'app'));
+  $('homekit-on').addEventListener('click', () => send({ action: 'homekit', value: true }, 'homekit_on'));
+  $('homekit-off').addEventListener('click', () => {
+    const go = () => send({ action: 'homekit', value: false }, 'homekit_off');
+    try {
+      Homey.confirm(t('repair.pairing.homekit_off_confirm'), 'warning', (error, yes) => { if (!error && yes) go(); });
+    } catch (error) {
+      if (window.confirm(t('repair.pairing.homekit_off_confirm'))) go();
+    }
+  });
+  // The page is the bridge's own, on the local network. The pairing and repair front-end
+  // has no openURL: Homey.popup(url) is the documented way to open a link.
+  $('homekit-page').addEventListener('click', () => {
+    const url = setup && setup.homekit && setup.homekit.url;
+    if (!url) return;
+    try { Homey.popup(url); } catch (error) { /* the address is shown below the button */ }
+  });
   $('to-users').addEventListener('click', () => Homey.showView('users'));
   $('to-status').addEventListener('click', () => Homey.showView('error_status'));
 

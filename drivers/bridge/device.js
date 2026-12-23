@@ -20,7 +20,7 @@ const {
 const optionTable = require('../../lib/bridge-options');
 const { faultOf, describeFault } = require('../../lib/bridge-faults');
 const { sessionSummary } = require('../../lib/bridge-report');
-const { commandGate } = require('../../lib/bridge-gates');
+const { commandGate, sendsLightToggleBlind } = require('../../lib/bridge-gates');
 const users = require('../../lib/bridge-users');
 const service = require('../../lib/bridge-service');
 const {
@@ -79,6 +79,10 @@ const ODOR_RUN_ON_CAP = 'aqc_odor_run_on';
 const ODOR_BUTTON_CAP = 'aqc_odor_toggle';
 const ODOR_TODAY_CAP = 'aqc_odour_today';
 const ODOR_STORE_KEY = 'odorRunOn';
+// The remote control's keys (an event entity), and the event of a short press of its
+// odor extraction key, on a firmware that knows that key.
+const REMOTE_CAP = 'aqc_remote_button';
+const ODOR_KEY_EVENT = 'odor_extraction';
 const ODOR_RUN_ON_SETTING = 'odor_run_on_seconds';
 const DEFAULT_ODOR_RUN_ON_SECONDS = 120;
 // Device store: the address and key this device last had a session with (the key as a
@@ -107,6 +111,8 @@ const TOILET_CAP = 'aqc_toilet_connected';
 const ANDROID_CAP = 'aqc_capture_android';
 // The switch that hides the maintenance functions again (it cannot show them).
 const MAINTENANCE_CAP = 'aqc_maintenance_mode';
+// The button of a firmware that has one for leaving maintenance (OWN_BUILD_SPECS).
+const MAINTENANCE_EXIT_CAP = service.MAINTENANCE_EXIT_CAP;
 // The bridge must have been without the toilet this long before the device shows a
 // warning: after a restart of the bridge the link takes a few seconds to come up.
 const TOILET_WARNING_DELAY_MS = 20 * 1000;
@@ -1122,6 +1128,7 @@ class BridgeDevice extends Homey.Device {
         if (this._entityByCapability.get(spec.cap) !== entity) return;
         const flows = this.homey.app && this.homey.app.bridgeFlows;
         if (flows && typeof flows.onEvent === 'function') flows.onEvent(this, spec.cap, type);
+        if (spec.cap === REMOTE_CAP) this._onRemoteKey(type);
       });
       return;
     }
@@ -1379,9 +1386,13 @@ class BridgeDevice extends Homey.Device {
   //     seated, it is kept on for the run-on time: the firmware's README says the odor
   //     extraction can be started at any time, and that it runs on for about two minutes
   //     after use;
+  //   - a short press of the odor extraction key of the remote control flips it in the
+  //     same way, when the firmware reports that key (event "odor_extraction" of the
+  //     "Remote control button" entity; _onRemoteKey);
   //   - never while the session lists neither the button nor the switch: the toilet has
   //     no odor extraction then, and the capability stays empty until it is removed.
-  // What it cannot see: the odor key of the physical remote control.
+  // What it cannot see: the odor key of a remote control whose keys the firmware does
+  // not report (barloew's 1.38.0 does not know that key).
   //
   // A change the device sees happen fires the Flow cards "started" and "stopped" and
   // counts as a start today (see "day counters"). Bringing the status in line with what
@@ -1557,6 +1568,25 @@ class BridgeDevice extends Homey.Device {
     this._setOdor(true);
     // With nobody seated the toilet stops it by itself after its run-on time.
     if (this._liveValue(VISIT_CAP) !== true) this._scheduleOdorOff(this._odorRunOnMs());
+  }
+
+  /**
+   * A key of the remote control, as the bridge's event entity reports it. A short press
+   * of the odor extraction key starts or stops the fan (second hardware run, 2026-12-23,
+   * a Mera Comfort with the owner's firmware build 1.38.0-mera2: the bridge carried the
+   * key out as its odor command, log 01:16:01), so the status follows it exactly as it
+   * follows the odor button in Homey. Not when the bridge is known to have no
+   * connection to the toilet: it carries no key out then. A long press
+   * ("odor_extraction_long") is another event and changes nothing. Never throws.
+   */
+  _onRemoteKey(type) {
+    if (String(type) !== ODOR_KEY_EVENT) return;
+    try {
+      if (!this._hasOdor() || this._liveValue(TOILET_CAP) === false) return;
+      this._odorOnButton();
+    } catch (err) {
+      this.error('could not follow the odor key of the remote control:', (err && err.message) || err);
+    }
   }
 
   /**
@@ -1903,8 +1933,10 @@ class BridgeDevice extends Homey.Device {
     if (gate.seated && this._liveValue(VISIT_CAP) === false) {
       throw new Error(translate(this.homey, 'error.bridge.not_seated'));
     }
-    // The raw status of this session says the toilet does not report its light.
-    if (gate.lightState && lightReported(this._status) === false) {
+    // The raw status of this session says the toilet does not report its light, and the
+    // firmware is one that drops the command then (lib/bridge-gates.js).
+    if (gate.lightState && lightReported(this._status) === false
+      && !sendsLightToggleBlind(this._session && this._session.deviceInfo)) {
       throw new Error(translate(this.homey, 'error.bridge.light_not_reported'));
     }
   }
@@ -1939,6 +1971,7 @@ class BridgeDevice extends Homey.Device {
       value: (cap) => this._liveValue(cap),
       keyEvents: (cap) => this._keyEvents.get(cap) || 0,
       language: this._language(),
+      target: this._linkTarget,
     });
   }
 
@@ -2023,6 +2056,19 @@ class BridgeDevice extends Homey.Device {
         return this.sendBridgeCommand('aqc_remote_pairing', Boolean(value));
       case 'unpair_remote':
         return this.sendBridgeCommand('aqc_remote_unpair', true);
+      // Opens the window in which the Geberit Home app can add the toilet through the
+      // bridge. Only a firmware with a button for it lists the entity; with any other
+      // this fails with the device's own "not available" message.
+      case 'add_app':
+        await this.sendBridgeCommand('aqc_app_pairing', true);
+        this.log('pairing: the bridge was told to open the window for adding the toilet in the Geberit Home app');
+        return true;
+      // Apple Home on the bridge. Switching it off makes the firmware restart the
+      // bridge (hub.cpp SW_HOMEKIT), so the connection drops and comes back by itself.
+      case 'homekit':
+        await this.sendBridgeCommand('aqc_homekit', Boolean(value));
+        this.log(`pairing: Apple Home on the bridge was switched ${value ? 'on' : 'off; the bridge restarts'}`);
+        return true;
       // For a bridge that was moved or holds on to the wrong toilet: forget the toilet
       // and search again, and find out anew which functions the toilet has.
       // What this device keeps per toilet starts again with it, and only once the
@@ -2102,13 +2148,15 @@ class BridgeDevice extends Homey.Device {
 
   /**
    * Something the Status repair view asks the bridge to do: 'restart' (ESPHome's restart
-   * button on the ESP), 'refresh' (read every setting from the toilet again) or
-   * 'timezone' (set the bridge's time zone to Homey's). The first two end in
-   * sendBridgeCommand, with its checks and messages.
+   * button on the ESP), 'refresh' (read every setting from the toilet again),
+   * 'timezone' (set the bridge's time zone to Homey's) or 'exit_maintenance' (hide
+   * physical maintenance again). All but the time zone end in sendBridgeCommand, with
+   * its checks and messages.
    */
   async serviceCommand(action) {
     const name = String(action);
     if (name === 'timezone') return this.useHomeyTimeZone();
+    if (name === 'exit_maintenance') return this.endMaintenance();
     const cap = Object.prototype.hasOwnProperty.call(service.SERVICE_ACTIONS, name) ? service.SERVICE_ACTIONS[name] : null;
     if (!cap) throw new Error(`Unknown service action ${action}`);
     await this.sendBridgeCommand(cap, true);
@@ -2301,13 +2349,23 @@ class BridgeDevice extends Homey.Device {
   }
 
   /**
-   * Switches physical maintenance off (the firmware allows that much from here), which
-   * hides the maintenance functions again. An opening angle that is open is saved
-   * first: without maintenance the bridge would refuse the "save".
+   * Leaves physical maintenance (the firmware allows that much from here), which hides
+   * the maintenance functions again: the "Exit maintenance" of the repair views. A
+   * bridge that lists a button for it gets that button pressed; any other gets its
+   * maintenance switch switched off. An opening angle that is open is saved first:
+   * without maintenance the bridge would refuse the "save".
    */
   async endMaintenance() {
     if (this._lidRoutine) await this.lidCommand('save');
-    return this.sendBridgeCommand(MAINTENANCE_CAP, false);
+    if (this._entityByCapability.has(MAINTENANCE_EXIT_CAP)) {
+      await this.sendBridgeCommand(MAINTENANCE_EXIT_CAP, true);
+      this.log('maintenance: pressed the bridge\'s "Exit maintenance" button');
+      return true;
+    }
+    const listed = this._entityByCapability.has(MAINTENANCE_CAP);
+    await this.sendBridgeCommand(MAINTENANCE_CAP, false);
+    if (listed) this.log('maintenance: switched the bridge\'s maintenance switch off');
+    return true;
   }
 
   /**
