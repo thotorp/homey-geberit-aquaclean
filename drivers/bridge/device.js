@@ -20,7 +20,7 @@ const {
 const optionTable = require('../../lib/bridge-options');
 const { faultOf, describeFault } = require('../../lib/bridge-faults');
 const { sessionSummary } = require('../../lib/bridge-report');
-const { commandGate, sendsLightToggleBlind } = require('../../lib/bridge-gates');
+const { commandGate } = require('../../lib/bridge-gates');
 const users = require('../../lib/bridge-users');
 const service = require('../../lib/bridge-service');
 const {
@@ -65,6 +65,16 @@ const SHORT_DROP_MS = 60 * 1000;
 // The toilet's raw status text, which says more reliably than the firmware's own sensor
 // whether someone is seated (see "who is seated").
 const STATUS_CAP = 'aqc_raw_status';
+// The orientation light's switch and its activation mode, which the switch follows on a
+// toilet that does not report whether the light is lit (see "the orientation light").
+// The ids number the positions of the bridge's list: Off, On, then what differs per model.
+const LIGHT_CAP = 'aqc_orientation_light';
+const LIGHT_MODE_CAP = 'aqc_light_activation';
+const LIGHT_MODE_OFF = 'mode_1';
+const LIGHT_MODE_ON = 'mode_2';
+// After the mode switched the light, how long a mode that says the opposite waits: a read
+// that was already under way can report the old mode for a moment (3 s on 2026-12-23).
+const LIGHT_SETTLE_MS = 5000;
 // How long a value of the firmware's seat sensor waits for the raw status to speak,
 // while the bridge lists a raw status that has not given a seat value: until the raw
 // status has reported at all in a session (every entity does when a session starts,
@@ -1196,8 +1206,83 @@ class BridgeDevice extends Homey.Device {
       this._onFirmwarePresence(value);
       return;
     }
+    if (spec.cap === LIGHT_CAP) {
+      this._lightEntityValue = value;
+      this._showLight();
+      return;
+    }
     this._applyValue(spec, value);
-    if (spec.cap === STATUS_CAP) this._onRawStatus(value);
+    if (spec.cap === STATUS_CAP) {
+      this._onRawStatus(value);
+      this._showLight({ onlyChanges: true });
+    }
+    if (spec.cap === LIGHT_MODE_CAP) this._showLight();
+  }
+
+  // ---- the orientation light -------------------------------------------------------------
+  //
+  // The bridge's light entity sends the toilet a toggle. A toilet that does not report
+  // whether its light is lit (raw status 9 is -1: every Mera Comfort) did not react to it
+  // (third and fourth hardware run, 2026-12-23), and what the entity says there is only
+  // what it was last asked for. The activation mode does switch the light on such a
+  // toilet. So there the switch in Homey, its Flow cards included, follows the mode: on
+  // and off choose the modes On and Off, and it shows on only while the mode is On. In a
+  // mode such as "On approach" the toilet decides by itself, and the switch shows off.
+
+  /** Whether the bridge lists an entity for this capability in this session, bound yet or not. */
+  _lists(cap) {
+    const bound = this._report && this._report.bound;
+    return Array.isArray(bound) && bound.some((entry) => entry.spec.cap === cap);
+  }
+
+  /** Whether the light's switch follows the activation mode on this toilet. */
+  _lightFollowsMode() {
+    return lightReported(this._status) === false && this._lists(LIGHT_MODE_CAP);
+  }
+
+  /**
+   * Whether the bridge lists a raw status that has no value yet. It is then not known
+   * whether the switch follows the mode, and the firmware drops the light's command.
+   */
+  _lightUndecided() {
+    const status = this._liveValue(STATUS_CAP);
+    return this._lists(STATUS_CAP) && (status === null || status === undefined);
+  }
+
+  /** What the light's switch shows: true, false, null for "no value", undefined while not known. */
+  _lightValue() {
+    // Taking the entity's word before the raw status has spoken would fire "turned on"
+    // and "turned off" at every reconnect, so it waits for that. A raw status without a
+    // value (the bridge has not read the toilet) empties the switch, which fires nothing.
+    if (this._lightUndecided()) return this._lightEntityValue === null ? null : this._liveValue(STATUS_CAP);
+    if (!this._lightFollowsMode()) return this._lightEntityValue;
+    const mode = this._liveValue(LIGHT_MODE_CAP);
+    return mode === null || mode === undefined ? mode : mode === LIGHT_MODE_ON;
+  }
+
+  _showLight({ onlyChanges = false } = {}) {
+    if (!this._entityByCapability.has(LIGHT_CAP)) return;
+    this._stopLightTimer();
+    const value = this._lightValue();
+    const shown = this._liveValue(LIGHT_CAP);
+    if (value === undefined || (onlyChanges && shown === value)) return;
+    if (typeof value === 'boolean' && typeof shown === 'boolean' && value !== shown && this._lightFollowsMode()) {
+      const left = this._lightChangedAt + LIGHT_SETTLE_MS - Date.now();
+      if (left > 0) {
+        this._lightTimer = this.homey.setTimeout(() => {
+          this._lightTimer = null;
+          if (!this._deleted) this._showLight();
+        }, left);
+        return;
+      }
+      this._lightChangedAt = Date.now();
+    }
+    this._applyValue(SPEC_BY_CAP.get(LIGHT_CAP), value);
+  }
+
+  _stopLightTimer() {
+    if (this._lightTimer) this.homey.clearTimeout(this._lightTimer);
+    this._lightTimer = null;
   }
 
   /**
@@ -1266,6 +1351,11 @@ class BridgeDevice extends Homey.Device {
   _resetPresence() {
     this._stopPresenceWait();
     this._status = null;
+    // What the light entity itself last said, and when the mode last switched the light:
+    // see "the orientation light".
+    this._lightEntityValue = undefined;
+    this._lightChangedAt = 0;
+    this._stopLightTimer();
     // firmware: what the sensor last said (undefined: nothing yet); spoke: the raw
     // status has reported in this session, with or without a value; source: where the
     // seat state comes from, once logged; mismatch: the two were seen to disagree.
@@ -1933,10 +2023,12 @@ class BridgeDevice extends Homey.Device {
     if (gate.seated && this._liveValue(VISIT_CAP) === false) {
       throw new Error(translate(this.homey, 'error.bridge.not_seated'));
     }
-    // The raw status of this session says the toilet does not report its light, and the
-    // firmware is one that drops the command then (lib/bridge-gates.js).
-    if (gate.lightState && lightReported(this._status) === false
-      && !sendsLightToggleBlind(this._session && this._session.deviceInfo)) {
+    if (gate.lightState && this._lightUndecided()) {
+      throw new Error(translate(this.homey, 'error.bridge.entity_unavailable'));
+    }
+    // The raw status of this session says the toilet does not report its light, and there
+    // is no activation mode to switch it with instead (sendBridgeCommand).
+    if (gate.lightState && lightReported(this._status) === false) {
       throw new Error(translate(this.homey, 'error.bridge.light_not_reported'));
     }
   }
@@ -2385,6 +2477,9 @@ class BridgeDevice extends Homey.Device {
       return true;
     }
     if (!spec || !entity) throw this.bridgeUnavailableError(cap);
+    if (cap === LIGHT_CAP && this._lightFollowsMode()) {
+      return this.sendBridgeCommand(LIGHT_MODE_CAP, value ? LIGHT_MODE_ON : LIGHT_MODE_OFF);
+    }
     this._checkCommandGate(spec);
     this._checkRange(spec, entity, value);
     try {

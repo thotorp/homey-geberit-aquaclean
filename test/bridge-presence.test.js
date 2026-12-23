@@ -274,9 +274,10 @@ test('"no value" from the sensor empties the tile at once, and the raw status st
 test('a session that ends takes the wait and the raw status with it', async () => {
   const { dev, status } = await live();
   status(rawStatus({ 0: 0, 9: -1 }));
-  await assert.rejects(dev.sendBridgeCommand('aqc_orientation_light', true), /error\.bridge\.light_not_reported/);
+  assert.equal(dev._lightFollowsMode(), true);
   dev._onDisconnected();
   assert.equal(dev._status, null);
+  assert.equal(dev._lightFollowsMode(), false);
   assert.deepEqual(dev._presence, {
     firmware: undefined, spoke: false, source: null, mismatch: false,
   });
