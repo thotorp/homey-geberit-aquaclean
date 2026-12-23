@@ -1083,7 +1083,7 @@ test('the bridge driver does not claim to be a Mera Comfort, in any language', (
   assert.deepEqual(Object.keys(bridgeDriver.name).sort(), [...LANGS].sort());
 });
 
-test('the bridge driver has its own icon and images, of the sizes Homey asks for', () => {
+test('the bridge driver has its own images, of the sizes Homey asks for, and the icon of the proxy driver', () => {
   const read = (driver, file) => fs.readFileSync(path.join(ROOT, 'drivers', driver, 'assets', file));
   for (const [file, side] of [['images/small.png', 75], ['images/large.png', 500], ['images/xlarge.png', 1000]]) {
     const png = read('bridge', file);
@@ -1093,10 +1093,27 @@ test('the bridge driver has its own icon and images, of the sizes Homey asks for
     assert.equal(bridgeDriver.images[file.split('/')[1].split('.')[0]], `/drivers/bridge/assets/${file}`);
   }
   const icon = read('bridge', 'icon.svg').toString('utf8');
-  assert.notEqual(icon, read('mera_comfort', 'icon.svg').toString('utf8'));
+  assert.equal(icon, read('mera_comfort', 'icon.svg').toString('utf8'), 'the two device tiles look the same');
   assert.match(icon, /<svg[^>]*viewBox="0 0 960 960"/);
-  assert.match(icon, /<rect /, 'the chip');
   assert.ok(!/<(image|text|mask|filter|linearGradient)\b/.test(icon), 'plain shapes only');
+});
+
+test('the model is shown without the product name, and an older Flow that names it still matches', async () => {
+  const { dev, s } = await live();
+  s.byCap('aqc_model').emit('state', state('AquaClean Mera Comfort'));
+  assert.equal(dev.values.aqc_model, 'Mera Comfort');
+  s.byCap('aqc_model').emit('state', state('AquaClean'));
+  assert.equal(dev.values.aqc_model, 'AquaClean', 'nothing but the product name is left alone');
+});
+
+test('the titles of the sensor tiles fit the two columns of the Homey app', () => {
+  const borrowed = new Set(SPECS.filter((x) => x.i18nFrom).map((x) => x.cap));
+  for (const [cap, def] of Object.entries(app.capabilities)) {
+    if (!cap.startsWith('aqc_') || def.uiComponent !== 'sensor' || borrowed.has(cap)) continue;
+    // The shower lock and "odor extraction running" carry the words of the proxy device type.
+    if (['aqc_shower_restricted_in', 'aqc_odor_running'].includes(cap)) continue;
+    for (const lang of LANGS.filter((l) => l !== 'ar')) assert.ok(def.title[lang].length <= 23, `${cap} ${lang}: ${def.title[lang]}`);
+  }
 });
 
 // --- the entities really are what the device thinks they are ----------------------------------------

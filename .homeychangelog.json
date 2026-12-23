@@ -1,4 +1,19 @@
 {
+  "1.16.5": {
+    "en": "The bridge device now has the same icon as the ESPHome proxy device. Tile names that were cut off are shorter, and the totals are now called counters, since the toilet can start them again.",
+    "no": "Bridge-enheten har nå samme ikon som ESPHome-proxyen. Flisnavn som ble kuttet, er kortere, og totaltallene heter nå tellere, siden toalettet kan starte dem på nytt.",
+    "nl": "Het bridge-apparaat heeft nu hetzelfde pictogram als het ESPHome-proxy-apparaat. Tegelnamen die werden afgekapt zijn korter, en de totalen heten nu tellers, omdat het toilet ze opnieuw kan starten.",
+    "de": "Das Bridge-Gerät hat jetzt dasselbe Symbol wie das ESPHome-Proxy-Gerät. Abgeschnittene Kachelnamen sind kürzer, und die Gesamtzahlen heißen jetzt Zähler, da die Toilette sie neu starten kann.",
+    "fr": "L'appareil bridge a désormais la même icône que l'appareil proxy ESPHome. Les noms de tuiles coupés sont plus courts, et les totaux sont présentés comme des compteurs, car les toilettes peuvent les remettre à zéro.",
+    "it": "Il dispositivo bridge ora ha la stessa icona del dispositivo proxy ESPHome. I nomi dei riquadri che venivano tagliati sono più brevi, e i totali sono indicati come conteggi, perché il WC può farli ripartire.",
+    "es": "El dispositivo bridge ahora tiene el mismo icono que el dispositivo proxy ESPHome. Los nombres de mosaicos que se cortaban son más cortos, y los totales se muestran como recuentos, ya que el inodoro puede reiniciarlos.",
+    "pl": "Urządzenie bridge ma teraz tę samą ikonę co urządzenie proxy ESPHome. Ucinane nazwy kafelków są krótsze, a sumy są teraz opisane jako liczniki, ponieważ toaleta może zacząć liczyć od nowa.",
+    "da": "Bridge-enheden har nu samme ikon som ESPHome-proxyenheden. Flisenavne, der blev skåret af, er kortere, og totalerne hedder nu tællere, da toilettet kan starte dem forfra.",
+    "sv": "Bridge-enheten har nu samma ikon som ESPHome-proxyenheten. Rutnamn som klipptes av är kortare, och totalerna heter nu räknare, eftersom toaletten kan starta om dem.",
+    "ru": "У устройства bridge теперь такой же значок, как у устройства ESPHome proxy. Обрезавшиеся названия плиток стали короче, а итоговые числа теперь названы счётчиками, поскольку унитаз может начать отсчёт заново.",
+    "ko": "이제 bridge 기기의 아이콘이 ESPHome 프록시 기기와 같습니다. 잘리던 타일 이름을 줄였고, 변기가 처음부터 다시 셀 수 있으므로 총 횟수를 횟수로 표시합니다.",
+    "ar": "أصبح لجهاز bridge الآن الأيقونة نفسها التي لجهاز ESPHome proxy. أصبحت أسماء المربعات التي كانت تُقتطع أقصر، وصارت الأعداد الإجمالية تسمى عدّادات لأن المرحاض قد يبدأ العدّ من جديد."
+  },
   "1.16.4": {
     "en": "On a toilet that does not report its orientation light, such as the Mera Comfort, the bridge's light tile now switches the light through its activation mode (On or Off) instead of giving an error.",
     "no": "På et toalett som ikke rapporterer orienteringslyset, som Mera Comfort, slår lysflisen for bridgen nå lyset av og på gjennom aktiveringen (På eller Av) i stedet for å gi en feilmelding.",

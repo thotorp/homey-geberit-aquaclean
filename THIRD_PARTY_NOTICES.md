@@ -47,7 +47,7 @@ covered by this project's MIT licence and may not be reused from here.
 
 The images of the Bridge driver are the same photograph with a badge in the lower left
 corner that shows a microcontroller chip, so the two device types can be told apart in
-Homey's list. `tools/gen-bridge-images.py` draws the badge from plain shapes; nothing
+Homey's "add device" list. `tools/gen-bridge-images.py` draws the badge from plain shapes; nothing
 from a third party is added, and the photograph under it stays Geberit's.
 
 Everything else in this project (code, icons, diagrams) is covered by the
@@ -61,7 +61,7 @@ Where each icon comes from:
 |---|---|
 | App icon (`assets/icon.svg`) | The Geberit logo, scaled to Homey's canvas. It identifies the brand the app is for, as Homey's app guidelines ask. The logo is a trademark of Geberit AG and is not covered by this project's MIT licence. |
 | ESPHome proxy driver icon (`drivers/mera_comfort/assets/icon.svg`) | This project's own line drawing of the toilet. No third-party glyph. |
-| Bridge driver icon (`drivers/bridge/assets/icon.svg`) | The same drawing with a microcontroller chip, see [Bridge driver icon](#bridge-driver-icon). |
+| Bridge driver icon (`drivers/bridge/assets/icon.svg`) | The same file as the ESPHome proxy driver icon. |
 | `assets/capability-icons/` (ESPHome proxy device type) | Material Design Icons and the jens62 reference repository, file by file below. |
 | `assets/capabilities/` (Bridge device type) | The bridge firmware project and Material Design Icons, see [Bridge capability icons](#bridge-capability-icons). |
 
@@ -183,12 +183,6 @@ one, and to read a fault code out of the firmware's "last error" text; the title
 light modes shown in Homey are these texts. The titles of the capabilities that carry
 the firmware's own entity name (orientation light, last descaling, the profile use
 counters and the like) are the `names` of the same files in Homey's 13 languages.
-
-### Bridge driver icon
-
-`drivers/bridge/assets/icon.svg` is this project's own line drawing of the toilet (the
-proxy driver's icon), reduced, with a microcontroller chip drawn for it from plain
-shapes by `tools/gen-bridge-images.py`. It contains no third-party glyph.
 
 ### Bridge capability icons
 
