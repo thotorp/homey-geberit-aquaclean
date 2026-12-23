@@ -1533,13 +1533,13 @@ test('both maintenance views say how maintenance is switched on at the toilet, p
   assert.ok(gate.indexOf('repair.lid.gate_how') < gate.indexOf('repair.lid.unlock_key') && gate.indexOf('repair.lid.unlock_key') < gate.indexOf('repair.lid.unlock_arrow'));
   assert.equal(text('en', 'repair.lid.maintenance_off'), 'Exit maintenance');
   assert.equal(text('no', 'repair.lid.maintenance_off'), 'Avslutt vedlikehold');
-  assert.match(text('en', 'repair.lid.unlock_key'), /barloew's firmware.*long press of the maintenance key.*Sela has that key.*Mera Comfort does not/);
+  assert.match(text('en', 'repair.lid.unlock_key'), /^With the firmware of the project barloew\/geberit-aquaclean-bridge-for-esp, .*long press of the maintenance key.*Sela has that key.*Mera Comfort does not/);
   assert.match(text('en', 'repair.lid.unlock_arrow'), /1\.38\.0-mera3 and later.*down arrow on the back of the remote control for three seconds/);
   assert.match(text('no', 'repair.lid.unlock_arrow'), /pil ned på baksiden av fjernkontrollen i tre sekunder/);
   for (const lang of LANGS) {
-    // The firmware, the two models and the build are named as they are in every language.
+    // The firmware's project, the two models and the build are named as they are in every language.
     const key = text(lang, 'repair.lid.unlock_key');
-    for (const word of ['barloew', 'Sela', 'Mera Comfort']) assert.ok(key.includes(word), `${lang}: ${word}`);
+    for (const word of ['barloew/geberit-aquaclean-bridge-for-esp', 'Sela', 'Mera Comfort']) assert.ok(key.includes(word), `${lang}: ${word}`);
     const arrow = text(lang, 'repair.lid.unlock_arrow');
     for (const word of ['Mera Comfort', '1.38.0-mera3']) assert.ok(arrow.includes(word), `${lang}: ${word}`);
     assert.match(arrow, lang === 'ko' ? /3초/ : /\S/, lang);

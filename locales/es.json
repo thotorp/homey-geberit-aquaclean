@@ -146,7 +146,7 @@
       "note": "Esta vía es experimental. Con esta app ha tenido una primera prueba en hardware real, en un Mera Comfort, en la que el inodoro rechazó el emparejamiento con el bridge, así que el mando a distancia no pudo retransmitirse al inodoro. Continúa y Homey se conectará al bridge.",
       "link_installer": "Abrir el instalador de firmware",
       "link_repo": "Proyecto de firmware y guía",
-      "link_upstream": "Firmware original del bridge de barloew (MIT)"
+      "link_upstream": "Firmware original del bridge: el proyecto barloew/geberit-aquaclean-bridge-for-esp (código abierto, MIT)"
     },
     "proxy": {
       "title": "Proxy Bluetooth",
@@ -295,7 +295,7 @@
       "app_button_how": "Este bridge también puede abrir esa ventana desde aquí, sin el mando.",
       "app_open": "Abrir la ventana para la app Geberit Home",
       "app_opened": "La ventana está abierta durante unos 60 segundos. Añade ahora el inodoro en la app Geberit Home.",
-      "app_remote_only": "El firmware de este bridge solo puede abrir esa ventana con una pulsación larga de + en el mando, y solo si el inodoro ha aceptado el bridge como su mando (paso 1). En un Mera Comfort eso no funcionó con el firmware 1.38.0 de barloew.",
+      "app_remote_only": "El firmware de este bridge solo puede abrir esa ventana con una pulsación larga de + en el mando, y solo si el inodoro ha aceptado el bridge como su mando (paso 1). En un Mera Comfort eso no funcionó con el firmware 1.38.0 del proyecto barloew/geberit-aquaclean-bridge-for-esp.",
       "homekit_title": "Apple Home",
       "homekit_how": "El bridge puede mostrar el inodoro como accesorio en la app Casa de Apple. Activa Apple Home aquí y después añade el accesorio en la app Casa con el código de configuración o con el código QR de la página del propio bridge.",
       "homekit_none": "Este bridge no ofrece ningún interruptor de Apple Home: su firmware se compiló sin él.",
@@ -353,7 +353,7 @@
       "offset": "Desfase guardado de la tapa",
       "gate_title": "Primero: activa el mantenimiento físico",
       "gate_how": "El bridge solo acepta estos comandos mientras el mantenimiento físico está activado, y eso solo puede hacerse junto al inodoro. Una sola vez: acepta el aviso en la página /maintenance del bridge (un bridge compilado desde tu propio YAML establece maintenance_disclaimer_accepted en su lugar). Después, con el mando emparejado con el bridge, mantén pulsada su tecla de mantenimiento. Homey pierde el bridge durante unos segundos y esta pantalla continúa sola. El mantenimiento se desactiva solo al cabo de 60 minutos.",
-      "unlock_key": "Con el firmware de barloew, el mantenimiento físico se activa junto al inodoro con una pulsación larga de la tecla de mantenimiento del mando. El mando de un Sela tiene esa tecla. El de un Mera Comfort no la tiene, así que allí no se puede activar.",
+      "unlock_key": "Con el firmware del proyecto barloew/geberit-aquaclean-bridge-for-esp, el mantenimiento físico se activa junto al inodoro con una pulsación larga de la tecla de mantenimiento del mando. El mando de un Sela tiene esa tecla. El de un Mera Comfort no la tiene, así que allí no se puede activar.",
       "unlock_arrow": "Con las compilaciones de firmware del propio autor de esta app para el Mera Comfort (1.38.0-mera3 y posteriores): mantén pulsada durante tres segundos la flecha hacia abajo de la parte trasera del mando.",
       "gate_page": "Abrir la página de mantenimiento del bridge",
       "no_lid": "El mantenimiento físico está activado, pero el bridge no muestra rutinas de la tapa. Según el bridge, este inodoro no tiene tapa automática.",

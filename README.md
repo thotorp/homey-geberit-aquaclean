@@ -13,9 +13,10 @@ add the device:
   A common ESP32 runs ESPHome as a Bluetooth proxy and the app speaks the Geberit
   protocol itself. Developed and verified against a real **Mera Comfort**.
 - **AquaClean (ESP32-S3 bridge)**: optional and experimental. An ESP32-S3 runs the
-  [geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
-  firmware by barloew, which speaks the Geberit protocol itself and keeps one
-  permanent connection to the toilet. The app is a client for that firmware. This
+  bridge firmware of the open source project
+  [barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp),
+  which speaks the Geberit protocol itself and keeps one permanent connection to the
+  toilet. The app is a client for that firmware. This
   path has had **one first run on real hardware** with this app, on a Mera Comfort:
   see [Is the bridge path tested?](#faq) for what worked and what did not.
 
@@ -44,7 +45,7 @@ Click to enlarge. The screenshots show the ESPHome proxy device type.
 | | ESPHome proxy | ESP32-S3 bridge |
 |---|---|---|
 | Board | Classic ESP32, C3, C6 or S3. A **C3 or C6** is the most reliable | A dedicated **ESP32-S3 with at least 8 MB flash**. No other chip runs it |
-| Firmware | ESPHome with `bluetooth_proxy`, from this project's browser installer | geberit-aquaclean-bridge-for-esp by barloew, from the pinned browser installer |
+| Firmware | ESPHome with `bluetooth_proxy`, from this project's browser installer | The bridge firmware of the project [barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp), from the pinned browser installer |
 | Who speaks the Geberit protocol | This app | The firmware. The app reads and writes its ESPHome entities |
 | Bluetooth link to the toilet | Short connections on demand (about 2 s, every 30 s when idle) | One permanent connection, held by the bridge |
 | Status in Homey | Polled | Pushed as it happens |
@@ -304,7 +305,8 @@ Edge on a computer and connect the board by USB.
 3. Press **Install** and enter your Wi-Fi in the same window. If the bridge knows no
    Wi-Fi afterwards, it opens the hotspot **AquaClean Setup**, where you can enter it.
 
-This installer is served from a fork of barloew's project
+This installer is served from a fork of the project
+[barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
 (<https://github.com/thotorp/geberit-aquaclean-bridge-for-esp>), so the firmware
 build this app is developed against stays pinned.
 
@@ -618,11 +620,11 @@ to that project, and fourteen of the proxy's capability icons come from its
 [thomas-bingel/geberit-aquaclean](https://github.com/thomas-bingel/geberit-aquaclean)
 served as an additional protocol reference.
 
-The ESP32-S3 bridge path is a client for the
-[geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
-firmware by **barloew** (MIT). All Bluetooth and Geberit-protocol work on that path
-is his, and most of its Flow cards, its entity names and many of its capability
-icons come from his project.
+The ESP32-S3 bridge path is a client for the bridge firmware of the open source project
+[barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
+(MIT). All Bluetooth and Geberit-protocol work on that path is that project's, and
+most of its Flow cards, its entity names and many of its capability icons come from
+it.
 
 The remaining capability icons are Material Design Icons by Pictogrammers (Apache
 License 2.0). The two driver icons are this project's own drawings, the app icon is

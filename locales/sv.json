@@ -146,7 +146,7 @@
       "note": "Den här vägen är experimentell. Med den här appen har den haft en första körning på riktig hårdvara, på en Mera Comfort, där toaletten vägrade att parkoppla med bridgen, så att fjärrkontrollen inte kunde skickas vidare till toaletten. Fortsätt så ansluter Homey till bridgen.",
       "link_installer": "Öppna installationsprogrammet för firmware",
       "link_repo": "Firmware-projekt och guide",
-      "link_upstream": "Ursprunglig bridge-firmware av barloew (MIT)"
+      "link_upstream": "Ursprunglig bridge-firmware: projektet barloew/geberit-aquaclean-bridge-for-esp (öppen källkod, MIT)"
     },
     "proxy": {
       "title": "Bluetooth-proxy",
@@ -295,7 +295,7 @@
       "app_button_how": "Den här bridgen kan också öppna det fönstret härifrån, utan fjärrkontrollen.",
       "app_open": "Öppna fönstret för Geberit Home-appen",
       "app_opened": "Fönstret är öppet i ungefär 60 sekunder. Lägg till toaletten i Geberit Home-appen nu.",
-      "app_remote_only": "Firmwaren i den här bridgen kan bara öppna det fönstret med ett långt tryck på + på fjärrkontrollen, och bara när toaletten har godkänt bridgen som sin fjärrkontroll (steg 1). På en Mera Comfort fungerade det inte med barloews firmware 1.38.0.",
+      "app_remote_only": "Firmwaren i den här bridgen kan bara öppna det fönstret med ett långt tryck på + på fjärrkontrollen, och bara när toaletten har godkänt bridgen som sin fjärrkontroll (steg 1). På en Mera Comfort fungerade det inte med firmware 1.38.0 från projektet barloew/geberit-aquaclean-bridge-for-esp.",
       "homekit_title": "Apple Home",
       "homekit_how": "Bridgen kan visa toaletten som ett tillbehör i Apples Hem-app. Slå på Apple Home här och lägg sedan till tillbehöret i Hem-appen med inställningskoden eller med QR-koden på bridgens egen sida.",
       "homekit_none": "Den här bridgen visar ingen Apple Home-brytare: dess firmware är byggd utan den.",
@@ -353,7 +353,7 @@
       "offset": "Sparad lockförskjutning",
       "gate_title": "Först: slå på fysiskt underhåll",
       "gate_how": "Bridgen tar bara emot de här kommandona medan fysiskt underhåll är påslaget, och det kan bara göras vid toaletten. En gång: godkänn meddelandet på bridgens /maintenance-sida (en bridge byggd från din egen YAML sätter maintenance_disclaimer_accepted i stället). Håll sedan, med fjärrkontrollen parkopplad med bridgen, in dess underhållsknapp. Homey tappar bridgen i några sekunder och den här skärmen fortsätter av sig själv. Underhållet stängs av igen efter 60 minuter.",
-      "unlock_key": "Med barloews firmware slås fysiskt underhåll på vid toaletten med ett långt tryck på underhållsknappen på fjärrkontrollen. Fjärrkontrollen till en Sela har den knappen. Fjärrkontrollen till en Mera Comfort har den inte, så där kan det inte slås på.",
+      "unlock_key": "Med firmwaren från projektet barloew/geberit-aquaclean-bridge-for-esp slås fysiskt underhåll på vid toaletten med ett långt tryck på underhållsknappen på fjärrkontrollen. Fjärrkontrollen till en Sela har den knappen. Fjärrkontrollen till en Mera Comfort har den inte, så där kan det inte slås på.",
       "unlock_arrow": "Med apputvecklarens egna firmwarebyggen för Mera Comfort (1.38.0-mera3 och senare): håll in nedåtpilen på baksidan av fjärrkontrollen i tre sekunder.",
       "gate_page": "Öppna bridgens underhållssida",
       "no_lid": "Fysiskt underhåll är påslaget, men bridgen visar inga lockrutiner. Enligt bridgen har den här toaletten inget automatiskt lock.",

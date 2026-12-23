@@ -71,7 +71,7 @@ watching which index answered.
 | 4 | Descaling state | 0 idle, 1 preparing, 2 waiting, 3 running |
 | 5 | Descaling minutes | Counts down during state 3; shown as "Descaling time left" |
 | 6 | **Last error** | See [ERROR_CODES.md](ERROR_CODES.md) |
-| 7 | Service state | Normally 0; observed as 3 once, cleared by itself. The bridge firmware by barloew reads it as the arm cleaning status (1 shower arm, 2 dryer arm, 3 both not cleaned), which fits, and the app shows it that way |
+| 7 | Service state | Normally 0; observed as 3 once, cleared by itself. The bridge firmware of the project barloew/geberit-aquaclean-bridge-for-esp reads it as the arm cleaning status (1 shower arm, 2 dryer arm, 3 both not cleaned), which fits, and the app shows it that way |
 | 8–10 | - | **Rejected with status `0x80`** on this device |
 | 11–14 | Unknown | Readable, values 0 / 11 / 13 / 10, meaning not established |
 
@@ -80,8 +80,8 @@ fits the parameter being set when the function actually starts rather than
 when the command is received.
 
 Index 4 has not been watched through a real descaling run from this app. The
-four names above predate that. The bridge firmware by barloew reads five steps
-for the Mera family at the same place: 0 idle, 1 descaling 2, 2 waiting for
+four names above predate that. The bridge firmware of the project
+barloew/geberit-aquaclean-bridge-for-esp reads five steps for the Mera family at the same place: 0 idle, 1 descaling 2, 2 waiting for
 user 1, 3 descaling 1, 4 waiting for user 2. The app keeps its four names until
 a run has been observed, shows anything else as "Unknown", and treats every
 value but 0 as a run in progress: the eight-parameter read then replaces every
@@ -192,8 +192,8 @@ changes which profile is the persistent default. That is set on the toilet
 itself.
 
 The matching read is procedure `0x07`, payload `[setting_id]`, answering the
-value as a little-endian 16-bit number. That is how the bridge firmware by
-barloew reads its "session" settings, and it fits the one answer recorded
+value as a little-endian 16-bit number. That is how the bridge firmware of the project
+barloew/geberit-aquaclean-bridge-for-esp reads its "session" settings, and it fits the one answer recorded
 here (`0x07` with argument `0x0a` returned `01 00`, see above: session setting
 10 is the system flush switch, and it was on). The earlier note in this file that
 the active setting cannot be read back was written before that connection was
@@ -210,7 +210,8 @@ with `0x07`.
 
 Everything above was measured on the toilet. The three things below were not:
 they come from the source of the
-[bridge firmware by barloew](https://github.com/barloew/geberit-aquaclean-bridge-for-esp),
+bridge firmware of the open source project
+[barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp),
 which lists them for the Mera Comfort. The app uses them defensively. Each
 request waits 2.5 seconds instead of the usual 8, a refusal (status `0x80`, or
 a flow-control error frame), a time-out with the link proven alive, or an

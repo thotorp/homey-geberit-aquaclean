@@ -146,7 +146,7 @@
       "note": "Dit pad is experimenteel. Met deze app is het één keer op echte hardware getest, op een Mera Comfort, waarbij het toilet weigerde te koppelen met de bridge, waardoor de afstandsbediening niet aan het toilet kon worden doorgegeven. Ga verder en Homey maakt verbinding met de bridge.",
       "link_installer": "Open de firmware-installer",
       "link_repo": "Firmwareproject en handleiding",
-      "link_upstream": "Oorspronkelijke bridge-firmware door barloew (MIT)"
+      "link_upstream": "Oorspronkelijke bridge-firmware: het project barloew/geberit-aquaclean-bridge-for-esp (open source, MIT)"
     },
     "proxy": {
       "title": "Bluetooth-proxy",
@@ -295,7 +295,7 @@
       "app_button_how": "Deze bridge kan dat venster ook vanaf hier openen, zonder de afstandsbediening.",
       "app_open": "Het venster voor de Geberit Home-app openen",
       "app_opened": "Het venster is ongeveer 60 seconden open. Voeg het toilet nu toe in de Geberit Home-app.",
-      "app_remote_only": "De firmware van deze bridge kan dat venster alleen openen met een lange druk op + op de afstandsbediening, en alleen wanneer het toilet de bridge als zijn afstandsbediening heeft geaccepteerd (stap 1). Op een Mera Comfort werkte dat niet met de firmware 1.38.0 van barloew.",
+      "app_remote_only": "De firmware van deze bridge kan dat venster alleen openen met een lange druk op + op de afstandsbediening, en alleen wanneer het toilet de bridge als zijn afstandsbediening heeft geaccepteerd (stap 1). Op een Mera Comfort werkte dat niet met firmware 1.38.0 van het project barloew/geberit-aquaclean-bridge-for-esp.",
       "homekit_title": "Apple Home",
       "homekit_how": "De bridge kan het toilet als accessoire tonen in de Woning-app van Apple. Schakel Apple Home hier in en voeg daarna het accessoire toe in de Woning-app met de configuratiecode of met de QR-code op de eigen pagina van de bridge.",
       "homekit_none": "Deze bridge toont geen Apple Home-schakelaar: de firmware is zonder die schakelaar gebouwd.",
@@ -353,7 +353,7 @@
       "offset": "Opgeslagen offset van het deksel",
       "gate_title": "Eerst: fysiek onderhoud inschakelen",
       "gate_how": "De bridge accepteert deze opdrachten alleen terwijl fysiek onderhoud is ingeschakeld, en dat kan alleen bij het toilet. Eenmalig: accepteer de melding op de pagina /maintenance van de bridge (een bridge die je uit je eigen YAML hebt gebouwd, stelt in plaats daarvan maintenance_disclaimer_accepted in). Houd daarna, met de afstandsbediening gekoppeld aan de bridge, de onderhoudstoets ervan ingedrukt. Homey verliest de bridge een paar seconden en dit scherm gaat vanzelf verder. Onderhoud schakelt zichzelf na 60 minuten weer uit.",
-      "unlock_key": "Met de firmware van barloew wordt fysiek onderhoud bij het toilet ingeschakeld met een lange druk op de onderhoudstoets van de afstandsbediening. De afstandsbediening van een Sela heeft die toets. Die van een Mera Comfort heeft hem niet, dus daar kan het niet worden ingeschakeld.",
+      "unlock_key": "Met de firmware van het project barloew/geberit-aquaclean-bridge-for-esp wordt fysiek onderhoud bij het toilet ingeschakeld met een lange druk op de onderhoudstoets van de afstandsbediening. De afstandsbediening van een Sela heeft die toets. Die van een Mera Comfort heeft hem niet, dus daar kan het niet worden ingeschakeld.",
       "unlock_arrow": "Met de eigen firmwarebuilds van de maker van deze app voor de Mera Comfort (1.38.0-mera3 en later): houd de pijl omlaag op de achterkant van de afstandsbediening drie seconden ingedrukt.",
       "gate_page": "Open de onderhoudspagina van de bridge",
       "no_lid": "Fysiek onderhoud is ingeschakeld, maar de bridge toont geen dekselroutines. Volgens de bridge heeft dit toilet geen automatisch deksel.",

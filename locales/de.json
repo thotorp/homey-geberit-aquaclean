@@ -146,7 +146,7 @@
       "note": "Dieser Weg ist experimentell. Mit dieser App hatte er einen ersten Lauf an echter Hardware, an einem Mera Comfort, bei dem das WC die Kopplung mit der Bridge verweigerte, sodass die Fernbedienung nicht an das WC durchgereicht werden konnte. Fahre fort und Homey verbindet sich mit der Bridge.",
       "link_installer": "Firmware-Installer öffnen",
       "link_repo": "Firmware-Projekt und Anleitung",
-      "link_upstream": "Ursprüngliche Bridge-Firmware von barloew (MIT)"
+      "link_upstream": "Ursprüngliche Bridge-Firmware: das Projekt barloew/geberit-aquaclean-bridge-for-esp (Open Source, MIT)"
     },
     "proxy": {
       "title": "Bluetooth-Proxy",
@@ -295,7 +295,7 @@
       "app_button_how": "Diese Bridge kann dieses Fenster auch von hier aus öffnen, ohne die Fernbedienung.",
       "app_open": "Fenster für die Geberit Home App öffnen",
       "app_opened": "Das Fenster ist etwa 60 Sekunden lang offen. Füge das WC jetzt in der Geberit Home App hinzu.",
-      "app_remote_only": "Die Firmware dieser Bridge kann dieses Fenster nur mit einem langen Druck auf + auf der Fernbedienung öffnen, und nur, wenn das WC die Bridge als seine Fernbedienung angenommen hat (Schritt 1). An einem Mera Comfort hat das mit der Firmware 1.38.0 von barloew nicht funktioniert.",
+      "app_remote_only": "Die Firmware dieser Bridge kann dieses Fenster nur mit einem langen Druck auf + auf der Fernbedienung öffnen, und nur, wenn das WC die Bridge als seine Fernbedienung angenommen hat (Schritt 1). An einem Mera Comfort hat das mit der Firmware 1.38.0 des Projekts barloew/geberit-aquaclean-bridge-for-esp nicht funktioniert.",
       "homekit_title": "Apple Home",
       "homekit_how": "Die Bridge kann das WC als Gerät in Apples Home-App anzeigen. Schalte Apple Home hier ein und füge dann das Gerät in der Home-App mit dem Einrichtungscode oder mit dem QR-Code auf der eigenen Seite der Bridge hinzu.",
       "homekit_none": "Diese Bridge führt keinen Apple-Home-Schalter auf: Ihre Firmware wurde ohne ihn gebaut.",
@@ -353,7 +353,7 @@
       "offset": "Gespeicherter Deckel-Offset",
       "gate_title": "Zuerst: physische Wartung einschalten",
       "gate_how": "Die Bridge nimmt diese Befehle nur an, während die physische Wartung eingeschaltet ist, und das geht nur am WC. Einmalig: Bestätige den Hinweis auf der Seite /maintenance der Bridge (eine aus eigener YAML gebaute Bridge setzt stattdessen maintenance_disclaimer_accepted). Halte danach, mit an die Bridge gekoppelter Fernbedienung, deren Wartungstaste gedrückt. Homey verliert die Bridge für einige Sekunden, und dieser Bildschirm macht von selbst weiter. Die Wartung schaltet sich nach 60 Minuten wieder aus.",
-      "unlock_key": "Mit der Firmware von barloew wird die physische Wartung am WC mit einem langen Druck auf die Wartungstaste der Fernbedienung eingeschaltet. Die Fernbedienung eines Sela hat diese Taste. Die eines Mera Comfort hat sie nicht, dort lässt sie sich also nicht einschalten.",
+      "unlock_key": "Mit der Firmware des Projekts barloew/geberit-aquaclean-bridge-for-esp wird die physische Wartung am WC mit einem langen Druck auf die Wartungstaste der Fernbedienung eingeschaltet. Die Fernbedienung eines Sela hat diese Taste. Die eines Mera Comfort hat sie nicht, dort lässt sie sich also nicht einschalten.",
       "unlock_arrow": "Mit den eigenen Firmware-Builds des App-Autors für den Mera Comfort (1.38.0-mera3 und neuer): Halte den Pfeil nach unten auf der Rückseite der Fernbedienung drei Sekunden lang gedrückt.",
       "gate_page": "Wartungsseite der Bridge öffnen",
       "no_lid": "Die physische Wartung ist eingeschaltet, aber die Bridge führt keine Deckelroutinen auf. Laut Bridge hat dieses WC keinen automatischen Deckel.",

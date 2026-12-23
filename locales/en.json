@@ -146,7 +146,7 @@
       "note": "This path is experimental. With this app it has had one first run on real hardware, on a Mera Comfort, where the toilet refused to pair with the bridge, so the remote control could not be passed through to the toilet. Continue and Homey will connect to the bridge.",
       "link_installer": "Open the firmware installer",
       "link_repo": "Firmware project and guide",
-      "link_upstream": "Original bridge firmware by barloew (MIT)"
+      "link_upstream": "Original bridge firmware: the project barloew/geberit-aquaclean-bridge-for-esp (open source, MIT)"
     },
     "bridge_connect": {
       "title": "Connect to your AquaClean bridge",
@@ -295,7 +295,7 @@
       "app_button_how": "This bridge can also open that window from here, without the remote control.",
       "app_open": "Open the window for the Geberit Home app",
       "app_opened": "The window is open for about 60 seconds. Add the toilet in the Geberit Home app now.",
-      "app_remote_only": "The firmware of this bridge can only open that window with a long press of + on the remote control, and only when the toilet has accepted the bridge as its remote control (step 1). On a Mera Comfort that did not work with barloew's firmware 1.38.0.",
+      "app_remote_only": "The firmware of this bridge can only open that window with a long press of + on the remote control, and only when the toilet has accepted the bridge as its remote control (step 1). On a Mera Comfort that did not work with firmware 1.38.0 of the project barloew/geberit-aquaclean-bridge-for-esp.",
       "homekit_title": "Apple Home",
       "homekit_how": "The bridge can show the toilet as an accessory in Apple's Home app. Switch Apple Home on here, then add the accessory in the Home app with the setup code or with the QR code on the bridge's own page.",
       "homekit_none": "This bridge lists no Apple Home switch: its firmware was built without it.",
@@ -353,7 +353,7 @@
       "offset": "Stored lid offset",
       "gate_title": "First: switch physical maintenance on",
       "gate_how": "The bridge only accepts these commands while physical maintenance is switched on, and that can only be done at the toilet. Once: accept the notice on the bridge's /maintenance page (a bridge built from your own YAML sets maintenance_disclaimer_accepted instead). Then, with the remote control paired to the bridge, hold its maintenance key. Homey loses the bridge for a few seconds, and this screen continues by itself. Maintenance switches itself off again after 60 minutes.",
-      "unlock_key": "With barloew's firmware, physical maintenance is switched on at the toilet with a long press of the maintenance key of the remote control. The remote control of a Sela has that key. The remote control of a Mera Comfort does not, so there it cannot be switched on.",
+      "unlock_key": "With the firmware of the project barloew/geberit-aquaclean-bridge-for-esp, physical maintenance is switched on at the toilet with a long press of the maintenance key of the remote control. The remote control of a Sela has that key. The remote control of a Mera Comfort does not, so there it cannot be switched on.",
       "unlock_arrow": "With the app author's own firmware builds for the Mera Comfort (1.38.0-mera3 and later): hold the down arrow on the back of the remote control for three seconds.",
       "gate_page": "Open the maintenance page of the bridge",
       "no_lid": "Physical maintenance is on, but the bridge lists no lid routines. According to the bridge this toilet has no automatic lid.",

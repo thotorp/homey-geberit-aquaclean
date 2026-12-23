@@ -146,7 +146,7 @@
       "note": "Ce chemin est expérimental. Avec cette application, il a connu un premier essai sur du matériel réel, sur un Mera Comfort, où les toilettes ont refusé l'appairage avec le bridge, si bien que la télécommande n'a pas pu être relayée vers les toilettes. Continuez et Homey se connectera au bridge.",
       "link_installer": "Ouvrir l'installateur de firmware",
       "link_repo": "Projet et guide du firmware",
-      "link_upstream": "Firmware du bridge d’origine par barloew (MIT)"
+      "link_upstream": "Firmware du bridge d’origine : le projet barloew/geberit-aquaclean-bridge-for-esp (open source, MIT)"
     },
     "proxy": {
       "title": "Proxy Bluetooth",
@@ -295,7 +295,7 @@
       "app_button_how": "Ce bridge peut aussi ouvrir cette fenêtre d'ici, sans la télécommande.",
       "app_open": "Ouvrir la fenêtre pour l'application Geberit Home",
       "app_opened": "La fenêtre est ouverte pendant environ 60 secondes. Ajoutez maintenant le WC dans l'application Geberit Home.",
-      "app_remote_only": "Le firmware de ce bridge ne peut ouvrir cette fenêtre que par un appui long sur + de la télécommande, et seulement si le WC a accepté le bridge comme télécommande (étape 1). Sur un Mera Comfort, cela n'a pas fonctionné avec le firmware 1.38.0 de barloew.",
+      "app_remote_only": "Le firmware de ce bridge ne peut ouvrir cette fenêtre que par un appui long sur + de la télécommande, et seulement si le WC a accepté le bridge comme télécommande (étape 1). Sur un Mera Comfort, cela n'a pas fonctionné avec le firmware 1.38.0 du projet barloew/geberit-aquaclean-bridge-for-esp.",
       "homekit_title": "Apple Home",
       "homekit_how": "Le bridge peut présenter le WC comme un accessoire dans l'app Maison d'Apple. Activez Apple Home ici, puis ajoutez l'accessoire dans l'app Maison avec le code de configuration ou avec le code QR affiché sur la page du bridge.",
       "homekit_none": "Ce bridge ne propose aucun interrupteur Apple Home : son firmware a été compilé sans lui.",
@@ -353,7 +353,7 @@
       "offset": "Décalage enregistré de l'abattant",
       "gate_title": "D'abord : activer l'entretien physique",
       "gate_how": "Le bridge n'accepte ces commandes que lorsque l'entretien physique est activé, ce qui ne peut se faire qu'aux toilettes. Une seule fois : acceptez l'avis sur la page /maintenance du bridge (un bridge compilé à partir de votre propre YAML définit maintenance_disclaimer_accepted à la place). Ensuite, la télécommande étant appairée au bridge, maintenez sa touche d'entretien enfoncée. Homey perd le bridge pendant quelques secondes, puis cet écran reprend tout seul. L'entretien se désactive de lui-même au bout de 60 minutes.",
-      "unlock_key": "Avec le firmware de barloew, l'entretien physique s'active aux toilettes par un appui long sur la touche d'entretien de la télécommande. La télécommande d'un Sela possède cette touche. Celle d'un Mera Comfort ne l'a pas : il est donc impossible de l'activer sur ce modèle.",
+      "unlock_key": "Avec le firmware du projet barloew/geberit-aquaclean-bridge-for-esp, l'entretien physique s'active aux toilettes par un appui long sur la touche d'entretien de la télécommande. La télécommande d'un Sela possède cette touche. Celle d'un Mera Comfort ne l'a pas : il est donc impossible de l'activer sur ce modèle.",
       "unlock_arrow": "Avec les versions du firmware compilées par l'auteur de cette application pour le Mera Comfort (1.38.0-mera3 et suivantes) : maintenez la flèche vers le bas, au dos de la télécommande, pendant trois secondes.",
       "gate_page": "Ouvrir la page d'entretien du bridge",
       "no_lid": "L'entretien physique est activé, mais le bridge ne propose aucune routine d'abattant. D'après le bridge, ces toilettes n'ont pas d'abattant automatique.",
