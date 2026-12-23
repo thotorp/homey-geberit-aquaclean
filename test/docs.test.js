@@ -451,9 +451,12 @@ test('nothing in the documentation overstates what the bridge driver covers', ()
   assert.equal(app.version, pkg.version);
   assert.ok(Object.keys(changelog).includes(app.version), 'no entry was added or removed for the current version');
   // 1.16.4: one sentence in 13 languages, on the light tile of a toilet that does not report its light.
-  assert.equal(app.version, '1.16.5');
-  assert.deepEqual(Object.keys(changelog).slice(0, 3), ['1.16.5', '1.16.4', '1.16.3'], 'the newest entry comes first');
+  assert.equal(app.version, '1.16.6');
+  assert.deepEqual(Object.keys(changelog).slice(0, 3), ['1.16.6', '1.16.5', '1.16.4'], 'the newest entry comes first');
   assert.deepEqual(Object.keys(changelog['1.16.4']), LANGS);
+  // 1.16.6: the bridge's texts in Homey's language, and the proxy's icons and button names.
+  assert.deepEqual(Object.keys(changelog['1.16.6']), LANGS);
+  assert.equal(new Set(Object.values(changelog['1.16.6'])).size, LANGS.length, 'every language has its own text');
   // 1.16.5: the bridge has the proxy's icon.
   assert.deepEqual(Object.keys(changelog['1.16.5']), LANGS);
   assert.equal(new Set(Object.values(changelog['1.16.5'])).size, LANGS.length, 'every language has its own text');

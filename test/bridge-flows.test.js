@@ -168,7 +168,7 @@ test('a card names its capability as the tile does, in every language', () => {
   // buttons whose tile is a bare noun, and the binary sensors, which are not switched.
   // The odor status the device works out takes the proxy's three cards as they are.
   const worded = new Set(['aqc_dryer', 'aqc_odor', 'aqc_shower', 'aqc_lady_shower', 'aqc_stop', 'aqc_flush', 'aqc_filter_reset',
-    'aqc_arm_cleaning_next', 'aqc_restart', ...SPECS.filter((s) => s.kind === 'binsensor' || s.kind === 'appstate').map((s) => s.cap)]);
+    'aqc_arm_cleaning_next', 'aqc_restart', 'aqc_dryer_toggle', 'aqc_odor_toggle', 'aqc_odor_run_on_toggle', ...SPECS.filter((s) => s.kind === 'binsensor' || s.kind === 'appstate').map((s) => s.cap)]);
   let checked = 0;
   for (const entry of CARDS) {
     if (!entry.cap || !app.capabilities[entry.cap] || worded.has(entry.cap)) continue;
@@ -214,7 +214,7 @@ test('a button\'s card says what pressing it does: no bare noun among the action
     const item = entry.id.replace(/^bridge_/, '').replace(/_press$/, '');
     if (PRESS_TILE_IS_ACTION.has(s.cap)) {
       // The tile's title is itself an action, with a verb in it.
-      assert.match(s.title.en, /^(Start|Open|Continue|Cancel|Unlock)\b/, `${s.cap}: "${s.title.en}" is listed as an action`);
+      assert.match(s.title.en, /^(Start|Toggle|Continue|Cancel|Unlock)\b/, `${s.cap}: "${s.title.en}" is listed as an action`);
       assert.ok(!PRESS_TITLES[item], `${s.cap} is in both lists`);
       for (const l of LANGS) assert.equal(c.title[l], app.capabilities[s.cap].title[l]);
     } else {
@@ -373,7 +373,7 @@ test('the session switches and their commands read as two different things', () 
   const title = (id, l = 'en') => bridgeCards.find((c) => c.id === id).title[l];
   assert.equal(title('bridge_dryer_turn_on'), 'Enable the dryer for this session');
   assert.equal(title('bridge_dryer_toggle'), 'Toggle the dryer for this session');
-  assert.equal(title('bridge_dryer_toggle_press'), 'Start/stop dryer', 'the command carries its tile\'s title');
+  assert.equal(title('bridge_dryer_toggle_press'), 'Start/stop dryer', 'the command says what it does');
   assert.equal(title('bridge_odor_toggle_press'), 'Start/stop odor extraction');
   assert.equal(title('bridge_odor_run_on_toggle_press'), 'Start/stop odor run-on');
   assert.equal(title('bridge_odor_extraction_run_on_toggle'), 'Toggle Odor run-on');

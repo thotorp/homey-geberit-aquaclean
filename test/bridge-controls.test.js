@@ -20,6 +20,7 @@ const { SPECS, isCapability, ESP_CLASS_BY_KIND, CONTROL_KINDS } = require('../li
 const { BridgeEntity } = require('../lib/bridge-link');
 const { BridgeFlows } = require('../lib/bridge-flows');
 const optionTable = require('../lib/bridge-options');
+const bridgeTexts = require('../lib/bridge-texts');
 const { faultOf, describeFault, NO_ERROR } = require('../lib/bridge-faults');
 const { CODES } = require('../lib/aquaclean-error-codes');
 const CARDS = require('../lib/bridge-flow.json');
@@ -989,13 +990,13 @@ test('the "is ..." cards of the status sensors offer the texts of the firmware i
   const nbName = (group) => ({ session: 'Aktiv økt', toilet: 'AquaClean Toalett', maintenance: 'Fysisk vedlikehold' }[group]
     || `Brukerprofil ${group.split('_')[1]}`);
   const nbDevices = DEVICES.map((d) => ({ ...d, name: nbName(d.group) }));
-  const { dev, s, homey } = await live({ language: 'en', sessionOptions: { devices: nbDevices } });
+  const { dev, s, homey } = await live({ language: 'no', sessionOptions: { devices: nbDevices } });
   assert.equal(dev._report.bound.length, ENTITY_SPECS.length, 'the Norwegian sub-devices are recognized');
   const options = (id, query = '') => {
     const c = homey.cards.get(id);
     return c.autocomplete.call(c, query, { device: dev });
   };
-  // Before the sensor has a value: the texts of the firmware's language, not of Homey's.
+  // Before the sensor has a value.
   assert.deepEqual((await options('bridge_bridge_health_equals')).map((o) => o.name), list('bridge_health', 'no'));
   // With a value: that first, then the Norwegian texts of every model variant of the list.
   s.byCap('aqc_descaling_status').emit('state', state('Inaktiv'));
@@ -1020,16 +1021,16 @@ test('the "is ..." cards of the status sensors offer the texts of the firmware i
   // The last error: the current text and "no error", not the module names.
   s.byCap('aqc_last_error').emit('state', state('Feilkode 040B (Dusjenhet)'));
   assert.deepEqual((await options('bridge_last_error_text_equals')).map((o) => o.name), ['Feilkode 040B (Dusjenhet)', 'Ingen feil']);
-  // Away from the bridge: the static English list.
+  // Away from the bridge: the static list, in Homey's language too.
   dev._onDisconnected();
-  assert.deepEqual((await options('bridge_service_state_equals')).map((o) => o.name), list('service_state', 'en'));
+  assert.deepEqual((await options('bridge_service_state_equals')).map((o) => o.name), list('service_state', 'no'));
 });
 
 // --- the option table -------------------------------------------------------------------------
 
 test('the option table has every list of the specs in all 29 languages, the 13 of Homey among them', () => {
   const { TABLE } = optionTable;
-  const wanted = new Set(['last_error_text', ...SPECS.flatMap((s) => s.optionKeys || [])]);
+  const wanted = new Set(['last_error_text', 'nobody', 'user_profiles', 'buttons', 'button_dryer', 'button_states', ...SPECS.flatMap((s) => s.optionKeys || [])]);
   assert.deepEqual(Object.keys(TABLE.lists).sort(), [...wanted].sort());
   for (const [key, perLang] of Object.entries(TABLE.lists)) {
     assert.equal(perLang.length, TABLE.langs.length, key);
@@ -1104,6 +1105,67 @@ test('the model is shown without the product name, and an older Flow that names 
   assert.equal(dev.values.aqc_model, 'Mera Comfort');
   s.byCap('aqc_model').emit('state', state('AquaClean'));
   assert.equal(dev.values.aqc_model, 'AquaClean', 'nothing but the product name is left alone');
+});
+
+test('a text of the firmware is shown in the language of Homey, and compared in any language', async () => {
+  const { dev, s, homey } = await live({ language: 'no' });
+  const shown = {
+    aqc_last_error: ['No error', 'Ingen feil', 'Error code 040B (Shower unit)', 'Feilkode 040B (Dusjenhet)'],
+    aqc_registration: ['Private', 'Privat'],
+    aqc_bridge_health: ['Recovering', 'Gjenoppretter'],
+    aqc_descaling_status: ['Waiting for user 1', 'Venter på bruker 1'],
+    aqc_active_user: ['Nobody', 'Ingen', 'User profile 1', 'Brukerprofil 1', 'Kari', 'Kari'],
+    // The showers are named as everywhere in the app; the firmware has two names for the dryer.
+    aqc_remote_last_button: ['Shower (pressed)', 'Analdusj (trykket)', 'Dryer (released)', 'Tørker (sluppet)',
+      'Warm-air dryer (long press)', 'Tørker (langt trykk)', 'New key (pressed)', 'New key (pressed)'],
+  };
+  for (const [cap, texts] of Object.entries(shown)) {
+    for (let i = 0; i < texts.length; i += 2) {
+      s.byCap(cap).emit('state', state(texts[i]));
+      assert.equal(dev.values[cap], texts[i + 1]);
+      assert.equal(dev._lastValue.get(cap), texts[i], 'the triggers compare what the firmware said');
+      for (const lang of LANGS) {
+        assert.ok(bridgeTexts.same(cap, texts[i], bridgeTexts.show(cap, texts[i], lang)), `${cap} ${lang}`);
+      }
+    }
+  }
+  const is = (id, value) => { const c = homey.cards.get(id); return c.run.call(c, { device: dev, value }); };
+  s.byCap('aqc_last_error').emit('state', state('No error'));
+  for (const text of ['No error', 'Ingen feil', 'kein fehler', { id: 'No error', name: 'No error' }]) {
+    assert.equal(await is('bridge_last_error_text_equals', text), true, JSON.stringify(text));
+  }
+  assert.equal(await is('bridge_last_error_text_equals', 'Error code 040B'), false);
+  assert.ok(bridgeTexts.same('aqc_last_error', 'Error code 040B (Shower unit)', 'feilkode 040b'));
+  assert.ok(!bridgeTexts.same('aqc_last_error', 'Error code 040B (Shower unit)', 'Error code 040C (Shower unit)'));
+  s.byCap('aqc_active_user').emit('state', state('User profile 1'));
+  assert.equal(await is('bridge_active_user_equals', 'User profile 1'), true);
+  assert.equal(await is('bridge_active_user_equals', 'User profile 2'), false);
+});
+
+test('what the bridge has in common with the proxy has the icon of the proxy, and the buttons its names', () => {
+  const pairs = {
+    aqc_shower: 'aquaclean_button_anal_shower', aqc_lady_shower: 'aquaclean_button_lady_shower', aqc_dryer_toggle: 'aquaclean_button_dryer',
+    aqc_stop: 'aquaclean_button_stop', aqc_lid_toggle: 'aquaclean_button_lid', aqc_odor_toggle: 'aquaclean_button_odour_extraction',
+    aqc_odor_run_on_toggle: 'aquaclean_button_odour_run_on',
+  };
+  for (const [own, proxy] of Object.entries(pairs)) {
+    for (const lang of LANGS) assert.equal(app.capabilities[own].title[lang].replace('Odor', 'Odour'), app.capabilities[proxy].title[lang], `${own} ${lang}`);
+  }
+  Object.assign(pairs, {
+    aqc_user_present: 'aquaclean_user_sitting', aqc_odor_running: 'aquaclean_odour_extraction_running', aqc_dryer_active: 'aquaclean_dryer_running',
+    aqc_descaling_status: 'aquaclean_descaling_state', aqc_descaling_days: 'aquaclean_days_until_descaling', aqc_filter_days: 'aquaclean_days_until_filter',
+    aqc_signal: 'aquaclean_signal_strength', aqc_toilet_connected: 'aquaclean_connection_state', aqc_last_error: 'aquaclean_error_text',
+    aqc_visits_today: 'aquaclean_visits_today', aqc_shower_restricted_in: 'aquaclean_days_until_shower_lock',
+    aqc_descaling_time_left: 'aquaclean_descaling_time_left', aqc_arm_cleaning_status: 'aquaclean_service_state',
+  });
+  for (const [own, proxy] of Object.entries(pairs)) assert.equal(app.capabilities[own].icon, app.capabilities[proxy].icon, own);
+  const used = new Set(Object.values(app.capabilities).map((c) => c.icon).filter(Boolean));
+  for (const dir of ['capabilities', 'capability-icons']) {
+    for (const file of fs.readdirSync(path.join(__dirname, '..', 'assets', dir))) {
+      if (dir === 'capabilities') assert.ok(used.has(`/assets/${dir}/${file}`), `${file} is not used`);
+    }
+  }
+  for (const icon of used) assert.ok(fs.existsSync(path.join(__dirname, '..', icon)), icon);
 });
 
 test('the titles of the sensor tiles fit the two columns of the Homey app', () => {

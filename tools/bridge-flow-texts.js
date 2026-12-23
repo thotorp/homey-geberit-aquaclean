@@ -722,11 +722,62 @@ const PROFILE_CARD_TITLES = {
 };
 
 // 3. The press card of a button whose tile is not an action phrase. A button's card is
-// named after its tile, which works where the tile says what pressing it does ("Start
-// or stop dryer", "Open or close lid": PRESS_TILE_IS_ACTION) and not where the tile is
-// a bare noun: a Then-card titled "Anal shower", "Stop" or "Flush" says nothing of what
+// named after its tile, which works where the tile says what pressing it does ("Toggle
+// lid": PRESS_TILE_IS_ACTION) and not where the tile is a bare noun: a Then-card titled "Anal shower", "Stop" or "Flush" says nothing of what
 // it does. These say it, in the words of the tiles. By source item id.
 const PRESS_TITLES = {
+  // The tiles of these three have the bare names of the proxy's buttons.
+  dryer_toggle: {
+    press: T(
+      'Start/stop dryer',
+      'Start/stopp tørker',
+      'Droger aan/uit',
+      'Trockner ein/aus',
+      'Sèche-air marche/arrêt',
+      'Avvia/ferma asciugatore',
+      'Iniciar/parar secador',
+      'Suszarka wł./wył.',
+      'Start/stop tørrer',
+      'Starta/stoppa tork',
+      'Сушка вкл/выкл',
+      '건조기 시작/정지',
+      'تشغيل/إيقاف المجفف',
+    ),
+  },
+  odor_toggle: {
+    press: T(
+      'Start/stop odor extraction',
+      'Start/stopp luktavsug',
+      'Geurafzuiging aan/uit',
+      'Geruchsabsaugung ein/aus',
+      'Extraction marche/arrêt',
+      'Avvia/ferma aspirazione',
+      'Iniciar/parar extracción',
+      'Odciąg zapachów wł./wył.',
+      'Start/stop lugtudsugning',
+      'Starta/stoppa luktutsug',
+      'Удаление запахов вкл/выкл',
+      '탈취 시작/정지',
+      'تشغيل/إيقاف الشفط',
+    ),
+  },
+  odor_run_on_toggle: {
+    press: T(
+      'Start/stop odor run-on',
+      'Start/stopp etterløp',
+      'Nalooptijd geur aan/uit',
+      'Nachlauf ein/aus',
+      'Prolongation marche/arrêt',
+      'Avvia/ferma prolungamento',
+      'Iniciar/parar prolongación',
+      'Dobieg odciągu wł./wył.',
+      'Start/stop efterløb',
+      'Starta/stoppa efterkörning',
+      'Доп. удаление вкл/выкл',
+      '탈취 연장 시작/정지',
+      'تشغيل/إيقاف الاستمرار',
+    ),
+  },
   shower_toggle: {
     press: T(
       'Start or stop anal shower',
@@ -833,7 +884,7 @@ const PRESS_TITLES = {
 // Buttons whose tile title says what pressing it does, so their card can be the title.
 // A new button has to be put in one of the two lists (the generator fails otherwise).
 const PRESS_TILE_IS_ACTION = new Set([
-  'aqc_dryer_toggle', 'aqc_lid_toggle', 'aqc_odor_toggle', 'aqc_odor_run_on_toggle',
+  'aqc_lid_toggle',
   'aqc_descaling_start', 'aqc_descaling_continue', 'aqc_descaling_cancel', 'aqc_shower_unlock',
   'aqc_arm_cleaning_start',
 ]);

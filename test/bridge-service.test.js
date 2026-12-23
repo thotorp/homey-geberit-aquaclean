@@ -142,7 +142,7 @@ test('the status of a healthy toilet names it, the bridge and the health in the 
   }, {
     reachable: true, cause: null, toiletConnected: true, stale: false, known: true, present: false, code: null, hex: null, description: null,
   });
-  assert.equal(status.errorText, 'No error');
+  assert.equal(status.errorText, 'Ingen feil');
   assert.deepEqual(status.info, {
     model: 'Mera Comfort',
     article: '146.21x.xx.1',
@@ -593,7 +593,7 @@ test('"Reconnect" opens the link again to the same bridge and keeps what the Flo
   assert.equal(dev.links[0].closed, true);
   assert.equal(dev.links[1].connects, 1);
   assert.deepEqual(dev.links[1].options, dev.links[0].options);
-  assert.equal(dev._lastValue.get('aqc_model'), 'Mera Comfort', 'the baseline is kept: the bridge is the same');
+  assert.equal(dev._lastValue.get('aqc_model'), 'AquaClean Mera Comfort', 'the baseline is kept: the bridge is the same');
   // The old link is not heard any more; the new one brings the session.
   dev.links[0].emit('session', session());
   await tick();

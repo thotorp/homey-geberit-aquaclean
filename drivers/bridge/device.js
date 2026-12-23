@@ -19,6 +19,7 @@ const {
 } = require('../../lib/bridge-status');
 const optionTable = require('../../lib/bridge-options');
 const { faultOf, describeFault } = require('../../lib/bridge-faults');
+const bridgeTexts = require('../../lib/bridge-texts');
 const { sessionSummary } = require('../../lib/bridge-report');
 const { commandGate } = require('../../lib/bridge-gates');
 const users = require('../../lib/bridge-users');
@@ -106,9 +107,6 @@ const CAP_STORE_KEY = 'capabilities';
 // The capability that tells the firmware has identified the toilet: only then does its
 // list of entities say what this toilet has.
 const MODEL_CAP = 'aqc_model';
-// The product name in front of the model: a tile has room for about 17 characters, and
-// "AquaClean Mera Comfort" was cut off.
-const MODEL_PREFIX = /^AquaClean\s+(?=\S)/i;
 // A session must have run this long, undisturbed, before capabilities are removed. The
 // firmware restarts once after it first learns the model, with another list of entities.
 const PRUNE_DELAY_MS = 3 * 60 * 1000;
@@ -1202,7 +1200,6 @@ class BridgeDevice extends Homey.Device {
       else if (spec.kind === 'time') value = BridgeDevice.timeOfDay(state);
       else value = String(state.state); // textsensor / text
     }
-    if (spec.cap === MODEL_CAP && value !== null) value = value.replace(MODEL_PREFIX, '');
     this._lastStateAt = Date.now();
     // The firmware's seat sensor is one of two sources of "someone is seated", and not
     // the better one: see "who is seated".
@@ -1309,7 +1306,9 @@ class BridgeDevice extends Homey.Device {
       this._seen.add(spec.cap);
     }
     if (own) {
-      this.setCapabilityValue(spec.cap, value)
+      // A text of the firmware is shown in Homey's language; everything else here keeps
+      // to the text itself (lib/bridge-texts.js).
+      this.setCapabilityValue(spec.cap, bridgeTexts.show(spec.cap, value, this._language()))
         .catch((err) => this.error('setCapabilityValue', spec.cap, err.message));
     }
     const flows = this.homey.app && this.homey.app.bridgeFlows;
@@ -1773,7 +1772,7 @@ class BridgeDevice extends Homey.Device {
     // "Cleared" describes the fault that went away, like the proxy's card: that is the
     // code worth putting in a notification. Its number is the current one, 0.
     const about = now.present ? { code: now.code, text: value } : { code: before.code, text: prev };
-    const { hex, description } = describeFault(about.code, about.text, this._language());
+    const { hex, description } = describeFault(about.code, bridgeTexts.show(FAULT_CAP, about.text, this._language()), this._language());
     flows.fireFault(this, now.present ? 'occurred' : 'cleared', { code: now.code, hex, description });
   }
 
@@ -1883,8 +1882,8 @@ class BridgeDevice extends Homey.Device {
    * [{ id, name }], or null when this device cannot say (no entity in this session):
    *   - an enum: the options its entity has, by id; for one whose ids only number the
    *     positions the name is the option in the user's language;
-   *   - a status sensor: the texts it can show, in the firmware's language (the id is
-   *     the text, which is what the condition compares with).
+   *   - a status sensor: the texts it can show, in the user's language (the id is the
+   *     text; the condition knows it in every language, see lib/bridge-texts.js).
    */
   bridgeOptions(cap) {
     const spec = SPEC_BY_CAP.get(cap);
@@ -1914,7 +1913,9 @@ class BridgeDevice extends Homey.Device {
     let names = null;
     if (spec.optionKeys) names = optionTable.candidates(spec.optionKeys, current, this._language(), { langs });
     else if (spec.faultText) names = optionTable.candidates(['last_error_text'], current, this._language(), { first: 1, langs });
-    return names ? names.map((name) => ({ id: name, name })) : null;
+    if (!names) return null;
+    const language = this._language();
+    return [...new Set(names.map((name) => bridgeTexts.show(cap, name, language)))].map((name) => ({ id: name, name }));
   }
 
   /**
@@ -1931,12 +1932,16 @@ class BridgeDevice extends Homey.Device {
   /**
    * How a capability value reads in a Flow token: for an enum whose options this app can
    * name (ids that only number the positions, or the firmware's English option texts
-   * with a known list), the option in the user's language, as the tile shows it; null
+   * with a known list) and for a text of the firmware, as the tile shows it; null
    * for everything else (the value says it itself). The "is" condition of the same
    * capability compares the id, whatever the language.
    */
   bridgeLabel(cap, value) {
     const spec = SPEC_BY_CAP.get(cap);
+    if (spec && spec.kind === 'textsensor') {
+      const shown = bridgeTexts.show(cap, value, this._language());
+      return shown === value ? null : shown;
+    }
     if (!spec || spec.kind !== 'enum' || !(spec.neutral || spec.optionKeys)) return null;
     const hit = (this.bridgeOptions(cap) || []).find((o) => o.id === value);
     return hit ? hit.name : null;

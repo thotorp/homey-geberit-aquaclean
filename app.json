@@ -1,6 +1,6 @@
 {
   "id": "com.thomastorp.geberit-aquaclean",
-  "version": "1.16.5",
+  "version": "1.16.6",
   "compatibility": ">=12.2.0",
   "sdk": 3,
   "platforms": [
@@ -1576,7 +1576,7 @@
       "getable": false,
       "setable": true,
       "uiComponent": "button",
-      "icon": "/assets/capabilities/shower.svg"
+      "icon": "/assets/capability-icons/anal-shower.svg"
     },
     "aqc_lady_shower": {
       "type": "boolean",
@@ -1598,7 +1598,7 @@
       "getable": false,
       "setable": true,
       "uiComponent": "button",
-      "icon": "/assets/capabilities/lady_shower.svg"
+      "icon": "/assets/capability-icons/lady-shower.svg"
     },
     "aqc_stop": {
       "type": "boolean",
@@ -1620,7 +1620,7 @@
       "getable": false,
       "setable": true,
       "uiComponent": "button",
-      "icon": "/assets/capabilities/mdi-stop-circle-outline.svg"
+      "icon": "/assets/capability-icons/stop.svg"
     },
     "aqc_flush": {
       "type": "boolean",
@@ -1647,24 +1647,24 @@
     "aqc_lid_toggle": {
       "type": "boolean",
       "title": {
-        "en": "Open/close lid",
-        "no": "Åpne/lukke lokk",
-        "ar": "فتح/إغلاق الغطاء",
-        "da": "Åbn/luk låg",
-        "de": "Deckel öffnen/schließen",
-        "es": "Abrir/cerrar la tapa",
-        "fr": "Ouvrir/fermer l'abattant",
+        "en": "Toggle lid",
+        "no": "Åpne/lukk lokk",
+        "ar": "تبديل الغطاء",
+        "da": "Skift låg",
+        "de": "Deckel umschalten",
+        "es": "Alternar tapa",
+        "fr": "Basculer l'abattant",
         "it": "Apri/chiudi coperchio",
-        "ko": "뚜껑 열기/닫기",
-        "nl": "Deksel openen/sluiten",
-        "pl": "Otwórz/zamknij pokrywę",
-        "ru": "Открыть/закрыть крышку",
-        "sv": "Öppna/stäng lock"
+        "ko": "뚜껑 전환",
+        "nl": "Deksel schakelen",
+        "pl": "Przełącz pokrywę",
+        "ru": "Переключить крышку",
+        "sv": "Växla lock"
       },
       "getable": false,
       "setable": true,
       "uiComponent": "button",
-      "icon": "/assets/capabilities/lid_opens.svg"
+      "icon": "/assets/capability-icons/lid.svg"
     },
     "aqc_dryer": {
       "type": "boolean",
@@ -1717,7 +1717,7 @@
         "ko": "이번 세션 건조기: 꺼짐",
         "ar": "المجفف لهذه الجلسة: إيقاف"
       },
-      "icon": "/assets/capabilities/dryer.svg"
+      "icon": "/assets/capability-icons/dryer.svg"
     },
     "aqc_odor": {
       "type": "boolean",
@@ -1770,7 +1770,7 @@
         "ko": "이번 세션 탈취: 꺼짐",
         "ar": "الشفط لهذه الجلسة: إيقاف"
       },
-      "icon": "/assets/capabilities/odour_extraction.svg"
+      "icon": "/assets/capability-icons/odour.svg"
     },
     "aqc_odor_run_on": {
       "type": "boolean",
@@ -1823,7 +1823,7 @@
         "ko": "탈취 연장 작동: 꺼짐",
         "ar": "استمرار شفط الروائح: إيقاف"
       },
-      "icon": "/assets/capabilities/odour_run_on.svg"
+      "icon": "/assets/capability-icons/odour-run-on.svg"
     },
     "aqc_oscillation": {
       "type": "boolean",
@@ -3060,7 +3060,7 @@
         "ko": "사용자 감지됨: 아니요",
         "ar": "تم اكتشاف مستخدم: لا"
       },
-      "icon": "/assets/capabilities/user.svg"
+      "icon": "/assets/capability-icons/user-seat.svg"
     },
     "aqc_shower_active": {
       "type": "boolean",
@@ -3113,7 +3113,7 @@
         "ko": "항문 세정 작동 중: 아니요",
         "ar": "الدش الشرجي نشط: لا"
       },
-      "icon": "/assets/capabilities/shower.svg"
+      "icon": "/assets/capability-icons/anal-shower.svg"
     },
     "aqc_lady_shower_active": {
       "type": "boolean",
@@ -3166,7 +3166,7 @@
         "ko": "여성 세정 작동 중: 아니요",
         "ar": "دش السيدات نشط: لا"
       },
-      "icon": "/assets/capabilities/lady_shower.svg"
+      "icon": "/assets/capability-icons/lady-shower.svg"
     },
     "aqc_dryer_active": {
       "type": "boolean",
@@ -3219,7 +3219,7 @@
         "ko": "건조기 작동 중: 아니요",
         "ar": "المجفف يعمل: لا"
       },
-      "icon": "/assets/capabilities/dryer.svg"
+      "icon": "/assets/capability-icons/dryer.svg"
     },
     "aqc_remote_connected": {
       "type": "boolean",
@@ -3431,7 +3431,7 @@
         "ko": "변기 연결됨: 아니요",
         "ar": "المرحاض متصل: لا"
       },
-      "icon": "/assets/capabilities/wifi.svg"
+      "icon": "/assets/capability-icons/bluetooth-plain.svg"
     },
     "aqc_bridge_problem": {
       "type": "boolean",
@@ -3572,7 +3572,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "icon": "/assets/capabilities/mdi-water-sync.svg"
+      "icon": "/assets/capability-icons/descaling.svg"
     },
     "aqc_arm_cleaning_status": {
       "type": "string",
@@ -3616,7 +3616,7 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "icon": "/assets/capabilities/mdi-alert-circle-outline.svg"
+      "icon": "/assets/capability-icons/error.svg"
     },
     "aqc_model": {
       "type": "string",
@@ -3765,7 +3765,7 @@
         "ru": "дн.",
         "sv": "dagar"
       },
-      "icon": "/assets/capabilities/mdi-calendar-clock.svg"
+      "icon": "/assets/capability-icons/descaling.svg"
     },
     "aqc_descaling_time_left": {
       "type": "number",
@@ -3843,7 +3843,7 @@
         "ru": "дн.",
         "sv": "dagar"
       },
-      "icon": "/assets/capabilities/filter.svg"
+      "icon": "/assets/capability-icons/filter.svg"
     },
     "aqc_showers_until_unlock": {
       "type": "number",
@@ -3915,7 +3915,7 @@
       "uiComponent": "sensor",
       "insights": true,
       "decimals": 0,
-      "icon": "/assets/capabilities/shower.svg"
+      "icon": "/assets/capability-icons/anal-shower.svg"
     },
     "aqc_signal": {
       "type": "number",
@@ -3954,7 +3954,7 @@
         "ru": "dBm",
         "sv": "dBm"
       },
-      "icon": "/assets/capabilities/wifi.svg"
+      "icon": "/assets/capability-icons/bluetooth-plain.svg"
     },
     "aqc_stat_uptime": {
       "type": "number",
@@ -4056,7 +4056,7 @@
       "uiComponent": "sensor",
       "insights": true,
       "decimals": 0,
-      "icon": "/assets/capabilities/shower.svg"
+      "icon": "/assets/capability-icons/anal-shower.svg"
     },
     "aqc_stat_lady_showers": {
       "type": "number",
@@ -4080,7 +4080,7 @@
       "uiComponent": "sensor",
       "insights": true,
       "decimals": 0,
-      "icon": "/assets/capabilities/lady_shower.svg"
+      "icon": "/assets/capability-icons/lady-shower.svg"
     },
     "aqc_stat_dryer": {
       "type": "number",
@@ -4104,7 +4104,7 @@
       "uiComponent": "sensor",
       "insights": true,
       "decimals": 0,
-      "icon": "/assets/capabilities/dryer.svg"
+      "icon": "/assets/capability-icons/dryer.svg"
     },
     "aqc_stat_odor": {
       "type": "number",
@@ -4128,7 +4128,7 @@
       "uiComponent": "sensor",
       "insights": true,
       "decimals": 0,
-      "icon": "/assets/capabilities/odour_extraction.svg"
+      "icon": "/assets/capability-icons/odour.svg"
     },
     "aqc_stat_seat_heating": {
       "type": "number",
@@ -4176,7 +4176,7 @@
       "uiComponent": "sensor",
       "insights": true,
       "decimals": 0,
-      "icon": "/assets/capabilities/users.svg"
+      "icon": "/assets/capability-icons/user-seat.svg"
     },
     "aqc_stat_last_shower": {
       "type": "number",
@@ -4293,7 +4293,7 @@
         "ru": "с",
         "sv": "s"
       },
-      "icon": "/assets/capabilities/mdi-seat-recline-normal.svg"
+      "icon": "/assets/capability-icons/user-seat.svg"
     },
     "aqc_stat_avg_sitting": {
       "type": "number",
@@ -4332,7 +4332,7 @@
         "ru": "с",
         "sv": "s"
       },
-      "icon": "/assets/capabilities/mdi-seat-recline-normal.svg"
+      "icon": "/assets/capability-icons/user-seat.svg"
     },
     "aqc_reconnects": {
       "type": "number",
@@ -4483,7 +4483,7 @@
       "getable": false,
       "setable": true,
       "uiComponent": "button",
-      "icon": "/assets/capabilities/filter.svg"
+      "icon": "/assets/capability-icons/filter.svg"
     },
     "aqc_shower_unlock": {
       "type": "boolean",
@@ -5630,7 +5630,7 @@
       "chartType": "stepLine",
       "decimals": 0,
       "min": 0,
-      "icon": "/assets/capabilities/users.svg"
+      "icon": "/assets/capability-icons/user-seat.svg"
     },
     "aqc_anal_today": {
       "type": "number",
@@ -5656,7 +5656,7 @@
       "chartType": "stepLine",
       "decimals": 0,
       "min": 0,
-      "icon": "/assets/capabilities/shower.svg"
+      "icon": "/assets/capability-icons/anal-shower.svg"
     },
     "aqc_lady_today": {
       "type": "number",
@@ -5682,7 +5682,7 @@
       "chartType": "stepLine",
       "decimals": 0,
       "min": 0,
-      "icon": "/assets/capabilities/lady_shower.svg"
+      "icon": "/assets/capability-icons/lady-shower.svg"
     },
     "aqc_dryer_today": {
       "type": "number",
@@ -5708,7 +5708,7 @@
       "chartType": "stepLine",
       "decimals": 0,
       "min": 0,
-      "icon": "/assets/capabilities/dryer.svg"
+      "icon": "/assets/capability-icons/dryer.svg"
     },
     "aqc_odour_today": {
       "type": "number",
@@ -5734,73 +5734,73 @@
       "chartType": "stepLine",
       "decimals": 0,
       "min": 0,
-      "icon": "/assets/capabilities/odour_extraction.svg"
+      "icon": "/assets/capability-icons/odour.svg"
     },
     "aqc_dryer_toggle": {
       "type": "boolean",
       "title": {
-        "en": "Start/stop dryer",
-        "no": "Start/stopp tørker",
-        "nl": "Droger aan/uit",
-        "de": "Trockner ein/aus",
-        "fr": "Sèche-air marche/arrêt",
-        "it": "Avvia/ferma asciugatore",
-        "es": "Iniciar/parar secador",
-        "pl": "Suszarka wł./wył.",
-        "da": "Start/stop tørrer",
-        "sv": "Starta/stoppa tork",
-        "ru": "Сушка вкл/выкл",
-        "ko": "건조기 시작/정지",
-        "ar": "تشغيل/إيقاف المجفف"
+        "en": "Dryer",
+        "no": "Tørker",
+        "ar": "المجفف",
+        "da": "Tørrer",
+        "de": "Trockner",
+        "es": "Secador",
+        "fr": "Sèche-air",
+        "it": "Asciugatore",
+        "ko": "건조기",
+        "nl": "Droger",
+        "pl": "Suszarka",
+        "ru": "Сушка",
+        "sv": "Tork"
       },
       "getable": false,
       "setable": true,
       "uiComponent": "button",
-      "icon": "/assets/capabilities/dryer.svg"
+      "icon": "/assets/capability-icons/dryer.svg"
     },
     "aqc_odor_toggle": {
       "type": "boolean",
       "title": {
-        "en": "Start/stop odor extraction",
-        "no": "Start/stopp luktavsug",
-        "nl": "Geurafzuiging aan/uit",
-        "de": "Geruchsabsaugung ein/aus",
-        "fr": "Extraction marche/arrêt",
-        "it": "Avvia/ferma aspirazione",
-        "es": "Iniciar/parar extracción",
-        "pl": "Odciąg zapachów wł./wył.",
-        "da": "Start/stop lugtudsugning",
-        "sv": "Starta/stoppa luktutsug",
-        "ru": "Удаление запахов вкл/выкл",
-        "ko": "탈취 시작/정지",
-        "ar": "تشغيل/إيقاف الشفط"
+        "en": "Odor extraction",
+        "no": "Luktavsug",
+        "ar": "شفط الروائح",
+        "da": "Lugtudsugning",
+        "de": "Geruchsabsaugung",
+        "es": "Extracción de olores",
+        "fr": "Extraction des odeurs",
+        "it": "Aspirazione odori",
+        "ko": "탈취",
+        "nl": "Geurafzuiging",
+        "pl": "Odciąg zapachów",
+        "ru": "Удаление запахов",
+        "sv": "Luktutsug"
       },
       "getable": false,
       "setable": true,
       "uiComponent": "button",
-      "icon": "/assets/capabilities/odour_extraction.svg"
+      "icon": "/assets/capability-icons/odour.svg"
     },
     "aqc_odor_run_on_toggle": {
       "type": "boolean",
       "title": {
-        "en": "Start/stop odor run-on",
-        "no": "Start/stopp etterløp",
-        "nl": "Nalooptijd geur aan/uit",
-        "de": "Nachlauf ein/aus",
-        "fr": "Prolongation marche/arrêt",
-        "it": "Avvia/ferma prolungamento",
-        "es": "Iniciar/parar prolongación",
-        "pl": "Dobieg odciągu wł./wył.",
-        "da": "Start/stop efterløb",
-        "sv": "Starta/stoppa efterkörning",
-        "ru": "Доп. удаление вкл/выкл",
-        "ko": "탈취 연장 시작/정지",
-        "ar": "تشغيل/إيقاف الاستمرار"
+        "en": "Odor run-on",
+        "no": "Etterløp luktavsug",
+        "ar": "استمرار شفط الروائح",
+        "da": "Lugtudsugnings-efterløb",
+        "de": "Geruchsabsaugung-Nachlauf",
+        "es": "Prolongación de la extracción de olores",
+        "fr": "Prolongation de l'extraction des odeurs",
+        "it": "Prolungamento odori",
+        "ko": "탈취 연장 작동",
+        "nl": "Nalooptijd geurafzuiging",
+        "pl": "Dobieg odciągu zapachów",
+        "ru": "Дополнительная работа удаления запахов",
+        "sv": "Luktutsugets efterkörning"
       },
       "getable": false,
       "setable": true,
       "uiComponent": "button",
-      "icon": "/assets/capabilities/odour_run_on.svg"
+      "icon": "/assets/capability-icons/odour-run-on.svg"
     },
     "aqc_orientation_light": {
       "type": "boolean",
@@ -6136,7 +6136,7 @@
       "uiComponent": "sensor",
       "insights": true,
       "decimals": 0,
-      "icon": "/assets/capabilities/lid_opens.svg"
+      "icon": "/assets/capability-icons/lid.svg"
     },
     "aqc_stat_last_lady": {
       "type": "number",
@@ -6569,7 +6569,7 @@
         "ko": "변기가 알려 주지 않으므로 이 앱이 계산한 값입니다. 세션에서 탈취가 사용 설정된 상태로 누군가 앉으면 켜지고, 일어난 뒤 연장 작동 시간 동안 켜져 있으며, Homey의 탈취 버튼으로 전환됩니다.",
         "ar": "يحسبه هذا التطبيق لأن المرحاض لا يبلّغ عنه: يعمل عندما يجلس شخص وشفط الروائح مفعّل للجلسة، ويبقى يعمل طوال مدة الاستمرار بعد نهوضه، ويُبدَّل بزر شفط الروائح في Homey."
       },
-      "icon": "/assets/capabilities/odour_extraction.svg"
+      "icon": "/assets/capability-icons/odour.svg"
     }
   },
   "images": {
@@ -23796,16 +23796,16 @@
         "id": "bridge_dryer_toggle_press",
         "title": {
           "en": "Start/stop dryer",
+          "no": "Start/stopp tørker",
           "nl": "Droger aan/uit",
           "de": "Trockner ein/aus",
           "fr": "Sèche-air marche/arrêt",
           "it": "Avvia/ferma asciugatore",
-          "sv": "Starta/stoppa tork",
-          "no": "Start/stopp tørker",
           "es": "Iniciar/parar secador",
-          "da": "Start/stop tørrer",
-          "ru": "Сушка вкл/выкл",
           "pl": "Suszarka wł./wył.",
+          "da": "Start/stop tørrer",
+          "sv": "Starta/stoppa tork",
+          "ru": "Сушка вкл/выкл",
           "ko": "건조기 시작/정지",
           "ar": "تشغيل/إيقاف المجفف"
         },
@@ -26862,16 +26862,16 @@
         "id": "bridge_odor_toggle_press",
         "title": {
           "en": "Start/stop odor extraction",
+          "no": "Start/stopp luktavsug",
           "nl": "Geurafzuiging aan/uit",
           "de": "Geruchsabsaugung ein/aus",
           "fr": "Extraction marche/arrêt",
           "it": "Avvia/ferma aspirazione",
-          "sv": "Starta/stoppa luktutsug",
-          "no": "Start/stopp luktavsug",
           "es": "Iniciar/parar extracción",
-          "da": "Start/stop lugtudsugning",
-          "ru": "Удаление запахов вкл/выкл",
           "pl": "Odciąg zapachów wł./wył.",
+          "da": "Start/stop lugtudsugning",
+          "sv": "Starta/stoppa luktutsug",
+          "ru": "Удаление запахов вкл/выкл",
           "ko": "탈취 시작/정지",
           "ar": "تشغيل/إيقاف الشفط"
         },
@@ -26887,16 +26887,16 @@
         "id": "bridge_odor_run_on_toggle_press",
         "title": {
           "en": "Start/stop odor run-on",
+          "no": "Start/stopp etterløp",
           "nl": "Nalooptijd geur aan/uit",
           "de": "Nachlauf ein/aus",
           "fr": "Prolongation marche/arrêt",
           "it": "Avvia/ferma prolungamento",
-          "sv": "Starta/stoppa efterkörning",
-          "no": "Start/stopp etterløp",
           "es": "Iniciar/parar prolongación",
-          "da": "Start/stop efterløb",
-          "ru": "Доп. удаление вкл/выкл",
           "pl": "Dobieg odciągu wł./wył.",
+          "da": "Start/stop efterløb",
+          "sv": "Starta/stoppa efterkörning",
+          "ru": "Доп. удаление вкл/выкл",
           "ko": "탈취 연장 시작/정지",
           "ar": "تشغيل/إيقاف الاستمرار"
         },
@@ -26991,19 +26991,19 @@
       {
         "id": "bridge_lid_toggle_press",
         "title": {
-          "en": "Open/close lid",
-          "nl": "Deksel openen/sluiten",
-          "de": "Deckel öffnen/schließen",
-          "fr": "Ouvrir/fermer l'abattant",
+          "en": "Toggle lid",
+          "nl": "Deksel schakelen",
+          "de": "Deckel umschalten",
+          "fr": "Basculer l'abattant",
           "it": "Apri/chiudi coperchio",
-          "sv": "Öppna/stäng lock",
-          "no": "Åpne/lukke lokk",
-          "es": "Abrir/cerrar la tapa",
-          "da": "Åbn/luk låg",
-          "ru": "Открыть/закрыть крышку",
-          "pl": "Otwórz/zamknij pokrywę",
-          "ko": "뚜껑 열기/닫기",
-          "ar": "فتح/إغلاق الغطاء"
+          "sv": "Växla lock",
+          "no": "Åpne/lukk lokk",
+          "es": "Alternar tapa",
+          "da": "Skift låg",
+          "ru": "Переключить крышку",
+          "pl": "Przełącz pokrywę",
+          "ko": "뚜껑 전환",
+          "ar": "تبديل الغطاء"
         },
         "args": [
           {
