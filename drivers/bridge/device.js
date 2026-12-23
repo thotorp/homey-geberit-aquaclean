@@ -106,6 +106,9 @@ const CAP_STORE_KEY = 'capabilities';
 // The capability that tells the firmware has identified the toilet: only then does its
 // list of entities say what this toilet has.
 const MODEL_CAP = 'aqc_model';
+// The product name in front of the model: a tile has room for about 17 characters, and
+// "AquaClean Mera Comfort" was cut off.
+const MODEL_PREFIX = /^AquaClean\s+(?=\S)/i;
 // A session must have run this long, undisturbed, before capabilities are removed. The
 // firmware restarts once after it first learns the model, with another list of entities.
 const PRUNE_DELAY_MS = 3 * 60 * 1000;
@@ -1199,6 +1202,7 @@ class BridgeDevice extends Homey.Device {
       else if (spec.kind === 'time') value = BridgeDevice.timeOfDay(state);
       else value = String(state.state); // textsensor / text
     }
+    if (spec.cap === MODEL_CAP && value !== null) value = value.replace(MODEL_PREFIX, '');
     this._lastStateAt = Date.now();
     // The firmware's seat sensor is one of two sources of "someone is seated", and not
     // the better one: see "who is seated".

@@ -373,9 +373,9 @@ test('the session switches and their commands read as two different things', () 
   const title = (id, l = 'en') => bridgeCards.find((c) => c.id === id).title[l];
   assert.equal(title('bridge_dryer_turn_on'), 'Enable the dryer for this session');
   assert.equal(title('bridge_dryer_toggle'), 'Toggle the dryer for this session');
-  assert.equal(title('bridge_dryer_toggle_press'), 'Start or stop dryer', 'the command carries its tile\'s title');
-  assert.equal(title('bridge_odor_toggle_press'), 'Start or stop odor extraction');
-  assert.equal(title('bridge_odor_run_on_toggle_press'), 'Start or stop odor run-on');
+  assert.equal(title('bridge_dryer_toggle_press'), 'Start/stop dryer', 'the command carries its tile\'s title');
+  assert.equal(title('bridge_odor_toggle_press'), 'Start/stop odor extraction');
+  assert.equal(title('bridge_odor_run_on_toggle_press'), 'Start/stop odor run-on');
   assert.equal(title('bridge_odor_extraction_run_on_toggle'), 'Toggle Odor run-on');
   assert.notEqual(title('bridge_dryer_turn_off', 'ar'), title('bridge_dryer_stop', 'ar'));
   // Every card of the three switches says what kind of setting it is.

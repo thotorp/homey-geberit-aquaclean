@@ -144,7 +144,7 @@ test('the status of a healthy toilet names it, the bridge and the health in the 
   });
   assert.equal(status.errorText, 'No error');
   assert.deepEqual(status.info, {
-    model: 'AquaClean Mera Comfort',
+    model: 'Mera Comfort',
     article: '146.21x.xx.1',
     serial: 'HB1234EU567890',
     firmware: 'RS28.0 TS199',
@@ -213,7 +213,7 @@ test('"no connection to the bridge", "no connection to the toilet" and "not know
   status = dev.serviceStatus();
   assert.deepEqual([status.reachable, status.toiletConnected, status.stale, status.maintenance, status.lid], [false, null, true, null, null]);
   assert.match(status.cause, /error\.bridge\.refused/);
-  assert.equal(status.info.model, 'AquaClean Sela', 'the last value Homey kept');
+  assert.equal(status.info.model, 'Sela', 'the last value Homey kept');
   assert.equal(status.present, false);
   assert.equal(status.bridge.name, null);
   assert.equal(status.bridge.address, '192.168.1.50');
@@ -593,7 +593,7 @@ test('"Reconnect" opens the link again to the same bridge and keeps what the Flo
   assert.equal(dev.links[0].closed, true);
   assert.equal(dev.links[1].connects, 1);
   assert.deepEqual(dev.links[1].options, dev.links[0].options);
-  assert.equal(dev._lastValue.get('aqc_model'), 'AquaClean Mera Comfort', 'the baseline is kept: the bridge is the same');
+  assert.equal(dev._lastValue.get('aqc_model'), 'Mera Comfort', 'the baseline is kept: the bridge is the same');
   // The old link is not heard any more; the new one brings the session.
   dev.links[0].emit('session', session());
   await tick();

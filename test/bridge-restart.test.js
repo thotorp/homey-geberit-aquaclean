@@ -119,7 +119,7 @@ test('the half-minute check tells "no value yet" from a value, and the model mus
   await dev.runTimers(30 * 1000);
   const line = dev.logs.find((l) => l.startsWith('bridge values after 30 s'));
   assert.match(line, /state "unknown" on the bridge \(1\): aqc_dryer; /);
-  assert.match(line, /toilet model: "AquaClean Mera Comfort"$/);
+  assert.match(line, /toilet model: "Mera Comfort"$/);
   assert.ok(!/no state at all[^;]*aqc_dryer\b/.test(line), line);
 
   // A model that is only "missing" does not identify the toilet.

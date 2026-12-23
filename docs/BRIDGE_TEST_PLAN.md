@@ -97,7 +97,7 @@ Sit down (or cover the sensor) for these.
 4. **Session levels.** Change spray intensity, arm position, water temperature, seat
    heating and dryer temperature from Homey while seated: the toilet follows, and the
    value in a stored profile does not change (Users and profiles view).
-5. **Lid and flush.** "Open or close lid" and, on a toilet with the flush module,
+5. **Lid and flush.** "Open/close lid" and, on a toilet with the flush module,
    "Flush".
 6. **Orientation light.** On and off, colour, brightness. On a Sela also the two time
    windows: set a time from a Flow card and read it back on the device page. On a
@@ -119,9 +119,8 @@ Sit down (or cover the sensor) for these.
 
 9. **Odor extraction running.** The app works this tile out itself. Sit down: it goes
    on. Get up: it stays on for the run-on time of the device settings (120 s) and then
-   goes off. Compare with the fan you hear. Press "Start or stop odor extraction" with
-   nobody seated: on, and off again after the run-on time. Switch "Odor extraction
-   enabled this session" off while seated: the tile goes off; check that the fan does
+   goes off. Compare with the fan you hear. Press "Start/stop odor extraction" with
+   nobody seated: on, and off again after the run-on time. Switch "Extraction this session" off while seated: the tile goes off; check that the fan does
    too. "Odor extraction today" counts a start at once and does not count it twice
    when the bridge has read the toilet's own counter after the visit. With a firmware
    that reports the odor extraction key of the remote control: a short press of that
@@ -262,7 +261,7 @@ without the bridge.
    it by a time zone (the toilet's clock keeps local time). The proxy path shows the
    toilet's timestamp in Homey's time zone. Around midnight the two can differ by a
    day, and only one of them can match the Geberit app.
-2. **Days until shower lock** and "Descaling requested since": compare with the Geberit
+2. **Days until shower lock** and "Descaling due since": compare with the Geberit
    Home app.
 3. **Day counters.** "Showers since midnight" is the app's own count from the lifetime
    counter; "Showers today" is the toilet's, which it resets once a night. They should
@@ -284,7 +283,7 @@ What worked:
 - Recognition of the entities: 244 of the 280 the bridge listed, none of them
   ambiguous (section 2).
 - Values arrived in Homey and followed the toilet.
-- "Open or close lid" from Homey moved the lid.
+- "Open/close lid" from Homey moved the lid.
 
 What did not, or was not as expected:
 
@@ -447,7 +446,8 @@ not react to it, while "Orientation light activation" switched the light every t
 the bridge's web page and from Homey:
 
 - The orientation light tile and its Flow cards follow the activation mode on a toilet
-  that does not report its light (section 3, item 6). Not on the hardware yet.
+  that does not report its light (section 3, item 6). Confirmed on the toilet on
+  2026-12-23: the tile turns the light on and off.
 - The exception for firmware builds whose version ends in "-mera" and a number is gone.
 
 Also seen in that run: the Mera Comfort does not accept the mode "In the dark". It reports
