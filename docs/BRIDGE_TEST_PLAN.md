@@ -101,12 +101,10 @@ Sit down (or cover the sensor) for these.
    "Flush".
 6. **Orientation light.** On and off, colour, brightness. On a Sela also the two time
    windows: set a time from a Flow card and read it back on the device page. On a
-   toilet that does not report whether the light is lit (a Mera Comfort), switching the
-   tile must fail with "This toilet does not report whether the orientation light is on
-   ..." and the tile must not flip. That is with the upstream firmware, which drops the
-   command. A firmware build whose version ends in "-mera" and a number sends the
-   toggle anyway: there the tile must switch the light, and the bridge logs "toggle
-   sent ... without knowing the result".
+   toilet that does not report whether the light is lit (a Mera Comfort), the tile
+   follows "Light activation": on must choose On and light the light, off must choose Off
+   and put it out, and the bridge logs "Orientation light activation -> 1" and "-> 0". In
+   the mode "On approach" the tile shows off.
 7. **Remote control buttons.** Press buttons on the remote: the trigger "A remote
    control button was pressed" fires once per press with the button's name. The two
    shower keys are named "Anal shower" and "Lady shower", like the tiles. With a
@@ -442,3 +440,15 @@ among the matched entities, the Pairing view shows "Open the window for the Gebe
 Home app", and "Exit maintenance" logs that it pressed the bridge's button. If the
 build names them differently, neither is found, and the app behaves as with the upstream
 firmware.
+
+What version 1.16.4 changes, after the fourth hardware run (2026-12-23, the same Mera
+Comfort, firmware 1.38.0-test6). That firmware sends the light's toggle and the toilet did
+not react to it, while "Orientation light activation" switched the light every time, from
+the bridge's web page and from Homey:
+
+- The orientation light tile and its Flow cards follow the activation mode on a toilet
+  that does not report its light (section 3, item 6). Not on the hardware yet.
+- The exception for firmware builds whose version ends in "-mera" and a number is gone.
+
+Also seen in that run: the Mera Comfort does not accept the mode "In the dark". It reports
+the previous mode again within a second, and the tile in Homey falls back with it.

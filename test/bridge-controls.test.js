@@ -281,46 +281,132 @@ test('the orientation light is an ESPHome light: its state is on or off, and swi
   for (const kind of ['on', 'off', 'is_on', 'turn_on', 'turn_off', 'toggle']) assert.ok(card(`bridge_orientation_light_${kind}`), kind);
 });
 
-// On the first hardware run (2026-12-22, a Mera Comfort): the tile went on at 18:36:22
-// and fell back at 18:36:26, and nothing was sent to the toilet. The firmware drops the
-// light's command while the toilet does not report whether the light is lit (status 9
-// is -1, entities.cpp OrientationLight::write_state), which a Mera Comfort never does.
-test('a toilet that does not report its light: switching it fails with the reason, from the tile and from Flow', async () => {
-  const { dev, s } = await live(); // the raw status of a Mera Comfort: 9:-1
-  const light = s.byCap('aqc_orientation_light');
-  light.emit('state', { state: false });
-  await assert.rejects(dev.listeners.aqc_orientation_light(true), /^Error: error\.bridge\.light_not_reported$/);
-  for (const id of ['bridge_orientation_light_turn_on', 'bridge_orientation_light_turn_off', 'bridge_orientation_light_toggle']) {
-    await assert.rejects(async () => BridgeFlows.action(card(id), { device: dev }), /error\.bridge\.light_not_reported/, id);
-  }
-  assert.deepEqual(sentBy(s, 'aqc_orientation_light'), [], 'nothing is sent that the bridge would drop');
-  assert.equal(dev.values.aqc_orientation_light, false);
-  // What the message points to does work, and so do the light's other settings.
-  await dev.sendBridgeCommand('aqc_light_activation', 'mode_2');
-  await dev.sendBridgeCommand('aqc_light_brightness', 3);
-  await dev.sendBridgeCommand('aqc_light_color', 'Blue');
-  assert.equal(sentBy(s, 'aqc_light_activation').length, 1);
-  // Reading it is not affected: the condition answers from what the entity says.
-  assert.equal(BridgeFlows.condition(card('bridge_orientation_light_is_on'), { device: dev }), false);
+// A Mera Comfort never reports whether its light is lit (status 9 is -1), and on the runs
+// of 2026-12-23 it did not react to the light's own command, while the activation mode did
+// switch the light. So there the tile and its Flow cards follow that mode.
+const lightAndMode = (s) => s.sent.map((c) => [c.entity === s.byCap('aqc_light_activation') ? 'mode' : 'other', c.fields.state]);
+// A mode reported within 5 s of the last switch waits; this lets that time pass.
+const settled = (dev) => { dev._lightChangedAt = 0; };
+const MERA = { config: { aqc_light_activation: { optionsList: ['Off', 'On', 'On approach', 'In the dark'] } } };
 
-  // A toilet that does report it (status 9 is 0 or 1) is switched as before.
+test('a toilet that does not report its light: the tile and its Flow cards switch the activation mode', async () => {
+  const { dev, s } = await live({ sessionOptions: MERA }); // its raw status says 9:-1
+  const mode = s.byCap('aqc_light_activation');
+  const shown = () => dev.values.aqc_orientation_light;
+  mode.emit('state', state('Off'));
+  assert.equal(shown(), false);
+  await dev.listeners.aqc_orientation_light(true);
+  mode.emit('state', state('On'));
+  assert.equal(shown(), true);
+  assert.equal(BridgeFlows.condition(card('bridge_orientation_light_is_on'), { device: dev }), true);
+  await dev.listeners.aqc_orientation_light(false);
+  settled(dev);
+  const before = s.sent.length;
+  await BridgeFlows.action(card('bridge_orientation_light_turn_on'), { device: dev });
+  await BridgeFlows.action(card('bridge_orientation_light_turn_off'), { device: dev });
+  await BridgeFlows.action(card('bridge_orientation_light_toggle'), { device: dev }); // shown as on: so off
+  assert.equal(before, 2);
+  assert.deepEqual(lightAndMode(s), [['mode', 'On'], ['mode', 'Off'], ['mode', 'On'], ['mode', 'Off'], ['mode', 'Off']]);
+  assert.deepEqual(sentBy(s, 'aqc_orientation_light'), [], 'the light entity is left alone');
+  // The other modes leave it to the toilet when the light is lit: not "on".
+  mode.emit('state', state('On approach'));
+  assert.equal(shown(), false);
+  // What the light entity says is only what it was last asked for: it is not shown.
+  s.byCap('aqc_orientation_light').emit('state', { state: true });
+  assert.equal(shown(), false);
+  mode.emit('state', { missingState: true });
+  assert.equal(shown(), null, 'no mode: no value');
+  // The link to the toilet is needed, as for any other setting.
+  s.byCap('aqc_toilet_connected').emit('state', state(false));
+  await assert.rejects(dev.listeners.aqc_orientation_light(true), /error\.bridge\.toilet_not_connected/);
+});
+
+test('a toilet that reports its light, or has no raw status, is switched with the light entity', async () => {
+  const { dev, s } = await live();
+  s.byCap('aqc_light_activation').emit('state', state('Off'));
+  s.byCap('aqc_orientation_light').emit('state', { state: true });
+  assert.equal(dev.values.aqc_orientation_light, false);
   s.byCap('aqc_raw_status').emit('state', state(rawStatus({ 9: 1 })));
+  assert.equal(dev.values.aqc_orientation_light, true, 'the light entity counts from here');
   await dev.listeners.aqc_orientation_light(false);
   assert.deepEqual(sentBy(s, 'aqc_orientation_light'), [{ state: false }]);
-  // And so is one whose raw status has not spoken, or is not listed at all: only what
-  // the bridge said in this session blocks a command.
-  const silent = await live({ seated: null });
-  await silent.dev.listeners.aqc_orientation_light(true);
-  assert.deepEqual(sentBy(silent.s, 'aqc_orientation_light'), [{ state: true }]);
   const without = await live({ sessionOptions: { without: ['aqc_raw_status'] } });
+  without.s.byCap('aqc_orientation_light').emit('state', { state: true });
+  assert.equal(without.dev.values.aqc_orientation_light, true);
   await without.dev.listeners.aqc_orientation_light(true);
   assert.deepEqual(sentBy(without.s, 'aqc_orientation_light'), [{ state: true }]);
-  // A new session starts without that knowledge.
+});
+
+test('a reconnect does not fire the light\'s triggers, in whichever order the states arrive', async () => {
+  const { dev, s, homey } = await live({ sessionOptions: MERA });
+  s.byCap('aqc_light_activation').emit('state', state('On approach'));
+  assert.equal(dev.values.aqc_orientation_light, false);
+  const ORDERS = [
+    ['aqc_orientation_light', 'aqc_light_activation', 'aqc_raw_status'],
+    ['aqc_light_activation', 'aqc_raw_status', 'aqc_orientation_light'],
+    ['aqc_raw_status', 'aqc_orientation_light', 'aqc_light_activation'],
+  ];
+  const SAYS = { aqc_orientation_light: { state: true }, aqc_light_activation: state('On approach'), aqc_raw_status: state(rawStatus()) };
+  for (const order of ORDERS) {
+    dev._onDisconnected();
+    const again = session(MERA);
+    await dev._onSession(again);
+    for (const cap of order) again.byCap(cap).emit('state', SAYS[cap]);
+    assert.equal(dev.values.aqc_orientation_light, false, order.join(', '));
+  }
+  assert.deepEqual(homey.fired.filter((f) => /orientation_light_(on|off)$/.test(f.id)), []);
+});
+
+test('the old mode reported for a moment after a switch does not fire the light\'s triggers', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  const { dev, s, homey } = await live({ sessionOptions: MERA });
+  const mode = s.byCap('aqc_light_activation');
+  const fired = () => homey.fired.map((f) => f.id).filter((id) => /orientation_light_(on|off)$/.test(id));
+  mode.emit('state', state('On approach'));
+  mode.emit('state', state('On'));
+  mode.emit('state', state('On approach')); // as recorded on 2026-12-23 at 21:31:04
+  const waiting = dev._lightTimer;
+  assert.equal(waiting.ms, 5000);
+  t.mock.timers.tick(3000);
+  mode.emit('state', state('On'));
+  assert.equal(dev._lightTimer, null, 'the wait is over');
+  assert.equal(waiting.live, false);
+  t.mock.timers.tick(10000);
+  assert.equal(dev.values.aqc_orientation_light, true);
+  assert.deepEqual(fired(), ['bridge_orientation_light_on']);
+  // A real change that soon is taken too, a moment later.
+  mode.emit('state', state('Off'));
+  mode.emit('state', state('On'));
+  assert.equal(dev.values.aqc_orientation_light, false);
+  t.mock.timers.tick(5000);
+  dev._lightTimer.fn();
+  assert.equal(dev.values.aqc_orientation_light, true);
+});
+
+test('a bridge that restarts while the toilet is away empties the light, and a command says it is not ready', async () => {
+  const { dev, s, homey } = await live({ sessionOptions: MERA });
+  s.byCap('aqc_light_activation').emit('state', state('On'));
+  assert.equal(dev.values.aqc_orientation_light, true);
   dev._onDisconnected();
-  const again = session();
+  const again = session(MERA);
   await dev._onSession(again);
-  await dev.listeners.aqc_orientation_light(true);
-  assert.deepEqual(sentBy(again, 'aqc_orientation_light'), [{ state: true }]);
+  again.byCap('aqc_orientation_light').emit('state', { state: false });
+  again.byCap('aqc_raw_status').emit('state', { missingState: true });
+  assert.equal(dev.values.aqc_orientation_light, null);
+  // Connected again, but not read yet: the firmware would drop the command.
+  again.byCap('aqc_toilet_connected').emit('state', state(true));
+  await assert.rejects(dev.listeners.aqc_orientation_light(false), /error\.bridge\.entity_unavailable/);
+  assert.deepEqual(again.sent, []);
+  again.byCap('aqc_raw_status').emit('state', state(rawStatus()));
+  again.byCap('aqc_light_activation').emit('state', state('On'));
+  assert.equal(dev.values.aqc_orientation_light, true);
+  assert.deepEqual(homey.fired.filter((f) => /orientation_light_(on|off)$/.test(f.id)), []);
+});
+
+test('without an activation mode to use instead, switching such a light fails with the reason', async () => {
+  const { dev, s } = await live({ sessionOptions: { without: ['aqc_light_activation'] } });
+  await assert.rejects(dev.listeners.aqc_orientation_light(true), /^Error: error\.bridge\.light_not_reported$/);
+  assert.deepEqual(s.sent, []);
 });
 
 test('the message about the light names the tile to use instead by its title, in every language', () => {
@@ -336,8 +422,17 @@ test('the message about the light names the tile to use instead by its title, in
   assert.match(require('../locales/no.json').error.bridge.light_not_reported, /Bruk «Aktivering av orienteringslys» i stedet\.$/);
 });
 
-test('switching the light on and off fires its triggers', async () => {
+test('switching the light on and off fires its triggers, also when it follows the mode', async () => {
+  const silent = await live({ sessionOptions: MERA });
+  for (const mode of ['Off', 'On', 'On approach']) {
+    settled(silent.dev);
+    silent.s.byCap('aqc_light_activation').emit('state', state(mode));
+  }
+  assert.deepEqual(silent.homey.fired.map((f) => f.id).filter((id) => /orientation_light_(on|off)$/.test(id)),
+    ['bridge_orientation_light_on', 'bridge_orientation_light_off']);
+
   const { s, homey } = await live();
+  s.byCap('aqc_raw_status').emit('state', state(rawStatus({ 0: 1, 9: 0 })));
   const light = s.byCap('aqc_orientation_light');
   light.emit('state', { state: false });
   light.emit('state', { state: true });
@@ -1115,18 +1210,6 @@ test('every boolean bridge capability that is logged in Insights says what its t
   assert.equal(app.capabilities.aqc_toilet_connected.insightsTitleFalse.fr, `${app.capabilities.aqc_toilet_connected.title.fr} : non`);
   // A button is not logged, and has none.
   assert.equal(app.capabilities.aqc_shower.insightsTitleTrue, undefined);
-});
-
-// Second hardware run (2026-12-23, the same Mera Comfort, the owner's own firmware build
-// 1.38.0-mera2): that firmware sends the toggle although the toilet does not report the
-// light, the light reacted, and the log said "toggle sent ... without knowing the result".
-test('a toilet that does not report its light: a firmware build that sends the toggle anyway gets the command', async () => {
-  const { INFO } = require('./bridge-harness');
-  const { dev, s } = await live({ sessionOptions: { info: { ...INFO, projectVersion: '1.38.0-mera2' } } });
-  const light = s.byCap('aqc_orientation_light');
-  light.emit('state', { state: false });
-  await dev.listeners.aqc_orientation_light(true);
-  assert.equal(sentBy(s, 'aqc_orientation_light').length, 1, 'the command goes to the bridge');
 });
 
 // --- 1.16.2: the keys only some firmware builds report ------------------------------------------

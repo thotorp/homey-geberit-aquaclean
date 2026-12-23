@@ -199,7 +199,7 @@ the lid command worked. What did not:
 
 - The orientation light cannot be switched on a Mera Comfort with this firmware: the
   toilet does not report whether it is lit, and the firmware then drops the command.
-  The app now refuses the command with that reason.
+  The app switches the light with its activation mode instead.
 - Passing the remote control through the bridge did not work: the toilet refused to
   pair with the bridge. With the remote control paired with the bridge, the bridge
   itself carried out the keys it knows (the shower, Lady shower, spray intensity and

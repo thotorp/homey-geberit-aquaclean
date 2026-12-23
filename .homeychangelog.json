@@ -1,4 +1,19 @@
 {
+  "1.16.4": {
+    "en": "On a toilet that does not report its orientation light, such as the Mera Comfort, the bridge's light tile now switches the light through its activation mode (On or Off) instead of giving an error.",
+    "no": "På et toalett som ikke rapporterer orienteringslyset, som Mera Comfort, slår lysflisen for bridgen nå lyset av og på gjennom aktiveringen (På eller Av) i stedet for å gi en feilmelding.",
+    "nl": "Bij een toilet dat het oriëntatielicht niet meldt, zoals de Mera Comfort, schakelt de lichttegel van de bridge het licht nu via de lichtactivering (Aan of Uit) in plaats van een foutmelding te geven.",
+    "de": "Bei einem WC, das sein Orientierungslicht nicht meldet, wie dem Mera Comfort, schaltet die Lichtkachel der Bridge das Licht jetzt über die Lichtaktivierung (Ein oder Aus), statt einen Fehler anzuzeigen.",
+    "fr": "Sur des toilettes qui ne signalent pas l'état de l'éclairage d'orientation, comme le Mera Comfort, la tuile d'éclairage du bridge commande désormais la lumière par son mode d'activation (Marche ou Arrêt) au lieu d'afficher une erreur.",
+    "it": "Su un WC che non segnala la luce di cortesia, come il Mera Comfort, il riquadro della luce del bridge ora la accende e la spegne tramite l'attivazione della luce (Acceso o Spento) invece di dare un errore.",
+    "es": "En un inodoro que no informa de su luz de orientación, como el Mera Comfort, el mosaico de la luz del bridge ahora la enciende y la apaga mediante la activación de la luz (Encendido o Apagado) en lugar de dar un error.",
+    "pl": "W toalecie, która nie zgłasza stanu światła orientacyjnego, takiej jak Mera Comfort, kafelek światła mostka włącza i wyłącza je teraz przez aktywację światła, zamiast pokazywać błąd.",
+    "da": "På et toilet, der ikke rapporterer orienteringslyset, som Mera Comfort, tænder og slukker bridgens lysflise nu lyset gennem lysaktiveringen (Til eller Slukket) i stedet for at give en fejl.",
+    "sv": "På en toalett som inte rapporterar orienteringsljuset, som Mera Comfort, tänder och släcker bridgens ljusruta nu ljuset genom ljusaktiveringen (På eller Av) i stället för att ge ett fel.",
+    "ru": "На унитазе, который не сообщает о состоянии подсветки, например Mera Comfort, плитка подсветки моста теперь включает и выключает её через режим включения подсветки, а не выдаёт ошибку.",
+    "ko": "Mera Comfort처럼 안내등 상태를 보고하지 않는 변기에서는 이제 브리지의 안내등 타일이 오류를 표시하는 대신 조명 작동 모드(켜짐 또는 꺼짐)로 안내등을 켜고 끕니다.",
+    "ar": "في المرحاض الذي لا يبلّغ عن حالة ضوء الإرشاد، مثل Mera Comfort، يشغّل مربع الضوء في الجسر الضوء ويطفئه الآن عبر تفعيل الضوء (تشغيل أو إيقاف) بدلًا من إظهار خطأ."
+  },
   "1.16.3": {
     "en": "The bridge firmware is now credited as the project barloew/geberit-aquaclean-bridge-for-esp, at its author's request.",
     "no": "Bridge-firmwaren krediteres nå som prosjektet barloew/geberit-aquaclean-bridge-for-esp, etter ønske fra forfatteren.",

@@ -125,9 +125,9 @@ has not been confirmed on real hardware with this app.
 - Toilet settings: automatic lid and its sensor range, the orientation light (on and
   off, the activation modes your model has, colour, brightness, run-on time, and the
   two time windows of the Sela), automatic flush, pre-flush, WC water heating, water
-  hardness, accessibility mode. On a Mera Comfort the light cannot be switched on and
-  off through the bridge, because the toilet does not report whether it is lit: the
-  app says so and points to the activation mode instead
+  hardness, accessibility mode. A Mera Comfort does not report whether the light is
+  lit, so there the light's own tile follows the activation mode: on and off choose
+  the modes On and Off
 - Whether the odour extraction is running. The toilet does not report it, so the app
   works it out as on the proxy: from who is seated, a run-on time you can set, and the
   odour extraction button in Homey
@@ -525,11 +525,12 @@ that state after it had moved to another Wi-Fi access point, and stayed in it un
 was restarted. Cut its power for a moment, or press **Restart** on the bridge's own web
 page. The device connects again by itself.
 
-**Bridge: the orientation light tile gives an error.**
+**Bridge: the orientation light tile changed the activation mode.**
 
 Some toilets, a Mera Comfort among them, do not report whether the orientation light
-is lit, and the firmware then cannot switch it. Use the light's activation mode
-instead.
+is lit and do not react to the bridge's command for it. There the tile switches the
+light with its activation mode: on chooses On, off chooses Off. In any other mode, such
+as On approach, the tile shows off. Choose that mode again when you want it back.
 
 **Bridge: the key is rejected.**
 

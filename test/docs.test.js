@@ -450,9 +450,18 @@ test('nothing in the documentation overstates what the bridge driver covers', ()
   assert.ok(app.flow.triggers.some((card) => card.id === 'bridge_remote_button_any'), 'the remote button trigger');
   assert.equal(app.version, pkg.version);
   assert.ok(Object.keys(changelog).includes(app.version), 'no entry was added or removed for the current version');
+  // 1.16.4: one sentence in 13 languages, on the light tile of a toilet that does not report its light.
+  assert.equal(app.version, '1.16.4');
+  assert.deepEqual(Object.keys(changelog).slice(0, 3), ['1.16.4', '1.16.3', '1.16.2'], 'the newest entry comes first');
+  assert.deepEqual(Object.keys(changelog['1.16.4']), LANGS);
+  for (const lang of LANGS) {
+    const entry = changelog['1.16.4'][lang];
+    assert.match(entry, /Mera Comfort/, `1.16.4 ${lang}`);
+    if (lang !== 'en') assert.notEqual(entry, changelog['1.16.4'].en, `1.16.4 ${lang} is English`);
+    assert.match(entry, /^[^.!?。]+\.$/, `1.16.4 ${lang}: one sentence`);
+    assert.ok(!/\u2014| \u2013 /.test(entry), `1.16.4 ${lang}: a dash`);
+  }
   // 1.16.3: one sentence in 13 languages, on how the bridge firmware is credited.
-  assert.equal(app.version, '1.16.3');
-  assert.deepEqual(Object.keys(changelog).slice(0, 3), ['1.16.3', '1.16.2', '1.16.1'], 'the newest entry comes first');
   assert.deepEqual(Object.keys(changelog['1.16.3']), LANGS);
   assert.equal(changelog['1.16.3'].en, `The bridge firmware is now credited as the project ${PROJECT}, at its author's request.`);
   assert.match(changelog['1.16.3'].no, /krediteres nå som prosjektet barloew\/geberit-aquaclean-bridge-for-esp, etter ønske fra forfatteren\.$/);
