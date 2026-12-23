@@ -58,7 +58,8 @@ const OUT = path.join(__dirname, '..', 'lib', 'bridge-match.json');
 const OPTIONS_OUT = path.join(__dirname, '..', 'lib', 'bridge-options.json');
 // Option lists every build needs, whatever the specs say: the texts of the last-error
 // sensor ("no error", "error code", the module names), read by lib/bridge-faults.js.
-const ALWAYS_OPTIONS = ['last_error_text'];
+// The others are the texts lib/bridge-texts.js shows in Homey's language.
+const ALWAYS_OPTIONS = ['last_error_text', 'nobody', 'user_profiles', 'buttons', 'button_dryer', 'button_states'];
 const SEP = '\u0001';
 
 // The English sub-device names (packages/aquaclean.yaml), which tell the groups apart.
@@ -146,12 +147,13 @@ function parseList(text, where) {
 }
 
 function readLang(file) {
-  const out = { devices: {}, names: {}, options: {} };
+  const out = { devices: {}, names: {}, options: {}, buttons: {}, features: {}, texts: {}, button_states: null };
   let section = null;
   for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const top = /^([a-z_]+):/.exec(line);
+    const top = /^([a-z_]+):\s*(.*?)\s*$/.exec(line);
     if (top) {
       section = top[1];
+      if (section === 'button_states') out.button_states = parseList(top[2], `${path.basename(file)} button_states`);
       continue;
     }
     if (!out[section]) continue;
@@ -346,6 +348,7 @@ function main() {
 }
 
 // lib/bridge-options.json: { langs: [code], devices: { <group>: [name per lang] },
+// button_keys: [the firmware's key of each entry of the list "buttons"],
 // lists: { <option key>: [[option, ...] per lang] } }. The sub-device names are there to
 // tell which language a bridge speaks.
 function writeOptions(langDir) {
@@ -361,12 +364,26 @@ function writeOptions(langDir) {
   const langs = files.map((f) => f.replace(/\.yaml$/, ''));
   const lists = Object.fromEntries(wanted.map((key) => [key, []]));
   const devices = { session: [], toilet: [] };
+  let buttonKeys = null;
   for (const file of files) {
     const lang = readLang(path.join(langDir, file));
     for (const group of Object.keys(devices)) {
       if (!lang.devices[group]) fail(`${file} has no sub-device name for ${group}`);
       devices[group].push(lang.devices[group].normalize('NFC').trim());
     }
+    // The texts of the sensors that say who is seated and which key of the remote control
+    // was pressed are not option lists in the firmware; they are used by position here too
+    // (lib/bridge-texts.js).
+    const keys = Object.keys(lang.buttons);
+    if (!buttonKeys) buttonKeys = keys;
+    if (!keys.length || keys.join() !== buttonKeys.join()) fail(`${file}: the buttons differ from those of ${files[0]}`);
+    Object.assign(lang.options, {
+      nobody: [lang.texts.nobody],
+      user_profiles: [1, 2, 3, 4, 5, 6].map((p) => lang.devices[`profile_${p}`]),
+      buttons: keys.map((key) => lang.buttons[key]),
+      button_dryer: [lang.features.dryer],
+      button_states: lang.button_states,
+    });
     for (const key of wanted) {
       const list = lang.options[key];
       if (!Array.isArray(list) || !list.length) fail(`${file} has no option list ${key}`);
@@ -389,6 +406,7 @@ function writeOptions(langDir) {
     '  "devices": {',
     ...Object.keys(devices).map((group, i, all) => `    ${JSON.stringify(group)}: ${JSON.stringify(devices[group])}${i < all.length - 1 ? ',' : ''}`),
     '  },',
+    `  "button_keys": ${JSON.stringify(buttonKeys)},`,
     '  "lists": {',
     ...wanted.map((key, i) => [
       `    ${JSON.stringify(key)}: [`,

@@ -473,8 +473,10 @@ figures are in the device settings under **Device information**.
 **Bridge: which language should I flash?**
 
 Whichever you want to read. The app recognizes the firmware's entity names in all of
-its 29 languages. Only the texts the firmware reports as values (descaling status,
-last error, bridge health) are shown in the firmware's language.
+its 29 languages, and shows the texts the firmware reports as values (last error,
+bridge health, who is seated, the last remote button) in Homey's language. A Flow
+condition matches such a text in any of the languages. A Flow tag has the text as the
+tile shows it, so a Logic card that compares the tag needs the text in Homey's language.
 
 **Bridge: some tiles disappeared a few minutes after I added the device.**
 

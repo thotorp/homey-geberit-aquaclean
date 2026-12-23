@@ -62,7 +62,7 @@ Where each icon comes from:
 | App icon (`assets/icon.svg`) | The Geberit logo, scaled to Homey's canvas. It identifies the brand the app is for, as Homey's app guidelines ask. The logo is a trademark of Geberit AG and is not covered by this project's MIT licence. |
 | ESPHome proxy driver icon (`drivers/mera_comfort/assets/icon.svg`) | This project's own line drawing of the toilet. No third-party glyph. |
 | Bridge driver icon (`drivers/bridge/assets/icon.svg`) | The same file as the ESPHome proxy driver icon. |
-| `assets/capability-icons/` (ESPHome proxy device type) | Material Design Icons and the jens62 reference repository, file by file below. |
+| `assets/capability-icons/` (ESPHome proxy device type, and the Bridge device type for what both have) | Material Design Icons and the jens62 reference repository, file by file below. |
 | `assets/capabilities/` (Bridge device type) | The bridge firmware project and Material Design Icons, see [Bridge capability icons](#bridge-capability-icons). |
 
 ### Material Design Icons
@@ -200,16 +200,17 @@ from two sources:
   firmware uses `apple` (the Apple logo) for the Apple Home switch; this app uses
   `home-automation` instead, since the Apple logo is a trademark.
 
-  Glyphs used: `account-key`, `alert`, `alert-circle-outline`, `arrow-expand-horizontal`,
+  Glyphs used: `account-key`, `alert`, `arrow-expand-horizontal`,
   `barcode`, `brightness-auto`, `calendar-clock`, `chip`, `close-circle-outline`,
   `connection`, `counter`, `home-automation`, `human-cane`, `identifier`, `lock-clock`,
-  `lock-open-variant-outline`, `memory`, `play-circle-outline`, `seat-recline-normal`,
-  `sine-wave`, `skip-next`, `skip-next-circle-outline`, `spray`, `stop-circle-outline`,
+  `lock-open-variant-outline`, `memory`, `play-circle-outline`,
+  `sine-wave`, `skip-next`, `skip-next-circle-outline`, `spray`,
   `thermometer-water`, `timer-outline`, `timer-play-outline`, `timer-sand`, `toilet`,
   `tune-vertical`, `water-opacity`, `water-sync`, `water-thermometer`.
 
-The `aquaclean_*` capabilities of the ESPHome proxy device type keep their own Material
-Design icons described above, unchanged.
+What the Bridge device type has in common with the ESPHome proxy device type (the showers,
+the dryer, the lid, the odor extraction and so on) has the proxy's icon from
+`assets/capability-icons/`, described above.
 
 ### Trademarks
 

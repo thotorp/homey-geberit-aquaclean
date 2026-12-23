@@ -103,7 +103,8 @@ function listedValues(spec) {
 }
 
 function iconPath(spec) {
-  return spec.icon ? `/assets/capabilities/${spec.icon}` : undefined;
+  if (!spec.icon) return undefined;
+  return spec.icon.startsWith('/') ? spec.icon : `/assets/capabilities/${spec.icon}`;
 }
 
 // Keep every language already present in `existing`, but let the generated en/no win.
@@ -230,7 +231,7 @@ function main() {
     }
     generated[spec.cap] = buildCapability(spec, app.capabilities[spec.cap], borrowed);
     if (spec.icon) {
-      const abs = path.join(__dirname, '..', 'assets', 'capabilities', spec.icon);
+      const abs = path.join(__dirname, '..', iconPath(spec));
       if (!fs.existsSync(abs)) missingIcons.push(spec.icon);
     }
   }
@@ -254,7 +255,7 @@ function main() {
   console.log(`Driver "bridge" now lists ${driverCaps.length} capabilities`);
   if (missingIcons.length) {
     const uniq = [...new Set(missingIcons)];
-    console.log(`WARNING: ${uniq.length} referenced icon file(s) missing in assets/capabilities/:`);
+    console.log(`WARNING: ${uniq.length} referenced icon file(s) missing:`);
     console.log(`  ${uniq.join(', ')}`);
   }
 }
