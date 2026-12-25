@@ -1,0 +1,132 @@
+{
+  "error": {
+    "busy_homey": "De Bluetooth van Homey is bezet. De opdracht is niet verzonden, probeer het zo weer.",
+    "busy_device": "De AquaClean verwerkt een ander verzoek. Probeer het zo weer.",
+    "timeout": "De AquaClean maakte verbinding maar reageerde niet. Sluit de Geberit Home-app, plaats de proxy dichterbij en probeer het opnieuw.",
+    "command_uncertain": "De opdracht is verzonden, maar de AquaClean bevestigde die niet. Waarschijnlijk is ze uitgevoerd. Controleer het toilet voordat je opnieuw drukt, want nogmaals drukken draait het terug.",
+    "unreachable": "Kon de AquaClean niet bereiken.",
+    "no_proxy": "Geen Bluetooth-proxy ingesteld. Open de app-instellingen en voer het adres van je ESPHome-proxy in.",
+    "unsupported_control": "Deze functie is niet beschikbaar op de AquaClean.",
+    "unknown_setting": "Onbekende instelling.",
+    "out_of_range": "{{setting}} accepteert {{min}}–{{max}}. Ontvangen: {{value}}.",
+    "not_kept": "De AquaClean behield {{stored}} in plaats van {{value}}.",
+    "not_kept_profile": "De AquaClean behield {{stored}} voor profiel {{profile}} in plaats van {{value}}.",
+    "service_missing": "De Geberit-service is niet op het apparaat gevonden.",
+    "gatt_incomplete": "Het Bluetooth-profiel van de AquaClean is onvolledig. Ontbreekt: {{missing}}.",
+    "not_found": "De AquaClean is niet gevonden. Sluit de Geberit Home-app, wek het toilet en controleer of de proxy binnen bereik is.",
+    "multiple_found": "Er zijn meerdere AquaClean-apparaten gevonden, maar het gekoppelde apparaat reageerde niet.",
+    "deleted": "Het apparaat is uit Homey verwijderd."
+  },
+  "unavailable": {
+    "no_contact": "Geen contact met de AquaClean. Controleer de Bluetooth-proxy en de afstand tot het toilet; dat helpt meestal."
+  },
+  "state": {
+    "on": "aan",
+    "off": "uit",
+    "saved": "opgeslagen",
+    "profile": "profiel",
+    "base_settings": "Basisinstellingen",
+    "profile_n": "Profiel {{n}}",
+    "read": "lezen",
+    "reading": "lezen …",
+    "read_failed": "lezen mislukt",
+    "do_not_trust": "de onderstaande waarden zijn niet betrouwbaar"
+  },
+  "setting": {
+    "profile_oscillation": "Oscillatie",
+    "profile_seat_heat": "Zitverwarming",
+    "profile_water_temperature": "Watertemperatuur",
+    "profile_dryer_temperature": "Drogertemperatuur",
+    "profile_dryer_fan_power": "Ventilatievermogen droger",
+    "profile_anal_pressure": "Druk anale douche",
+    "profile_anal_position": "Positie anale douche",
+    "profile_lady_pressure": "Druk ladydouche",
+    "profile_lady_position": "Positie ladydouche",
+    "profile_odour_extraction": "Geurafzuiging",
+    "profile_system_flush": "Systeemspoeling",
+    "profile_dryer_state": "Droger",
+    "light_mode": "Lichtactivering",
+    "light_colour": "Lichtkleur",
+    "light_brightness": "Lichthelderheid",
+    "lid_auto_open": "Deksel automatisch openen",
+    "lid_auto_close": "Deksel automatisch sluiten",
+    "lid_sensor_range": "Bereik nabijheidssensor"
+  },
+  "pair": {
+    "start": {
+      "title": "Voordat je begint",
+      "intro": "Homey praat niet rechtstreeks met de AquaClean. Het gaat via een ESP32 die ESPHome draait als Bluetooth-proxy, dus een paar dingen moeten op orde zijn.",
+      "step_proxy": "Flash een ESP32. Het eenvoudigst: open de installer op thotorp.github.io/homey-geberit-aquaclean in Chrome of Edge, sluit het bord aan, klik op Installeren en voer daar je WiFi in. Geen ESPHome, geen compileren.",
+      "step_wifi": "Geavanceerd alternatief: flash de ESPHome-config zelf vanaf GitHub (github.com/thotorp/homey-geberit-aquaclean) en zet eerst je WiFi in secrets.yaml.",
+      "step_range": "Plaats de ESP32 binnen enkele meters van het toilet, met zo min mogelijk beton en metaal ertussen.",
+      "step_address": "Het volgende scherm vraagt om het adres van de ESP32. Gebruik een vast IP of een DHCP-reservering zodat het niet verandert.",
+      "step_app": "Sluit de Geberit Home-app op je telefoon. Het toilet accepteert maar één Bluetooth-verbinding tegelijk.",
+      "note": "Zodra dat is gebeurd, ga je verder en zoekt Homey naar het toilet."
+    },
+    "proxy": {
+      "title": "Bluetooth-proxy",
+      "intro": "Voer het adres in van de ESP32 die ESPHome draait. Gebruik een vast IP of een DHCP-reservering zodat het later niet verandert.",
+      "hostLabel": "Adres",
+      "portLabel": "Poort (native API, normaal 6053)",
+      "test": "Verbinding testen",
+      "saveNext": "Opslaan en doorgaan",
+      "testing": "Contact maken met de proxy…",
+      "invalidHost": "Voer een geldig IP-adres of hostnaam in.",
+      "invalidPort": "Poort moet tussen 1 en 65535 liggen.",
+      "noProxy": "Verbonden, maar op dit apparaat is geen bluetooth_proxy ingeschakeld. Voeg bluetooth_proxy en esp32_ble_tracker toe aan de ESPHome-config.",
+      "failed": "Kon de proxy niet bereiken",
+      "untested": "Opgeslagen zonder geslaagde test, dus de zoekopdracht vindt mogelijk niets.",
+      "searching": "Zoeken naar de AquaClean…"
+    },
+    "result": {
+      "already_added": "{{name}} gevonden, maar die is al aan Homey toegevoegd. Om hem opnieuw te koppelen, verwijder je eerst het bestaande apparaat. Anders kun je dit sluiten en het huidige apparaat blijven gebruiken.",
+      "none_advertising": "De proxy werkt en ziet {{count}} Bluetooth-apparaten, maar geen ervan is een AquaClean. Sluit de Geberit Home-app op je telefoon, druk op een knop op het toilet om het te wekken en probeer het opnieuw.",
+      "proxy_silent": "De Bluetooth-proxy meldde helemaal geen apparaten. Controleer of de ESP32 aan staat, bereikbaar is op het adres dat je invoerde en bluetooth_proxy draait."
+    }
+  },
+  "repair": {
+    "calibrate": {
+      "title": "Positie van zitting en deksel kalibreren",
+      "intro": "Past de rustpositie van deksel en zitting aan. Houd het toilet in de gaten terwijl je dit doet, want niets hiervan wordt door het apparaat teruggemeld.",
+      "warning": "Door dit te starten gaat het toilet in servicemodus: de normale werking stopt en de eigen afstandsbediening is geblokkeerd tot de routine klaar is. Sluit dit scherm en de app voltooit het voor je, waarbij de nu getoonde positie behouden blijft.",
+      "step1": "Stap 1: starten",
+      "step2": "Stap 2: aanpassen terwijl je op het deksel let",
+      "step3": "Stap 3: positie behouden",
+      "start": "Kalibratie starten",
+      "up": "Omhoog",
+      "down": "Omlaag",
+      "save": "Positie opslaan",
+      "sending": "Verzenden…",
+      "started": "Kalibratie gestart. Gebruik Omhoog en Omlaag en sla dan op.",
+      "saved": "Positie opgeslagen. Het toilet werkt weer normaal.",
+      "failed": "Mislukt"
+    },
+    "status": {
+      "title": "Status",
+      "reading": "De status van het toilet lezen…",
+      "ok": "Geen fout",
+      "okWhat": "Het toilet meldt geen storing.",
+      "unreachable": "Kon het toilet niet bereiken",
+      "unreachableWhat": "Dit is niet hetzelfde als \"geen fout\". De onderstaande status kan verouderd zijn.",
+      "unknownCode": "Onbekende code. Geef die door aan de Geberit-service.",
+      "updated": "Bijgewerkt",
+      "refresh": "Opnieuw controleren",
+      "reset": "Opnieuw verbinden",
+      "resetting": "Opnieuw verbinden…",
+      "calibrate": "Zitting en deksel kalibreren",
+      "note": "Het toilet meldt alleen de meest recente storing, zonder geschiedenis. Homey registreert elke wijziging onder Inzichten."
+    },
+    "facts": {
+      "signal": "Bluetooth-signaal",
+      "model": "Model",
+      "serial": "Serienummer",
+      "firmware": "Firmware"
+    }
+  },
+  "settings": {
+    "proxy_title": "ESPHome Bluetooth-proxy",
+    "proxy_hint": "De app bereikt het toilet via een ESP32 waarop ESPHome met bluetooth_proxy draait, niet via de eigen Bluetooth van Homey. Het eenvoudigst is de browserinstaller op thotorp.github.io/homey-geberit-aquaclean (geen ESPHome, geen opdrachtregel); gevorderde gebruikers kunnen in plaats daarvan de ESPHome-config vanaf GitHub flashen. Voer daarna hieronder het adres van de proxy in: het IP-adres of geberit-aquaclean-proxy.local. Gebruik een vast IP-adres of een DHCP-reservering, zodat het niet verandert.",
+    "save": "Opslaan",
+    "saved": "Opgeslagen."
+  }
+}

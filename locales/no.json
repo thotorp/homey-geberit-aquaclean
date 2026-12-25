@@ -1,9 +1,9 @@
 {
   "error": {
-    "busy_homey": "Homeys Bluetooth er opptatt. Kommandoen ble ikke sendt — prøv igjen om litt.",
+    "busy_homey": "Homeys Bluetooth er opptatt. Kommandoen ble ikke sendt, så prøv igjen om litt.",
     "busy_device": "AquaClean holder på med noe annet. Prøv igjen om litt.",
     "timeout": "AquaClean koblet til, men svarte ikke. Lukk Geberit Home-appen, flytt proxyen nærmere, og prøv igjen.",
-    "command_uncertain": "Kommandoen ble sendt, men AquaClean bekreftet den ikke. Den er trolig utført — se på toalettet før du trykker igjen, for et nytt trykk reverserer den.",
+    "command_uncertain": "Kommandoen ble sendt, men AquaClean bekreftet den ikke. Den er trolig utført. Se på toalettet før du trykker igjen, for et nytt trykk reverserer den.",
     "unreachable": "Fikk ikke kontakt med AquaClean.",
     "no_proxy": "Ingen Bluetooth-proxy er satt opp. Åpne appinnstillingene og skriv inn adressen til ESPHome-proxyen.",
     "unsupported_control": "Denne funksjonen er ikke tilgjengelig på AquaClean.",
@@ -40,8 +40,8 @@
     "profile_dryer_fan_power": "Viftestyrke tørker",
     "profile_anal_pressure": "Spylestyrke analdusj",
     "profile_anal_position": "Dusjarmposisjon analdusj",
-    "profile_lady_pressure": "Spylestyrke ladydusj",
-    "profile_lady_position": "Dusjarmposisjon ladydusj",
+    "profile_lady_pressure": "Spylestyrke damedusj",
+    "profile_lady_position": "Dusjarmposisjon damedusj",
     "profile_odour_extraction": "Luktavsug",
     "profile_system_flush": "Systemspyling",
     "profile_dryer_state": "Tørker",
@@ -75,7 +75,7 @@
       "invalidPort": "Porten må være mellom 1 og 65535.",
       "noProxy": "Tilkoblet, men denne enheten har ikke bluetooth_proxy slått på. Legg til bluetooth_proxy og esp32_ble_tracker i ESPHome-konfigen.",
       "failed": "Fikk ikke kontakt med proxyen",
-      "untested": "Lagret uten vellykket test — søket finner kanskje ingenting.",
+      "untested": "Lagret uten vellykket test, så søket finner kanskje ingenting.",
       "searching": "Leter etter AquaClean…"
     },
     "result": {
@@ -87,11 +87,11 @@
   "repair": {
     "calibrate": {
       "title": "Kalibrer sete- og lokkposisjon",
-      "intro": "Justerer hvileposisjonen til lokk og sete. Se på toalettet mens du gjør dette — ingenting her meldes tilbake fra enheten.",
+      "intro": "Justerer hvileposisjonen til lokk og sete. Se på toalettet mens du gjør dette, for ingenting her meldes tilbake fra enheten.",
       "warning": "Å starte dette setter toalettet i servicemodus: normal drift stopper og toalettets egen fjernkontroll er låst til rutinen er avsluttet. Lukker du denne skjermen, avslutter appen den for deg og beholder posisjonen som vises nå.",
-      "step1": "Steg 1 — start",
-      "step2": "Steg 2 — juster mens du ser på lokket",
-      "step3": "Steg 3 — behold posisjonen",
+      "step1": "Steg 1: start",
+      "step2": "Steg 2: juster mens du ser på lokket",
+      "step3": "Steg 3: behold posisjonen",
       "start": "Start kalibrering",
       "up": "Hev",
       "down": "Senk",
@@ -107,8 +107,8 @@
       "ok": "Ingen feil",
       "okWhat": "Toalettet melder ingen feil.",
       "unreachable": "Fikk ikke kontakt",
-      "unreachableWhat": "Dette er ikke det samme som «ingen feil» — statusen kan være utdatert.",
-      "unknownCode": "Ukjent kode — oppgi den til Geberit service.",
+      "unreachableWhat": "Dette er ikke det samme som «ingen feil». Statusen kan være utdatert.",
+      "unknownCode": "Ukjent kode. Oppgi den til Geberit service.",
       "updated": "Oppdatert",
       "refresh": "Sjekk på nytt",
       "reset": "Koble til på nytt",
@@ -122,5 +122,11 @@
       "serial": "Serienummer",
       "firmware": "Fastvare"
     }
+  },
+  "settings": {
+    "proxy_title": "ESPHome Bluetooth-proxy",
+    "proxy_hint": "Appen når toalettet gjennom en ESP32 som kjører ESPHome med bluetooth_proxy, ikke gjennom Homeys egen Bluetooth. Enklest er nettleser-installasjonen på thotorp.github.io/homey-geberit-aquaclean (ingen ESPHome, ingen kommandolinje); avanserte brukere kan flashe ESPHome-configen fra GitHub i stedet. Skriv deretter inn proxyens adresse under: IP-en, eller geberit-aquaclean-proxy.local. Bruk fast IP eller DHCP-reservasjon så den ikke flytter seg.",
+    "save": "Lagre",
+    "saved": "Lagret."
   }
 }

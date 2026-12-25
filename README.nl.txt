@@ -1,0 +1,3 @@
+Bedien een Geberit AquaClean-douchewc vanuit Homey, lokaal en zonder cloudaccount. Start en stop de douches en de droger, open en sluit het deksel, en volg wie er zit, wat er loopt, wanneer het toilet ontkalkt moet worden en wat een storing betekent. Niets verlaat je eigen netwerk.
+
+Een klein ESP32-bord bij het toilet regelt de Bluetooth. Het draait een ESPHome Bluetooth-proxy, ontwikkeld en getest op een Mera Comfort, en wordt vanuit je webbrowser geïnstalleerd: het installatieprogramma is gelinkt vanaf de projectpagina. Het werk aan het Bluetooth-protocol bouwt voort op het project jens62/geberit-aquaclean. Dit is een communityproject zonder banden met Geberit AG.
