@@ -1,6 +1,6 @@
 'use strict';
 
-// 1.14.1 ships the proxy app in all thirteen Homey languages, with links to the
+// 1.17.0 ships the proxy app in all thirteen Homey languages, with links to the
 // renamed GitHub account and without the bridge device type.
 
 const test = require('node:test');
