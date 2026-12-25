@@ -794,7 +794,7 @@
     "ko": "이제 설정 안내 문구가 페어링 마법사, 앱 설정, 스토어 설명에서 ESP32 프록시용 새 원클릭 브라우저 설치 프로그램(ESPHome이나 명령줄 불필요)을 안내합니다. 직접 플래시하는 방법은 고급 방식으로 계속 문서에 남아 있습니다.",
     "ar": "نص الإعداد يشير الآن إلى مثبِّت المتصفح الجديد بنقرة واحدة للـ proxy على ESP32 (بلا ESPHome وبلا سطر أوامر)، في معالج الإقران وإعدادات التطبيق ووصف المتجر. التحميل اليدوي للبرنامج الثابت يبقى موثَّقًا بوصفه المسار المتقدم."
   },
-  "1.14.1": {
+  "1.17.0": {
     "en": "The links to the browser installer, the project page and the donate button work again after the project moved to github.com/thotorp. The app is now available in all 13 languages Homey offers, including the Flow cards, settings, fault descriptions and pairing screens.",
     "no": "Lenkene til nettleser-installasjonen, prosjektsiden og donasjonsknappen virker igjen etter at prosjektet flyttet til github.com/thotorp. Appen finnes nå på alle de 13 språkene Homey har, også Flow-kort, innstillinger, feilbeskrivelser og paringsskjermer.",
     "nl": "De links naar de browserinstaller, de projectpagina en de donatieknop werken weer nadat het project is verhuisd naar github.com/thotorp. De app is nu beschikbaar in alle 13 talen van Homey, inclusief de Flow-kaarten, instellingen, storingsbeschrijvingen en koppelschermen.",
