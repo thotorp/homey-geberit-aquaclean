@@ -1,0 +1,132 @@
+{
+  "error": {
+    "busy_homey": "Homeys Bluetooth er optaget. Kommandoen blev ikke sendt, prøv igen om lidt.",
+    "busy_device": "AquaClean behandler en anden anmodning. Prøv igen om lidt.",
+    "timeout": "AquaClean oprettede forbindelse, men svarede ikke. Luk Geberit Home-appen, flyt proxyen tættere på, og prøv igen.",
+    "command_uncertain": "Kommandoen blev sendt, men AquaClean bekræftede den ikke. Den er sandsynligvis udført. Kontrollér toilettet, før du trykker igen, da et nyt tryk fortryder den.",
+    "unreachable": "Kunne ikke få kontakt med AquaClean.",
+    "no_proxy": "Ingen Bluetooth-proxy konfigureret. Åbn appindstillingerne, og angiv adressen på din ESPHome-proxy.",
+    "unsupported_control": "Denne funktion er ikke tilgængelig på AquaClean.",
+    "unknown_setting": "Ukendt indstilling.",
+    "out_of_range": "{{setting}} accepterer {{min}}–{{max}}. Modtog {{value}}.",
+    "not_kept": "AquaClean beholdt {{stored}} i stedet for {{value}}.",
+    "not_kept_profile": "AquaClean beholdt {{stored}} for profil {{profile}} i stedet for {{value}}.",
+    "service_missing": "Geberit-tjenesten blev ikke fundet på enheden.",
+    "gatt_incomplete": "AquaClean Bluetooth-profilen er ufuldstændig. Mangler: {{missing}}.",
+    "not_found": "AquaClean blev ikke fundet. Luk Geberit Home-appen, væk toilettet, og kontrollér, at proxyen er inden for rækkevidde.",
+    "multiple_found": "Flere AquaClean-enheder blev fundet, men den parrede svarede ikke.",
+    "deleted": "Enheden er fjernet fra Homey."
+  },
+  "unavailable": {
+    "no_contact": "Ingen kontakt med AquaClean. Det hjælper som regel at tjekke Bluetooth-proxyen og afstanden til toilettet."
+  },
+  "state": {
+    "on": "til",
+    "off": "fra",
+    "saved": "gemt",
+    "profile": "profil",
+    "base_settings": "Basisindstillinger",
+    "profile_n": "Profil {{n}}",
+    "read": "læs",
+    "reading": "læser …",
+    "read_failed": "læsning mislykkedes",
+    "do_not_trust": "værdierne nedenfor kan ikke stoles på"
+  },
+  "setting": {
+    "profile_oscillation": "Oscillation",
+    "profile_seat_heat": "Sædevarme",
+    "profile_water_temperature": "Vandtemperatur",
+    "profile_dryer_temperature": "Tørrertemperatur",
+    "profile_dryer_fan_power": "Tørrerens blæserstyrke",
+    "profile_anal_pressure": "Analdouchens tryk",
+    "profile_anal_position": "Analdouchens position",
+    "profile_lady_pressure": "Ladydouchens tryk",
+    "profile_lady_position": "Ladydouchens position",
+    "profile_odour_extraction": "Lugtudsugning",
+    "profile_system_flush": "Systemskylning",
+    "profile_dryer_state": "Tørrer",
+    "light_mode": "Lysaktivering",
+    "light_colour": "Lysfarve",
+    "light_brightness": "Lysstyrke",
+    "lid_auto_open": "Automatisk åbning af låg",
+    "lid_auto_close": "Automatisk lukning af låg",
+    "lid_sensor_range": "Nærhedssensorens rækkevidde"
+  },
+  "pair": {
+    "start": {
+      "title": "Før du starter",
+      "intro": "Homey taler ikke direkte med AquaClean. Det går gennem en ESP32, der kører ESPHome som Bluetooth-proxy, så et par ting skal være på plads.",
+      "step_proxy": "Flash en ESP32. Nemmest: åbn installationsprogrammet på thotorp.github.io/homey-geberit-aquaclean i Chrome eller Edge, tilslut kortet, klik på Install, og angiv dit WiFi der. Ingen ESPHome, ingen kompilering.",
+      "step_wifi": "Avanceret alternativ: flash ESPHome-konfigurationen fra GitHub (github.com/thotorp/homey-geberit-aquaclean) selv, og læg dit WiFi i secrets.yaml først.",
+      "step_range": "Placer ESP32 inden for et par meter fra toilettet, med så lidt beton og metal imellem som muligt.",
+      "step_address": "Næste skærm beder om ESP32'ens adresse. Brug en fast IP eller en DHCP-reservation, så den ikke flytter sig.",
+      "step_app": "Luk Geberit Home-appen på din telefon. Toilettet accepterer kun én Bluetooth-forbindelse ad gangen.",
+      "note": "Når det er gjort, så fortsæt, og Homey vil lede efter toilettet."
+    },
+    "proxy": {
+      "title": "Bluetooth-proxy",
+      "intro": "Angiv adressen på ESP32'en, der kører ESPHome. Brug en fast IP eller en DHCP-reservation, så den ikke flytter sig senere.",
+      "hostLabel": "Adresse",
+      "portLabel": "Port (native API, normalt 6053)",
+      "test": "Test forbindelse",
+      "saveNext": "Gem og fortsæt",
+      "testing": "Kontakter proxyen…",
+      "invalidHost": "Angiv en gyldig IP-adresse eller et værtsnavn.",
+      "invalidPort": "Porten skal være mellem 1 og 65535.",
+      "noProxy": "Forbundet, men denne enhed har ikke bluetooth_proxy aktiveret. Tilføj bluetooth_proxy og esp32_ble_tracker til dens ESPHome-konfiguration.",
+      "failed": "Kunne ikke få kontakt med proxyen",
+      "untested": "Gemt uden en vellykket test, så søgningen finder måske intet.",
+      "searching": "Leder efter AquaClean…"
+    },
+    "result": {
+      "already_added": "Fandt {{name}}, men den er allerede tilføjet i Homey. For at parre den igen skal du først fjerne den eksisterende enhed. Ellers kan du lukke dette og fortsætte med den, du har.",
+      "none_advertising": "Proxyen virker og ser {{count}} Bluetooth-enheder, men ingen af dem er en AquaClean. Luk Geberit Home-appen på din telefon, tryk på en knap på toilettet for at vække det, og prøv igen.",
+      "proxy_silent": "Bluetooth-proxyen rapporterede slet ingen enheder. Kontrollér, at ESP32'en er tændt, kan nås på den angivne adresse, og kører bluetooth_proxy."
+    }
+  },
+  "repair": {
+    "calibrate": {
+      "title": "Kalibrér sæde- og lågposition",
+      "intro": "Justerer låg- og sædets hvileposition. Hold øje med toilettet, mens du gør dette, for intet her rapporteres tilbage af enheden.",
+      "warning": "At starte dette sætter toilettet i servicetilstand: normal drift stopper, og dets egen fjernbetjening er låst, indtil rutinen er færdig. Luk denne skærm, og appen afslutter den for dig og beholder den aktuelt viste position.",
+      "step1": "Trin 1: start",
+      "step2": "Trin 2: justér, mens du holder øje med låget",
+      "step3": "Trin 3: behold positionen",
+      "start": "Start kalibrering",
+      "up": "Hæv",
+      "down": "Sænk",
+      "save": "Gem position",
+      "sending": "Sender…",
+      "started": "Kalibrering startet. Brug Hæv og Sænk, og gem derefter.",
+      "saved": "Position gemt. Toilettet er tilbage i normal drift.",
+      "failed": "Mislykkedes"
+    },
+    "status": {
+      "title": "Status",
+      "reading": "Læser status fra toilettet…",
+      "ok": "Ingen fejl",
+      "okWhat": "Toilettet rapporterer ingen fejl.",
+      "unreachable": "Kunne ikke få kontakt med toilettet",
+      "unreachableWhat": "Dette er ikke det samme som \"ingen fejl\". Statussen nedenfor kan være forældet.",
+      "unknownCode": "Ukendt kode. Oplys den til Geberit-service.",
+      "updated": "Opdateret",
+      "refresh": "Tjek igen",
+      "reset": "Genopret forbindelse",
+      "resetting": "Genopretter forbindelse…",
+      "calibrate": "Kalibrér sæde og låg",
+      "note": "Toilettet rapporterer kun den seneste fejl, uden historik. Homey registrerer hver ændring under Insights."
+    },
+    "facts": {
+      "signal": "Bluetooth-signal",
+      "model": "Model",
+      "serial": "Serienummer",
+      "firmware": "Firmware"
+    }
+  },
+  "settings": {
+    "proxy_title": "ESPHome Bluetooth-proxy",
+    "proxy_hint": "Appen når toilettet gennem en ESP32, der kører ESPHome med bluetooth_proxy, ikke gennem Homeys egen Bluetooth. Det nemmeste er browserinstallationsprogrammet på thotorp.github.io/homey-geberit-aquaclean (ingen ESPHome, ingen kommandolinje); avancerede brugere kan i stedet flashe ESPHome-konfigurationen fra GitHub. Angiv derefter proxyens adresse nedenfor: dens IP eller geberit-aquaclean-proxy.local. Brug en fast IP eller en DHCP-reservation, så den ikke flytter sig.",
+    "save": "Gem",
+    "saved": "Gemt."
+  }
+}

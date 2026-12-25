@@ -1,0 +1,3 @@
+Steuere ein Geberit AquaClean Dusch-WC mit Homey, lokal und ohne Cloud-Konto. Starte und stoppe die Duschen und den Trockner, öffne und schließe den Deckel und verfolge, wer sitzt, was läuft, wann das WC entkalkt werden muss und was eine Störung bedeutet. Nichts verlässt dein eigenes Netzwerk.
+
+Ein kleines ESP32-Board in der Nähe des WCs übernimmt das Bluetooth. Darauf läuft ein ESPHome-Bluetooth-Proxy, entwickelt und getestet an einem Mera Comfort. Installiert wird er über deinen Webbrowser: Der Installer ist auf der Projektseite verlinkt. Die Arbeit am Bluetooth-Protokoll baut auf dem Projekt jens62/geberit-aquaclean auf. Dies ist ein Community-Projekt ohne Verbindung zur Geberit AG.

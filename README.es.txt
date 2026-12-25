@@ -1,0 +1,3 @@
+Controla un inodoro bidé Geberit AquaClean desde Homey, de forma local y sin cuenta en la nube. Inicia y detén las duchas y el secador, abre y cierra la tapa, y sigue quién está sentado, qué está en marcha, cuándo hay que descalcificar el inodoro y qué significa una avería. Nada sale de tu propia red.
+
+Una pequeña placa ESP32 cerca del inodoro se encarga del Bluetooth. Ejecuta un proxy Bluetooth de ESPHome, desarrollado y probado en un Mera Comfort, y se instala desde el navegador web: el instalador está enlazado desde la página del proyecto. El trabajo sobre el protocolo Bluetooth se basa en el proyecto jens62/geberit-aquaclean. Este es un proyecto de la comunidad sin ninguna vinculación con Geberit AG.

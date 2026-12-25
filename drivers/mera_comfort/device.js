@@ -3,6 +3,7 @@
 const Homey = require('homey');
 const { translate } = require('../../lib/i18n');
 const { formatErrorCode } = require('../../lib/aquaclean-error-codes');
+const { languageOf, localeOf } = require('../../lib/languages');
 const {
   AQUACLEAN_COMMANDS,
   AquaCleanProtocol,
@@ -74,7 +75,9 @@ const OPTIMISTIC_FUNCTION_STATE_HOLD_MS = 12 * 1000;
 // Anything slower is a person pressing again, and must be sent.
 const DUPLICATE_COMMAND_WINDOW_MS = 750;
 const DEFAULT_ODOUR_RUN_ON_SECONDS = 120;
-const INSIGHTS_OPTIONS_VERSION = 12;
+// 13: the Insights titles are pushed in every language of the manifest, not in
+// English and Norwegian only (see manifestInsightsTitles).
+const INSIGHTS_OPTIONS_VERSION = 13;
 
 const CONTROL_CAPABILITY_COMMANDS = Object.freeze({
   aquaclean_button_anal_shower: {
@@ -376,11 +379,11 @@ const INSIGHTS_CAPABILITY_OPTIONS = Object.freeze({
     preventInsights: false,
     insightsTitleTrue: {
       en: 'Lady shower running',
-      no: 'Ladydusj pågår'
+      no: 'Damedusj pågår'
     },
     insightsTitleFalse: {
       en: 'Lady shower off',
-      no: 'Ladydusj av'
+      no: 'Damedusj av'
     }
   },
   aquaclean_odour_extraction_running: {
@@ -421,6 +424,34 @@ const INSIGHTS_CAPABILITY_OPTIONS = Object.freeze({
     chartType: 'stepLine'
   }
 });
+
+// The Insights titles of a capability in every language the manifest has them in.
+// The table above carries English and Norwegian only, and what is pushed with
+// setCapabilityOptions replaces the manifest's value for that device: pushed as
+// it stands, it would leave a German or Korean Homey with English titles although
+// app.json has all thirteen languages. The manifest is the source; the table is
+// what remains when the manifest cannot be read.
+const INSIGHTS_TITLE_KEYS = Object.freeze(['insightsTitleTrue', 'insightsTitleFalse']);
+const manifestInsightsTitles = (device, capabilityId) => {
+  const sources = [];
+  try {
+    const driverManifest = device.driver && device.driver.manifest;
+    const options = driverManifest && driverManifest.capabilitiesOptions;
+    if (options && options[capabilityId]) sources.push(options[capabilityId]);
+    const appManifest = device.homey && device.homey.manifest;
+    const definitions = appManifest && appManifest.capabilities;
+    if (definitions && definitions[capabilityId]) sources.push(definitions[capabilityId]);
+  } catch (error) {
+    return {};
+  }
+  const titles = {};
+  for (const key of INSIGHTS_TITLE_KEYS) {
+    const found = sources.find(source => source[key] && typeof source[key] === 'object'
+      && typeof source[key].en === 'string');
+    if (found) titles[key] = { ...found[key] };
+  }
+  return titles;
+};
 
 const normalizeUuid = value => String(value || '')
   .toLowerCase()
@@ -737,10 +768,13 @@ class MeraComfortDevice extends Homey.Device {
           currentOptions = {};
         }
       }
-      await this.setCapabilityOptions(capabilityId, {
-        ...currentOptions,
-        ...insightsOptions
-      });
+      const pushed = { ...currentOptions, ...insightsOptions };
+      // Every language of the manifest on top of the two in the table.
+      const manifestTitles = manifestInsightsTitles(this, capabilityId);
+      for (const key of INSIGHTS_TITLE_KEYS) {
+        if (pushed[key] && manifestTitles[key]) pushed[key] = { ...pushed[key], ...manifestTitles[key] };
+      }
+      await this.setCapabilityOptions(capabilityId, pushed);
 
     }
 
@@ -836,13 +870,8 @@ class MeraComfortDevice extends Homey.Device {
   // Apps run in UTC on Homey. Without the user's timezone every timestamp the
   // device page shows is off by the local offset — two hours behind in summer.
   async loadHomeyTimezone() {
-    try {
-      if (this.homey.i18n && typeof this.homey.i18n.getLanguage === 'function') {
-        this._language = this.homey.i18n.getLanguage() === 'no' ? 'no' : 'en';
-      }
-    } catch (error) {
-      this.error('Could not read the Homey language', error.message);
-    }
+    // One of the thirteen languages Homey offers; English when Homey cannot say.
+    this._language = languageOf(this.homey);
     try {
       if (!this.homey.clock || typeof this.homey.clock.getTimezone !== 'function') return;
       const result = await this.homey.clock.getTimezone();
@@ -861,7 +890,7 @@ class MeraComfortDevice extends Homey.Device {
   // inline rather than through a helper so every caller keeps working with a
   // plain object that only carries _language and _timeZone.
   formatLocalTime(date, options) {
-    const locale = this._language === 'no' ? 'nb-NO' : 'en-GB';
+    const locale = localeOf(this._language);
     const settings = { ...options };
     if (this._timeZone) settings.timeZone = this._timeZone;
     try {

@@ -1,0 +1,3 @@
+Styr et Geberit AquaClean douchetoilet fra Homey, lokalt og uden cloudkonto. Start og stop doucherne og tørreren, åbn og luk låget, og følg med i, hvem der sidder, hvad der kører, hvornår toilettet skal afkalkes, og hvad en fejl betyder. Intet forlader dit eget netværk.
+
+Et lille ESP32-kort i nærheden af toilettet tager sig af Bluetooth. Det kører en ESPHome Bluetooth-proxy, udviklet og testet på en Mera Comfort, og installeres fra din webbrowser: installationsprogrammet er linket fra projektsiden. Arbejdet med Bluetooth-protokollen bygger på projektet jens62/geberit-aquaclean. Dette er et communityprojekt uden tilknytning til Geberit AG.

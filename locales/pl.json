@@ -1,0 +1,132 @@
+{
+  "error": {
+    "busy_homey": "Bluetooth Homey jest zajęty. Polecenie nie zostało wysłane, spróbuj ponownie za chwilę.",
+    "busy_device": "AquaClean obsługuje inne żądanie. Spróbuj ponownie za chwilę.",
+    "timeout": "AquaClean połączył się, ale nie odpowiedział. Zamknij aplikację Geberit Home, przysuń proxy bliżej i spróbuj ponownie.",
+    "command_uncertain": "Polecenie zostało wysłane, ale AquaClean go nie potwierdził. Prawdopodobnie zostało wykonane: sprawdź toaletę przed ponownym naciśnięciem, ponieważ ponowne naciśnięcie je cofa.",
+    "unreachable": "Nie udało się połączyć z AquaClean.",
+    "no_proxy": "Nie skonfigurowano proxy Bluetooth. Otwórz ustawienia aplikacji i wprowadź adres swojego proxy ESPHome.",
+    "unsupported_control": "Ta funkcja nie jest dostępna w AquaClean.",
+    "unknown_setting": "Nieznane ustawienie.",
+    "out_of_range": "{{setting}} przyjmuje {{min}}–{{max}}. Otrzymano {{value}}.",
+    "not_kept": "AquaClean zachował {{stored}} zamiast {{value}}.",
+    "not_kept_profile": "AquaClean zachował {{stored}} dla profilu {{profile}} zamiast {{value}}.",
+    "service_missing": "Nie znaleziono usługi Geberit na urządzeniu.",
+    "gatt_incomplete": "Profil Bluetooth AquaClean jest niekompletny. Brakuje: {{missing}}.",
+    "not_found": "Nie znaleziono AquaClean. Zamknij aplikację Geberit Home, wybudź toaletę i sprawdź, czy proxy jest w zasięgu.",
+    "multiple_found": "Znaleziono kilka urządzeń AquaClean, ale sparowane nie odpowiadało.",
+    "deleted": "Urządzenie zostało usunięte z Homey."
+  },
+  "unavailable": {
+    "no_contact": "Brak kontaktu z AquaClean. Zwykle pomaga sprawdzenie proxy Bluetooth i odległości do toalety."
+  },
+  "state": {
+    "on": "wł.",
+    "off": "wył.",
+    "saved": "zapisano",
+    "profile": "profil",
+    "base_settings": "Ustawienia podstawowe",
+    "profile_n": "Profil {{n}}",
+    "read": "odczyt",
+    "reading": "odczytywanie …",
+    "read_failed": "odczyt nieudany",
+    "do_not_trust": "poniższym wartościom nie można ufać"
+  },
+  "setting": {
+    "profile_oscillation": "Oscylacja",
+    "profile_seat_heat": "Podgrzewanie deski",
+    "profile_water_temperature": "Temperatura wody",
+    "profile_dryer_temperature": "Temperatura suszarki",
+    "profile_dryer_fan_power": "Moc nawiewu suszarki",
+    "profile_anal_pressure": "Ciśnienie prysznica analnego",
+    "profile_anal_position": "Pozycja prysznica analnego",
+    "profile_lady_pressure": "Ciśnienie prysznica damskiego",
+    "profile_lady_position": "Pozycja prysznica damskiego",
+    "profile_odour_extraction": "Odciąg zapachów",
+    "profile_system_flush": "Płukanie systemu",
+    "profile_dryer_state": "Suszarka",
+    "light_mode": "Aktywacja światła",
+    "light_colour": "Kolor światła",
+    "light_brightness": "Jasność światła",
+    "lid_auto_open": "Automatyczne otwieranie pokrywy",
+    "lid_auto_close": "Automatyczne zamykanie pokrywy",
+    "lid_sensor_range": "Zasięg czujnika zbliżeniowego"
+  },
+  "pair": {
+    "start": {
+      "title": "Zanim zaczniesz",
+      "intro": "Homey nie komunikuje się z AquaClean bezpośrednio. Robi to przez ESP32 z ESPHome działające jako proxy Bluetooth, więc kilka rzeczy musi być przygotowanych.",
+      "step_proxy": "Wgraj firmware na ESP32. Najprościej: otwórz instalator na thotorp.github.io/homey-geberit-aquaclean w Chrome lub Edge, podłącz płytkę, kliknij Install i wprowadź tam swoje WiFi. Bez ESPHome, bez kompilowania.",
+      "step_wifi": "Alternatywa dla zaawansowanych: wgraj konfigurację ESPHome z GitHub (github.com/thotorp/homey-geberit-aquaclean) samodzielnie, najpierw umieszczając swoje WiFi w secrets.yaml.",
+      "step_range": "Umieść ESP32 w odległości kilku metrów od toalety, z jak najmniejszą ilością betonu i metalu pomiędzy.",
+      "step_address": "Następny ekran prosi o adres ESP32. Użyj stałego IP lub rezerwacji DHCP, aby się nie zmieniał.",
+      "step_app": "Zamknij aplikację Geberit Home w telefonie. Toaleta akceptuje tylko jedno połączenie Bluetooth naraz.",
+      "note": "Gdy to zrobisz, kontynuuj, a Homey wyszuka toaletę."
+    },
+    "proxy": {
+      "title": "Proxy Bluetooth",
+      "intro": "Wprowadź adres ESP32 z ESPHome. Użyj stałego IP lub rezerwacji DHCP, aby się później nie zmieniał.",
+      "hostLabel": "Adres",
+      "portLabel": "Port (natywne API, zwykle 6053)",
+      "test": "Testuj połączenie",
+      "saveNext": "Zapisz i kontynuuj",
+      "testing": "Łączenie z proxy…",
+      "invalidHost": "Wprowadź prawidłowy adres IP lub nazwę hosta.",
+      "invalidPort": "Port musi mieścić się w zakresie od 1 do 65535.",
+      "noProxy": "Połączono, ale to urządzenie nie ma włączonego bluetooth_proxy. Dodaj bluetooth_proxy i esp32_ble_tracker do jego konfiguracji ESPHome.",
+      "failed": "Nie udało się połączyć z proxy",
+      "untested": "Zapisano bez pomyślnego testu: wyszukiwanie może niczego nie znaleźć.",
+      "searching": "Wyszukiwanie AquaClean…"
+    },
+    "result": {
+      "already_added": "Znaleziono {{name}}, ale jest już dodany do Homey. Aby sparować go ponownie, najpierw usuń istniejące urządzenie. W przeciwnym razie możesz to zamknąć i dalej używać tego, który masz.",
+      "none_advertising": "Proxy działa i widzi {{count}} urządzeń Bluetooth, ale żadne z nich nie jest AquaClean. Zamknij aplikację Geberit Home w telefonie, naciśnij przycisk na toalecie, aby ją wybudzić, i spróbuj ponownie.",
+      "proxy_silent": "Proxy Bluetooth nie zgłosiło żadnych urządzeń. Sprawdź, czy ESP32 jest włączone, osiągalne pod wprowadzonym adresem i czy działa bluetooth_proxy."
+    }
+  },
+  "repair": {
+    "calibrate": {
+      "title": "Kalibracja pozycji deski i pokrywy",
+      "intro": "Reguluje pozycję spoczynkową pokrywy i deski. Obserwuj toaletę podczas tej czynności, ponieważ urządzenie niczego tutaj nie zgłasza z powrotem.",
+      "warning": "Uruchomienie tego wprowadza toaletę w tryb serwisowy: normalna praca zostaje zatrzymana, a jej własny pilot jest zablokowany do zakończenia procedury. Zamknij ten ekran, a aplikacja dokończy ją za Ciebie, zachowując aktualnie wyświetlaną pozycję.",
+      "step1": "Krok 1: rozpocznij",
+      "step2": "Krok 2: reguluj, obserwując pokrywę",
+      "step3": "Krok 3: zachowaj pozycję",
+      "start": "Rozpocznij kalibrację",
+      "up": "Podnieś",
+      "down": "Opuść",
+      "save": "Zapisz pozycję",
+      "sending": "Wysyłanie…",
+      "started": "Kalibracja rozpoczęta. Użyj Podnieś i Opuść, a następnie zapisz.",
+      "saved": "Pozycja zapisana. Toaleta wróciła do normalnej pracy.",
+      "failed": "Nieudane"
+    },
+    "status": {
+      "title": "Status",
+      "reading": "Odczytywanie statusu z toalety…",
+      "ok": "Brak błędu",
+      "okWhat": "Toaleta nie zgłasza żadnej usterki.",
+      "unreachable": "Nie udało się połączyć z toaletą",
+      "unreachableWhat": "To nie to samo co „brak błędu”: poniższy status może być nieaktualny.",
+      "unknownCode": "Nieznany kod: podaj go serwisowi Geberit.",
+      "updated": "Zaktualizowano",
+      "refresh": "Sprawdź ponownie",
+      "reset": "Połącz ponownie",
+      "resetting": "Ponowne łączenie…",
+      "calibrate": "Kalibracja deski i pokrywy",
+      "note": "Toaleta zgłasza tylko najnowszą usterkę, bez historii. Homey rejestruje każdą zmianę w sekcji Insights."
+    },
+    "facts": {
+      "signal": "Sygnał Bluetooth",
+      "model": "Model",
+      "serial": "Numer seryjny",
+      "firmware": "Firmware"
+    }
+  },
+  "settings": {
+    "proxy_title": "Proxy Bluetooth ESPHome",
+    "proxy_hint": "Aplikacja łączy się z toaletą przez ESP32 z ESPHome i bluetooth_proxy, a nie przez Bluetooth samego Homey. Najprościej użyć instalatora przeglądarkowego na thotorp.github.io/homey-geberit-aquaclean (bez ESPHome, bez wiersza poleceń); zaawansowani użytkownicy mogą zamiast tego wgrać konfigurację ESPHome z GitHub. Następnie wpisz poniżej adres proxy: jego IP lub geberit-aquaclean-proxy.local. Użyj stałego IP lub rezerwacji DHCP, aby adres się nie zmieniał.",
+    "save": "Zapisz",
+    "saved": "Zapisano."
+  }
+}

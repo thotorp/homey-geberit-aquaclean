@@ -1,0 +1,3 @@
+Steruj toaletą myjącą Geberit AquaClean z Homey, lokalnie i bez konta w chmurze. Uruchamiaj i zatrzymuj prysznice i suszarkę, otwieraj i zamykaj pokrywę oraz śledź, kto siedzi, co właśnie działa, kiedy toaleta wymaga odkamienienia i co oznacza usterka. Nic nie opuszcza Twojej własnej sieci.
+
+Mała płytka ESP32 w pobliżu toalety obsługuje Bluetooth. Działa na niej proxy Bluetooth ESPHome, opracowane i przetestowane na Mera Comfort, a instaluje się je z przeglądarki internetowej: instalator jest podlinkowany na stronie projektu. Prace nad protokołem Bluetooth opierają się na projekcie jens62/geberit-aquaclean. To projekt społecznościowy, niepowiązany z Geberit AG.

@@ -1,0 +1,3 @@
+Controlla un vaso bidet Geberit AquaClean da Homey, in locale e senza account cloud. Avvia e ferma le doccette e l'asciugatore, apri e chiudi il coperchio, e segui chi è seduto, che cosa è in funzione, quando il WC va decalcificato e che cosa significa un guasto. Nulla esce dalla tua rete.
+
+Una piccola scheda ESP32 vicino al WC si occupa del Bluetooth. Esegue un proxy Bluetooth ESPHome, sviluppato e testato su un Mera Comfort, e si installa dal browser web: il programma di installazione è raggiungibile dalla pagina del progetto. Il lavoro sul protocollo Bluetooth si basa sul progetto jens62/geberit-aquaclean. Questo è un progetto della community, senza alcun legame con Geberit AG.

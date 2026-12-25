@@ -1,0 +1,132 @@
+{
+  "error": {
+    "busy_homey": "Homey의 Bluetooth가 사용 중입니다. 명령이 전송되지 않았습니다. 잠시 후 다시 시도하세요.",
+    "busy_device": "AquaClean이 다른 요청을 처리하고 있습니다. 잠시 후 다시 시도하세요.",
+    "timeout": "AquaClean에 연결되었지만 응답이 없습니다. Geberit Home 앱을 닫고, 프록시를 더 가까이 옮긴 뒤 다시 시도하세요.",
+    "command_uncertain": "명령은 전송되었지만 AquaClean이 확인하지 않았습니다. 이미 실행되었을 가능성이 높습니다. 다시 누르면 취소되므로, 다시 누르기 전에 변기를 확인하세요.",
+    "unreachable": "AquaClean에 연결할 수 없습니다.",
+    "no_proxy": "Bluetooth 프록시가 구성되지 않았습니다. 앱 설정을 열고 ESPHome 프록시의 주소를 입력하세요.",
+    "unsupported_control": "이 기능은 AquaClean에서 사용할 수 없습니다.",
+    "unknown_setting": "알 수 없는 설정입니다.",
+    "out_of_range": "{{setting}}은(는) {{min}}–{{max}} 범위만 허용합니다. {{value}}을(를) 받았습니다.",
+    "not_kept": "AquaClean이 {{value}} 대신 {{stored}}을(를) 유지했습니다.",
+    "not_kept_profile": "AquaClean이 프로필 {{profile}}에서 {{value}} 대신 {{stored}}을(를) 유지했습니다.",
+    "service_missing": "기기에서 Geberit 서비스를 찾을 수 없습니다.",
+    "gatt_incomplete": "AquaClean Bluetooth 프로필이 불완전합니다. 누락됨: {{missing}}.",
+    "not_found": "AquaClean을 찾을 수 없습니다. Geberit Home 앱을 닫고, 변기를 깨운 뒤, 프록시가 통신 범위 안에 있는지 확인하세요.",
+    "multiple_found": "여러 AquaClean 기기가 발견되었지만, 페어링된 기기가 응답하지 않았습니다.",
+    "deleted": "기기가 Homey에서 제거되었습니다."
+  },
+  "unavailable": {
+    "no_contact": "AquaClean과 연결되지 않았습니다. Bluetooth 프록시와 변기까지의 거리를 확인하면 대개 해결됩니다."
+  },
+  "state": {
+    "on": "켜짐",
+    "off": "꺼짐",
+    "saved": "저장됨",
+    "profile": "프로필",
+    "base_settings": "기본 설정",
+    "profile_n": "프로필 {{n}}",
+    "read": "읽기",
+    "reading": "읽는 중 …",
+    "read_failed": "읽기 실패",
+    "do_not_trust": "아래 값은 신뢰할 수 없습니다"
+  },
+  "setting": {
+    "profile_oscillation": "진동 분사",
+    "profile_seat_heat": "좌석 난방",
+    "profile_water_temperature": "물 온도",
+    "profile_dryer_temperature": "건조기 온도",
+    "profile_dryer_fan_power": "건조기 팬 세기",
+    "profile_anal_pressure": "항문 세정 수압",
+    "profile_anal_position": "항문 세정 위치",
+    "profile_lady_pressure": "여성 세정 수압",
+    "profile_lady_position": "여성 세정 위치",
+    "profile_odour_extraction": "탈취",
+    "profile_system_flush": "시스템 세척",
+    "profile_dryer_state": "건조기",
+    "light_mode": "조명 작동",
+    "light_colour": "조명 색상",
+    "light_brightness": "조명 밝기",
+    "lid_auto_open": "뚜껑 자동 열림",
+    "lid_auto_close": "뚜껑 자동 닫힘",
+    "lid_sensor_range": "근접 센서 감지 거리"
+  },
+  "pair": {
+    "start": {
+      "title": "시작하기 전에",
+      "intro": "Homey는 AquaClean과 직접 통신하지 않습니다. ESPHome을 실행하는 ESP32를 Bluetooth 프록시로 거쳐 통신하므로 몇 가지 준비가 필요합니다.",
+      "step_proxy": "ESP32를 플래시하세요. 가장 쉬운 방법: Chrome 또는 Edge에서 thotorp.github.io/homey-geberit-aquaclean의 설치 프로그램을 열고, 보드를 연결한 뒤 Install을 클릭하고 거기서 WiFi를 입력하세요. ESPHome이나 컴파일이 필요 없습니다.",
+      "step_wifi": "고급 대안: GitHub(github.com/thotorp/homey-geberit-aquaclean)에서 ESPHome 구성을 직접 플래시하되, 먼저 secrets.yaml에 WiFi를 입력하세요.",
+      "step_range": "ESP32를 변기에서 몇 미터 이내에, 사이에 콘크리트와 금속이 가능한 한 적게 들어가도록 배치하세요.",
+      "step_address": "다음 화면에서 ESP32의 주소를 요청합니다. 주소가 바뀌지 않도록 고정 IP 또는 DHCP 예약을 사용하세요.",
+      "step_app": "휴대전화에서 Geberit Home 앱을 닫으세요. 변기는 한 번에 하나의 Bluetooth 연결만 허용합니다.",
+      "note": "준비가 끝나면 계속 진행하세요. Homey가 변기를 찾습니다."
+    },
+    "proxy": {
+      "title": "Bluetooth 프록시",
+      "intro": "ESPHome을 실행하는 ESP32의 주소를 입력하세요. 나중에 주소가 바뀌지 않도록 고정 IP 또는 DHCP 예약을 사용하세요.",
+      "hostLabel": "주소",
+      "portLabel": "포트 (네이티브 API, 일반적으로 6053)",
+      "test": "연결 테스트",
+      "saveNext": "저장하고 계속",
+      "testing": "프록시에 연결 중…",
+      "invalidHost": "유효한 IP 주소 또는 호스트 이름을 입력하세요.",
+      "invalidPort": "포트는 1에서 65535 사이여야 합니다.",
+      "noProxy": "연결되었지만 이 기기에는 bluetooth_proxy가 활성화되어 있지 않습니다. ESPHome 구성에 bluetooth_proxy와 esp32_ble_tracker를 추가하세요.",
+      "failed": "프록시에 연결할 수 없습니다",
+      "untested": "성공적인 테스트 없이 저장되었습니다. 검색에서 아무것도 찾지 못할 수 있습니다.",
+      "searching": "AquaClean을 찾는 중…"
+    },
+    "result": {
+      "already_added": "{{name}}을(를) 찾았지만 이미 Homey에 추가되어 있습니다. 다시 페어링하려면 기존 기기를 먼저 제거하세요. 그렇지 않으면 이 창을 닫고 기존 기기를 계속 사용할 수 있습니다.",
+      "none_advertising": "프록시가 작동 중이며 {{count}}개의 Bluetooth 기기를 감지하지만, 그중 AquaClean은 없습니다. 휴대전화에서 Geberit Home 앱을 닫고, 변기의 버튼을 눌러 깨운 뒤 다시 시도하세요.",
+      "proxy_silent": "Bluetooth 프록시가 기기를 전혀 보고하지 않았습니다. ESP32의 전원이 켜져 있고, 입력한 주소로 연결 가능하며, bluetooth_proxy를 실행 중인지 확인하세요."
+    }
+  },
+  "repair": {
+    "calibrate": {
+      "title": "좌석 및 뚜껑 위치 보정",
+      "intro": "뚜껑과 좌석의 정지 위치를 조정합니다. 진행하는 동안 변기를 지켜보세요. 여기서는 기기가 아무 값도 보고하지 않습니다.",
+      "warning": "이를 시작하면 변기가 서비스 모드로 전환됩니다. 일반 작동이 멈추고, 루틴이 끝날 때까지 변기 자체의 리모컨이 잠깁니다. 이 화면을 닫으면 앱이 현재 표시된 위치를 유지한 채로 마무리합니다.",
+      "step1": "1단계: 시작",
+      "step2": "2단계: 뚜껑을 지켜보며 조정",
+      "step3": "3단계: 위치 유지",
+      "start": "보정 시작",
+      "up": "올리기",
+      "down": "내리기",
+      "save": "위치 저장",
+      "sending": "전송 중…",
+      "started": "보정이 시작되었습니다. 올리기와 내리기를 사용한 뒤 저장하세요.",
+      "saved": "위치가 저장되었습니다. 변기가 일반 작동으로 돌아왔습니다.",
+      "failed": "실패"
+    },
+    "status": {
+      "title": "상태",
+      "reading": "변기에서 상태를 읽는 중…",
+      "ok": "오류 없음",
+      "okWhat": "변기가 결함을 보고하지 않습니다.",
+      "unreachable": "변기에 연결할 수 없습니다",
+      "unreachableWhat": "이것은 \"오류 없음\"과 같지 않습니다. 아래 상태는 오래된 값일 수 있습니다.",
+      "unknownCode": "알 수 없는 코드입니다. Geberit 서비스에 이 코드를 알려주세요.",
+      "updated": "업데이트됨",
+      "refresh": "다시 확인",
+      "reset": "재연결",
+      "resetting": "재연결 중…",
+      "calibrate": "좌석 및 뚜껑 보정",
+      "note": "변기는 이력 없이 가장 최근의 결함만 보고합니다. Homey는 모든 변경 사항을 Insights에 기록합니다."
+    },
+    "facts": {
+      "signal": "Bluetooth 신호",
+      "model": "모델",
+      "serial": "일련번호",
+      "firmware": "펌웨어"
+    }
+  },
+  "settings": {
+    "proxy_title": "ESPHome Bluetooth 프록시",
+    "proxy_hint": "앱은 Homey 자체 Bluetooth가 아니라 bluetooth_proxy가 포함된 ESPHome을 실행하는 ESP32를 통해 변기에 연결합니다. 가장 쉬운 방법은 thotorp.github.io/homey-geberit-aquaclean 의 브라우저 설치 프로그램입니다(ESPHome이나 명령줄 불필요). 고급 사용자는 GitHub의 ESPHome 구성을 직접 플래시할 수도 있습니다. 그런 다음 아래에 프록시 주소를 입력하세요. IP 주소 또는 geberit-aquaclean-proxy.local 입니다. 주소가 바뀌지 않도록 고정 IP나 DHCP 예약을 사용하세요.",
+    "save": "저장",
+    "saved": "저장되었습니다."
+  }
+}

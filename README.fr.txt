@@ -1,0 +1,3 @@
+Pilotez un WC lavant Geberit AquaClean depuis Homey, en local et sans compte cloud. Démarrez et arrêtez les douchettes et le sèche-air, ouvrez et fermez l'abattant, et suivez qui est assis, ce qui est en marche, quand un détartrage est nécessaire et ce que signifie une panne. Rien ne quitte votre propre réseau.
+
+Une petite carte ESP32 placée près des toilettes se charge du Bluetooth. Elle exécute un proxy Bluetooth ESPHome, développé et testé sur un Mera Comfort, et s'installe depuis votre navigateur web : l'installateur est accessible depuis la page du projet. Le travail sur le protocole Bluetooth s'appuie sur le projet jens62/geberit-aquaclean. Il s'agit d'un projet communautaire sans lien avec Geberit AG.

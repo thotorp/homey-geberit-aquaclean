@@ -38,6 +38,7 @@ const sourceText = () => {
   const files = [
     'app.js',
     'api.js',
+    'settings/index.html',
     'drivers/mera_comfort/device.js',
     'drivers/mera_comfort/driver.js',
     ...viewFiles('pair'),
