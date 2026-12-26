@@ -41,7 +41,7 @@ jobs:
       # the cache of that build. Remove these three steps when 1.0 is on the page.
       - uses: actions/checkout@v4
         with:
-          ref: 3c27edf
+          ref: 3c27edfdc8ceea9e76f3a06b38c8a4b6b68273eb
           path: old
       - uses: actions/cache/restore@v4
         with:
