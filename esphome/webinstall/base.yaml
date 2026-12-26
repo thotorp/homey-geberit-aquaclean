@@ -15,7 +15,7 @@ esphome:
   friendly_name: Geberit AquaClean Proxy
   project:
     name: torp93.geberit_aquaclean_proxy
-    version: "1.1"
+    version: "1.2"
 
 logger:
   level: INFO
@@ -26,11 +26,13 @@ api:
 ota:
   - platform: esphome
   - platform: http_request
+  # The field on the web page for uploading an .ota.bin file. Like the page and the updates
+  # over the network it has no password: anyone on the same network can use it.
+  - platform: web_server
 
 # Lets the board fetch a newer version from this project's own page, the same images
 # Homey installs under "Firmware update". It looks only when "Check for Update" is
-# pressed, and installs only when "Install" is pressed after that. A file cannot be
-# uploaded on the web page, on purpose: it has no password.
+# pressed, and installs only when "Install" is pressed after that.
 http_request:
   timeout: 10s
   verify_ssl: true

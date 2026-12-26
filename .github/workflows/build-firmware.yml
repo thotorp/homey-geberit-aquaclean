@@ -37,25 +37,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Once: 1.0 was published before the page kept its versions. Its images are still in
-      # the cache of that build. Remove these three steps when 1.0 is on the page.
-      - uses: actions/checkout@v4
-        with:
-          ref: 3c27edfdc8ceea9e76f3a06b38c8a4b6b68273eb
-          path: old
-      - uses: actions/cache/restore@v4
-        with:
-          path: geberit-aquaclean-proxy-*
-          key: firmware-v1-${{ hashFiles('old/esphome/webinstall/**') }}
-          fail-on-cache-miss: true
-      - name: Set version 1.0 aside
-        run: |
-          mkdir -p kept/1.0
-          for dir in geberit-aquaclean-proxy-*; do cp "$dir"/*.ota.bin kept/1.0/; done
-          node webinstall/merge-manifests.mjs geberit-aquaclean-proxy-*/manifest.json > kept/1.0/manifest.json
-          grep -q '"version": "1.0"' kept/1.0/manifest.json
-          rm -r geberit-aquaclean-proxy-* old
-
       # Bump the version segment to force a rebuild (e.g. to pick up a newer
       # ESPHome). A page/text change does not touch esphome/webinstall/, so the
       # key is unchanged and the compile is skipped.
@@ -90,12 +71,8 @@ jobs:
           version: latest
           complete-manifest: true
 
-      # Best effort: if the C6 build ever fails (e.g. an ESPHome change), the
-      # proven chips and the page still deploy — the merged manifest just omits
-      # C6 rather than blocking everything.
       - name: Build ESP32-C6
         if: steps.fwcache.outputs.cache-hit != 'true'
-        continue-on-error: true
         uses: esphome/build-action@v7.0.0
         with:
           yaml-file: esphome/webinstall/esp32c6.yaml
@@ -120,7 +97,6 @@ jobs:
             echo "No firmware found — cache miss and no build ran"; exit 1
           fi
           node webinstall/merge-manifests.mjs "${manifests[@]}" > site/firmware/manifest.json
-          if [ -d kept ]; then cp -r kept/. site/firmware/; fi
           # The last three versions, for going back to one from the app.
           node webinstall/keep-versions.mjs site/firmware https://thotorp.github.io/homey-geberit-aquaclean/firmware/ 3
           echo "Combined manifest:"

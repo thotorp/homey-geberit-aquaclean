@@ -7,10 +7,14 @@
 // them, the newest first. Anything that cannot be fetched, or has the wrong checksum,
 // stops the run: the page then stays as it was, with nothing lost.
 //
+// A version that is out never changes: when the current one is on the page already and a
+// new build of it differs (the cache of the build is gone, say), the published images are
+// used. And a version that lacks a chip the page has firmware for is not published.
+//
 // Usage: node keep-versions.mjs <site/firmware> <https://.../firmware/> [how many]
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const numbers = (version) => version.split('.').map(Number);
@@ -35,6 +39,12 @@ function check(file, body, md5) {
 }
 
 export async function keepVersions({ dir, page, keep = 3, get }) {
+  const must = async (url) => {
+    const body = await get(url);
+    if (!body) throw new Error(`${url} is not there`);
+    return body;
+  };
+  const json = async (url) => JSON.parse((await must(url)).toString('utf8'));
   const write = (manifest, bodyOf) => {
     const folder = join(dir, manifest.version);
     mkdirSync(folder, { recursive: true });
@@ -47,29 +57,43 @@ export async function keepVersions({ dir, page, keep = 3, get }) {
   };
 
   const current = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
+  const published = await json(`${page}manifest.json`);
+  if (published.version === current.version) {
+    const sums = ({ builds }) => builds.map(({ chipFamily, ota }) => `${chipFamily} ${ota.md5}`).sort().join();
+    if (sums(published) !== sums(current)) {
+      for (const { ota, parts } of published.builds) {
+        const image = await must(page + ota.path);
+        check(ota.path, image, ota.md5);
+        writeFileSync(join(dir, ota.path), image);
+        for (const { path } of parts) {
+          const usb = await must(page + path);
+          if (!/^[\w.-]+\.bin$/.test(path) || usb.length < image.length) throw new Error(`${path} is damaged`);
+          writeFileSync(join(dir, path), usb);
+        }
+      }
+      current.builds = published.builds;
+      writeFileSync(join(dir, 'manifest.json'), `${JSON.stringify(current, null, 2)}\n`);
+    }
+  }
+  const chips = current.builds.map(({ chipFamily }) => chipFamily);
+  const lost = published.builds.map(({ chipFamily }) => chipFamily).filter((chip) => !chips.includes(chip));
+  if (lost.length) throw new Error(`no build for ${lost.join(', ')}, which the page has now`);
   if (!isVersion(current.version)) throw new Error(`"${current.version}" is not a version`);
-  // A folder that is there already was put there by the workflow.
-  const here = readdirSync(dir).filter((name) => isVersion(name) && existsSync(join(dir, name, 'manifest.json')));
   write(current, (file) => readFileSync(join(dir, file)));
 
-  const listed = await get(`${page}versions.json`);
-  const online = listed ? JSON.parse(listed.toString('utf8')).versions.filter(isVersion) : [];
+  const online = (await json(`${page}versions.json`)).versions.filter(isVersion);
   // Later than the current one: withdrawn on purpose, by publishing an older version again.
-  const earlier = [...new Set([...here, ...online])]
+  const earlier = online
     .filter((version) => newestFirst(current.version, version) < 0)
     .sort(newestFirst)
     .slice(0, keep - 1);
-  for (const version of earlier.filter((v) => !here.includes(v))) {
+  for (const version of earlier) {
     const base = `${page}${version}/`;
-    const body = await get(`${base}manifest.json`);
-    if (!body) throw new Error(`${base}manifest.json is not there`);
-    const manifest = JSON.parse(body.toString('utf8'));
+    const manifest = await json(`${base}manifest.json`);
     if (manifest.version !== version) throw new Error(`${base}manifest.json is of version ${manifest.version}`);
     const files = new Map();
     for (const { ota } of manifest.builds) {
-      const image = await get(base + ota.path);
-      if (!image) throw new Error(`${base}${ota.path} is not there`);
-      files.set(ota.path, image);
+      files.set(ota.path, await must(base + ota.path));
     }
     write(manifest, (file) => files.get(file));
   }

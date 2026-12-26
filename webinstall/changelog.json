@@ -1,4 +1,19 @@
 {
+  "1.2": {
+    "en": "Firmware can be uploaded as a file (.ota.bin) on the web page of the proxy.",
+    "no": "Firmware kan lastes opp som en fil (.ota.bin) på nettsiden til proxyen.",
+    "nl": "Firmware kan als bestand (.ota.bin) worden geüpload op de webpagina van de proxy.",
+    "de": "Firmware kann auf der Webseite des Proxys als Datei (.ota.bin) hochgeladen werden.",
+    "fr": "Le firmware peut être envoyé sous forme de fichier (.ota.bin) sur la page web du proxy.",
+    "it": "Il firmware può essere caricato come file (.ota.bin) dalla pagina web del proxy.",
+    "es": "El firmware se puede subir como archivo (.ota.bin) en la página web del proxy.",
+    "pl": "Firmware można przesłać jako plik (.ota.bin) na stronie internetowej proxy.",
+    "da": "Firmware kan uploades som en fil (.ota.bin) på proxyens webside.",
+    "sv": "Firmware kan laddas upp som en fil (.ota.bin) på proxyns webbsida.",
+    "ru": "Прошивку можно загрузить файлом (.ota.bin) на веб-странице прокси.",
+    "ko": "프록시 웹 페이지에서 펌웨어를 파일(.ota.bin)로 업로드할 수 있습니다.",
+    "ar": "يمكن رفع البرنامج الثابت كملف (.ota.bin) من صفحة الويب للوكيل."
+  },
   "1.1": {
     "en": "The web page of the proxy shows more: chip temperature, firmware version, whether Homey is connected, how long it has been running and the lowest free memory. It can also look for a new version and install it. The page is sorted into groups.",
     "no": "Nettsiden til proxyen viser mer: brikketemperatur, firmwareversjon, om Homey er tilkoblet, hvor lenge den har kjørt, og det laveste ledige minnet. Den kan også se etter en ny versjon og installere den. Siden er delt inn i grupper.",
