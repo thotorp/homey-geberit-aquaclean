@@ -15,7 +15,7 @@ esphome:
   friendly_name: Geberit AquaClean Proxy
   project:
     name: torp93.geberit_aquaclean_proxy
-    version: "1.0"
+    version: "1.1"
 
 logger:
   level: INFO
@@ -25,20 +25,55 @@ api:
 
 ota:
   - platform: esphome
+  - platform: http_request
+
+# Lets the board fetch a newer version from this project's own page, the same images
+# Homey installs under "Firmware update". It looks only when "Check for Update" is
+# pressed, and installs only when "Install" is pressed after that. A file cannot be
+# uploaded on the web page, on purpose: it has no password.
+http_request:
+  timeout: 10s
+  verify_ssl: true
+
+update:
+  - platform: http_request
+    id: proxy_update
+    name: "Proxy Firmware"
+    source: https://thotorp.github.io/homey-geberit-aquaclean/firmware/manifest.json
+    update_interval: never
+    web_server:
+      sorting_group_id: group_firmware
+      sorting_weight: 2
 
 wifi:
   power_save_mode: NONE   # avoids WiFi/BLE contention on the shared 2.4 GHz radio
 
 improv_serial:
 
-# A small diagnostic web page at the board's IP: WiFi signal, free heap,
-# uptime, the restart / clear-cache buttons and a live log. Version 3 keeps
+# A small diagnostic web page at the board's IP: status, memory, firmware update,
+# the restart / clear-cache buttons and a live log. Version 3 keeps
 # its assets off-device, so the heap cost is modest. Measured safe even on a
 # C3 with this lean config (the Geberit proxy at .13 is a C3 and sits around
 # 88 KB free block with the web server on).
 web_server:
   port: 80
   version: 3
+  sorting_groups:
+    - id: group_status
+      name: "Status"
+      sorting_weight: 10
+    - id: group_firmware
+      name: "Firmware"
+      sorting_weight: 20
+    - id: group_controls
+      name: "Controls"
+      sorting_weight: 30
+    - id: group_memory
+      name: "Memory"
+      sorting_weight: 40
+    - id: group_reset
+      name: "Factory reset: also erases the WiFi, set up again over USB"
+      sorting_weight: 50
 
 esp32_ble_tracker:
   id: ble_tracker_id
@@ -51,14 +86,31 @@ bluetooth_proxy:
   active: true
   connection_slots: 1
 
-# The Homey app presses these to recover a wedged proxy: cache clear, then
-# restart. Keep both.
+# The Homey app presses the restart button by itself to recover a wedged proxy. Keep it.
+# It never presses the second one by itself: that is a factory reset, which erases the
+# WiFi details too.
 button:
   - platform: restart
     name: "Restart AquaClean Proxy"
+    web_server:
+      sorting_group_id: group_controls
+      sorting_weight: 1
 
   - platform: factory_reset
     name: "Clear Bluetooth Cache"
+    web_server:
+      sorting_group_id: group_reset
+      sorting_weight: 1
+
+  - platform: template
+    name: "Check for Update"
+    icon: "mdi:cloud-search"
+    entity_category: diagnostic
+    on_press:
+      - update.check: proxy_update
+    web_server:
+      sorting_group_id: group_firmware
+      sorting_weight: 3
 
 # Maintenance mode — a real switch, not a stub. ON stops the BLE scanner to free
 # the shared radio for OTA/firmware flashing or debugging; OFF resumes scanning.
@@ -67,6 +119,9 @@ button:
 switch:
   - platform: template
     name: "Proxy Maintenance Mode"
+    web_server:
+      sorting_group_id: group_controls
+      sorting_weight: 2
     id: maintenance_mode
     icon: "mdi:wrench"
     optimistic: true
@@ -82,16 +137,42 @@ debug:
 sensor:
   - platform: wifi_signal
     name: "Proxy WiFi Signal"
+    web_server:
+      sorting_group_id: group_status
+      sorting_weight: 3
     update_interval: 60s
 
   - platform: debug
     free:
       name: "Proxy Free Heap"
+      web_server:
+        sorting_group_id: group_memory
+        sorting_weight: 1
     block:
       name: "Proxy Max Free Block"
+      web_server:
+        sorting_group_id: group_memory
+        sorting_weight: 2
+    min_free:
+      name: "Proxy Lowest Free Heap"
+      web_server:
+        sorting_group_id: group_memory
+        sorting_weight: 3
+
+  # The chip itself, not the room: it always runs well above it. The classic ESP32
+  # measures this poorly, the C3, C6 and S3 within a few degrees.
+  - platform: internal_temperature
+    name: "Proxy Chip Temperature"
+    update_interval: 60s
+    web_server:
+      sorting_group_id: group_status
+      sorting_weight: 6
 
   - platform: uptime
     name: "Proxy Uptime"
+    web_server:
+      sorting_group_id: group_status
+      sorting_weight: 9
 
   # True supply voltage is NOT available in software on the ESP32-C3: its ADC
   # reads a GPIO pin, not VCC (the `pin: VCC` trick is ESP8266-only). To measure
@@ -108,15 +189,53 @@ sensor:
   #   filters:
   #     - multiply: 3.128   # (100k + 47k) / 47k
 
-# The board's IP as a first-class entity: it shows on the web status page and is
-# logged on connect, so you never have to hunt for it. (Homey still reaches the
-# proxy by the IP or geberit-aquaclean-proxy.local; this just makes it visible.)
+binary_sensor:
+  # Whether Homey, or anything else, has the API open right now.
+  - platform: status
+    name: "Homey Connected"
+    web_server:
+      sorting_group_id: group_status
+      sorting_weight: 1
+
 text_sensor:
+  - platform: template
+    name: "Proxy Firmware Version"
+    icon: "mdi:tag-outline"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: return {ESPHOME_PROJECT_VERSION};
+    web_server:
+      sorting_group_id: group_firmware
+      sorting_weight: 1
+
+  - platform: version
+    name: "Proxy ESPHome Version"
+    web_server:
+      sorting_group_id: group_firmware
+      sorting_weight: 4
+
+  # The uptime in days, hours and minutes; the number above is for graphs.
+  - platform: uptime
+    name: "Proxy Running For"
+    update_interval: 60s
+    web_server:
+      sorting_group_id: group_status
+      sorting_weight: 8
+
+  # The board's IP as a first-class entity: it shows on the web status page and is
+  # logged on connect, so you never have to hunt for it. (Homey still reaches the
+  # proxy by the IP or geberit-aquaclean-proxy.local; this just makes it visible.)
   - platform: wifi_info
     ip_address:
       name: "Proxy IP Address"
+      web_server:
+        sorting_group_id: group_status
+        sorting_weight: 5
     ssid:
       name: "Proxy WiFi Network"
+      web_server:
+        sorting_group_id: group_status
+        sorting_weight: 4
 
   # The real "power health" signal on a C3: why the board last reset. A
   # brownout here (rather than a clean power-on or software restart) is the
@@ -125,3 +244,6 @@ text_sensor:
   - platform: debug
     reset_reason:
       name: "Proxy Reset Reason"
+      web_server:
+        sorting_group_id: group_status
+        sorting_weight: 7

@@ -90,6 +90,7 @@ jobs:
         run: |
           mkdir -p site/firmware
           cp webinstall/index.html site/index.html
+          cp webinstall/changelog.json site/changelog.json
           manifests=()
           for dir in geberit-aquaclean-proxy-*; do
             [ -d "$dir" ] || continue

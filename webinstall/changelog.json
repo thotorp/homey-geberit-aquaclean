@@ -1,0 +1,32 @@
+{
+  "1.1": {
+    "en": "The web page of the proxy shows more: chip temperature, firmware version, whether Homey is connected, how long it has been running and the lowest free memory. It can also look for a new version and install it. The page is sorted into groups.",
+    "no": "Nettsiden til proxyen viser mer: brikketemperatur, firmwareversjon, om Homey er tilkoblet, hvor lenge den har kjørt, og det laveste ledige minnet. Den kan også se etter en ny versjon og installere den. Siden er delt inn i grupper.",
+    "nl": "De webpagina van de proxy toont meer: chiptemperatuur, firmwareversie, of Homey verbonden is, hoelang hij al draait en het laagste vrije geheugen. De pagina kan ook een nieuwe versie zoeken en installeren en is in groepen ingedeeld.",
+    "de": "Die Webseite des Proxys zeigt mehr: Chiptemperatur, Firmwareversion, ob Homey verbunden ist, die Laufzeit und den niedrigsten freien Speicher. Sie kann auch nach einer neuen Version suchen und sie installieren. Die Seite ist in Gruppen geordnet.",
+    "fr": "La page web du proxy affiche plus d'informations : température de la puce, version du firmware, connexion de Homey, durée de fonctionnement et mémoire libre minimale. Elle peut aussi chercher une nouvelle version et l'installer. La page est classée par groupes.",
+    "it": "La pagina web del proxy mostra di più: temperatura del chip, versione del firmware, se Homey è connesso, da quanto tempo è in funzione e la memoria libera minima. Può anche cercare una nuova versione e installarla. La pagina è divisa in gruppi.",
+    "es": "La página web del proxy muestra más: temperatura del chip, versión del firmware, si Homey está conectado, cuánto tiempo lleva en marcha y la memoria libre mínima. También puede buscar una versión nueva e instalarla. La página está ordenada en grupos.",
+    "pl": "Strona internetowa proxy pokazuje więcej: temperaturę układu, wersję firmware, czy Homey jest połączony, czas działania i najniższą ilość wolnej pamięci. Może też wyszukać nową wersję i ją zainstalować. Strona jest podzielona na grupy.",
+    "da": "Proxyens webside viser mere: chiptemperatur, firmwareversion, om Homey er tilsluttet, hvor længe den har kørt, og den laveste ledige hukommelse. Den kan også søge efter en ny version og installere den. Siden er delt op i grupper.",
+    "sv": "Proxyns webbsida visar mer: chiptemperatur, firmwareversion, om Homey är ansluten, hur länge den har varit igång och det lägsta lediga minnet. Den kan också söka efter en ny version och installera den. Sidan är indelad i grupper.",
+    "ru": "Веб-страница прокси показывает больше: температуру чипа, версию прошивки, подключён ли Homey, время работы и минимум свободной памяти. Она также может найти и установить новую версию. Страница разделена на группы.",
+    "ko": "프록시 웹 페이지에 칩 온도, 펌웨어 버전, Homey 연결 여부, 작동 시간, 최저 여유 메모리가 추가로 표시됩니다. 새 버전을 찾아 설치할 수도 있습니다. 페이지는 그룹으로 정리되어 있습니다.",
+    "ar": "تعرض صفحة الويب للوكيل معلومات أكثر: حرارة الشريحة وإصدار البرنامج الثابت وما إذا كان Homey متصلًا ومدة التشغيل وأقل ذاكرة متاحة. ويمكنها أيضًا البحث عن إصدار جديد وتثبيته. الصفحة مقسمة إلى مجموعات."
+  },
+  "1.0": {
+    "en": "First version: the Bluetooth proxy for the AquaClean app.",
+    "no": "Første versjon: Bluetooth-proxyen til AquaClean-appen.",
+    "nl": "Eerste versie: de Bluetooth-proxy voor de AquaClean-app.",
+    "de": "Erste Version: der Bluetooth-Proxy für die AquaClean-App.",
+    "fr": "Première version : le proxy Bluetooth de l'application AquaClean.",
+    "it": "Prima versione: il proxy Bluetooth per l'app AquaClean.",
+    "es": "Primera versión: el proxy Bluetooth para la aplicación AquaClean.",
+    "pl": "Pierwsza wersja: proxy Bluetooth dla aplikacji AquaClean.",
+    "da": "Første version: Bluetooth-proxyen til AquaClean-appen.",
+    "sv": "Första versionen: Bluetooth-proxyn för AquaClean-appen.",
+    "ru": "Первая версия: Bluetooth-прокси для приложения AquaClean.",
+    "ko": "첫 번째 버전: AquaClean 앱용 Bluetooth 프록시.",
+    "ar": "الإصدار الأول: وكيل Bluetooth لتطبيق AquaClean."
+  }
+}
