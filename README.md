@@ -1,6 +1,19 @@
 # Geberit AquaClean for Homey
 
-[![Proxy firmware & install page](https://github.com/thotorp/homey-geberit-aquaclean/actions/workflows/build-firmware.yml/badge.svg)](https://github.com/thotorp/homey-geberit-aquaclean/actions/workflows/build-firmware.yml)
+<p align="center">
+  <img src="docs/images/overview.png" alt="Geberit AquaClean for Homey: an ESP32 running ESPHome links the toilet to Homey" width="100%">
+</p>
+
+<p>
+  <a href="https://homey.app/a/com.thomastorp.geberit-aquaclean/"><img src="docs/images/badge-homey.svg" alt="Homey: App Store"></a>
+  <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fthotorp%2Fhomey-geberit-aquaclean%2Fmain%2Fapp.json&query=%24.version&label=version&color=2ea44f" alt="App version">
+  <img src="https://img.shields.io/badge/Homey%20Pro-%E2%89%A5%2012.2.0-475569" alt="Requires Homey Pro 12.2.0 or newer">
+  <a href="https://thotorp.github.io/homey-geberit-aquaclean/"><img src="https://img.shields.io/badge/ESPHome-bluetooth__proxy-18BCF2?logo=esphome&logoColor=white" alt="ESPHome: bluetooth_proxy"></a>
+  <a href="https://github.com/thotorp/homey-geberit-aquaclean/actions/workflows/build-firmware.yml"><img src="https://github.com/thotorp/homey-geberit-aquaclean/actions/workflows/build-firmware.yml/badge.svg" alt="Proxy firmware and install page"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+</p>
+
+**[Install](#install)** · **[Screenshots](#screenshots)** · **[Features](#features)** · **[Setup](#setup)** · **[FAQ](#faq)** · **[Protocol](#what-was-learned-about-the-protocol)** · **[Error codes](docs/ERROR_CODES.md)** · **[Development](#development)**
 
 Control a **Geberit AquaClean** shower toilet from a Homey Pro over Bluetooth
 LE, through an **ESP32 running ESPHome**. No cloud, no Geberit account, no
@@ -218,4 +231,4 @@ MIT — see [LICENSE](LICENSE). Third-party artwork and references are listed in
 
 *This is a community project with no affiliation to Geberit AG. Geberit and
 AquaClean are trademarks of Geberit AG, used here only to identify the
-compatible product.*
+compatible product. The Homey logo is a trademark of Athom B.V.*
