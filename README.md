@@ -21,6 +21,17 @@ In the Homey App Store: <https://homey.app/a/com.thomastorp.geberit-aquaclean/>
 
 Click to enlarge.
 
+**ESP32-S3 bridge**, an experimental second device type. It is not in the App Store yet;
+the code is on the [`add-bridge-device-type`](https://github.com/thotorp/homey-geberit-aquaclean/tree/add-bridge-device-type) branch:
+
+<p>
+  <a href="docs/screenshots/bridge-controls.png"><img src="docs/screenshots/bridge-controls.png" alt="Bridge: device controls" width="250"></a>
+  <a href="docs/screenshots/bridge-status.png"><img src="docs/screenshots/bridge-status.png" alt="Bridge: live status" width="250"></a>
+  <a href="docs/screenshots/bridge-maintenance.png"><img src="docs/screenshots/bridge-maintenance.png" alt="Bridge: maintenance" width="250"></a>
+</p>
+
+**ESPHome proxy**, the device type this README describes:
+
 <p>
   <a href="docs/screenshots/device-controls.jpg"><img src="docs/screenshots/device-controls.jpg" alt="Device controls" width="250"></a>
   <a href="docs/screenshots/device-status.jpg"><img src="docs/screenshots/device-status.jpg" alt="Live status" width="250"></a>
