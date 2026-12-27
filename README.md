@@ -13,6 +13,10 @@ are welcome. The protocol work builds on the
 project, with corrections from testing against live hardware (see
 [What was learned about the protocol](#what-was-learned-about-the-protocol)).
 
+## Install
+
+In the Homey App Store: <https://homey.app/a/com.thomastorp.geberit-aquaclean/>
+
 ## Screenshots
 
 Click to enlarge.
