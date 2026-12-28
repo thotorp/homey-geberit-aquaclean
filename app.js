@@ -12,8 +12,8 @@ class GeberitAquaCleanApp extends Homey.App {
     this._bleClients = new Map();
     this.registerFlowCards();
 
-    // Endrer brukeren proxy-adressen, rives den gamle klienten ned slik at
-    // neste kall bygger en ny mot riktig vert.
+    // When the user changes the proxy address, the old client is torn down so
+    // that the next call builds a new one against the right host.
     this.homey.settings.on('set', (key) => {
       // The app-wide default moved. Drop only the clients no device needs any
       // more (the old default, if every device that used it now resolves
@@ -25,8 +25,8 @@ class GeberitAquaCleanApp extends Homey.App {
     this.log(`Geberit AquaClean v${version} initialized — proxy ${host}:${port} (${source})`);
   }
 
-  // All BLE går gjennom ESPHome-proxyen, ikke Homeys egen radio.
-  // Flaten er identisk med homey.ble for det driveren bruker.
+  // All BLE goes through the ESPHome proxy, not Homey's own radio. The surface
+  // is identical to homey.ble for everything the driver uses.
   // One client per distinct proxy. Called with no arguments it uses the
   // app-wide default address; called with a host/port — a device's own proxy,
   // or a pairing scan — it returns the client for exactly that endpoint,
@@ -53,7 +53,7 @@ class GeberitAquaCleanApp extends Homey.App {
         log: (...args) => this.log('[proxy]', key, ...args),
       });
       this._bleClients.set(key, client);
-      this.log(`ESPHome BLE-proxy klient opprettet mot ${key}`);
+      this.log(`ESPHome BLE proxy client created for ${key}`);
     }
     return client;
   }
@@ -63,11 +63,11 @@ class GeberitAquaCleanApp extends Homey.App {
   // host/port, drops just that one client.
   resetBle(host, port) {
     const destroy = (client) => Promise.resolve(client.destroy()).catch((error) =>
-      this.error('Nedkobling av proxy-klient feilet', error));
+      this.error('Disconnecting the proxy client failed', error));
 
     if (host === undefined && port === undefined) {
       if (this._bleClients.size === 0) return;
-      this.log('Proxy-innstilling endret — kobler ned alle klienter');
+      this.log('Proxy setting changed, disconnecting all clients');
       for (const client of this._bleClients.values()) destroy(client);
       this._bleClients.clear();
       return;
@@ -77,7 +77,7 @@ class GeberitAquaCleanApp extends Homey.App {
     const client = this._bleClients.get(key);
     if (!client) return;
     this._bleClients.delete(key);
-    this.log(`Kobler ned proxy-klient ${key}`);
+    this.log(`Disconnecting proxy client ${key}`);
     destroy(client);
   }
 
@@ -113,9 +113,9 @@ class GeberitAquaCleanApp extends Homey.App {
       if (needed.has(key)) continue;
       const client = this._bleClients.get(key);
       this._bleClients.delete(key);
-      this.log(`Kobler ned ubrukt proxy-klient ${key}`);
+      this.log(`Disconnecting unused proxy client ${key}`);
       Promise.resolve(client.destroy()).catch((error) =>
-        this.error('Nedkobling av proxy-klient feilet', error));
+        this.error('Disconnecting the proxy client failed', error));
     }
   }
 

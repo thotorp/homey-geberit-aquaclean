@@ -2477,8 +2477,9 @@ class MeraComfortDevice extends Homey.Device {
     });
   }
 
-  // BLE går via ESPHome-proxyen, ikke Homeys radio. Flaten er den samme som
-  // homey.ble, så all logikken under er uendret fra BLE-versjonen av appen.
+  // BLE goes through the ESPHome proxy, not Homey's radio. The surface is the
+  // same as homey.ble, so all the logic below is unchanged from the BLE version
+  // of the app.
   bleManager() {
     const { host, port } = resolveDeviceProxyConfig(this, this.homey.settings);
     return this.homey.app.getBle(host, port);

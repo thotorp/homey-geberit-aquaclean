@@ -4,7 +4,7 @@ const { EsphomeApiClient } = require('./lib/esphome-api');
 const { isValidHost, isValidPort, DEFAULT_PORT } = require('./lib/proxy-config');
 
 module.exports = {
-  // Brukes av innstillingssiden for å bekrefte at proxyen svarer før lagring.
+  // Used by the settings page to confirm that the proxy answers before saving.
   async testProxy({ homey, query }) {
     const host = String(query.host || '').trim();
     const port = Number(query.port || DEFAULT_PORT);

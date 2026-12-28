@@ -11,7 +11,7 @@ test('discover resolves early when the target advertises', async () => {
   const ble = new EsphomeBle({ host: 'stub' });
   ble._ensureClient = async () => ({
     _collect: handler => {
-      // toalettet annonserer 200 ms etter at innsamlingen startet
+      // the toilet advertises 200 ms after the collection started
       const timer = setTimeout(() => handler('adv', {}), 200);
       return () => clearTimeout(timer);
     },
