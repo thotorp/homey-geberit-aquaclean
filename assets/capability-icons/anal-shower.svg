@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 500 500">
-  <!-- Kilde: graphics/analshower.svg fra github.com/jens62/geberit-aquaclean.
-       Skalert og sentrert inn i 500x500; tegningen er ellers uendret.
-       Se THIRD_PARTY_NOTICES.md for opphav. -->
+  <!-- Source: graphics/analshower.svg from github.com/jens62/geberit-aquaclean.
+       Scaled and centred into 500x500; the drawing is otherwise unchanged.
+       See THIRD_PARTY_NOTICES.md for the origin. -->
   <g fill="#000" transform="translate(0.000 11.161) scale(1.116071)">
     <defs
      id="defs1" />
