@@ -19,6 +19,10 @@
     header { border-bottom: 3px solid #0072BA; padding-bottom: 16px; margin-bottom: 24px; }
     h1 { font-size: 1.5em; margin: 0 0 4px; }
     .sub { opacity: 0.7; margin: 0; }
+    /* Lifted above .sub, whose opacity makes it a layer that would take the clicks. */
+    .lang { position: relative; z-index: 1; float: inline-end; margin-top: 2px; padding: 3px 6px;
+            font-size: 0.85em; color: inherit; background: Canvas;
+            border: 1px solid rgba(128,128,128,0.5); border-radius: 6px; }
     h2 { font-size: 1.05em; margin: 28px 0 8px; }
     ol { padding-left: 20px; }
     li { margin: 6px 0; }
@@ -42,106 +46,186 @@
             border-radius: 8px; padding: 12px 16px; margin: 18px 0; }
     .browser { font-size: 0.88em; opacity: 0.75; text-align: center; margin-top: 8px; }
     a { color: #0072BA; }
+    code { font-size: 0.92em; overflow-wrap: anywhere; direction: ltr; unicode-bidi: isolate; }
+    .fw { background: #fff; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+    .fw h3 { font-size: 1em; margin: 0; }
+    .fw .newest { font-size: 0.8em; font-weight: 600; color: #0072BA; margin-inline-start: 6px; }
+    .fw p { margin: 6px 0 8px; font-size: 0.92em; }
+    .fw .files a { display: inline-block; margin-inline-end: 16px; font-size: 0.9em; }
     footer { margin-top: 40px; font-size: 0.85em; opacity: 0.7; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 16px; }
     @media (prefers-color-scheme: dark) {
       body { color: #e8e9ec; background: #17181c; }
-      .note { background: #1f2126; border-color: rgba(255,255,255,0.12); }
+      .note, .fw { background: #1f2126; border-color: rgba(255,255,255,0.12); }
+      a, .fw .newest { color: #5fb0e0; }
+      .erase-btn, .erase-status.error, .unsupported { color: #ff8a7a; border-color: #ff8a7a; }
     }
   </style>
 </head>
 <body>
+  <!-- The English text is here, and the others are in strings.json, by the same keys: the
+       page reads right with neither the script nor that file. -->
   <div class="wrap">
     <header>
-      <h1>Geberit AquaClean proxy</h1>
-      <p class="sub">Flash the Bluetooth proxy for the Homey app, straight from your browser.</p>
+      <select id="lang" class="lang" aria-label="Language" hidden></select>
+      <h1 data-i18n="title">Geberit AquaClean proxy</h1>
+      <p class="sub" data-i18n="sub">Install the Bluetooth proxy for the Homey app, straight from your browser.</p>
     </header>
 
-    <p>
-      The Homey <strong>Geberit AquaClean</strong> app talks to the toilet through a
-      small ESP32 board placed nearby. This page puts the firmware on that board
-      for you. No ESPHome, no Python, no command line.
-    </p>
+    <p data-i18n="intro">The Homey <strong>Geberit AquaClean</strong> app talks to the toilet through a small ESP32 board placed nearby. This page puts the firmware on that board for you. No ESPHome, no Python, no command line.</p>
 
-    <h2>You need</h2>
+    <h2 data-i18n="needTitle">You need</h2>
     <ol>
-      <li>An <strong>ESP32</strong> board: classic (WROOM), C3, C6 or S3 all work.
-        A <strong>C3 or C6</strong> is the most reliable; classic ESP32 boards can
-        drop the Bluetooth link intermittently.</li>
-      <li>A USB cable that carries <strong>data</strong>, not just power.</li>
-      <li><strong>Chrome</strong> or <strong>Edge</strong> on a computer (Safari and Firefox cannot flash over USB).</li>
-      <li>Your <strong>2.4 GHz</strong> WiFi name and password.</li>
+      <li data-i18n="need1">An <strong>ESP32</strong> board: classic (WROOM), C3, C6 or S3 all work. A <strong>C3 or C6</strong> is the most reliable. Classic ESP32 boards can drop the Bluetooth link now and then.</li>
+      <li data-i18n="need2">A USB cable that carries <strong>data</strong>, not just power.</li>
+      <li data-i18n="need3"><strong>Chrome</strong> or <strong>Edge</strong> on a computer (Safari and Firefox cannot install over USB).</li>
+      <li data-i18n="need4">The name and password of your <strong>2.4 GHz</strong> WiFi. The ESP32 cannot join a 5 GHz network.</li>
     </ol>
 
     <div class="cta">
       <esp-web-install-button manifest="firmware/manifest.json">
-        <button slot="activate" class="install-btn">Install proxy firmware</button>
-        <span slot="unsupported" class="unsupported">Your browser can't flash over USB. Open this page in Chrome or Edge on a computer.</span>
-        <span slot="not-allowed" class="unsupported">This page must be opened over https. Use the install link from the app's README.</span>
+        <button slot="activate" class="install-btn" data-i18n="install">Install proxy firmware</button>
+        <span slot="unsupported" class="unsupported" data-i18n="unsupported">This browser cannot install over USB. Open this page in Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="unsupported" data-i18n="notAllowed">This page must be opened over https. Use the install link from the app's README.</span>
       </esp-web-install-button>
-      <p class="browser">Plug the board in, click Install, pick the serial port, then enter your WiFi when asked.</p>
+      <p class="browser" data-i18n="browserHint">Plug the board in, press the button, choose the serial port, and enter your WiFi when asked.</p>
     </div>
 
-    <h2>If the board is not listed, or flashing will not start</h2>
-    <p>
-      Some boards need to be put into <strong>download mode</strong> by hand the
-      first time (classic ESP32-WROOM boards especially):
-    </p>
+    <h2 data-i18n="troubleTitle">If the board is not in the list, or the installation does not start</h2>
+    <p data-i18n="troubleIntro">Some boards must be put into <strong>download mode</strong> by hand the first time, classic ESP32-WROOM boards especially:</p>
     <ol>
-      <li>Hold the <strong>BOOT</strong> button (sometimes labelled <strong>IO9</strong>).</li>
-      <li>While holding it, tap <strong>RESET</strong> (or, if there is no RESET button, plug the USB cable in).</li>
-      <li>Release BOOT, then click <strong>Install</strong> and pick the port.</li>
+      <li data-i18n="trouble1">Hold the <strong>BOOT</strong> button (sometimes labelled <strong>IO0</strong> or <strong>IO9</strong>).</li>
+      <li data-i18n="trouble2">While holding it, press <strong>RESET</strong> briefly (or plug the USB cable in, if there is no RESET button).</li>
+      <li data-i18n="trouble3">Release BOOT, press the install button above and choose the port.</li>
     </ol>
-    <p>
-      Boards with a single button, or with native USB, often skip this and are
-      detected straight away. Only reach for it if nothing shows up in the port
-      list or the install stalls at the start.
-    </p>
+    <p data-i18n="troubleAfter">Boards with native USB are usually found straight away. Only do this if nothing shows up in the list of ports, or if the installation stops at the very start.</p>
 
-    <div class="note">
-      After flashing, the installer asks for your WiFi over the same USB cable and
-      the board joins your network. Then open the Homey app's settings and enter
-      the board's IP address. Port <strong>6053</strong>.
-      <br><br>
-      <strong>Finding the IP:</strong> check your router's device list (look for
-      <code>geberit-aquaclean-proxy</code>), or skip it and enter
-      <code>geberit-aquaclean-proxy.local</code> in the app instead.
-      <br><br>
-      The board also serves a small status page at <code>http://&lt;its-ip&gt;/</code>
-      (signal, uptime, a live log, and the restart / clear-cache buttons).
-    </div>
+    <div class="note" data-i18n="afterFlash">After the installation, the installer asks for your WiFi over the same USB cable, and the board joins your network. Then add the toilet in the Homey app. It asks for the address of the board. The port is <strong>6053</strong>.</div>
 
-    <div class="note">
-      <strong>Tip: give the board a fixed IP.</strong> In your router, find
-      <code>geberit-aquaclean-proxy</code> and set a <strong>DHCP reservation</strong>
-      (sometimes called a static lease) for it. Otherwise its address can change
-      and the Homey app loses the proxy until you update the IP by hand.
-    </div>
+    <h2 data-i18n="findTitle">Finding the address of the board</h2>
+    <ol>
+      <li data-i18n="findIp1">Right after you have entered the WiFi, the installer offers <strong>Visit Device</strong>. That opens the board's own page, which shows its IP address.</li>
+      <li data-i18n="findIp2">Or open <code>http://geberit-aquaclean-proxy.local</code> in a browser on the same network. If it opens, the app can use <code>geberit-aquaclean-proxy.local</code> as the address. Not every network finds <code>.local</code> names.</li>
+      <li data-i18n="findIp3">Or look for <code>geberit-aquaclean-proxy</code> in the list of devices in your router.</li>
+    </ol>
+    <div class="note" data-i18n="tip"><strong>Tip: give the board a fixed IP address.</strong> Find <code>geberit-aquaclean-proxy</code> in your router and make a <strong>DHCP reservation</strong> for it (sometimes called a static lease). Otherwise the address can change, and the app loses the proxy until you change the address in Homey.</div>
 
-    <h2>Placement</h2>
-    <p>
-      Put the board within a few metres of the toilet with clear line of sight.
-      Bluetooth range is the most common source of trouble, and a person sitting
-      between the board and the toilet weakens the signal noticeably.
-    </p>
+    <h2 data-i18n="placementTitle">Placement</h2>
+    <p data-i18n="placementBody">Put the board within a few metres of the toilet, with a clear line of sight. A long distance is the most common source of trouble, and a person sitting between the board and the toilet weakens the signal noticeably. The board's own page shows the signal of the toilets it hears. Better than -80 dBm is good.</p>
+
+    <h2 data-i18n="pageTitle">The board's own page</h2>
+    <p data-i18n="pageBody">Open the address of the board in a browser. The page shows the toilets the board hears, its WiFi signal, temperature and memory. It can also install a new version and restart the board. <strong>Clear Bluetooth Cache</strong> on that page is a factory reset, which erases the WiFi too.</p>
+
+    <h2 data-i18n="wifiTitle">Changing the WiFi network</h2>
+    <p data-i18n="wifiBody">Plug the board into a computer, press the install button above and choose <strong>Change Wi-Fi</strong>. From version 1.3 there is a way without a cable: when the saved network is gone, the board opens its own network, <strong>AquaClean Proxy Setup</strong>, after 3 minutes. Connect to it with a phone and choose a new network. It has no password, and it closes when the board is back on WiFi. If no page opens by itself, go to <code>http://192.168.4.1/wifi</code>.</p>
+
+    <h2 id="firmware" data-i18n="firmwareTitle">Firmware</h2>
+    <p data-i18n="firmwareApp">The Homey app can install a new version for you, and also go back to an earlier one: open the settings of the device, choose Repair and then Firmware update.</p>
+    <p data-i18n="firmwareBody">To do it by hand, download the <code>.ota.bin</code> file for your board here. Open the board's own page and choose the file at the bottom, under OTA Update. That works from version 1.2. A file for another type of ESP32 is refused.</p>
+    <div id="fw-list"><p data-i18n="loading">Loading…</p></div>
 
     <div class="erase">
-      <h2>Erase the board</h2>
-      <p>
-        Completely wipes the ESP32 flash (firmware, WiFi and every setting) to
-        decommission the board or start over. It will be blank afterwards and
-        must be re-flashed to use again. Chrome or Edge, board plugged in.
-      </p>
-      <button id="erase-btn" class="erase-btn">Completely erase ESP32 flash</button>
+      <h2 data-i18n="eraseTitle">Erase the board</h2>
+      <p data-i18n="eraseBody">Erases everything on the ESP32: the firmware, the WiFi and every setting. For when you want to start over, or give the board away. The board is empty afterwards, and the firmware must be installed again before it can be used. Use Chrome or Edge, with the board plugged in.</p>
+      <button id="erase-btn" class="erase-btn" data-i18n="eraseButton">Erase the ESP32 completely</button>
       <p id="erase-status" class="erase-status" hidden></p>
     </div>
 
-    <footer>
-      Full guide and the advanced (baked-in) configuration are in the
-      <a href="https://github.com/thotorp/homey-geberit-aquaclean/blob/main/docs/ESP32_SETUP.md">setup documentation</a>.
-      Firmware based on
-      <a href="https://github.com/jens62/geberit-aquaclean">jens62/geberit-aquaclean</a>.
-    </footer>
+    <footer data-i18n="footer">The full guide, and the advanced configuration with the WiFi built in, are in the <a href="https://github.com/thotorp/homey-geberit-aquaclean/blob/main/docs/ESP32_SETUP.md">setup documentation</a>. The firmware is based on <a href="https://github.com/jens62/geberit-aquaclean">jens62/geberit-aquaclean</a>. This page is not affiliated with Geberit.</footer>
   </div>
+
+  <script>
+    // The language of the page, and the list of firmware.
+    (function () {
+      const LANGUAGES = {
+        en: 'English', no: 'Norsk', da: 'Dansk', sv: 'Svenska', nl: 'Nederlands', de: 'Deutsch', fr: 'Français',
+        it: 'Italiano', es: 'Español', pl: 'Polski', ru: 'Русский', ko: '한국어', ar: 'العربية',
+      };
+      // What only the scripts write.
+      const ENGLISH = {
+        newest: 'newest',
+        noFirmware: 'The list of versions could not be fetched. Reload the page to try again.',
+        noDownload: 'There is no file for this version.',
+        eraseConfirm: 'This erases everything on the ESP32: the firmware, the WiFi and all settings. Continue?',
+        erasePick: 'Choose the serial port of the board…',
+        eraseConnecting: 'Connecting to the board…',
+        eraseRunning: 'Erasing the {chip}. This takes 10 to 30 seconds. Do not unplug it.',
+        eraseDone: 'Done. The ESP32 is empty.',
+        eraseFailed: 'Could not erase it: {message}',
+      };
+      const texts = document.querySelectorAll('[data-i18n]');
+      for (const el of texts) ENGLISH[el.dataset.i18n] = el.innerHTML;
+      let all = {};
+      let language = 'en';
+      // Also used by the script that erases the board.
+      window.say = (key, values) => {
+        const text = (all[language] || {})[key] || ENGLISH[key];
+        return text.replace(/\{(\w+)\}/g, (whole, name) => (values && name in values ? values[name] : whole));
+      };
+
+      const list = document.getElementById('fw-list');
+      let drawList = () => {};
+      const apply = (code) => {
+        language = code;
+        document.documentElement.lang = code;
+        document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+        // The texts are this page's own, from a file next to it, and some have markup.
+        for (const el of texts) if (el.isConnected) el.innerHTML = window.say(el.dataset.i18n);
+        drawList();
+      };
+
+      const read = (url) => fetch(url, { cache: 'no-cache' }).then((answer) => (answer.ok ? answer.json() : null)).catch(() => null);
+
+      const picker = document.getElementById('lang');
+      read('strings.json').then((strings) => {
+        if (!strings) return;
+        all = strings;
+        for (const [code, name] of Object.entries(LANGUAGES)) {
+          if (code === 'en' || all[code]) picker.add(new Option(name, code));
+        }
+        let saved = null;
+        try { saved = localStorage.getItem('language'); } catch (e) { /* the language of the browser */ }
+        const tag = String(navigator.language || 'en').toLowerCase().split('-')[0];
+        const wanted = [saved, tag === 'nb' || tag === 'nn' ? 'no' : tag].find((code) => all[code] || code === 'en') || 'en';
+        picker.value = wanted;
+        picker.hidden = false;
+        picker.addEventListener('change', () => {
+          try { localStorage.setItem('language', picker.value); } catch (e) { /* for this visit only */ }
+          apply(picker.value);
+        });
+        apply(wanted);
+      });
+
+      // From the same files as the Homey app reads, so the two always agree.
+      const element = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
+      Promise.all([read('firmware/versions.json'), read('changelog.json')]).then(async ([published, changelog]) => {
+        const versions = (published && published.versions) || [];
+        const manifests = await Promise.all(versions.map((version) => read(`firmware/${version}/manifest.json`)));
+        drawList = () => {
+          list.replaceChildren(...versions.map((version, i) => {
+            const box = element('div', 'fw', '');
+            const title = element('h3', '', version);
+            if (i === 0) title.append(element('span', 'newest', window.say('newest')));
+            box.append(title);
+            const notes = (changelog && changelog[version]) || {};
+            if (notes[language] || notes.en) box.append(element('p', '', notes[language] || notes.en));
+            const files = element('div', 'files', '');
+            for (const { chipFamily, ota } of (manifests[i] && manifests[i].builds) || []) {
+              if (!ota || !ota.path) continue;
+              const link = element('a', '', chipFamily);
+              link.href = `firmware/${version}/${encodeURIComponent(ota.path)}`;
+              files.append(link);
+            }
+            box.append(files.children.length ? files : element('p', '', window.say('noDownload')));
+            return box;
+          }));
+          if (!versions.length) list.append(element('p', '', window.say('noFirmware')));
+        };
+        drawList();
+        // The address of the board's own page ends in #firmware, and the list was not there yet.
+        if (location.hash === '#firmware') document.getElementById('firmware').scrollIntoView();
+      });
+    })();
+  </script>
 
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 
@@ -159,17 +243,16 @@
 
     btn.addEventListener('click', async () => {
       if (!('serial' in navigator)) {
-        say('This browser cannot reach USB serial. Use Chrome or Edge on a computer.', 'error');
+        say(window.say('unsupported'), 'error');
         return;
       }
-      if (!confirm('This erases the ENTIRE ESP32 flash: firmware, WiFi and all '
-        + 'settings. The board will be blank and must be re-flashed to use again. Continue?')) {
+      if (!confirm(window.say('eraseConfirm'))) {
         return;
       }
       let transport;
       try {
         btn.disabled = true;
-        say('Select the serial port for the board…');
+        say(window.say('erasePick'));
         const port = await navigator.serial.requestPort();
         transport = new Transport(port, true);
         const esploader = new ESPLoader({
@@ -177,13 +260,13 @@
           baudrate: 115200,
           terminal: { clean() {}, writeLine(line) { say(String(line)); }, write() {} },
         });
-        say('Connecting to the board…');
+        say(window.say('eraseConnecting'));
         const chip = await esploader.main();
-        say('Erasing ' + chip + '. This can take 10 to 30 seconds. Do not unplug.');
+        say(window.say('eraseRunning', { chip }));
         await esploader.eraseFlash();
-        say('Done. The ESP32 flash is completely erased.', 'done');
+        say(window.say('eraseDone'), 'done');
       } catch (err) {
-        say('Erase failed: ' + (err && err.message ? err.message : err), 'error');
+        say(window.say('eraseFailed', { message: err && err.message ? err.message : err }), 'error');
       } finally {
         try { if (transport) await transport.disconnect(); } catch (e) { /* ignore */ }
         btn.disabled = false;

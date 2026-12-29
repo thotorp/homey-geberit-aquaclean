@@ -61,6 +61,8 @@ export async function keepVersions({ dir, page, keep = 3, get }) {
   if (published.version === current.version) {
     const sums = ({ builds }) => builds.map(({ chipFamily, ota }) => `${chipFamily} ${ota.md5}`).sort().join();
     if (sums(published) !== sums(current)) {
+      console.log(`::warning::Firmware ${current.version} is out already, and this build differs from it. `
+        + 'The published images are kept. If the firmware was changed, raise the version in base.yaml.');
       for (const { ota, parts } of published.builds) {
         const image = await must(page + ota.path);
         check(ota.path, image, ota.md5);

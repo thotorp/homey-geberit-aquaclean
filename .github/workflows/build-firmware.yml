@@ -37,6 +37,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Only that the number has an entry. A change under a number that is out already gives
+      # a warning when the site is put together, and is not published.
+      - name: Check that the version has a changelog entry
+        run: node webinstall/check-version.mjs
+
       # Bump the version segment to force a rebuild (e.g. to pick up a newer
       # ESPHome). A page/text change does not touch esphome/webinstall/, so the
       # key is unchanged and the compile is skipped.
@@ -87,6 +92,7 @@ jobs:
           mkdir -p site/firmware
           cp webinstall/index.html site/index.html
           cp webinstall/changelog.json site/changelog.json
+          cp webinstall/strings.json site/strings.json
           manifests=()
           for dir in geberit-aquaclean-proxy-*; do
             [ -d "$dir" ] || continue
@@ -94,7 +100,7 @@ jobs:
             manifests+=("$dir/manifest.json")
           done
           if [ ${#manifests[@]} -eq 0 ]; then
-            echo "No firmware found — cache miss and no build ran"; exit 1
+            echo "No firmware found: cache miss and no build ran"; exit 1
           fi
           node webinstall/merge-manifests.mjs "${manifests[@]}" > site/firmware/manifest.json
           # The last three versions, for going back to one from the app.

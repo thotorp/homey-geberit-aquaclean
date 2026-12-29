@@ -7,21 +7,34 @@
 # that matches whatever board is plugged in.
 #
 # WiFi is not baked in: improv_serial lets the browser installer send the
-# credentials over USB after flashing. No captive_portal (heap cost on the C3),
-# and the logger keeps a serial so improv_serial can talk over it.
+# credentials over USB after flashing, and the logger keeps a serial so it can talk
+# over it. When the saved network is gone, the board opens a network of its own where
+# a new one can be entered (captive_portal).
 
 esphome:
   name: geberit-aquaclean-proxy
   friendly_name: Geberit AquaClean Proxy
   project:
     name: torp93.geberit_aquaclean_proxy
-    version: "1.2"
+    # Raise this with every change of the firmware, and write what is new under the same
+    # number in webinstall/changelog.json: the app and the board compare this number with
+    # the published one. The build stops when the number has no entry there.
+    version: "1.3"
+  includes:
+    - toilets.h
 
 logger:
   level: INFO
+  logs:
+    # The setup network writes the WiFi password it is given to the log at INFO, which is
+    # also the log on the web page.
+    captive_portal: WARN
 
 api:
-  reboot_timeout: 15min
+  # Long, so that a Homey that is switched off or being updated does not restart the board
+  # every 15 minutes. Not 0s: the restart button of the Homey app goes over this same API, so
+  # when nobody can reach it while the WiFi looks fine, only this helps.
+  reboot_timeout: 6h
 
 ota:
   - platform: esphome
@@ -31,8 +44,9 @@ ota:
   - platform: web_server
 
 # Lets the board fetch a newer version from this project's own page, the same images
-# Homey installs under "Firmware update". It looks only when "Check for Update" is
-# pressed, and installs only when "Install" is pressed after that.
+# Homey installs under "Firmware update". The board looks only when "Check for Update" is
+# pressed: the secure connection takes about 65 kB of its memory meanwhile. Its web page
+# looks by itself when it is opened, from the browser. See web_server.js.
 http_request:
   timeout: 10s
   verify_ssl: true
@@ -41,6 +55,7 @@ update:
   - platform: http_request
     id: proxy_update
     name: "Proxy Firmware"
+    icon: "mdi:package-down"
     source: https://thotorp.github.io/homey-geberit-aquaclean/firmware/manifest.json
     update_interval: never
     web_server:
@@ -49,21 +64,38 @@ update:
 
 wifi:
   power_save_mode: NONE   # avoids WiFi/BLE contention on the shared 2.4 GHz radio
+  # A network of the board's own, only while it cannot reach the saved one, for entering
+  # another. It has no password: one nobody wrote down is worse than none. As that also
+  # opens the web page to anyone nearby, it waits longer than ESPHome's 90 seconds, so
+  # that a router that restarts does not bring it up. The board keeps trying the saved
+  # network meanwhile, and restarts after 15 minutes unless someone is on its own one.
+  ap:
+    ssid: "AquaClean Proxy Setup"
+    ap_timeout: 3min
+
+captive_portal:
 
 improv_serial:
 
-# A small diagnostic web page at the board's IP: status, memory, firmware update,
-# the restart / clear-cache buttons and a live log. Version 3 keeps
-# its assets off-device, so the heap cost is modest. Measured safe even on a
-# C3 with this lean config (the Geberit proxy at .13 is a C3 and sits around
-# 88 KB free block with the web server on).
+# A small diagnostic web page at the board's IP: status, the toilets it hears, memory,
+# firmware update, the restart / clear-cache buttons and a live log. Version 3 keeps
+# its assets off-device, so the heap cost is modest.
 web_server:
   port: 80
   version: 3
+  # Said out loud: with an access point and no network in the config, ESPHome embeds a
+  # page of its own, and that one never loads js_include.
+  local: false
+  # Translates the page in the browser, and draws the toilets, the links and the button
+  # that installs an update, which ESPHome's page does not have.
+  js_include: web_server.js
   sorting_groups:
     - id: group_status
       name: "Status"
       sorting_weight: 10
+    - id: group_toilets
+      name: "Toilets"
+      sorting_weight: 15
     - id: group_firmware
       name: "Firmware"
       sorting_weight: 20
@@ -73,9 +105,15 @@ web_server:
     - id: group_memory
       name: "Memory"
       sorting_weight: 40
-    - id: group_reset
-      name: "Factory reset: also erases the WiFi, set up again over USB"
+    - id: group_wifi
+      name: "Change WiFi network"
       sorting_weight: 50
+    - id: group_links
+      name: "Links"
+      sorting_weight: 60
+    - id: group_reset
+      name: "Factory reset: also erases the WiFi"
+      sorting_weight: 70
 
 esp32_ble_tracker:
   id: ble_tracker_id
@@ -83,10 +121,26 @@ esp32_ble_tracker:
     active: true
     interval: 320ms
     window: 200ms
+  # Runs for every advertisement of every device in range, so little happens before the
+  # name and the service have been looked at. See toilets.h.
+  on_ble_advertise:
+    - then:
+        - lambda: |-
+            static const auto service = esp32_ble_tracker::ESPBTUUID::from_raw("00003ea0-0000-1000-8000-00805f9b34fb");
+            bool has_service = false;
+            for (const auto &uuid : x.get_service_uuids()) {
+              if (uuid == service) has_service = true;
+            }
+            const std::string name = x.get_name();
+            if (!aquaclean::is_toilet(name, has_service)) return;
+            char address[MAC_ADDRESS_PRETTY_BUFFER_SIZE];
+            aquaclean::toilets().heard(name, x.address_str_to(address), x.get_rssi(), millis());
 
 bluetooth_proxy:
   active: true
-  connection_slots: 1
+  # One slot (the toilet grants one connection), written out so that it has an id.
+  connections:
+    - id: toilet_connection
 
 # The Homey app presses the restart button by itself to recover a wedged proxy. Keep it.
 # It never presses the second one by itself: that is a factory reset, which erases the
@@ -114,7 +168,7 @@ button:
       sorting_group_id: group_firmware
       sorting_weight: 3
 
-# Maintenance mode — a real switch, not a stub. ON stops the BLE scanner to free
+# Maintenance mode: a real switch, not a stub. ON stops the BLE scanner to free
 # the shared radio for OTA/firmware flashing or debugging; OFF resumes scanning.
 # restore_mode ALWAYS_OFF means a reboot always returns to normal operation even
 # if it was left on. While ON the toilet is unreachable by design.
@@ -139,6 +193,7 @@ debug:
 sensor:
   - platform: wifi_signal
     name: "Proxy WiFi Signal"
+    icon: "mdi:wifi"
     web_server:
       sorting_group_id: group_status
       sorting_weight: 3
@@ -165,6 +220,7 @@ sensor:
   # measures this poorly, the C3, C6 and S3 within a few degrees.
   - platform: internal_temperature
     name: "Proxy Chip Temperature"
+    icon: "mdi:thermometer"
     update_interval: 60s
     web_server:
       sorting_group_id: group_status
@@ -195,11 +251,74 @@ binary_sensor:
   # Whether Homey, or anything else, has the API open right now.
   - platform: status
     name: "Homey Connected"
+    icon: "mdi:lan-connect"
     web_server:
       sorting_group_id: group_status
       sorting_weight: 1
 
 text_sensor:
+  # The toilets the board hears, with signal and age: for finding a good place for it.
+  - platform: template
+    name: "Proxy Toilets"
+    icon: "mdi:toilet"
+    update_interval: 10s
+    lambda: |-
+      const bool connected = id(toilet_connection)->connected();
+      return aquaclean::toilets().line(connected ? id(toilet_connection)->address_str() : "", millis());
+    web_server:
+      sorting_group_id: group_toilets
+      sorting_weight: 1
+
+  # The page has no place for a note, so this one is a row like the others. At most 255
+  # characters. web_server.js has it in the other languages, by this exact text.
+  - platform: template
+    name: "Proxy WiFi Help"
+    icon: "mdi:help-circle-outline"
+    update_interval: 6h
+    lambda: |-
+      return {"If the saved WiFi network is gone, the board opens its own network, AquaClean Proxy Setup, after 3 minutes. "
+              "Connect to it with a phone and choose a new network. If no page opens by itself, go to http://192.168.4.1/wifi"};
+    web_server:
+      sorting_group_id: group_wifi
+      sorting_weight: 1
+
+  # web_server.js makes each of these a link on its name.
+  - platform: template
+    name: "Proxy Firmware Files"
+    icon: "mdi:download"
+    update_interval: 6h
+    lambda: 'return {"https://thotorp.github.io/homey-geberit-aquaclean/#firmware"};'
+    web_server:
+      sorting_group_id: group_links
+      sorting_weight: 1
+
+  - platform: template
+    name: "Proxy Project Page"
+    icon: "mdi:github"
+    update_interval: 6h
+    lambda: 'return {"https://github.com/thotorp/homey-geberit-aquaclean"};'
+    web_server:
+      sorting_group_id: group_links
+      sorting_weight: 2
+
+  - platform: template
+    name: "Proxy Homey App"
+    icon: "mdi:cellphone"
+    update_interval: 6h
+    lambda: 'return {"https://homey.app/a/com.thomastorp.geberit-aquaclean/"};'
+    web_server:
+      sorting_group_id: group_links
+      sorting_weight: 3
+
+  - platform: template
+    name: "Proxy Homey App (test version)"
+    icon: "mdi:test-tube"
+    update_interval: 6h
+    lambda: 'return {"https://homey.app/a/com.thomastorp.geberit-aquaclean/test/"};'
+    web_server:
+      sorting_group_id: group_links
+      sorting_weight: 4
+
   - platform: template
     name: "Proxy Firmware Version"
     icon: "mdi:tag-outline"
@@ -230,11 +349,13 @@ text_sensor:
   - platform: wifi_info
     ip_address:
       name: "Proxy IP Address"
+      icon: "mdi:ip-network"
       web_server:
         sorting_group_id: group_status
         sorting_weight: 5
     ssid:
       name: "Proxy WiFi Network"
+      icon: "mdi:access-point-network"
       web_server:
         sorting_group_id: group_status
         sorting_weight: 4
