@@ -1394,8 +1394,7 @@ test('the decoder never invents parameter 6', () => {
 test('error codes render in the manual format, in both languages', () => {
   const { formatErrorCode, CODES } = require('../lib/aquaclean-error-codes');
 
-  // The live-verified pair: LAST_ERROR read 1035 while the Geberit app
-  // showed 040B for the same spray arm fault.
+  // LAST_ERROR 1035 is the code Geberit writes as 040B.
   assert.equal(formatErrorCode(1035, 'en').hex, '040B');
   assert.match(formatErrorCode(1035, 'en').text, /^040B — Shower unit: spray arm drive/);
   assert.match(formatErrorCode(1035, 'no').text, /^040B — Dusjenhet: dusjarmens drivverk/);
