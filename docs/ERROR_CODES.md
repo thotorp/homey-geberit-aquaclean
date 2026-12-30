@@ -26,10 +26,9 @@ named `lastErrorCode` in the original C# protocol work and
 It is a single scalar — the most recent error, `0` meaning none. The protocol
 carries no timestamp and no history.
 
-**Wire format, verified live:** the toilet reports the code as a
-plain integer while Geberit's own interfaces show it as four hex digits.
-Parameter 6 read **1035** at the same moment the Geberit app displayed
-**040B**, for one fault: `0x040B = 1035`. The app therefore displays the hex
+**Wire format:** the toilet reports the code as a plain integer while
+Geberit's own interfaces show it as four hex digits. A parameter 6 value of
+**1035** is shown as **040B**: `0x040B = 1035`. The app therefore displays the hex
 form, so a code can be compared against the remote control's display, the
 Geberit app and this manual without converting anything by hand.
 
