@@ -7,7 +7,7 @@ board to a working proxy the app can connect to.
 
 > **Just want it working?** The easiest way is to
 > **[flash from your browser](https://thotorp.github.io/homey-geberit-aquaclean/)**:
-> plug in an ESP32 board, click Install, enter your WiFi. No ESPHome, no Python,
+> plug in an ESP32 board, press the install button, enter your WiFi. No ESPHome, no Python,
 > no command line (Chrome or Edge only). This page is for people who would
 > rather compile it themselves or want the baked-in configuration.
 
@@ -175,6 +175,9 @@ ESPHome prints the path to a file ending in `.factory.bin`. Then:
 The browser only does the first USB flash; the WiFi details and every future
 update come from the configuration you compiled, not from the browser.
 
+(Firmware from this app's own web installer can be updated from Homey instead: repair
+screen of the device, **Firmware update**. A build you compiled yourself cannot.)
+
 ---
 
 ## Step 4: Find the proxy's IP address and enter it in Homey
@@ -222,7 +225,7 @@ which is when the app is used.
 | WiFi will not connect | 5 GHz network (the ESP32 is 2.4 GHz only), or a typo in `secrets.yaml`. The board falls back to its own `AquaClean Proxy Fallback` network so you can still reach it. |
 | Homey cannot reach the proxy | Wrong IP, or the address changed. Reserve the IP in the router, and check the port is 6053. |
 | The toilet pairs but readings time out | On a C3 this is usually low memory. The device page in ESPHome shows **Proxy Max Free Block**; below about 25 KB, GATT reads fail while the connection itself looks fine. Do not enable `web_server` on a C3 unless that number stays above 40 KB. |
-| BLE connects, then disconnects every few seconds | Same low-memory symptom as above, or a stale Bluetooth cache. Restart the proxy first; if that does not help, press **Clear Bluetooth Cache**, which wipes the cache a plain restart cannot. On browser-flashed firmware that button is a full factory reset and also erases the WiFi, so you then have to reconnect the board over USB. |
+| BLE connects, then disconnects every few seconds | Same low-memory symptom as above, or a stale Bluetooth cache. Restart the proxy first; if that does not help, press **Clear Bluetooth Cache**, which wipes the cache a plain restart cannot. On browser-flashed firmware that button is a full factory reset and also erases the WiFi, so you then have to give the board a network again: over USB, or from version 1.3 on its own network, **AquaClean Proxy Setup**. |
 | It worked, then stopped | The app restarts the proxy on its own after repeated failures, using the restart button in the config. Keep that button in the configuration, or it cannot recover by itself. |
 | Random BLE disconnects on a classic ESP32 | The classic ESP32 BLE stack can drop the link intermittently (reason 0x08), independent of this toilet or app ([jens62#48](https://github.com/jens62/geberit-aquaclean/issues/48)). A C3 or C6 board avoids it. Also make sure no stray `esphome logs` / `homey app run` sessions are holding the proxy's Native API connections. |
 
@@ -240,8 +243,8 @@ in place.
 **Clear Bluetooth Cache** is a `factory_reset`, so the app never presses it on
 its own: on firmware flashed from the browser installer the WiFi credentials
 live in the ESP32's preferences (set over WiFi setup), and a factory reset
-erases them, which would drop the proxy off the network until you reconnect it
-over USB. It stays a manual button you press knowingly, from the device
+erases them, which would drop the proxy off the network until you give it a network
+again, over USB or, from version 1.3, on its own network (**AquaClean Proxy Setup**). It stays a manual button you press knowingly, from the device
 settings in Homey or from the proxy's own web page. On advanced-YAML
 installations where WiFi is compiled into the firmware this is harmless, but the
 button behaves the same way everywhere.
@@ -253,16 +256,25 @@ button behaves the same way everywhere.
 The proxy's ESPHome native API (the connection Homey uses, TCP port 6053) is
 intentionally plaintext and unauthenticated, and the browser-installer firmware
 also serves an unauthenticated web page with **Restart** and **Clear Bluetooth
-Cache** (factory reset) controls on port 80. There is no password on either.
+Cache** (factory reset) controls on port 80. From version 1.1 it can also install an
+update from this project's GitHub page, and from 1.2 a file you upload there. There is no
+password on any of it.
+
+From version 1.3 the board also opens a Wi-Fi network of its own, **AquaClean Proxy Setup**,
+when it has not reached the saved one for 3 minutes, and closes it when it is back. If the
+page for choosing a network does not open by itself, go to `http://192.168.4.1/wifi`. That
+network has no password either, so while it is open, anyone near the board can choose another
+Wi-Fi network for it, or use the same web page.
 
 The practical consequence: any other device on the same network can reach the
 proxy, read its Bluetooth traffic, restart it, or factory-reset it. That is an
 acceptable tradeoff on a trusted home network, which is what this is designed
 for, but it is a real one. If your LAN is shared with guests or untrusted
 devices, put the proxy (and ideally the toilet's Bluetooth range) on an isolated
-VLAN or IoT network. If you need authentication, compile the firmware yourself
-with an API encryption key and a `web_server` password and point the app at
-that; the app speaks the standard native API either way.
+VLAN or IoT network. An API encryption key is not an option for the proxy: the
+app's proxy client speaks the native API without encryption only, and the proxy
+test in pairing and in the app settings says so when it meets a node that has a
+key. A `web_server` password is fine, since the app does not use that page.
 
 ---
 

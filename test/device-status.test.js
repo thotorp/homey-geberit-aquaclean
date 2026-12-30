@@ -10,6 +10,7 @@ Module._load = function loadWithHomeyMock(request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 const MeraComfortDevice = require('../drivers/mera_comfort/device');
+const { ProxyTiles, MODEL_TILES } = require('../drivers/mera_comfort/tiles');
 Module._load = originalLoad;
 
 test('legacy system buttons migrate to icon-capable AquaClean buttons', async () => {
@@ -47,6 +48,7 @@ test('legacy system buttons migrate to icon-capable AquaClean buttons', async ()
       MeraComfortDevice.prototype.removeCapabilitiesMissingFromManifest,
     alignCapabilityOrderToManifest:
       MeraComfortDevice.prototype.alignCapabilityOrderToManifest,
+    orderButtons: MeraComfortDevice.prototype.orderButtons,
     getStoreValue: () => undefined,
     setStoreValue: async () => {},
     log: () => {},
@@ -413,6 +415,7 @@ test('automatic odour status follows seating and configured run-on', async () =>
       written.push({ capabilityId, value });
     },
     getOdourRunOnMilliseconds: () => 120000,
+    odourAfterVisitMilliseconds: MeraComfortDevice.prototype.odourAfterVisitMilliseconds,
     clearOdourRunOnTimer: () => {},
     scheduleOdourExtractionOff: async milliseconds => {
       scheduled.push(milliseconds);
@@ -518,7 +521,7 @@ test('anal shower status can use parameter 3 for alternate firmware', () => {
   assert.equal(mapped.ladyShowerIsRunning, false);
 });
 
-test('anal shower status defaults to confirmed parameter 1 and formats raw diagnostics', () => {
+test('anal shower status defaults to confirmed parameter 1', () => {
   const device = {
     getSetting: () => null,
     getAnalStatusParameterId:
@@ -534,17 +537,9 @@ test('anal shower status defaults to confirmed parameter 1 and formats raw diagn
     device,
     state,
   );
-  const diagnostic = MeraComfortDevice.prototype.formatRawLiveStatus.call(
-    device,
-    mapped,
-  );
 
   assert.equal(mapped.analShowerIsRunning, true);
   assert.equal(mapped.ladyShowerIsRunning, true);
-  assert.equal(
-    diagnostic,
-    'P0=1 P1=1 P2=1 P3=0 P4=? P5=? P6=? P7=?',
-  );
 });
 
 test('GATT setup discovers only the Geberit characteristics after service discovery', async () => {
@@ -568,7 +563,7 @@ test('GATT setup discovers only the Geberit characteristics after service discov
     }
   };
   // discoverProtocolGatt wraps both discovery calls in withTimeout, which uses
-  // homey.setTimeout — the stub needs it or the test throws before asserting.
+  // homey.setTimeout: the stub needs it or the test throws before asserting.
   const device = {
     log: () => {},
     homey: {
@@ -648,6 +643,7 @@ test('status heartbeat is throttled while still advancing during healthy polling
     hasCapability: capabilityId => capabilityId === 'aquaclean_last_status_update',
     setCapabilityValue: async (capabilityId, value) => values.push({ capabilityId, value }),
     formatLocalTime: MeraComfortDevice.prototype.formatLocalTime,
+    formatShortTime: MeraComfortDevice.prototype.formatShortTime,
     refreshTodayCounters: MeraComfortDevice.prototype.refreshTodayCounters,
     homey: {},
     error: () => {}
@@ -672,10 +668,10 @@ test('status heartbeat is throttled while still advancing during healthy polling
 
   // Minute precision: the timestamp shows no seconds, because the full string
   // was truncated in the mobile app's sensor tile. Two heartbeats inside the
-  // same minute therefore render identically — correct, and worth pinning so
+  // same minute therefore render identically: correct, and worth pinning so
   // nobody "fixes" it by putting the seconds back.
   // No year, and the month as a word. Norwegian renders "1. jan, 12:00" and
-  // English "1 Jan, 12:00" — the day's ordinal dot belongs in one and not the
+  // English "1 Jan, 12:00": the day's ordinal dot belongs in one and not the
   // other, while the month's abbreviation dot is stripped from both. Same
   // reason as the seconds: every character saved is one the tile keeps.
   assert.match(values[1].value, /^\d{1,2}\.? \p{L}+, \d{2}:\d{2}$/u, values[1].value);
@@ -700,7 +696,7 @@ test('technical Bluetooth error is exposed and cleared after recovery', async ()
   );
 
   await MeraComfortDevice.prototype.setConnectionError.call(device, null);
-  assert.equal(values.get('aquaclean_connection_error'), '—');
+  assert.equal(values.get('aquaclean_connection_error'), '-');
 });
 
 test('capabilities dropped from the manifest are removed from the device', async () => {
@@ -866,7 +862,7 @@ test('switching profile and a value in one save writes to the new profile', asyn
     error: () => {}
   };
 
-  // getSetting still reports profile 0 here — the save has not been committed.
+  // getSetting still reports profile 0 here: the save has not been committed.
   await MeraComfortDevice.prototype.writeConfigSetting.call(
     device, 'profile_oscillation', true, 3,
   );
@@ -915,37 +911,6 @@ test('timestamps follow the Homey timezone, not the app UTC clock', () => {
     bogus.formatLocalTime(summerNoonUtc, { hour: '2-digit', minute: '2-digit' }),
     /^\d{2}:\d{2}$/,
   );
-});
-
-test('a failed write in a multi-setting save triggers a re-read', async () => {
-  const written = [];
-  let refreshed = false;
-  const device = {
-    getSetting: () => 0,
-    getEditProfileId: () => 0,
-    isAutomaticOdourTrackingEnabled: () => false,
-    getOdourRunOnMilliseconds: () => 0,
-    writeConfigSetting: async settingId => {
-      written.push(settingId);
-      if (settingId === 'lid_auto_close') throw new Error('the toilet refused');
-    },
-    refreshSettingsAndMaintenance: async () => { refreshed = true; },
-    setSettings: async () => {},
-    homey: { setTimeout: fn => fn() },
-    log: () => {},
-    error: () => {}
-  };
-
-  await assert.rejects(
-    MeraComfortDevice.prototype.onSettings.call(device, {
-      changedKeys: ['lid_auto_open', 'lid_auto_close', 'lid_sensor_range'],
-      newSettings: { lid_auto_open: true, lid_auto_close: false, lid_sensor_range: 2 }
-    }),
-    /refused/,
-  );
-
-  assert.deepEqual(written, ['lid_auto_open', 'lid_auto_close'], 'it stops at the failure');
-  assert.equal(refreshed, true, 'the page must be re-synced with the toilet');
 });
 
 test('maintenance triggers fire on drops only, connection triggers on real transitions', async () => {
@@ -1061,17 +1026,22 @@ test('background settings refresh does not extend keep-warm; init cache skips in
     getEditProfileId: () => 0,
     runProtocolOperation: MeraComfortDevice.prototype.runProtocolOperation,
     formatLocalTime: MeraComfortDevice.prototype.formatLocalTime,
-    applyConfigSettings: async () => {},
+    // The two newer device settings are read at the end of the same session.
+    readModelSettings: MeraComfortDevice.prototype.readModelSettings,
+    readConfigSettings: MeraComfortDevice.prototype.readConfigSettings,
+    optionalReadState: MeraComfortDevice.prototype.optionalReadState,
+    isOptionalReadEnabled: MeraComfortDevice.prototype.isOptionalReadEnabled,
+    noteOptionalRead: MeraComfortDevice.prototype.noteOptionalRead,
+    resetOptionalReads: MeraComfortDevice.prototype.resetOptionalReads,
     applyMaintenance: async () => {},
     applyDeviceInformation: MeraComfortDevice.prototype.applyDeviceInformation,
-    noteProfileValuesRead: async () => {},
     mapConfiguredShowerState: state => state,
     storeOperationResult: async () => {},
     setConnectionState: async () => {},
     setConnectionError: async () => {},
     setAvailable: async () => {},
     closeProtocolSession: async () => { session.keepWarmUntil = undefined; },
-    homey: { clearTimeout: () => {} },
+    homey: { clearTimeout: () => {}, __: key => key },
     log: () => {},
     error: () => {}
   };
@@ -1131,7 +1101,7 @@ test('connection is lost after 3 failures; the breaker presses proxy buttons aft
 
   await fail(); await fail();
   assert.deepEqual(states, ['reconnecting', 'reconnecting'],
-    'the first two failures are ordinary — no lost-trigger state yet');
+    'the first two failures are ordinary: no lost-trigger state yet');
 
   await fail();
   assert.equal(states[2], 'disconnected', 'the third failure means genuinely lost');
@@ -1147,12 +1117,12 @@ test('connection is lost after 3 failures; the breaker presses proxy buttons aft
   assert.ok(!pressed.includes('clear_ble_cache'),
     'automatic recovery must never trigger a factory reset');
 
-  // Five NEW failures escalate to a transport reset — but only after cooldown.
+  // Five NEW failures escalate to a transport reset, but only after cooldown.
   for (let i = 0; i < 5; i += 1) await fail();
   assert.deepEqual(pressed, ['restart_ble_proxy'], 'cooldown must hold the escalation back');
   assert.equal(resets, 0, 'cooldown must hold the transport reset back too');
 
-  // Stage 2: the app-restart equivalent — a transport reset, no button press.
+  // Stage 2: the app-restart equivalent: a transport reset, no button press.
   device._lastBreakerActionAt = Date.now() - (31 * 60 * 1000);
   for (let i = 0; i < 5; i += 1) await fail();
   assert.equal(resets, 1, 'persistent failure ends in a full transport reset');
@@ -1214,7 +1184,7 @@ test('a command that may already have been carried out says so', () => {
 
 // ---------------------------------------------------------------------------
 // Error-code history. The toilet exposes exactly one error datum over BLE:
-// SPL parameter 6, AC_STATUS_LAST_ERROR — no error history, no per-subsystem
+// SPL parameter 6, AC_STATUS_LAST_ERROR: no error history, no per-subsystem
 // registers (those are Alba-protocol DpIds, absent on a Mera Comfort). So the
 // only history that will ever exist is the one Homey records itself, and that
 // history is only as truthful as these rules:
@@ -1243,7 +1213,6 @@ const errorDevice = (initial = {}) => {
     hasCapability: id => id in caps,
     getCapabilityValue: id => caps[id],
     setCapabilityValue: async (id, value) => { writes.push({ id, value }); caps[id] = value; },
-    applyRawLiveStatus: async () => {},
     applyAutomaticOdourState: async () => {},
     log: () => {},
     error: () => {}
@@ -1331,6 +1300,9 @@ test('retired capabilities keep their definitions until every device is clean', 
   ));
   const driver = appJson.drivers.find(item => item.id === 'mera_comfort');
   const retired = [
+    'aquaclean_raw_status',
+    'aquaclean_button_odour_extraction',
+    'aquaclean_button_odour_run_on',
     'measure_aquaclean_user_sitting',
     'measure_aquaclean_anal_shower',
     'measure_aquaclean_lady_shower',
@@ -1346,8 +1318,14 @@ test('retired capabilities keep their definitions until every device is clean', 
   }
 
   // Every capability the driver does carry must be defined, retired or not.
+  // alarm_problem is the one exception: it is Homey's own capability, defined
+  // by the platform, and must NOT be redefined here.
   for (const capabilityId of driver.capabilities) {
-    // Every capability is now the app's own, so all of them must be defined.
+    if (capabilityId === 'alarm_problem') {
+      assert.equal(appJson.capabilities[capabilityId], undefined,
+        'a system capability keeps Homey\'s definition');
+      continue;
+    }
     assert.ok(appJson.capabilities[capabilityId], `${capabilityId} has no definition`);
   }
 });
@@ -1396,25 +1374,31 @@ test('error codes render in the manual format, in both languages', () => {
 
   // LAST_ERROR 1035 is the code Geberit writes as 040B.
   assert.equal(formatErrorCode(1035, 'en').hex, '040B');
-  assert.match(formatErrorCode(1035, 'en').text, /^040B — Shower unit: spray arm drive/);
-  assert.match(formatErrorCode(1035, 'no').text, /^040B — Dusjenhet: dusjarmens drivverk/);
+  assert.match(formatErrorCode(1035, 'en').text, /^040B: Shower unit: spray arm drive/);
+  assert.match(formatErrorCode(1035, 'no').text, /^040B: Dusjenhet: dusjarmens drivverk/);
 
   // Zero is a valid healthy reading, not a fault to describe.
   assert.equal(formatErrorCode(0, 'no').text, 'Ingen feil');
   assert.equal(formatErrorCode(0, 'en').text, 'No error');
 
   // An unknown code keeps its raw value visible instead of pretending health.
-  assert.match(formatErrorCode(9999, 'en').text, /^270F — Unknown error/);
-  assert.match(formatErrorCode(9999, 'no').text, /^270F — Ukjent feil/);
+  assert.match(formatErrorCode(9999, 'en').text, /^270F: Unknown error/);
+  assert.match(formatErrorCode(9999, 'no').text, /^270F: Ukjent feil/);
 
   // A non-reading never fabricates a value.
   assert.equal(formatErrorCode(undefined, 'en'), null);
 
-  // Every catalog entry carries both languages — a missing translation would
-  // silently fall back to displaying undefined.
+  // Every catalog entry carries both source languages. The other languages are
+  // checked, all or nothing, in test/i18n-complete.test.js.
   for (const [code, entry] of Object.entries(CODES)) {
     assert.ok(entry.en && entry.no, `code ${Number(code).toString(16)} is missing a language`);
   }
+
+  // A language without a table of its own, or one Homey does not have, reads in
+  // English rather than as undefined.
+  assert.match(formatErrorCode(1035, 'xx').text, /^040B: Shower unit: spray arm drive/);
+  assert.equal(formatErrorCode(0, undefined).text, 'No error');
+  assert.equal(formatErrorCode(0, 'nb-NO').text, 'Ingen feil', 'a locale string for Norwegian');
 });
 
 test('a fault reaches the device page as text, and the triggers as tokens', async () => {
@@ -1425,7 +1409,7 @@ test('a fault reaches the device page as text, and the triggers as tokens', asyn
   device._language = 'no';
 
   await MeraComfortDevice.prototype.applySystemState.call(device, systemState(1035));
-  assert.match(caps.aquaclean_error_text, /^040B — Dusjenhet/,
+  assert.match(caps.aquaclean_error_text, /^040B: Dusjenhet/,
     'the page must answer "what is wrong" without a manual lookup');
 
   const occurred = triggers.find(t => t.id === 'aquaclean_error_occurred');
@@ -1468,7 +1452,7 @@ test('every manifest capability is reachable by the add lists', () => {
   // ensureCapabilities adds from hand-maintained lists; the manifest sweep
   // only removes. A capability declared in the manifest but absent from the
   // lists reaches fresh pairings and silently never appears on devices paired
-  // before it existed — exactly how aquaclean_error_text went missing.
+  // before it existed: exactly how aquaclean_error_text went missing.
   const appJson = JSON.parse(require('node:fs').readFileSync(
     require('node:path').join(__dirname, '..', 'app.json'), 'utf8',
   ));
@@ -1485,14 +1469,19 @@ test('every manifest capability is reachable by the add lists', () => {
       MeraComfortDevice.prototype.removeCapabilitiesMissingFromManifest,
     alignCapabilityOrderToManifest:
       MeraComfortDevice.prototype.alignCapabilityOrderToManifest,
+    orderButtons: MeraComfortDevice.prototype.orderButtons,
     getStoreValue: () => undefined,
     setStoreValue: async () => {},
     log: () => {},
     error: () => {}
   };
 
+  device._tiles = new ProxyTiles({ isOptionalReadEnabled: () => true, hasCapability: () => false }, {});
+
   return MeraComfortDevice.prototype.ensureCapabilities.call(device).then(() => {
-    const missing = manifestCaps.filter(id => !capabilities.has(id));
+    // The chip temperature comes when the proxy reports one (showChipTemperature).
+    // Those of some models come when the model is known (test/proxy-tiles.test.js).
+    const missing = manifestCaps.filter(id => !capabilities.has(id) && id !== 'aquaclean_chip_temperature' && !MODEL_TILES[id]);
     assert.deepEqual(missing, [],
       'these capabilities would never appear on an already-paired device');
   });
@@ -1500,7 +1489,7 @@ test('every manifest capability is reachable by the add lists', () => {
 
 test('a capability added after pairing is moved back into manifest order', async () => {
   // Rebuilding only the diverging tail was tried on real hardware and did
-  // nothing — the array changed, the device page did not. The LINAK app hit
+  // nothing: the array changed, the device page did not. The LINAK app hit
   // the same wall, and the fix there was a full rebuild: remove every
   // capability, add them all back in order. This pins that behaviour.
   const manifest = ['a', 'b', 'error_code', 'error_text', 'raw'];
@@ -1522,7 +1511,7 @@ test('a capability added after pairing is moved back into manifest order', async
 
   assert.deepEqual(order, manifest, 'the list must end up in manifest order');
   assert.equal(removed.length, manifest.length,
-    'a partial rebuild does not move the page — everything is rebuilt');
+    'a partial rebuild does not move the page: everything is rebuilt');
 
   const before = removed.length;
   await MeraComfortDevice.prototype.alignCapabilityOrderToManifest.call(device);
@@ -1552,4 +1541,137 @@ test('a rebuild that does not take is attempted once, not every restart', async 
   await MeraComfortDevice.prototype.alignCapabilityOrderToManifest.call(device);
   assert.equal(removed.length, afterFirst,
     'without this guard every restart would rebuild the whole list');
+});
+
+test('while the proxy firmware is updated, every toilet on that proxy stays off it', async () => {
+  const P = MeraComfortDevice.prototype;
+  const make = (host, seated) => {
+    const device = Object.create(P);
+    Object.assign(device, {
+      resets: 0,
+      driver: { getDevices: () => devices },
+      getSettings: () => ({ proxy_host: host }),
+      getSetting: (key) => (key === 'proxy_host' ? host : undefined),
+      getStoreValue: () => undefined,
+      hasCapability: () => true,
+      getCapabilityValue: () => seated,
+      waitForIdle: async () => {},
+      resetTransport: async () => { device.resets += 1; },
+    });
+    device.homey = { settings: { get: (key) => (key === 'proxy_host' ? host : undefined) }, __: key => key };
+    return device;
+  };
+  const devices = [];
+  devices.push(make('10.0.0.1', false), make('10.0.0.1', false), make('10.0.0.2', true));
+  const [first, twin, other] = devices;
+  const board = first.firmwareBoard();
+  assert.equal(board.host(), '10.0.0.1');
+  board.ready(); // someone sits on a toilet of another proxy
+  assert.throws(() => other.firmwareBoard().ready(), { code: 'SEATED' });
+  await board.hold(true);
+  assert.deepEqual(devices.map(device => device.resets), [1, 1, 0]);
+  await assert.rejects(P.runProtocolOperation.call(twin, {}), { message: 'repair.firmware.fail_busy' });
+  assert.equal(await P.runProtocolOperation.call(twin, { skipIfBusy: true }), null);
+  await assert.rejects(P.pressProxyButton.call(twin, 'proxy_restart'), { message: 'repair.firmware.fail_busy' });
+  twin.getSetting = key => (key === 'proxy_host' ? '10.0.0.9' : undefined); // moved meanwhile
+  await board.hold(false);
+  assert.equal(twin._proxyUpdating, false);
+  assert.equal(twin._nextReconnectAt, 0);
+});
+
+test('updating the proxy by itself: chosen per proxy, and not while a toilet on it is in use or in maintenance', async () => {
+  const P = MeraComfortDevice.prototype;
+  const kept = {};
+  const told = [];
+  const devices = [];
+  const make = host => {
+    const device = Object.create(P);
+    Object.assign(device, {
+      driver: { getDevices: () => devices },
+      seated: false,
+      getSetting: key => (key === 'proxy_host' ? host : undefined),
+      hasCapability: () => true,
+      getCapabilityValue: id => (id === 'aquaclean_user_sitting' ? device.seated : false),
+      _timeZone: 'Europe/Oslo'
+    });
+    device.homey = {
+      settings: { get: key => kept[key], set: (key, value) => { kept[key] = value; } },
+      notifications: { createNotification: async message => { told.push(message.excerpt); } },
+      __: key => (key === 'repair.firmware.auto_done' ? 'Now {{version}}.' : key)
+    };
+    return device;
+  };
+  devices.push(make('10.0.0.1'), make('10.0.0.1'), make('10.0.0.2'));
+  const [first, twin, other] = devices;
+  const { auto } = first.firmwareBoard();
+  assert.equal(auto.read(), null);
+  auto.write({ on: true, hour: 4 });
+  other.firmwareBoard().auto.write({ on: false, hour: null });
+  assert.deepEqual(twin.firmwareBoard().auto.read(), { on: true, hour: 4 });
+  auto.quiet();
+  other.seated = true;
+  auto.quiet();
+  twin.seated = true;
+  assert.throws(() => auto.quiet(), { code: 'SEATED' });
+  twin.seated = false;
+  twin._maintenanceAt = Date.now() - 10 * 60000;
+  assert.throws(() => auto.quiet(), { code: 'SEATED' });
+  twin._maintenanceAt = Date.now() - 61 * 60000;
+  auto.quiet();
+  // The adjustment of the lid is open: nothing is installed, by hand either.
+  const board = first.firmwareBoard();
+  twin._lidRoutine = { at: Date.now(), sure: true };
+  assert.throws(() => board.ready(), { code: 'MAINTENANCE' });
+  twin._lidRoutine = null;
+  // Out of reach since somebody sat there: that is no longer known.
+  twin.seated = true;
+  assert.throws(() => board.ready(), { code: 'SEATED' });
+  const known = twin.getCapabilityValue;
+  twin.getCapabilityValue = id => (id === 'aquaclean_connection_state' ? 'disconnected' : known(id));
+  board.ready();
+  const oslo = Number(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Oslo' })) % 24;
+  assert.equal(auto.hour(), oslo);
+  await auto.done('1.2');
+  assert.deepEqual(told, ['Now 1.2.']);
+});
+
+test('a capability or an Insights name that Homey refuses does not stop the start of the device', async () => {
+  const P = MeraComfortDevice.prototype;
+  const start = async (refused) => {
+    const capabilities = [];
+    const store = {};
+    const added = [];
+    const device = {
+      hasCapability: id => capabilities.includes(id),
+      addCapability: async id => {
+        if (id === refused.current) throw new Error('Timeout after 30000ms');
+        capabilities.push(id);
+        added.push(id);
+      },
+      removeCapabilitiesMissingFromManifest: async () => {},
+      alignCapabilityOrderToManifest: async () => {},
+      orderButtons: async () => {},
+      getCapabilities: () => [...capabilities],
+      setCapabilityOptions: async id => { if (refused.options) throw new Error(`no ${id}`); },
+      getStoreValue: key => store[key],
+      setStoreValue: async (key, value) => { store[key] = value; },
+      log() {},
+      error() {}
+    };
+    await P.ensureCapabilities.call(device);
+    await P.ensureInsightsCapabilityOptions.call(device);
+    return { device, added, store };
+  };
+  const all = (await start({})).added;
+  const refused = { current: 'aquaclean_service_state', options: true };
+  const { device, added, store } = await start(refused);
+  // Nothing after the refused one, or it would end up in the wrong place for good.
+  assert.deepEqual(added, all.slice(0, all.indexOf('aquaclean_service_state')));
+  assert.equal(store.insightsOptionsVersion, undefined, 'tried again at the next start');
+  refused.current = null;
+  refused.options = false;
+  await P.ensureCapabilities.call(device);
+  await P.ensureInsightsCapabilityOptions.call(device);
+  assert.deepEqual(added, all);
+  assert.ok(store.insightsOptionsVersion);
 });

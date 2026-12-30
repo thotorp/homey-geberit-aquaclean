@@ -1,7 +1,7 @@
 'use strict';
 
 // Eleven user-facing error strings survived the first translation pass as
-// hardcoded English, and nothing caught it — the keys simply sat unused in
+// hardcoded English, and nothing caught it: the keys simply sat unused in
 // locales/. These tests make both directions of that drift fail loudly.
 
 const test = require('node:test');
@@ -27,28 +27,45 @@ const isDynamic = key => key.startsWith('setting.')
   || key === 'state.on'
   || key === 'state.off';
 
-// Every file that can name a translation key: source, driver, pair and repair
-// views. Repair views sit in their own folder, so listing only pair/ here would
-// report every repair.* key as an unused orphan.
-const viewFiles = folder => fs
-  .readdirSync(path.join(root, `drivers/mera_comfort/${folder}`))
-  .map(name => `drivers/mera_comfort/${folder}/${name}`);
+// Every file that can name a translation key, across ALL drivers: device/driver
+// source plus the pair and repair views (each in its own folder). Scanning every
+// driver (not just mera_comfort) is what keeps a new driver's keys from being reported
+// as unused orphans, and keeps the keys those files ask for checked for existence.
+const driverFiles = () => {
+  const out = [];
+  for (const driver of fs.readdirSync(path.join(root, 'drivers'))) {
+    const base = `drivers/${driver}`;
+    for (const file of fs.readdirSync(path.join(root, base))) {
+      if (file.endsWith('.js')) out.push(`${base}/${file}`);
+    }
+    for (const folder of ['pair', 'repair']) {
+      const dir = path.join(root, base, folder);
+      if (fs.existsSync(dir)) {
+        for (const name of fs.readdirSync(dir)) out.push(`${base}/${folder}/${name}`);
+      }
+    }
+  }
+  return out;
+};
+
+// lib/ names keys too: the messages for a proxy that cannot be reached are sorted out
+// in lib/proxy-errors.js, for the device and the pairing alike.
+const libFiles = () => fs.readdirSync(path.join(root, 'lib'))
+  .filter(name => name.endsWith('.js'))
+  .map(name => `lib/${name}`);
+
+// The app settings page takes its texts from the locale files too (settings.* and the
+// pair.proxy.* texts it shares with the proxy pairing view).
+const SETTINGS_PAGE = 'settings/index.html';
 
 const sourceText = () => {
-  const files = [
-    'app.js',
-    'api.js',
-    'drivers/mera_comfort/device.js',
-    'drivers/mera_comfort/driver.js',
-    ...viewFiles('pair'),
-    ...viewFiles('repair')
-  ];
+  const files = ['app.js', 'api.js', SETTINGS_PAGE, ...driverFiles(), ...libFiles()];
   return files
     .map(file => fs.readFileSync(path.join(root, file), 'utf8'))
     .join('\n');
 };
 
-// A key counts as used when it appears quoted anywhere — __('x'), t('x'),
+// A key counts as used when it appears quoted anywhere: __('x'), t('x'),
 // data-i18n="x" and lookup tables all name it the same way.
 const usedKeys = () => {
   const text = sourceText();
@@ -57,7 +74,7 @@ const usedKeys = () => {
 
 test('Norwegian and English carry exactly the same keys', () => {
   assert.deepEqual(en.filter(key => !no.includes(key)), [],
-    'these keys are English-only — a Norwegian Homey would fall back');
+    'these keys are English-only: a Norwegian Homey would fall back');
   assert.deepEqual(no.filter(key => !en.includes(key)), [],
     'these keys are Norwegian-only');
 });
@@ -83,7 +100,7 @@ test('every declared key is actually used', () => {
   const used = usedKeys();
   const orphans = en.filter(key => !used.has(key) && !isDynamic(key));
   // An orphan usually means the string it replaced is still hardcoded English
-  // somewhere — which is exactly the bug this file was written for.
+  // somewhere, which is exactly the bug this file was written for.
   assert.deepEqual(orphans, [],
     'unused keys suggest the original hardcoded string was never swapped out');
 });

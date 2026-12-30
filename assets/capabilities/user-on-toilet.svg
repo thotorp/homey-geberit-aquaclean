@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <!-- Drawn for this app: someone seated on a wall-hung shower toilet with the lid up, seen from the side. -->
+  <g transform="translate(38 -14) scale(1.04)"><path fill="#000" d="M48,322H90V384C90,408 100,420 120,424L236,436C232,456 220,464 198,464H176C140,462 98,448 66,438A16,16 0 0 1 55,424Z"/><path fill="#000" d="M104,346H272C272,382 266,406 254,424L126,410C110,408 104,400 104,384Z"/><path fill="#000" d="M104,320H264A10,10 0 0 1 274,332V334H104Z"/><path fill="#000" d="M54,330L40,200C34,168 70,160 78,188C86,222 90,270 90,330Z"/><path fill="#000" d="M150,186A38,38 0 0 1 226,186V252H334A34,34 0 0 1 368,286V436H396A17,17 0 0 1 396,470H332A16,16 0 0 1 316,454V308H176A26,26 0 0 1 150,282Z"/><circle cx="190" cy="92" r="44" fill="#000"/></g>
+</svg>

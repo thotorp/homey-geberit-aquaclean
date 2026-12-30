@@ -242,7 +242,7 @@ These are commands from Homey. They do not start the key cards.
 | Odor extraction | `aquaclean_action_odour_extraction` | `bridge_odor_toggle_press` | Start eller stopp luktavsuget |
 | Lid | `aquaclean_action_lid` | `bridge_lid_toggle_press` | Åpne eller lukk toalettlokket |
 | Oscillation | none for the visit | `bridge_oscillating_spray_turn_on`, `_turn_off` | Slå på oscillerende analdusj, Slå av oscillerende analdusj |
-| A level of the visit | `aquaclean_action_set_session_level` | one card per level, such as `bridge_spray_intensity_set` | Sett et nivå for denne økten; Sett strålestyrken for analdusjen til … |
+| A level of the visit | `aquaclean_action_set_session_step` | one card per level, such as `bridge_spray_intensity_set` | Sett et nivå for denne økten; Sett strålestyrken for analdusjen til … |
 | Use a stored profile | none, the toilet offers no way | `bridge_profile_activate_press` | Aktiver innstillinger for brukerprofil … |
 | Store a profile | none for the settings in use | `bridge_profile_store_press` | Lagre innstillinger i brukerprofil … |
 

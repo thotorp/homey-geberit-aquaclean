@@ -1,85 +1,165 @@
 <!--
-  Lid position calibration, the routine that otherwise sits behind the service
-  menu on the toilet itself. It lives in the repair flow rather than on the
-  settings page because it is a sequence — start, nudge while watching, save —
-  and the settings page cannot step through anything.
+  "Maintenance" of a proxy device: descaling, unlocking the shower, arm cleaning, the
+  filter, the maximum position of the lid and the lid calibration. The app talks to the
+  toilet itself, so nothing has to be unlocked first. Apart from the
+  filter reset they are on this screen only, without a tile or a Flow card: they need
+  someone at the toilet.
 
-  The four command codes come from the reference implementation and have never
-  been observed on the wire here, so every press prints what the toilet
-  answered. If a step does nothing, that shows up immediately rather than being
-  hidden behind an optimistic "done".
+  The device asks the toilet whether someone is seated before a routine starts or goes on to
+  its next step, not for each raise and lower, and
+  sends a step that counts only once (runMaintenanceStep and runLidCalibrationStep in
+  drivers/mera_comfort/device.js). The maximum position is a routine that has to be
+  saved: the driver does that when this screen is closed halfway.
 
-  English text sits in the markup so a failing translation call degrades to
-  readable English rather than a blank screen.
+  The file keeps the name it had when it held the lid routine alone. English text sits in
+  the markup so a failing translation call degrades to readable English.
 -->
 <style>
-  .aq { padding: 0 24px; line-height: 1.5; }
-  .aq p { margin: 0 0 12px; }
-  .aq .warn { padding: 10px 12px; border-radius: 6px; font-size: 0.88em;
-              border: 1px solid rgba(192, 57, 43, 0.45); color: #c0392b; }
-  .aq .step { margin-top: 20px; }
-  .aq .step-label { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em;
-                    opacity: 0.6; margin-bottom: 6px; }
-  /* box-sizing matters: without it the padding and border are added on top of
-     the 100% width, and every button runs past the right edge of the page. */
-  .aq button { width: 100%; box-sizing: border-box; padding: 12px; font-size: 0.95em;
-               border-radius: 6px; cursor: pointer; border: 1px solid rgba(128,128,128,0.4);
-               background: transparent; color: inherit; }
-  .aq button.primary { background: #0072BA; border-color: #0072BA; color: #fff; }
-  .aq button[disabled] { opacity: 0.4; cursor: default; }
-  /* Two buttons sharing one row each want 100% of it, so they are told to split
-     the space instead. min-width:0 lets them shrink below their label width. */
-  .aq .nudge { display: flex; gap: 10px; }
-  .aq .nudge button { flex: 1 1 0; width: auto; min-width: 0; }
-  .aq #log { margin-top: 18px; white-space: pre-wrap; font-size: 0.82em; line-height: 1.5;
-             font-family: ui-monospace, Menlo, Consolas, monospace; opacity: 0.85;
-             max-height: 9em; overflow-y: auto; }
-  .aq #log.bad { color: #c0392b; }
+  .aqm { padding: 0 24px 24px; line-height: 1.5; }
+  .aqm p { margin: 0 0 12px; }
+  .aqm .small { font-size: 0.85em; opacity: 0.75; }
+  .aqm .warn { padding: 10px 12px; border-radius: 6px; font-size: 0.88em;
+               border: 1px solid rgba(192, 57, 43, 0.45); color: #c0392b; }
+  .aqm .read-first { margin: 0 0 14px; }
+  .aqm .read-first p { margin: 6px 0 0; }
+  .aqm .read-first ul { margin: 6px 0 0; padding-inline-start: 1.3em; }
+  .aqm .read-first li { margin: 0 0 4px; }
+  .aqm .label { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em;
+                opacity: 0.6; margin: 22px 0 6px; }
+  .aqm .step-label { font-size: 0.8em; opacity: 0.6; margin: 14px 0 6px; }
+  /* box-sizing matters: without it the padding and border are added on top of the
+     100% width, and every button runs past the right edge of the page. */
+  .aqm button { width: 100%; box-sizing: border-box; padding: 12px; font-size: 0.95em;
+                border-radius: 6px; cursor: pointer; border: 1px solid rgba(128,128,128,0.4);
+                background: transparent; color: inherit; }
+  .aqm button.primary { background: #0072BA; border-color: #0072BA; color: #fff; }
+  .aqm button[disabled] { opacity: 0.4; cursor: default; }
+  .aqm .nudge { display: flex; gap: 10px; }
+  .aqm .nudge button { flex: 1 1 0; width: auto; min-width: 0; }
+  .aqm .facts { margin: 0 0 4px; font-size: 0.88em; }
+  .aqm .facts div { display: flex; justify-content: space-between; gap: 12px;
+                    padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.18); }
+  .aqm .facts div[hidden] { display: none; }
+  .aqm .facts dt { opacity: 0.6; }
+  .aqm .facts dd { margin: 0; text-align: right; }
+  .aqm #aqm-log { margin-top: 18px; white-space: pre-wrap; font-size: 0.85em; line-height: 1.5;
+                  max-height: 9em; overflow-y: auto; }
+  .aqm #aqm-log.bad { color: #c0392b; }
 </style>
 
-<div class="aq">
-  <p data-i18n="repair.calibrate.intro">Adjusts the resting position of the lid and seat. Watch the toilet while you do this — nothing here is reported back by the device.</p>
 
-  <p class="warn" data-i18n="repair.calibrate.warning">Starting this puts the toilet into a service mode: normal operation stops and its own remote is locked out until the routine finishes. Close this screen and the app finishes it for you, keeping the position currently shown.</p>
+<div class="aqm">
+  <!-- The warning. -->
+  <div class="warn read-first">
+    <strong data-i18n="repair.maintenance.read_title">Read this first</strong>
+    <p data-i18n="repair.maintenance.read_lead">Use these functions only while you are at the toilet yourself, and follow Geberit's operating instructions.</p>
+    <ul>
+      <li data-i18n="repair.maintenance.read_nobody">Nobody may sit on the toilet or be able to use it meanwhile.</li>
+      <li data-i18n="repair.maintenance.read_moving">The spray arm, the dryer arm and the lid can move unexpectedly. Keep hands, children and pets away.</li>
+      <li data-i18n="repair.maintenance.read_hot">Hot water and hot air can come out. This can cause scalding, a slippery floor and water damage.</li>
+      <li data-i18n="repair.maintenance.read_agent">Follow the instructions of the descaling agent, and keep it away from children, skin and eyes.</li>
+      <li data-i18n="repair.maintenance.read_abort">If you stop halfway, the toilet can be damaged, or the shower can stay locked until the descaling is completed.</li>
+    </ul>
+    <p data-i18n="repair.maintenance.read_risk">You use these functions at your own risk. This app is not made by Geberit, and using them may affect the warranty. The developer is not liable for injury or damage.</p>
+    <p data-i18n="repair.maintenance.read_direct">The buttons work right away. You do not have to switch anything on at the toilet first.</p>
+  </div>
+  <p class="small" data-i18n="repair.maintenance.holds_link">While this screen is open, Homey keeps its connection to the toilet, and the remote control does not work. It works again a little while after you close the screen.</p>
 
-  <div class="step">
-    <div class="step-label" data-i18n="repair.calibrate.step1">Step 1 — start</div>
-    <button id="start" class="primary" data-i18n="repair.calibrate.start">Start calibration</button>
+  <div class="label" data-i18n="repair.maintenance.descaling_title">Descaling</div>
+  <dl class="facts">
+    <div><dt data-i18n="repair.status.descaling">Descaling status</dt><dd id="aqm-descaling">-</dd></div>
+    <div><dt data-i18n="repair.maintenance.descaling_days">Days until descaling</dt><dd id="aqm-descaling-days">-</dd></div>
+    <div id="aqm-descaling-left-row" hidden><dt data-i18n="repair.maintenance.descaling_left">Descaling time left</dt><dd id="aqm-descaling-left">-</dd></div>
+  </dl>
+  <p class="small" data-i18n="repair.maintenance.descaling_how">Have the descaling agent ready before you start. Descaling takes a while, and the shower can stay locked until it is completed.</p>
+  <button id="aqm-descaling-start" class="primary" disabled data-i18n="repair.maintenance.descaling_start">Start descaling</button>
+  <div class="nudge" style="margin-top:10px">
+    <button id="aqm-descaling-continue" disabled data-i18n="repair.maintenance.descaling_continue">Continue descaling</button>
+    <button id="aqm-descaling-cancel" disabled data-i18n="repair.maintenance.descaling_cancel">Cancel descaling</button>
+  </div>
+  <p class="small" style="margin-top:14px" data-i18n="repair.maintenance.unlock_how">Unlocking the shower does not descale the toilet. Use it only when descaling follows soon.</p>
+  <button id="aqm-shower-unlock" disabled data-i18n="repair.maintenance.shower_unlock">Unlock shower</button>
+
+  <div class="label" data-i18n="repair.maintenance.arm_title">Arm cleaning</div>
+  <dl class="facts">
+    <div><dt data-i18n="repair.status.arm_cleaning">Arm cleaning status</dt><dd id="aqm-arms">-</dd></div>
+    <div><dt data-i18n="repair.status.arm_cleaned">Last arm cleaning</dt><dd id="aqm-arm-cleaned">-</dd></div>
+  </dl>
+  <p class="small" data-i18n="repair.maintenance.arm_interval">Geberit's manual for the Mera Comfort recommends checking the spray nozzle every week and cleaning it if needed.</p>
+  <p class="small" data-i18n="repair.maintenance.arm_date_how">The app notes the date when the toilet counts a cleaning. Until the first one it is unknown. For a reminder, make a Flow with the card "Time since the last arm cleaning" and choose the number of weeks.</p>
+  <p class="small" data-i18n="repair.maintenance.arm_how">Moves the shower arm and the dryer arm out so you can clean them. Press the next step when you are done with one.</p>
+  <button id="aqm-arm-start" class="primary" disabled data-i18n="repair.maintenance.arm_start">Start arm cleaning</button>
+  <button id="aqm-arm-next" style="margin-top:10px" disabled data-i18n="repair.maintenance.arm_next">Arm cleaning next step</button>
+
+  <div class="label" data-i18n="repair.maintenance.filter_title">Filter</div>
+  <dl class="facts">
+    <div><dt data-i18n="repair.maintenance.filter_days">Days to filter change</dt><dd id="aqm-filter-days">-</dd></div>
+  </dl>
+  <p class="small" data-i18n="repair.maintenance.filter_how">Press this only after the filter has really been replaced: it restarts the count of days.</p>
+  <button id="aqm-filter-reset" disabled data-i18n="repair.maintenance.filter_reset">Filter replaced</button>
+
+  <div class="label" data-i18n="repair.lid.angle_title">Maximum lid position</div>
+  <p class="small" data-i18n="repair.lid.intro">For toilets with an automatic lid, such as the Mera Comfort. Both routines move the lid, so use them only while you stand at the toilet. The toilet reports nothing about them back: watch the lid, not this screen.</p>
+  <p class="small" data-i18n="repair.lid.angle_how">Sets only the upper limit of the lid: how far it opens, one step at a time. Geberit's user manual says to do this when the lid touches the wall. Set it so that the lid clears the wall and still stays open by itself.</p>
+  <p class="small" data-i18n="repair.calibrate.warning">Starting this puts the toilet into a service mode: normal operation stops and its own remote is locked out until the routine finishes. Close this screen and the app finishes it for you, keeping the position currently shown.</p>
+  <div class="step-label" data-i18n="repair.calibrate.step1">Step 1: start</div>
+  <button id="aqm-start" class="primary" disabled data-i18n="repair.lid.angle_start">Start the adjustment</button>
+  <div class="step-label" data-i18n="repair.calibrate.step2">Step 2: adjust while watching the lid</div>
+  <div class="nudge">
+    <button id="aqm-up" disabled data-i18n="repair.lid.angle_up">Raise</button>
+    <button id="aqm-down" disabled data-i18n="repair.lid.angle_down">Lower</button>
+  </div>
+  <div class="step-label" data-i18n="repair.calibrate.step3">Step 3: keep the position</div>
+  <button id="aqm-save" class="primary" disabled data-i18n="repair.calibrate.save">Save position</button>
+
+  <div class="label" data-i18n="repair.lid.calibrate_title">Calibration of the lid</div>
+  <p class="small" data-i18n="repair.maintenance.calibrate_how">The toilet's own calibration of the lid. You choose no position here: that is the maximum position above. Geberit's service manual lists calibrating among the measures when the lid does not work as it should, for example when it does not open fully.</p>
+  <p class="small" data-i18n="repair.lid.calibrate_remote">With the remote control of a Mera Comfort: open the care and maintenance menu on its back, hold Lady shower and odor extraction together for 2 seconds until the display shows "Service", and choose the calibration of the lid. This needs a working display on the remote control.</p>
+  <p class="small" data-i18n="repair.lid.calibrate_before">Before you start: check that the design cover sits correctly and that nothing lies on the lid or in its way. Then keep clear: the lid can move by itself.</p>
+  <p class="small" data-i18n="repair.lid.calibrate_after">Afterwards: the toilet does not report when it is finished. Wait until the lid has been still for a while, then open and close it once to check. If it rises slowly and stops upright, Geberit's user manual says to check the design cover and to switch the toilet off at its mains switch for 30 seconds.</p>
+  <button id="aqm-calibrate" disabled data-i18n="repair.lid.calibrate">Calibrate the lid</button>
+
+  <!-- Last on the page and nowhere else: neither a tile nor a Flow card. -->
+  <div id="aqm-demo-section">
+  <div class="label" data-i18n="setting.demo_mode">Demo mode</div>
+  <dl class="facts">
+    <div><dt data-i18n="repair.status.title">Status</dt><dd id="aqm-demo">-</dd></div>
+  </dl>
+  <p class="small" data-i18n="repair.maintenance.demo_how">With demo mode you can try and show the functions, for example the shower and its spray intensity. The shower can start even when nobody sits on the toilet, and water can splash out. Stay at the toilet, and switch demo mode off when you are done. While it is on, the lid may not close from the remote control. While it is on, the toilet reports that someone is sitting there. That counts as a visit and can start Flows.</p>
+  <button id="aqm-demo-toggle" disabled data-i18n="repair.maintenance.demo_on">Switch demo mode on</button>
   </div>
 
-  <div class="step">
-    <div class="step-label" data-i18n="repair.calibrate.step2">Step 2 — adjust while watching the lid</div>
-    <div class="nudge">
-      <button id="up" disabled data-i18n="repair.calibrate.up">Raise</button>
-      <button id="down" disabled data-i18n="repair.calibrate.down">Lower</button>
-    </div>
-  </div>
-
-  <div class="step">
-    <div class="step-label" data-i18n="repair.calibrate.step3">Step 3 — keep the position</div>
-    <button id="save" class="primary" disabled data-i18n="repair.calibrate.save">Save position</button>
-  </div>
-
-  <div id="log"></div>
+  <button id="aqm-to-status" style="margin-top:20px" data-i18n="repair.status.title">Status</button>
+  <div id="aqm-log"></div>
 </div>
 
 <script type="application/javascript">
-  // Wrapped in an IIFE because repair views share one JS scope. error_status
-  // loads first and declares top-level `const FALLBACK` and `function t`; when
-  // this view loads via Homey.showView it would redeclare them in the same
-  // scope, which throws and silently kills this whole script (every button then
-  // does nothing). Keeping the declarations function-local avoids the collision.
+  // Wrapped in an IIFE because repair views share one JS scope.
   (function () {
   const FALLBACK = {
-    'repair.calibrate.title': 'Calibrate seat and lid position',
-    'repair.calibrate.sending': 'Sending…',
+    'repair.lid.title': 'Maintenance',
+    'repair.lid.angle_started': 'Adjustment started. Use Raise and Lower, then save.',
+    'repair.lid.calibrate_confirm': 'Start the lid calibration now? The lid can move by itself.',
+    'repair.maintenance.calibrate_started': 'Calibration started. The toilet does not say when it is finished: wait until the lid has been still for a while, then open and close it once.',
+    'repair.maintenance.accepted': 'The toilet has accepted the command. Watch the toilet and the status here.',
+    'repair.maintenance.descaling_confirm': 'Start descaling now? The shower can stay locked until descaling is completed.',
+    'repair.maintenance.unlock_how': 'Unlocking the shower does not descale the toilet. Use it only when descaling follows soon.',
+    'repair.maintenance.arm_confirm': 'Start arm cleaning now? Only do this while you stand at the toilet.',
+    'repair.maintenance.filter_how': 'Press this only after the filter has really been replaced: it restarts the count of days.',
+    'repair.maintenance.demo_on': 'Switch demo mode on',
+    'repair.maintenance.demo_off': 'Switch demo mode off',
+    'repair.maintenance.demo_confirm': 'Do you want to switch demo mode on?',
+    'state.on': 'on',
+    'state.off': 'off',
+    'repair.maintenance.days': 'days',
+    'repair.setup.unknown': 'Unknown',
+    'repair.maintenance.minutes': 'min',
     'repair.calibrate.saved': 'Position saved. The toilet is back to normal operation.',
-    'repair.calibrate.started': 'Calibration started. Use Raise and Lower, then save.',
-    'repair.calibrate.failed': 'Failed'
+    'repair.setup.sending': 'Sending…',
+    'repair.setup.failed': 'Failed'
   };
 
-  // A missing key comes back as the key itself, which would read as
-  // "repair.calibrate.failed" on screen.
+  // A missing key comes back as the key itself.
   function t(key) {
     try {
       const text = Homey.__(key);
@@ -88,25 +168,44 @@
     return FALLBACK[key] || key;
   }
 
-  const buttons = {
-    start: document.getElementById('start'),
-    up: document.getElementById('up'),
-    down: document.getElementById('down'),
-    save: document.getElementById('save')
-  };
-  const logEl = document.getElementById('log');
-
-  for (const element of document.querySelectorAll('[data-i18n]')) {
+  for (const element of document.querySelectorAll('.aqm [data-i18n]')) {
     const key = element.getAttribute('data-i18n');
-    let text = null;
     try {
       const value = Homey.__(key);
-      if (value && value !== key) text = value;
+      if (value && value !== key) element.textContent = value;
     } catch (error) { /* keep the markup */ }
-    if (text) element.textContent = text;
   }
+  try { Homey.setTitle(t('repair.lid.title')); } catch (error) { /* Homey's own header */ }
 
-  try { Homey.setTitle(t('repair.calibrate.title')); } catch (error) { /* Homey's own header */ }
+  const $ = (id) => document.getElementById('aqm-' + id);
+  const logEl = $('log');
+  const gone = () => !document.body.contains(logEl);
+  let state = null;
+  let busy = false;
+  // Whether demo mode is on; null until the toilet has said so. Asked again at every
+  // third refresh: it can be switched off, or the toilet lose its power, meanwhile.
+  const DEMO_EVERY = 3;
+  let demo = null;
+  let demoAnswers = 0;
+  let demoKnown = false; // the toilet has answered at least once
+  let demoAge = 0;
+  let demoTurn = 0; // an answer from before a switch says nothing about after it
+  // In demo mode the toilet says that someone is seated. While it says so the button
+  // switches off, whatever was read: on is not possible then, and nobody gets stuck.
+  const demoGoesOff = () => demo === true || (demo === false && Boolean(state && state.seated));
+  // Steps of one command each: MAINTENANCE_STEPS in the device, which are the ids of the
+  // buttons with a dash for "_".
+  const PROCEDURES = ['descaling_start', 'descaling_continue', 'descaling_cancel', 'shower_unlock', 'arm_start', 'arm_next', 'filter_reset', 'calibrate'];
+  const LID = ['start', 'up', 'down', 'save'];
+  const CONFIRM = {
+    descaling_start: 'repair.maintenance.descaling_confirm',
+    shower_unlock: 'repair.maintenance.unlock_how',
+    arm_start: 'repair.maintenance.arm_confirm',
+    filter_reset: 'repair.maintenance.filter_how',
+    calibrate: 'repair.lid.calibrate_confirm'
+  };
+  const DONE = { start: 'repair.lid.angle_started', save: 'repair.calibrate.saved', calibrate: 'repair.maintenance.calibrate_started' };
+  const idOf = (step) => step.replace(/_/g, '-');
 
   function write(line, bad) {
     logEl.textContent = (logEl.textContent ? logEl.textContent + '\n' : '') + line;
@@ -114,41 +213,137 @@
     logEl.scrollTop = logEl.scrollHeight;
   }
 
-  function setBusy(busy) {
-    buttons.start.disabled = busy;
-    // The adjust and save buttons stay locked until the routine has been
-    // started, so a stray press cannot write an offset on its own.
-    const locked = busy || !started;
-    buttons.up.disabled = locked;
-    buttons.down.disabled = locked;
-    buttons.save.disabled = locked;
-  }
-
-  let started = false;
-
-  function send(step) {
-    setBusy(true);
-    write(step + ': ' + t('repair.calibrate.sending'));
-    Homey.emit('calibrationStep', { step: step }, (error, result) => {
-      if (error) {
-        write(step + ': ' + t('repair.calibrate.failed') + ' — ' + (error.message || error), true);
-        setBusy(false);
-        return;
-      }
-      // Print the raw acknowledgement: this is the only evidence that the
-      // command reached the toilet and was understood.
-      // Parameter 7 is the service state: 0 is normal operation, anything else
-      // means the toilet is still in the routine.
-      write(step + ': code ' + result.code + ' → ' + JSON.stringify(result.response)
-        + '  [service ' + (result.serviceState === null ? '?' : result.serviceState) + ']');
-      if (step === 'start') { started = true; write(t('repair.calibrate.started')); }
-      if (step === 'save') { write(t('repair.calibrate.saved')); }
-      setBusy(false);
+  function emit(name, data) {
+    return new Promise((resolve, reject) => {
+      Homey.emit(name, data || {}, (error, result) => (error ? reject(error) : resolve(result)));
     });
   }
 
-  for (const step of Object.keys(buttons)) {
-    buttons[step].addEventListener('click', () => send(step));
+  // "On" and "off" as one line of their own: the texts are written for the middle of a sentence.
+  const onOff = (on) => {
+    const word = t(on ? 'state.on' : 'state.off');
+    return word.charAt(0).toUpperCase() + word.slice(1);
+  };
+
+  function render(next) {
+    if (gone()) return;
+    if (next) state = next;
+    const open = Boolean(state && state.open);
+    if (state) {
+      const descaling = state.descaling || {};
+      const days = (n) => (Number.isFinite(n) ? n + ' ' + t('repair.maintenance.days') : '-');
+      $('descaling').textContent = descaling.status || '-';
+      $('descaling-days').textContent = days(descaling.days);
+      $('descaling-left-row').hidden = !descaling.minutesLeft;
+      $('descaling-left').textContent = descaling.minutesLeft ? descaling.minutesLeft + ' ' + t('repair.maintenance.minutes') : '-';
+      $('arms').textContent = state.armCleaning || '-';
+      $('arm-cleaned').textContent = state.armCleaned || t('repair.setup.unknown');
+      $('filter-days').textContent = days(state.filterDays);
+    }
+    // The toilet does one thing at a time: none of these while the maximum position is open.
+    for (const step of PROCEDURES) $(idOf(step)).disabled = busy || !state || open;
+    $('start').disabled = busy || !state || open;
+    $('demo').textContent = demo === null ? (demoAnswers ? t('repair.setup.unknown') : '-') : onOff(demo);
+    $('demo-toggle').textContent = t(demoGoesOff() ? 'repair.maintenance.demo_off' : 'repair.maintenance.demo_on');
+    $('demo-toggle').disabled = busy || demo === null || open;
+    // Locked until the adjustment has been started, so a stray press changes nothing.
+    for (const step of ['up', 'down', 'save']) $(step).disabled = busy || !open;
   }
+
+  function send(step) {
+    if (busy) return;
+    busy = true;
+    render();
+    const label = $(idOf(step)).textContent;
+    const lid = LID.includes(step);
+    write(label + ': ' + t('repair.setup.sending'));
+    emit(lid ? 'calibrationStep' : 'maintenanceStep', { step: step }).then((result) => {
+      busy = false;
+      if (gone()) return;
+      write(label + ': ' + t(DONE[step] || 'repair.maintenance.accepted'));
+      if (!lid) render(result);
+      else render({ ...state, open: step !== 'save' });
+    }).catch((error) => {
+      busy = false;
+      if (gone()) return;
+      write(label + ': ' + t('repair.setup.failed') + ': ' + ((error && error.message) || error), true);
+      render();
+    });
+  }
+
+  function ask(question, go) {
+    try {
+      Homey.confirm(question, 'warning', (error, yes) => { if (!error && yes) go(); });
+    } catch (error) {
+      if (window.confirm(question)) go();
+    }
+  }
+  for (const step of PROCEDURES.concat(LID)) {
+    $(idOf(step)).addEventListener('click', () => (CONFIRM[step] ? ask(t(CONFIRM[step]), () => send(step)) : send(step)));
+  }
+  // The toilet is asked afterwards, so what is written here is what it holds.
+  function switchDemo(on) {
+    if (busy) return;
+    busy = true;
+    demoTurn += 1;
+    const label = $('demo-toggle').textContent;
+    render();
+    write(label + ': ' + t('repair.setup.sending'));
+    emit('setDemoMode', { on: on }).then((now) => {
+      busy = false;
+      demo = now;
+      demoAge = 0;
+      if (gone()) return;
+      write(label + ': ' + onOff(now));
+      render();
+    }).catch((error) => {
+      busy = false;
+      // It may have arrived all the same: asked again.
+      demo = null;
+      demoAnswers = 0;
+      if (gone()) return;
+      write(label + ': ' + t('repair.setup.failed') + ': ' + ((error && error.message) || error), true);
+      render();
+    });
+  }
+  $('demo-toggle').addEventListener('click', () => (demoGoesOff() ? switchDemo(false) : ask(t('repair.maintenance.demo_confirm'), () => switchDemo(true))));
+  $('to-status').addEventListener('click', () => Homey.showView('error_status'));
+
+  // What is known shows at once, then what the toilet says. One question at a time.
+  let asking = false;
+  function refresh(first) {
+    if (busy || asking) return;
+    asking = true;
+    emit('getMaintenance', { refresh: !first })
+      .then((next) => {
+        // Away, perhaps without power: what it said about demo mode may not hold any more.
+        if (!busy && next && next.reached === false) demo = null;
+        if (!busy) render(next);
+        if (first || busy || gone() || (next && next.reached === false)) return null;
+        // After the status. A toilet that does not know it is asked twice more.
+        demoAge += 1;
+        if (demo === null ? !demoKnown && demoAnswers >= 3 : demoAge < DEMO_EVERY) return null;
+        const turn = demoTurn;
+        const answered = (on) => {
+          if (turn !== demoTurn) return;
+          demo = on;
+          demoAge = 0;
+          if (!gone()) render();
+        };
+        return emit('getDemoMode').then((on) => {
+          demoAnswers += 1;
+          if (typeof on === 'boolean') demoKnown = true;
+          answered(typeof on === 'boolean' ? on : null);
+        }, () => answered(null));
+      })
+      .catch(() => { /* asked again below */ })
+      .then(() => { asking = false; if (first && !gone()) refresh(false); });
+  }
+  const timer = setInterval(() => {
+    if (gone()) { clearInterval(timer); return; }
+    refresh(false);
+  }, 5000);
+  render();
+  refresh(true);
   })();
 </script>

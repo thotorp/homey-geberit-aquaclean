@@ -11,7 +11,7 @@
 #
 # C3-specific notes: one RISC-V core is shared between WiFi and BLE, and there
 # is 400 KB SRAM against 520 KB on a classic ESP32. Hence esp-idf and BLE 5.0
-# disabled. A classic ESP32 works too — drop the esp32: variant/sdkconfig block
+# disabled. A classic ESP32 works too: drop the esp32: variant/sdkconfig block
 # and use your board's own settings.
 
 esphome:
@@ -23,7 +23,7 @@ esp32:
   framework:
     type: esp-idf
     sdkconfig_options:
-      CONFIG_BT_BLE_50_FEATURES_SUPPORTED: n   # BLE 5.0 off — frees ~40 KB RAM
+      CONFIG_BT_BLE_50_FEATURES_SUPPORTED: n   # BLE 5.0 off: frees ~40 KB RAM
       CONFIG_BT_BLE_42_FEATURES_SUPPORTED: y   # BLE 4.2 is all the AquaClean needs
 
 logger:
@@ -31,7 +31,7 @@ logger:
   baud_rate: 0   # UART logger off; logging over the API still works
 
 # ---------------------------------------------------------------------------
-# Native API on port 6053 — this is what the Homey app connects to.
+# Native API on port 6053: this is what the Homey app connects to.
 # Runs unencrypted: API 1.14 removed password authentication, and plaintext
 # framing is confirmed working against this chip. That keeps the Homey app
 # free of a Noise handshake and of external dependencies.
@@ -61,7 +61,7 @@ wifi:
 
 # ---------------------------------------------------------------------------
 # BLE proxy
-# active: true gives two-way GATT — required for the AquaClean; passive
+# active: true gives two-way GATT: required for the AquaClean; passive
 # scanning is not enough. 320/200 ms (62.5 % duty cycle) is the scan setting
 # confirmed in daily operation on a C3.
 # ---------------------------------------------------------------------------
@@ -82,7 +82,7 @@ bluetooth_proxy:
 # restart. Keep both, or the app cannot recover a wedged proxy by itself.
 #
 # Clear Bluetooth Cache wipes NVS, including the NimBLE GATT cache. It is the
-# fix for ATT error 0x01 (Invalid Handle) — a plain reboot does not help,
+# fix for ATT error 0x01 (Invalid Handle): a plain reboot does not help,
 # because NVS survives restarts.
 # ---------------------------------------------------------------------------
 button:
@@ -99,7 +99,7 @@ sensor:
     name: "Proxy WiFi Signal"
     update_interval: 60s
 
-  # Heap diagnostics — the most important numbers on this board.
+  # Heap diagnostics: the most important numbers on this board.
   # If "Proxy Max Free Block" drops below ~25 KB, GATT becomes unreliable in a
   # confusing way: BLE connects fine, but reads time out.
   - platform: debug

@@ -1,0 +1,302 @@
+<!--
+  "Firmware update" of the ESP32 behind a device.
+
+  Looking and installing are two steps: the first button only compares versions and shows
+  what changed, and nothing reaches the ESP32 before the user has pressed the second one
+  and confirmed it. The update itself runs in the app (lib/firmware-update.js), so
+  closing this screen does not stop it. Under it are the earlier versions the page of the
+  proxy has kept, each with what it brought and a button of its own. A proxy can also be
+  updated without anyone pressing, once that is switched on here.
+
+  English text sits in the markup so a failing translation call degrades to readable
+  English rather than a blank screen. The changelog is written as text, never as markup.
+-->
+<style>
+  .aqf { padding: 0 24px 24px; line-height: 1.5; }
+  .aqf .facts { margin: 8px 0; font-size: 0.9em; }
+  .aqf .facts div { display: flex; justify-content: space-between; gap: 12px;
+                    padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.18); }
+  .aqf .facts dt { opacity: 0.6; }
+  .aqf .facts dd { margin: 0; text-align: right; overflow-wrap: anywhere;
+                   font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .aqf .state { margin: 14px 0; padding: 14px; border-radius: 10px; text-align: center;
+                border: 1px solid rgba(128,128,128,0.45); }
+  .aqf .state.good { border-color: rgba(26,138,60,0.5); }
+  .aqf .state.bad { border-color: rgba(192,57,43,0.55); }
+  .aqf .label { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em;
+                opacity: 0.6; margin: 18px 0 6px; }
+  .aqf .small { font-size: 0.85em; opacity: 0.8; }
+  .aqf .version { font-weight: 600; margin: 10px 0 2px; }
+  .aqf .notes { font-size: 0.88em; white-space: pre-line; overflow-wrap: anywhere; }
+  .aqf button, .aqf select { width: 100%; box-sizing: border-box; padding: 12px; margin-top: 10px;
+                font-size: 0.95em; border-radius: 6px; border: 1px solid rgba(128,128,128,0.4);
+                background: transparent; color: inherit; }
+  .aqf button { cursor: pointer; }
+  .aqf button.primary { background: #0072BA; border-color: #0072BA; color: #fff; }
+  .aqf button[disabled], .aqf select[disabled] { opacity: 0.4; cursor: default; }
+  .aqf .bar { height: 8px; border-radius: 4px; background: rgba(128,128,128,0.25); overflow: hidden; margin-top: 12px; }
+  .aqf .bar div { height: 100%; width: 0; background: #0072BA; }
+  .aqf [hidden] { display: none; }
+</style>
+
+<div class="aqf">
+  <p data-i18n="repair.firmware.intro">Looks for new firmware for the ESP32 on GitHub. Nothing is installed until you choose to.</p>
+  <dl class="facts">
+    <div><dt data-i18n="repair.firmware.installed">Installed</dt><dd id="aqf-installed">-</dd></div>
+    <div><dt data-i18n="repair.firmware.latest">Newest</dt><dd id="aqf-latest">-</dd></div>
+  </dl>
+  <button id="aqf-look" class="primary" data-i18n="repair.firmware.look">Look for an update</button>
+
+  <div id="aqf-state" class="state" hidden></div>
+  <div id="aqf-bar" class="bar" hidden><div id="aqf-fill"></div></div>
+  <p id="aqf-close" class="small" hidden data-i18n="repair.firmware.may_close">You can close this screen. The update goes on.</p>
+
+  <div id="aqf-news" hidden>
+    <div class="label" data-i18n="repair.firmware.whats_new">What is new</div>
+    <div id="aqf-notes"></div>
+  </div>
+
+  <div id="aqf-go" hidden>
+    <button id="aqf-install" class="primary"></button>
+    <p class="small" data-i18n="repair.firmware.before">This takes a few minutes. Keep the power to the ESP32 on. Homey cannot control the toilet meanwhile. Wi-Fi and other settings are kept.</p>
+  </div>
+
+  <div id="aqf-auto" hidden>
+    <div class="label" data-i18n="repair.firmware.auto">Update automatically</div>
+    <select id="aqf-auto-on"></select>
+    <select id="aqf-auto-hour" hidden></select>
+    <p class="small" data-i18n="repair.firmware.auto_hint">Homey looks for a newer version every hour, or once a day at the time you choose, and installs it when the toilet is not in use. You get a notification afterwards. If you go back to an earlier version, this is switched off. While this is off, you only get a notification when there is a new version.</p>
+  </div>
+
+  <div id="aqf-earlier" hidden>
+    <div class="label" data-i18n="repair.firmware.earlier">Earlier versions</div>
+    <div id="aqf-versions"></div>
+  </div>
+</div>
+
+<script type="application/javascript">
+  // Wrapped in an IIFE because repair views share one JS scope.
+  (function () {
+  const FALLBACK = {
+    'repair.firmware.title': 'Firmware update',
+    'repair.firmware.looking': 'Looking for an update…',
+    'repair.firmware.state_newer': 'There is an update.',
+    'repair.firmware.state_same': 'No update. You have the newest version.',
+    'repair.firmware.state_ahead': 'No update. The ESP32 has a newer version than the published one.',
+    'repair.firmware.state_test_build': 'No update. The ESP32 runs a test version, and the app does not replace those.',
+    'repair.firmware.state_own_build': 'The app cannot update this firmware, because it was not installed from the install page. Update it the way you installed it.',
+    'repair.firmware.state_chip': 'There is no firmware for this type of ESP32 on the page.',
+    'repair.firmware.no_notes': 'There is no list of changes for this version.',
+    'repair.firmware.install': 'Install the update',
+    'repair.firmware.reinstall': 'Install the same version again',
+    'repair.firmware.confirm': 'Install version {{version}} on the ESP32 now?',
+    'repair.firmware.confirm_back': 'Go back to version {{version}}? It is older than the one the ESP32 runs now.',
+    'repair.firmware.install_this': 'Install version {{version}}',
+    'repair.firmware.installed': 'Installed',
+    'repair.firmware.auto_no': 'No',
+    'repair.firmware.auto_yes': 'Yes',
+    'repair.firmware.auto_soon': 'As soon as possible',
+    'repair.firmware.phase_download': 'Downloading version {{version}}…',
+    'repair.firmware.phase_send': 'Sending it to the ESP32. Keep its power on.',
+    'repair.firmware.phase_restart': 'The ESP32 restarts. This can take a few minutes.',
+    'repair.firmware.done': 'Done. The ESP32 now runs version {{version}}.',
+    'repair.setup.failed': 'Failed'
+  };
+
+  // A missing key comes back as the key itself.
+  function t(key, version) {
+    let text = null;
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) text = value;
+    } catch (error) { /* the English below */ }
+    return (text || FALLBACK[key] || key).replace(/\{\{\s*version\s*\}\}/g, version || '');
+  }
+
+  for (const element of document.querySelectorAll('.aqf [data-i18n]')) {
+    const key = element.getAttribute('data-i18n');
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) element.textContent = value;
+    } catch (error) { /* keep the markup */ }
+  }
+  try { Homey.setTitle(t('repair.firmware.title')); } catch (error) { /* Homey's own header */ }
+
+  const $ = (id) => document.getElementById('aqf-' + id);
+  const stateEl = $('state');
+  const gone = () => !document.body.contains(stateEl);
+  let looking = false;
+  let last = null;
+
+  function emit(name, data) {
+    return new Promise((resolve, reject) => {
+      Homey.emit(name, data || {}, (error, result) => (error ? reject(error) : resolve(result)));
+    });
+  }
+
+  function say(text, kind) {
+    stateEl.textContent = text || '';
+    stateEl.className = 'state' + (kind ? ' ' + kind : '');
+    stateEl.hidden = !text;
+  }
+
+  function fill(select, list, chosen) {
+    while (select.firstChild) select.removeChild(select.firstChild);
+    for (const entry of list) {
+      const option = document.createElement('option');
+      option.value = entry.id;
+      option.textContent = entry.name;
+      select.appendChild(option);
+    }
+    select.value = chosen;
+  }
+
+  function line(parent, text, name) {
+    const element = document.createElement('div');
+    element.className = name;
+    element.textContent = text;
+    parent.appendChild(element);
+  }
+
+  // The lists are only touched when the choice has changed: they may be open.
+  let auto = null;
+  let saving = false;
+  function renderAuto(next) {
+    if (gone() || saving) return;
+    $('auto').hidden = !next;
+    if (!next || (auto && auto.on === next.on && auto.hour === next.hour)) return;
+    auto = next;
+    fill($('auto-on'), [{ id: 'no', name: t('repair.firmware.auto_no') }, { id: 'yes', name: t('repair.firmware.auto_yes') }], next.on ? 'yes' : 'no');
+    const hours = [{ id: 'soon', name: t('repair.firmware.auto_soon') }];
+    for (let hour = 0; hour < 24; hour += 1) hours.push({ id: String(hour), name: (hour < 10 ? '0' : '') + hour + ':00' });
+    fill($('auto-hour'), hours, next.hour === null ? 'soon' : String(next.hour));
+    $('auto-hour').hidden = !next.on;
+  }
+  function chooseAuto() {
+    const hour = $('auto-hour').value;
+    const before = auto;
+    saving = true;
+    auto = null;
+    emit('setFirmwareAuto', { on: $('auto-on').value === 'yes', hour: hour === 'soon' || hour === '' ? null : Number(hour) })
+      .then((result) => { saving = false; renderAuto(result.auto); })
+      .catch((error) => { saving = false; renderAuto(before); failed(error); });
+  }
+  $('auto-on').addEventListener('change', chooseAuto);
+  $('auto-hour').addEventListener('change', chooseAuto);
+
+  let shown = null;
+  function render(result) {
+    if (gone() || !result) return;
+    last = result;
+    shown = JSON.stringify(result);
+    renderAuto(result.auto);
+    const found = result.found;
+    const job = result.job;
+    const running = Boolean(job && job.phase !== 'done' && job.phase !== 'failed');
+    const offer = Boolean(found && !job && (found.state === 'newer' || found.state === 'same'));
+
+    if (found) {
+      $('installed').textContent = found.installed || '-';
+      $('latest').textContent = found.latest || '-';
+    } else if (job && job.phase === 'done') {
+      $('installed').textContent = job.version;
+      $('latest').textContent = job.version;
+    }
+    if (running) say(t('repair.firmware.phase_' + job.phase, job.version));
+    else if (job && job.phase === 'done') say(t('repair.firmware.done', job.version), 'good');
+    else if (job) say(t('repair.setup.failed') + ': ' + job.message, 'bad');
+    else if (found) say(t('repair.firmware.state_' + found.state), found.state === 'newer' || found.state === 'same' ? 'good' : '');
+
+    $('bar').hidden = !running || job.phase === 'restart';
+    $('fill').style.width = (running ? job.percent : 0) + '%';
+    $('close').hidden = !running;
+    $('look').disabled = running || looking;
+
+    const news = offer && (found.state === 'newer' || found.notes.length > 0);
+    $('news').hidden = !news;
+    const notes = $('notes');
+    while (notes.firstChild) notes.removeChild(notes.firstChild);
+    if (news) {
+      for (const note of found.notes) {
+        line(notes, note.version, 'version');
+        line(notes, note.text, 'notes');
+      }
+      if (!found.notes.length) line(notes, t('repair.firmware.no_notes'), 'notes');
+    }
+
+    $('go').hidden = !offer;
+    $('install').textContent = t(found && found.state === 'same' ? 'repair.firmware.reinstall' : 'repair.firmware.install');
+    $('install').className = found && found.state === 'same' ? '' : 'primary';
+
+    const earlier = found && !job && found.earlier ? found.earlier : [];
+    const versions = $('versions');
+    $('earlier').hidden = !earlier.length;
+    while (versions.firstChild) versions.removeChild(versions.firstChild);
+    for (const entry of earlier) {
+      line(versions, entry.version + (entry.installed ? ' (' + t('repair.firmware.installed').toLowerCase() + ')' : ''), 'version');
+      line(versions, entry.text || t('repair.firmware.no_notes'), 'notes');
+      const button = document.createElement('button');
+      button.textContent = entry.installed ? t('repair.firmware.reinstall') : t('repair.firmware.install_this', entry.version);
+      button.addEventListener('click', () => install(entry.version, entry.older, { version: entry.version }));
+      versions.appendChild(button);
+    }
+  }
+
+  function failed(error) {
+    if (gone()) return;
+    say(t('repair.setup.failed') + ': ' + ((error && error.message) || error), 'bad');
+  }
+
+  function look() {
+    if (looking) return;
+    looking = true;
+    for (const id of ['look', 'install']) $(id).disabled = true;
+    $('earlier').hidden = true;
+    say(t('repair.firmware.looking'));
+    emit('lookForFirmware').then((result) => { looking = false; render(result); }).catch((error) => {
+      looking = false;
+      if (gone()) return;
+      for (const id of ['news', 'go']) $(id).hidden = true;
+      failed(error);
+    }).then(() => {
+      if (gone()) return;
+      $('install').disabled = false;
+      $('look').disabled = Boolean(last && last.job && last.job.phase !== 'done' && last.job.phase !== 'failed');
+    });
+  }
+
+  $('look').addEventListener('click', look);
+
+  let starting = false;
+  function install(version, older, data) {
+    const go = () => {
+      if (starting) return;
+      starting = true;
+      $('install').disabled = true;
+      emit('startFirmware', data).then(render).catch(failed).then(() => { starting = false; if (!gone()) $('install').disabled = false; });
+    };
+    const question = t(older ? 'repair.firmware.confirm_back' : 'repair.firmware.confirm', version);
+    try {
+      Homey.confirm(question, 'warning', (error, yes) => { if (!error && yes) go(); });
+    } catch (error) {
+      if (window.confirm(question)) go();
+    }
+  }
+  $('install').addEventListener('click', () => install(last && last.found ? last.found.latest : '', false));
+
+  // An update that runs already shows at once, also after the screen was closed.
+  const ask = () => emit('getFirmware').then((result) => {
+    // Only what is new: a message about something that went wrong stays.
+    if (looking || saving || JSON.stringify(result) === shown) return;
+    // An update that is called off (updating by itself was switched off) leaves no trace.
+    const dropped = Boolean(!result.job && last && last.job && last.job.phase !== 'done' && last.job.phase !== 'failed');
+    if (dropped && !gone()) say('');
+    if (result.job || !last || dropped) render(result);
+  }).catch(() => { /* asked again below */ });
+  const timer = setInterval(() => {
+    if (gone()) { clearInterval(timer); return; }
+    if (!looking) ask();
+  }, 1500);
+  ask();
+  })();
+</script>

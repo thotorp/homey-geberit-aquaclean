@@ -24,18 +24,20 @@
   .aq .what { margin-top: 12px; font-size: 0.95em; }
   .aq .when { margin-top: 14px; font-size: 0.8em; opacity: 0.6; }
   .aq .buttons { display: flex; gap: 10px; }
-  .aq button { flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 12px;
+  .aq button { flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 12px 8px; overflow-wrap: anywhere;
                font-size: 0.95em; border-radius: 6px; cursor: pointer;
                border: 1px solid rgba(128,128,128,0.4); background: transparent;
                color: inherit; }
   .aq button.primary { background: #0072BA; border-color: #0072BA; color: #fff; }
+  .aq button.danger { border-color: rgba(192, 57, 43, 0.6); color: #c0392b; }
+  .aq #log.bad { color: #c0392b; opacity: 1; }
   .aq button[disabled] { opacity: 0.4; cursor: default; }
   .aq .note { margin-top: 16px; font-size: 0.82em; opacity: 0.7; }
   .aq .facts { margin: 0 0 16px; font-size: 0.85em; }
   .aq .facts div { display: flex; justify-content: space-between; gap: 12px;
                    padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.18); }
   .aq .facts dt { opacity: 0.6; }
-  .aq .facts dd { margin: 0; text-align: right;
+  .aq .facts dd { margin: 0; text-align: right; overflow-wrap: anywhere;
                   font-family: ui-monospace, Menlo, Consolas, monospace; }
 </style>
 
@@ -49,19 +51,32 @@
   <!-- Signal strength and the toilet's own identity, so a fault can be quoted
        to Geberit in full and a failed read can be told apart from a weak link. -->
   <dl class="facts" id="facts" hidden>
-    <div><dt data-i18n="repair.facts.signal">Bluetooth signal</dt><dd id="fact-signal">—</dd></div>
-    <div><dt data-i18n="repair.facts.model">Model</dt><dd id="fact-model">—</dd></div>
-    <div><dt data-i18n="repair.facts.serial">Serial number</dt><dd id="fact-serial">—</dd></div>
-    <div><dt data-i18n="repair.facts.firmware">Firmware</dt><dd id="fact-firmware">—</dd></div>
+    <div><dt data-i18n="repair.facts.signal">Bluetooth signal</dt><dd id="fact-signal">-</dd></div>
+    <div><dt data-i18n="repair.facts.model">Model</dt><dd id="fact-model">-</dd></div>
+    <div><dt data-i18n="repair.facts.serial">Serial number</dt><dd id="fact-serial">-</dd></div>
+    <div><dt data-i18n="repair.facts.firmware">Firmware version</dt><dd id="fact-firmware">-</dd></div>
+    <!-- In full: the tile has room for the time only. -->
+    <div><dt data-i18n="repair.facts.last_saved">Last saved</dt><dd id="fact-last-saved">-</dd></div>
   </dl>
 
   <div class="buttons">
     <button id="refresh" data-i18n="repair.status.refresh">Check again</button>
     <button id="reset" data-i18n="repair.status.reset">Reconnect</button>
   </div>
+  <p class="note" data-i18n="repair.status.proxy_buttons_how">Check again reads the status from the toilet again. Reconnect starts the connection over if contact is lost.</p>
   <div class="buttons" style="margin-top:10px">
-    <button id="calibrate" class="primary" data-i18n="repair.status.calibrate">Calibrate seat and lid</button>
+    <button id="to-users" data-i18n="repair.users.title">Users and profiles</button>
+    <button id="calibrate" class="primary" data-i18n="repair.lid.title">Maintenance</button>
   </div>
+  <div class="buttons" style="margin-top:10px">
+    <button id="to-firmware" data-i18n="repair.firmware.title">Firmware update</button>
+    <button id="read-info" data-i18n="repair.status.read_info">Read device information now</button>
+  </div>
+  <div class="buttons" style="margin-top:10px">
+    <button id="restart-proxy" data-i18n="repair.status.restart_proxy">Restart Bluetooth proxy</button>
+    <button id="clear-cache" class="danger" data-i18n="repair.status.clear_cache">Clear Bluetooth cache</button>
+  </div>
+  <p id="log" class="note" hidden></p>
 
   <p class="note" id="note" data-i18n="repair.status.note">The toilet reports only the most recent fault, with no history. Homey records every change under Insights.</p>
 </div>
@@ -76,20 +91,25 @@
   const FALLBACK = {
     'repair.status.title': 'Status',
     'repair.status.reading': 'Reading the status from the toilet…',
-    'repair.status.ok': 'No error',
-    'repair.status.okWhat': 'The toilet reports no fault.',
+    'repair.status.connected_ok': 'Connected, no error',
+    'repair.status.connected_ok_what': 'Homey is in contact with the toilet, and it reports no fault.',
     'repair.status.unreachable': 'Could not reach the toilet',
-    'repair.status.unreachableWhat': 'This is not the same as "no error" — the status below may be out of date.',
-    'repair.status.unknownCode': 'Unknown code — quote it to Geberit service.',
+    'repair.status.unreachableWhat': 'This is not the same as "no error". The status below may be out of date.',
+    'repair.status.unknownCode': 'Unknown code: quote it to Geberit service.',
     'repair.status.updated': 'Updated',
     'repair.status.refresh': 'Check again',
     'repair.status.reset': 'Reconnect',
     'repair.status.resetting': 'Reconnecting…',
-    'repair.status.calibrate': 'Calibrate seat and lid'
+    'repair.lid.title': 'Maintenance',
+    'repair.status.restart_proxy_how': 'Reboots the ESP32. The connection is gone for about half a minute.',
+    'repair.status.clear_cache_how': 'Asks the proxy to forget what it cached. On firmware from the browser installer this also erases its Wi-Fi.',
+    'repair.setup.sending': 'Sending…',
+    'repair.setup.done': 'Done.',
+    'repair.setup.failed': 'Failed'
   };
 
   // A missing key comes back as the key itself, which would read as
-  // "repair.status.ok" on screen.
+  // "repair.status.connected_ok" on screen.
   function t(key) {
     try {
       const text = Homey.__(key);
@@ -125,11 +145,12 @@
       codeEl.textContent = t('repair.status.unreachable');
       whatEl.textContent = t('repair.status.unreachableWhat');
     } else if (!result.known) {
-      codeEl.textContent = '—';
+      codeEl.textContent = '-';
       whatEl.textContent = t('repair.status.unreachableWhat');
     } else if (!result.code) {
-      codeEl.textContent = t('repair.status.ok');
-      whatEl.textContent = t('repair.status.okWhat');
+      // Read from the toilet just now, so there is contact as well as no fault.
+      codeEl.textContent = t('repair.status.connected_ok');
+      whatEl.textContent = t('repair.status.connected_ok_what');
     } else {
       // The manual's own notation, so it can be quoted to Geberit as-is.
       codeEl.textContent = result.hex;
@@ -146,7 +167,7 @@
   const factsEl = document.getElementById('facts');
   function setFact(id, value) {
     document.getElementById(id).textContent =
-      (value === null || value === undefined || value === '') ? '—' : value;
+      (value === null || value === undefined || value === '') ? '-' : value;
   }
   function renderFacts(result) {
     const signal = Number.isFinite(result.signalStrength)
@@ -155,9 +176,10 @@
     setFact('fact-model', result.model);
     setFact('fact-serial', result.serialNumber);
     setFact('fact-firmware', result.firmware);
+    setFact('fact-last-saved', result.lastSaved);
     // Only worth showing once there is something in it; an all-dashes block is
     // noise on a fresh device that has not read its identity yet.
-    factsEl.hidden = !(signal || result.model || result.serialNumber || result.firmware);
+    factsEl.hidden = !(signal || result.model || result.serialNumber || result.firmware || result.lastSaved);
   }
 
   function load(refresh) {
@@ -199,6 +221,38 @@
     });
   });
   calibrateBtn.addEventListener('click', () => Homey.showView('calibrate_lid'));
+  document.getElementById('to-firmware').addEventListener('click', () => Homey.showView('firmware'));
+  document.getElementById('to-users').addEventListener('click', () => Homey.showView('users'));
+
+  // Three things that are done once, on request.
+  const logEl = document.getElementById('log');
+  const onceBtns = ['read-info', 'restart-proxy', 'clear-cache'].map(id => document.getElementById(id));
+  function run(name, data) {
+    for (const button of onceBtns) button.disabled = true;
+    logEl.hidden = false;
+    logEl.className = 'note';
+    logEl.textContent = t('repair.setup.sending');
+    Homey.emit(name, data, (error, result) => {
+      for (const button of onceBtns) button.disabled = false;
+      logEl.className = error ? 'note bad' : 'note';
+      logEl.textContent = error
+        ? t('repair.setup.failed') + ': ' + (error.message || error)
+        : t('repair.setup.done');
+      if (!error && result) render(result);
+    });
+  }
+  function ask(question, go) {
+    try {
+      Homey.confirm(question, 'warning', (error, yes) => { if (!error && yes) go(); });
+    } catch (error) {
+      if (window.confirm(question)) go();
+    }
+  }
+  onceBtns[0].addEventListener('click', () => run('readInformation', {}));
+  onceBtns[1].addEventListener('click', () => ask(t('repair.status.restart_proxy_how'),
+    () => run('proxyButton', { button: 'restart_ble_proxy' })));
+  onceBtns[2].addEventListener('click', () => ask(t('repair.status.clear_cache_how'),
+    () => run('proxyButton', { button: 'clear_ble_cache' })));
 
   load(true);
   })();

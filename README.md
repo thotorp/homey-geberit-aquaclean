@@ -34,17 +34,6 @@ In the Homey App Store: <https://homey.app/a/com.thomastorp.geberit-aquaclean/>
 
 Click to enlarge.
 
-**ESP32-S3 bridge**, an experimental second device type. It is not in the App Store yet;
-the code is on the [`add-bridge-device-type`](https://github.com/thotorp/homey-geberit-aquaclean/tree/add-bridge-device-type) branch:
-
-<p>
-  <a href="docs/screenshots/bridge-controls.png"><img src="docs/screenshots/bridge-controls.png" alt="Bridge: device controls" width="250"></a>
-  <a href="docs/screenshots/bridge-status.png"><img src="docs/screenshots/bridge-status.png" alt="Bridge: live status" width="250"></a>
-  <a href="docs/screenshots/bridge-maintenance.png"><img src="docs/screenshots/bridge-maintenance.png" alt="Bridge: maintenance" width="250"></a>
-</p>
-
-**ESPHome proxy**, the device type this README describes:
-
 <p>
   <a href="docs/screenshots/device-controls.jpg"><img src="docs/screenshots/device-controls.jpg" alt="Device controls" width="250"></a>
   <a href="docs/screenshots/device-status.jpg"><img src="docs/screenshots/device-status.jpg" alt="Live status" width="250"></a>
@@ -53,19 +42,40 @@ the code is on the [`add-bridge-device-type`](https://github.com/thotorp/homey-g
 
 ## Features
 
-- Anal shower, lady shower and dryer: start, stop and toggle
-- Lid open and close, odour extraction with a tunable run-on time
-- Live status: who is sitting, what is running, descaling state, last error
-- Every per-profile setting (shower pressure and arm position, water and dryer
-  temperature, seat heat, fan power, oscillation), readable and writable, with
-  each write read back from the toilet before it is reported as saved
-- Maintenance: days until descaling and filter change, and a filter reset
-- Usage counters per function, a count for today and a running total
+- Anal shower, Lady shower and dryer: start, stop and toggle
+- Lid open and close, odor extraction with a tunable run-on time
+- Live status: who is sitting, what is running, descaling state and minutes
+  left, arm cleaning status and the date of the last one, last error (also as Homey's own
+  problem alarm, the tile "Toilet fault")
+- What each profile stores (spray intensity and arm position, water and dryer
+  temperature, seat heat, fan power, oscillation), on the page **Users and profiles**
+  under Repair, with each write read back from the toilet before it is reported as saved
+- Switches and sliders for the visit in progress, which change that visit only, the way
+  the remote control's buttons do, without touching a profile
+- An oscillating Lady shower, for once, for the visit, always, or per profile on the page
+  **Users and profiles**
+- Seat heating on and off, orientation light, automatic lid, sensor range and water
+  hardness as tiles on the device
+- Flush, WC water heating and accessibility mode, only on models that have them
+- Maintenance: days until descaling, until the shower is locked and until the
+  filter change, a filter reset, water hardness and the odor extraction run-on
+- Usage counters per function, a count for today and a running total, counted by
+  the app from what it sees. The toilet's own lifetime counters have tiles of their own
 - Error codes shown with the cause and repair measure from Geberit's manual
-- Flow cards for every function, the settings, the maintenance thresholds and a
+- Flow cards for the functions, the settings, the maintenance thresholds and a
   long-visit trigger
-- A repair screen showing the current fault, signal strength and device details
+- A repair screen showing the current fault, signal strength and device details,
+  and a [Maintenance](#maintenance) screen: descaling, arm cleaning, filter,
+  maximum lid position, lid calibration and demo mode
+- [Firmware updates](#firmware-updates) of the ESP32 from the repair screen
 - Automatic recovery when the Bluetooth link wedges
+
+Not yet confirmed on a toilet: a change of the water hardness, the days until the shower is
+locked, and what the Mera Comfort does not have (flush, WC water heating, accessibility
+mode). A tile the toilet refuses three times comes off the device page. These functions come
+from the source of the project
+[barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp),
+not from a measurement here. See [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## Architecture
 
@@ -81,7 +91,7 @@ radio is not used, so the toilet only needs to be near the ESP32, not near Homey
 Three behaviours worth knowing:
 
 - **On-demand.** The toilet accepts one BLE central at a time, and its own
-  remote is dead while anyone is connected. The app connects briefly (~2 s),
+  remote is dead while anyone is connected. The app connects briefly (about 2 s),
   does its work and disconnects. Poll and keep-warm intervals are configurable.
 - **Verified writes.** Every setting is read back before it is reported as saved.
 - **Self-healing.** After repeated failures a circuit breaker restarts the proxy,
@@ -105,7 +115,7 @@ is used, so place the board close with clear line of sight.
 ### 1. Flash the ESP32
 
 Easiest path: **[flash it from your browser](https://thotorp.github.io/homey-geberit-aquaclean/)**.
-Plug the board in over USB, click Install, pick the serial port and enter your
+Plug the board in over USB, press the install button, pick the serial port and enter your
 WiFi on the page. No ESPHome, Python or command line. It needs Chrome or Edge on
 a computer, and works with classic ESP32, C3, C6 and S3 boards. A **C3 or C6** is
 the most reliable; classic ESP32 boards have shown intermittent BLE disconnects
@@ -121,17 +131,20 @@ per operating system, with troubleshooting.
 
 Two details in the config are load-bearing: `connection_slots: 1` with
 `active: true` (the toilet needs two-way GATT and grants one slot), and the
-**restart** and **clear-cache** buttons (the app presses them to recover a
-wedged proxy). On an ESP32-C3, leave `web_server` and `captive_portal` off
-unless the *Max Free Block* sensor stays above ~40 KB.
+**restart** button (the app presses it to recover a wedged proxy; the
+**clear-cache** button is only ever pressed by you, on the **Status** page under Repair). If you add
+`web_server` or `captive_portal` to it on an ESP32-C3, as the installer's firmware does, check
+that the *Max Free Block* sensor stays above about 40 KB.
 
 ### 2. Connect it in Homey
 
-1. Open the app settings and enter the proxy's address: its IP, or
-   `geberit-aquaclean-proxy.local`. Port **6053**. A test button confirms it
-   before you save.
-2. Add the device. Pairing scans through the proxy and lists any AquaClean it
-   sees.
+1. Add a device and choose **AquaClean Mera Comfort**. Pairing
+   asks for the proxy's address: its IP, or `geberit-aquaclean-proxy.local`,
+   port **6053**. A test button confirms it before you continue. The same address
+   can be changed later in the app settings.
+2. Pairing then scans through the proxy and lists any AquaClean it sees. Close the
+   Geberit Home app on your phone first: the toilet accepts one connection at a
+   time.
 3. Optional: adjust the poll intervals and the Bluetooth keep-warm window per
    device.
 
@@ -149,7 +162,96 @@ per toilet, then set each toilet's proxy address in its device settings under
 first toilet can keep the app-wide address and the others point at their own
 board.
 
+## Maintenance
+
+Under **Repair**, **Maintenance** a device has descaling (start, continue, cancel), unlocking
+the shower, the arm cleaning, the filter reset, the maximum lid position and the lid
+calibration. These need someone at the toilet, so they are on that screen only, without a
+tile or a Flow card. The exception is the filter reset, which also has a Flow card. Good to
+know:
+
+- The toilet acknowledges each command, but not what comes of it. Watch the toilet.
+- Before a routine starts or goes on to its next step, the app asks the toilet whether
+  someone is seated, and refuses if so. It does not ask again for each press on Raise and
+  Lower: nobody may sit down while you adjust the lid.
+- A step that counts (raise, lower, next, continue) is sent once. If the connection drops
+  right after it, the screen says so instead of sending it again.
+- While the screen is open Homey keeps its connection, so the remote control does not work.
+- The date of the last arm cleaning is also on a tile. The app reads the toilet's counter once
+  an hour, and soon after a step you press here. The Flow card for it works the same way.
+- The toilet does not tell the maximum lid position, so no number is shown: watch the lid.
+
+The maximum lid position, the lid calibration and the arm cleaning have been run this way on a Mera Comfort.
+The codes of the other commands come from the project
+[barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp),
+and have not been tried from this app yet.
+
+## Firmware updates
+
+The ESP32 can be updated over Wi-Fi from Homey: open the repair screen of the
+device and choose **Firmware update**. **Look for an update** compares the version on the
+ESP32 with the one on this project's GitHub page and shows what has changed since. Nothing
+is installed until you press **Install the update** and confirm it. The same version can be installed again. The screen also
+lists the earlier versions the page has kept (the last three in all), with what each
+brought, and you can go back to one of them.
+
+It can also be updated automatically. This is off until you switch it on, for every hour
+("As soon as possible") or for one hour of the day. It installs only a newer version, waits
+until the toilet is not in use and no maintenance step was run in the last hour, tells you
+with a notification, and gives a version up after three failures. Going back to an earlier
+version switches it off.
+
+While it is off, Homey looks at the GitHub page once a day and tells you with one notification
+when there is a newer version for the proxy. There is a Flow card for it too, "New firmware is
+available". Neither installs anything, and neither comes for a build you compiled yourself.
+
+- It works for firmware from the web installer. A build you compiled yourself is left
+  alone, because your Wi-Fi details are in it, and so are test versions. The exception is a
+  build made from the installer's own files in `esphome/webinstall` with Wi-Fi added: the app
+  cannot tell it from the installer's, and it loses its Wi-Fi when you update it here.
+- The app checks the checksum and the type of chip before it sends anything. If the upload
+  breaks off, the ESP32 keeps its old firmware.
+- The update does not start while someone is seated.
+- The web installer's firmware accepts updates without a password, so anyone on your
+  network can send it firmware. That was already so before the app could do it.
+
+From version 1.1 the proxy can also do this from its own web page (the board's IP address in
+a browser): **Check for Update**, then, from version 1.3, **Install** if there is one. It fetches the same
+images from the same GitHub page. The chip temperature is also a tile in Homey, with a Flow card
+for when it rises above a limit; with version 1.0, which does not measure it, neither is there. That page also shows it, together with the firmware
+version, whether Homey is connected and the free memory. From version 1.2 a file can be uploaded
+there too: the `.ota.bin` for your chip.
+
+From version 1.3 that page is in 13 languages. It lists the toilets the board hears, with
+their signal, which helps when you look for a good place for it, and it has the button that
+installs an update: in 1.1 and 1.2 the page only shows that there is one. When the saved
+Wi-Fi network is gone for 3 minutes, the board opens its own network, **AquaClean Proxy
+Setup**, where you can choose another one with a phone. That network has no password.
+
+The upload has been tested on a real ESP32-C3 with the proxy firmware, including one that was
+broken off halfway.
+
 ## FAQ
+
+**Does anything go to the cloud?**
+
+Nothing about you or your toilet. Homey talks to the ESP32 on your own network, and the
+ESP32 talks to the toilet over Bluetooth. These are the times something goes online:
+
+- **Homey, for firmware updates.** The app gets the list of versions, what changed and the
+  firmware itself from this project's page on GitHub. It does so when you press **Look for
+  an update** or install one,
+  and also by itself: once a day to tell you of a newer version, or as often as
+  you choose if you have switched on automatic updates. GitHub sees your IP address, as it
+  does with any download.
+- **The proxy, from its own web page.** It looks on the same GitHub page when you press
+  **Check for Update** there, and fetches the firmware from it if you then press
+  **Install**. From version 1.3 your browser also reads the list of versions there when you
+  open the page. The page itself loads its layout from ESPHome's website, in your browser.
+
+**Do I need Home Assistant or the ESPHome dashboard?**
+
+No. The board is flashed from a web page, and Homey talks to it directly.
 
 **The Bluetooth connection drops and reconnects about every 30 seconds. Is
 something wrong?**
@@ -162,6 +264,11 @@ it switches to fast polling and holds the connection. If you want fewer
 reconnects, raise **Status interval when idle** in the device's advanced
 settings.
 
+**Why do the usage tiles start at zero?**
+
+The tiles count from the day the device was added. The toilet's own lifetime
+figures are in the device settings under **Device information**.
+
 ## What was learned about the protocol
 
 Highlights that go beyond the prior art, all verified against a live Mera
@@ -172,33 +279,36 @@ Comfort:
   manual descriptor write the toilet never sends a single notification.
 - The 0x11/0x13 session-initialization handshake is unnecessary for request/
   response use: dropping it took a request from 6.3 s to 1.9 s.
-- Profile-setting payloads start with the **profile id** (0–4). Profile 0 is
+- Profile-setting payloads start with the **profile id** (0 to 4). Profile 0 is
   the toilet's "base settings", used when no user profile is selected, and
   cannot be read as "active profile": no readable field reflects which profile
   is active.
 - Stored profile values are read when a function **starts**; writing them
-  mid-shower changes nothing. The remote adjusts pressure live through a channel
-  that is not exposed over this GATT service.
+  mid-shower changes nothing. A level for the visit in progress is set with a
+  separate procedure (`0x08`), which the Flow action "Set a level for this
+  session" uses; it is confirmed on the toilet for seat heat only.
 - Requesting more than eight system parameters in one call crosses a BLE frame
   boundary and leaves the toilet unable to answer `GetFilterStatus` until it is
   power-cycled. The app caps requests at eight.
 - Command 37, `TriggerFlushManually`, is acknowledged with status 0 but does
   nothing observable. It actuates the *bowl* flush through the optional interface
   module (`147.039.00.1` / `147.049.00.1`) that wires the toilet to an
-  electronic flush plate; without that module there is nothing to actuate, which
-  is why it is not exposed in the app.
+  electronic flush plate; without that module there is nothing to actuate, so the
+  tile for it is there only when the toilet reports that module.
 
 ## Documentation
 
-- [Error codes](docs/ERROR_CODES.md) — every fault code the toilet can report,
+- [ESP32 setup](docs/ESP32_SETUP.md): flashing by hand, per operating system, with
+  troubleshooting.
+- [Error codes](docs/ERROR_CODES.md): every fault code the toilet can report,
   with the cause and the repair measure from Geberit's service manual, plus
   what the app can and cannot see over Bluetooth.
 - [The remote control, the side panel and Flow](docs/REMOTE_CONTROL.md): what each key
   does, and which Flow cards it can start with the proxy and with the bridge.
-- [The remote's menus](docs/REMOTE_MENU.md) — the everyday menus and the
-  service menu behind them: error display, device info, and the seat, lid and
-  arm adjustments.
-- [What the toilet exposes over Bluetooth](docs/PROTOCOL.md) — the system
+- [The remote's menus](docs/REMOTE_MENU.md): the everyday menus and the
+  service menu behind them: error display, device info, and the lid and arm
+  adjustments.
+- [What the toilet exposes over Bluetooth](docs/PROTOCOL.md): the system
   parameter map confirmed by measurement, what is deliberately absent
   (lid position), and the two undocumented procedures resolved as static.
 
@@ -214,6 +324,12 @@ attribution, including Material Design Icons by Pictogrammers.
 [thomas-bingel/geberit-aquaclean](https://github.com/thomas-bingel/geberit-aquaclean)
 served as an additional protocol reference.
 
+The codes and names of the maintenance procedures, the settings for water hardness and odor
+extraction after use, the toilet's usage counters and the meaning of the arm cleaning status
+come from the open source project
+[barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
+(MIT).
+
 ## Development
 
 ```bash
@@ -224,11 +340,18 @@ homey app install                       # deploy to your Homey
 
 The `test/` suite covers the frame protocol, the ESPHome API encoding, the
 device state machine (queueing, keep-warm, backoff, circuit breaker) and
-app.json↔code consistency.
+the consistency of `app.json`,
+the locales and this documentation with the code.
+
+A new version of the proxy firmware needs a higher `version` in
+`esphome/webinstall/base.yaml` and an entry for it in `webinstall/changelog.json`, in every
+language of the app. Without the first, **Look for an update** finds nothing. The last
+three versions stay on the page by themselves (`webinstall/keep-versions.mjs`).
+
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Third-party artwork and references are listed in
+MIT, see [LICENSE](LICENSE). Third-party artwork and references are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 *This is a community project with no affiliation to Geberit AG. Geberit and

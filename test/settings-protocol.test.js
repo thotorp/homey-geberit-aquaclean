@@ -47,7 +47,7 @@ test('the probed ranges are recorded on every profile setting', () => {
 });
 
 test('the filter status request is the eight-id list the device answers', () => {
-  // Twelve ids — what the iOS app sends — make the device time out.
+  // Twelve ids (what the iOS app sends) make the device time out.
   assert.equal(FILTER_STATUS_PAYLOAD.length, 13);
   assert.equal(FILTER_STATUS_PAYLOAD[0], 8);
   assert.deepEqual([...FILTER_STATUS_PAYLOAD.subarray(1, 9)], [0, 1, 2, 3, 7, 8, 9, 10]);

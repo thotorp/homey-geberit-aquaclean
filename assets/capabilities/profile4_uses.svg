@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <!-- Drawn for this app: one person with an arrow around: how often, and the number of the profile cut out of a disc (Homey shows only the shape). See THIRD_PARTY_NOTICES.md. -->
+  <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="38" d="M405,298.6A178,178 0 1 1 161.3,115"/><path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="38" d="M105.3,81L171.3,111L147.3,181"/><circle fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="34" cx="228" cy="228.6" r="40.6"/><path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="34" d="M153.8,362C153.8,314.4 185.1,288.9 228,288.9C270.9,288.9 302.2,314.4 302.2,362"/>
+  <path fill="#000" fill-rule="evenodd" d="M284,112a104,104 0 1 0 208,0a104,104 0 1 0 -208,0ZM391.5,76.3L356.5,128.2L391.5,128.2ZM386.2,50L421.8,50L421.8,128.2L439.5,128.2L439.5,151.4L421.8,151.4L421.8,174L391.5,174L391.5,151.4L336.5,151.4L336.5,124Z"/>
+</svg>

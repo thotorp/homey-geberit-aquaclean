@@ -1,11 +1,11 @@
 <!--
   Searching before the proxy address is set always ends in "no devices found",
   and nothing on that screen explains why. This view runs first and says what
-  has to be in place — including where the ESPHome configuration lives and that
+  has to be in place, including where the ESPHome configuration lives and that
   the WiFi credentials have to go in before flashing, which the store page and
   the settings page never mention.
 
-  Homey injects homey.js itself — do not add it here.
+  Homey injects homey.js itself. Do not add it here.
 
   The English text is written into the markup rather than fetched, so a failure
   in the translation call downgrades to readable English instead of the blank
@@ -16,24 +16,34 @@
   .aq-intro h2 { margin: 0 0 12px; }
   .aq-intro ol { padding-left: 20px; }
   .aq-intro li { margin-bottom: 10px; }
+  .aq-intro a { color: var(--homey-color-blue, #2a7de1); cursor: pointer; overflow-wrap: anywhere; }
   .aq-note { opacity: 0.7; font-size: 0.9em; margin-top: 18px; }
 </style>
 
 <div class="aq-intro">
-  <p data-i18n="pair.start.intro">Homey does not talk to the AquaClean directly. It goes through an ESP32 running ESPHome as a Bluetooth proxy, so a few things need to be in place.</p>
+  <h2 data-i18n="pair.start.heading">Before you start</h2>
+  <p data-i18n="pair.start.intro">Homey reaches the toilet through a small ESP32 board placed nearby.</p>
+  <p data-i18n="pair.start.about">Uses an ESP32-C3, C6, S3 or classic ESP32. A C3 or C6 is the most reliable. Made for and tested on the Mera Comfort. Other models have not been tested.</p>
+  <!-- A link stands beside the translated text, never inside it: Homey fills every
+       data-i18n element itself once more after this view's script has run, which wiped
+       out the links the script had made in the steps (seen on a phone). -->
   <ol>
-    <li data-i18n="pair.start.step_proxy">Flash an ESP32. Easiest: open the installer at thotorp.github.io/homey-geberit-aquaclean in Chrome or Edge, plug the board in, click Install, and enter your WiFi there. No ESPHome, no compiling.</li>
-    <li data-i18n="pair.start.step_wifi">Advanced alternative: flash the ESPHome config from GitHub (github.com/thotorp/homey-geberit-aquaclean) yourself, putting your WiFi in secrets.yaml first.</li>
-    <li data-i18n="pair.start.step_range">Place the ESP32 within a few metres of the toilet, with as little concrete and metal in between as possible.</li>
-    <li data-i18n="pair.start.step_address">The next screen asks for the ESP32’s address. Use a fixed IP or a DHCP reservation so it does not move.</li>
+    <li><span data-i18n="pair.start.step_open">Open the installation page in Chrome or Edge on a computer:</span> <a href="https://thotorp.github.io/homey-geberit-aquaclean">thotorp.github.io/homey-geberit-aquaclean</a>. <span data-i18n="pair.start.step_install">Connect the board with USB, press the install button and enter your WiFi.</span></li>
+    <li data-i18n="pair.start.step_address">Homey usually finds the board by itself. If not, enter its IP address on the next screen. You find it in your router.</li>
+    <li data-i18n="pair.start.step_range">Place the board within a few metres of the toilet, with as little concrete and metal in between as possible.</li>
     <li data-i18n="pair.start.step_app">Close the Geberit Home app on your phone. The toilet accepts only one Bluetooth connection at a time.</li>
   </ol>
-  <p class="aq-note" data-i18n="pair.start.note">Once that is done, continue and Homey will look for the toilet.</p>
+  <!-- Not steps: only for some. -->
+  <p><strong data-i18n="pair.start.build_question">Do you want to build the firmware yourself?</strong> <a href="https://github.com/thotorp/homey-geberit-aquaclean" data-i18n="pair.start.build_link">The configuration is on GitHub.</a></p>
+  <p><a href="https://homey.app/a/com.thomastorp.geberit-aquaclean/" data-i18n="pair.start.link_app">The Homey app: its page in the Homey App Store</a></p>
+  <p class="aq-note" data-i18n="pair.start.note">The next screen asks for the address. Then Homey looks for the toilet.</p>
 </div>
 
 <script type="application/javascript">
+  // Wrapped in an IIFE because the views of a pairing session share one script scope.
+  (function () {
   // A missing key comes back as the key itself, which would read as
-  // "pair.start.title" on screen — worse than the English already in place.
+  // "pair.start.title" on screen, worse than the English already in place.
   function translate(key) {
     try {
       const text = Homey.__(key);
@@ -54,4 +64,20 @@
     // The English markup stands on its own; the Next button comes from
     // navigation.next in app.json either way.
   }
+
+  // Open links in Homey's in-app popup (the pairing front-end has no openURL).
+  // The views of one pairing session share one document and one script scope (as the
+  // repair views do), and a listener on the document outlives its view: registered by
+  // every view, a tap on a link would open it once per view shown so far. So it is
+  // registered once per document, by whichever of the app's views comes first.
+  if (!window.aqcLinkHandler) {
+    window.aqcLinkHandler = true;
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="http"]');
+      if (!a) return;
+      e.preventDefault();
+      try { Homey.popup(a.href); } catch (_) { /* ignore */ }
+    });
+  }
+  })();
 </script>

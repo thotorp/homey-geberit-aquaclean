@@ -1,7 +1,8 @@
 <!--
   The address of the ESPHome proxy used to live only in the app settings, so
   pairing told the user to leave the flow, find that page, come back and start
-  over. This view sets it in place, and tests it before the search runs — a
+  over. This view sets it in place (filled in when Homey has seen the board on the
+  network), and tests it before the search runs: a
   wrong address otherwise surfaces as "no devices found", which points at the
   toilet rather than at the proxy.
 
@@ -12,7 +13,7 @@
   .aq { padding: 0 24px; line-height: 1.5; }
   .aq h2 { margin: 0 0 10px; }
   .aq label { display: block; margin: 14px 0 4px; font-size: 0.9em; opacity: 0.75; }
-  .aq input { width: 100%; box-sizing: border-box; padding: 9px 10px; font-size: 1em;
+  .aq input, .aq select { width: 100%; box-sizing: border-box; padding: 9px 10px; font-size: 1em;
               border: 1px solid rgba(128,128,128,0.4); border-radius: 6px; background: transparent;
               color: inherit; }
   .aq .buttons { display: flex; gap: 10px; margin-top: 18px; }
@@ -26,7 +27,14 @@
 </style>
 
 <div class="aq">
-  <p data-i18n="pair.proxy.intro">Enter the address of the ESP32 running ESPHome. Use a fixed IP or a DHCP reservation so it does not move later.</p>
+  <!-- One of these: Homey found the board, found several, or found none. -->
+  <p id="found-one" hidden data-i18n="pair.proxy.found_one">Homey found the board and filled in the address. Reserve the address in your router so it does not change.</p>
+  <div id="found-many" hidden>
+    <label for="found" data-i18n="pair.proxy.found_many">Homey found several boards. Choose the right one:</label>
+    <select id="found"></select>
+  </div>
+  <p id="found-none" hidden data-i18n="pair.proxy.found_none">Homey did not find the board. Enter the address yourself.</p>
+  <p id="intro" data-i18n="pair.proxy.intro">Enter the address of the ESP32 running ESPHome. Use a fixed IP or a DHCP reservation so it does not move later.</p>
 
   <label for="host" data-i18n="pair.proxy.hostLabel">Address</label>
   <input id="host" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="192.168.1.50">
@@ -50,7 +58,7 @@
     'pair.proxy.noProxy': 'Connected, but this device has no bluetooth_proxy enabled.',
     'pair.proxy.failed': 'Could not reach the proxy',
     'pair.proxy.searching': 'Looking for the AquaClean…',
-    'pair.proxy.untested': 'Saved without a successful test — the search may find nothing.'
+    'pair.proxy.untested': 'Saved without a successful test: the search may find nothing.'
   };
 
   // A missing key comes back as the key itself, which would read as
@@ -89,11 +97,52 @@
     if (title && title !== 'pair.proxy.title') Homey.setTitle(title);
   } catch (error) { /* Homey falls back to its own header */ }
 
-  Homey.emit('getProxy', null, (error, current) => {
-    if (error || !current) return;
-    if (current.host) hostEl.value = current.host;
-    if (current.port) portEl.value = current.port;
-  });
+  // The board announces itself on the network, so its address is filled in when Homey
+  // has seen it. A board that was plugged in a moment ago may take a few seconds: until
+  // one is found, Homey is asked again a few times. Once the user has typed an address or
+  // pressed a button, the fields are theirs.
+  const LOOKS = 5;
+  const LOOK_AGAIN_MS = 3000;
+  const foundEl = document.getElementById('found');
+  let taken = false;
+  for (const element of [hostEl, portEl]) element.addEventListener('input', () => { taken = true; });
+
+  function fill(address) {
+    if (address.host) hostEl.value = address.host;
+    if (address.port) portEl.value = address.port;
+  }
+
+  function showFound(count) {
+    document.getElementById('found-one').hidden = count !== 1;
+    document.getElementById('found-many').hidden = !(count > 1);
+    document.getElementById('found-none').hidden = count !== 0;
+    document.getElementById('intro').hidden = count > 0;
+  }
+
+  function look(left) {
+    Homey.emit('getProxy', null, (error, current) => {
+      // Going on to the next view ends this too.
+      if (error || !current || taken || document.getElementById('found') !== foundEl) return;
+      fill(current);
+      const found = current.found || [];
+      if (!found.length) {
+        if (left > 1) setTimeout(() => look(left - 1), LOOK_AGAIN_MS);
+        else showFound(0);
+        return;
+      }
+      foundEl.textContent = '';
+      found.forEach((board, index) => {
+        const option = document.createElement('option');
+        option.value = String(index);
+        option.textContent = board.name + ' (' + board.host + ')';
+        option.selected = board.host === current.host;
+        foundEl.appendChild(option);
+      });
+      foundEl.onchange = () => { const board = found[Number(foundEl.value)]; if (board) { fill(board); show('', ''); } };
+      showFound(found.length);
+    });
+  }
+  look(LOOKS);
 
   function readInputs() {
     const host = hostEl.value.trim();
@@ -108,6 +157,7 @@
   testBtn.addEventListener('click', () => {
     const input = readInputs();
     if (!input) return;
+    taken = true;
     show(t('pair.proxy.testing'), '');
     testBtn.disabled = true;
     Homey.emit('testProxy', input, (error, info) => {
@@ -132,11 +182,12 @@
     });
   });
 
-  // Continuing without a green test is allowed — the proxy may simply be
-  // asleep — but the warning explains an empty device list in advance.
+  // Continuing without a green test is allowed (the proxy may simply be
+  // asleep), but the warning explains an empty device list in advance.
   nextBtn.addEventListener('click', () => {
     const input = readInputs();
     if (!input) return;
+    taken = true;
     nextBtn.disabled = true;
     show(t('pair.proxy.searching'), '');
     Homey.emit('saveProxy', input, (error) => {

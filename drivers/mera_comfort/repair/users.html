@@ -1,0 +1,216 @@
+<!--
+  What the base settings and each of the four profiles of the remote control store.
+
+  Every profile is read from the toilet when it is chosen, and every change is written at
+  once: there is no save button, so nothing can be half saved. A change that failed is
+  read again, so the page shows what the toilet holds.
+
+  English text sits in the markup so a failing translation call degrades to readable
+  English rather than a blank screen.
+-->
+<style>
+  .aqp { padding: 0 24px 24px; line-height: 1.5; }
+  .aqp p { margin: 0 0 12px; }
+  .aqp .warn { padding: 10px 12px; border-radius: 6px; font-size: 0.88em;
+               border: 1px solid rgba(192, 57, 43, 0.45); color: #c0392b; }
+  .aqp .small { font-size: 0.85em; opacity: 0.75; }
+  .aqp .section { margin-top: 22px; }
+  .aqp .label { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em;
+                opacity: 0.6; margin: 14px 0 6px; }
+  .aqp button, .aqp select {
+    width: 100%; box-sizing: border-box; padding: 11px; font-size: 0.95em; border-radius: 6px;
+    border: 1px solid rgba(128,128,128,0.4); background: transparent; color: inherit; }
+  .aqp button { cursor: pointer; margin-top: 8px; }
+  .aqp select[disabled], .aqp input[disabled] { opacity: 0.4; cursor: default; }
+  .aqp .setting { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+                  padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.18); }
+  .aqp .setting select { width: auto; min-width: 5em; padding: 6px 8px; }
+  .aqp .setting input[type=checkbox] { width: 22px; height: 22px; }
+  .aqp #aqp-log { margin-top: 16px; font-size: 0.88em; min-height: 1.5em; }
+  .aqp #aqp-log.bad { color: #c0392b; }
+</style>
+
+<div class="aqp">
+  <div class="label" data-i18n="repair.users.profile">Profile</div>
+  <select id="aqp-profile"></select>
+
+  <div class="section">
+    <div class="label" data-i18n="repair.users.stored_title">Stored settings</div>
+    <p id="aqp-intro" class="small"></p>
+    <div id="aqp-settings"></div>
+  </div>
+
+  <div id="aqp-log"></div>
+  <button id="aqp-again" hidden data-i18n="repair.status.refresh">Check again</button>
+  <div class="section">
+    <button id="aqp-to-maintenance" data-i18n="repair.lid.title">Maintenance</button>
+    <button id="aqp-to-status" data-i18n="repair.status.title">Status</button>
+  </div>
+</div>
+
+<script type="application/javascript">
+  // Wrapped in an IIFE because repair views share one JS scope: the other views declare
+  // the same helper names, and a second top-level declaration would throw.
+  (function () {
+  const PROFILES = [0, 1, 2, 3, 4];
+  const FALLBACK = {
+    'repair.users.title': 'Users and profiles',
+    'repair.users.base': 'Base settings',
+    'repair.users.profile_n': 'User profile {{n}}',
+    'repair.users.stored_intro_remote': 'What this profile loads into the session when it is chosen on the remote control. Changes are written at once.',
+    'repair.users.stored_intro_base': 'What every session starts with when no profile is loaded. Changes are written at once.',
+    'repair.users.reading': 'Reading from the toilet…',
+    'repair.users.not_there': 'The toilet does not have this profile.',
+    'repair.setup.sending': 'Sending…',
+    'repair.setup.done': 'Done.',
+    'repair.setup.failed': 'Failed',
+    'warning.lady_oscillation': 'Geberit warns: In certain cases, oscillation during the Lady shower may cause bacteria to spread from the anal area.',
+    'warning.oscillation_keys': 'Instead of enabling oscillation by default, you can switch it on as needed. Press both arrow keys on the remote control simultaneously while the Anal shower or Lady shower is running.'
+  };
+
+  // A missing key comes back as the key itself. Homey leaves {{tokens}} alone, so they
+  // are filled in here.
+  function t(key, tokens) {
+    let text = null;
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) text = value;
+    } catch (error) { /* fall through */ }
+    if (text === null) text = FALLBACK[key] || key;
+    for (const name of Object.keys(tokens || {})) text = text.split('{{' + name + '}}').join(String(tokens[name]));
+    return text;
+  }
+
+  for (const element of document.querySelectorAll('.aqp [data-i18n]')) {
+    const key = element.getAttribute('data-i18n');
+    let text = null;
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) text = value;
+    } catch (error) { /* keep the markup */ }
+    if (text) element.textContent = text;
+  }
+  try { Homey.setTitle(t('repair.users.title')); } catch (error) { /* Homey's own header */ }
+
+  const $ = (id) => document.getElementById('aqp-' + id);
+  const picker = $('profile');
+  const box = $('settings');
+  const logEl = $('log');
+  let asked = 0; // only the answer to the last question counts
+  let last = null; // the profile asked for last
+
+  function say(text, bad) {
+    logEl.textContent = text || '';
+    logEl.className = bad ? 'bad' : '';
+  }
+
+  function emit(name, data) {
+    return new Promise((resolve, reject) => {
+      Homey.emit(name, data, (error, result) => (error ? reject(error) : resolve(result)));
+    });
+  }
+
+  for (const n of PROFILES) {
+    const option = document.createElement('option');
+    option.value = String(n);
+    option.textContent = n === 0 ? t('repair.users.base') : t('repair.users.profile_n', { n: n });
+    picker.appendChild(option);
+  }
+
+  function clear() {
+    while (box.firstChild) box.removeChild(box.firstChild);
+  }
+
+  function lock(on) {
+    picker.disabled = on;
+    for (const control of box.querySelectorAll('select, input')) control.disabled = on;
+  }
+
+  function show(profile, settings) {
+    clear();
+    picker.value = String(profile);
+    $('intro').textContent = t(profile === 0 ? 'repair.users.stored_intro_base' : 'repair.users.stored_intro_remote');
+    for (const setting of settings) {
+      const row = document.createElement('div');
+      row.className = 'setting';
+      const label = document.createElement('span');
+      label.textContent = setting.label;
+      row.appendChild(label);
+      const number = setting.kind === 'number';
+      const control = document.createElement(number ? 'select' : 'input');
+      if (number) {
+        for (let v = setting.min; v <= setting.max; v += 1) {
+          const option = document.createElement('option');
+          option.value = String(v);
+          option.textContent = String(v);
+          control.appendChild(option);
+        }
+        control.value = String(setting.value);
+      } else {
+        control.type = 'checkbox';
+        control.checked = setting.value === true;
+      }
+      control.addEventListener('change', () => write({
+        profile: profile, setting: setting.id, value: number ? Number(control.value) : control.checked
+      }));
+      row.appendChild(control);
+      box.appendChild(row);
+      // Geberit's warning, under the switch for as long as it is on.
+      if (setting.id === 'profile_lady_oscillation') {
+        const warning = document.createElement('p');
+        warning.className = 'warn';
+        warning.textContent = t('warning.lady_oscillation');
+        warning.hidden = !control.checked;
+        control.addEventListener('change', () => { warning.hidden = !control.checked; });
+        box.appendChild(warning);
+        // The other way to have it, for this shower only: said whether the switch is on or off.
+        const keys = document.createElement('p');
+        keys.className = 'small';
+        keys.textContent = t('warning.oscillation_keys');
+        box.appendChild(keys);
+      }
+    }
+  }
+
+  // profile: null is the one that was chosen here last.
+  function load(profile, keepLog) {
+    asked += 1;
+    const mine = asked;
+    last = profile;
+    $('again').hidden = true;
+    clear();
+    if (!keepLog) say(t('repair.users.reading'));
+    return emit('getProfile', { profile: profile }).then((result) => {
+      if (mine !== asked) return;
+      show(result.profile, result.settings);
+      if (!result.settings.length) say(t('repair.users.not_there'), true);
+      else if (!keepLog) say('');
+    }).catch((error) => {
+      if (mine !== asked) return;
+      // Which profile it would have been is not known: none is shown as chosen.
+      if (profile === null) picker.selectedIndex = -1;
+      $('again').hidden = false;
+      if (!keepLog) say(t('repair.setup.failed') + ': ' + (error.message || error), true);
+    });
+  }
+
+  function write(change) {
+    lock(true);
+    say(t('repair.setup.sending'));
+    emit('setProfile', change).then(() => {
+      lock(false);
+      say(t('repair.setup.done'));
+    }).catch((error) => {
+      say(t('repair.setup.failed') + ': ' + (error.message || error), true);
+      return load(change.profile, true).then(() => lock(false));
+    });
+  }
+
+  picker.addEventListener('change', () => load(Number(picker.value)));
+  $('again').addEventListener('click', () => load(last));
+  $('to-maintenance').addEventListener('click', () => Homey.showView('calibrate_lid'));
+  $('to-status').addEventListener('click', () => Homey.showView('error_status'));
+
+  load(null);
+  })();
+</script>
