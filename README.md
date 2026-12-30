@@ -312,6 +312,41 @@ Comfort:
   parameter map confirmed by measurement, what is deliberately absent
   (lid position), and the two undocumented procedures resolved as static.
 
+## Geberit's own manuals
+
+The PDF files are on Geberit's server, and the links open them there.
+
+- **User manual**, AquaClean Mera Comfort: how to use, clean and descale the toilet.
+- **Maintenance manual**, AquaClean Mera (Classic and Comfort): repair, replacing parts and
+  the error codes. It is written for service technicians. Switch off the power before
+  opening the toilet.
+
+| Language | Use | Maintenance and repair |
+| --- | --- | --- |
+| Bulgarian (български) | [User manual](https://cdn.data.geberit.com/documents/966.749.00.0_10.pdf) |  |
+| Chinese (中文) | [User manual](https://cdn.data.geberit.com/documents/966.753.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.017.00.0_05.pdf) |
+| Croatian (hrvatski) | [User manual](https://cdn.data.geberit.com/documents/966.747.00.0_10.pdf) |  |
+| Czech (čeština) | [User manual](https://cdn.data.geberit.com/documents/966.743.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.012.00.0_05.pdf) |
+| Danish (dansk) | [User manual](https://cdn.data.geberit.com/documents/966.736.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.010.00.0_05.pdf) |
+| Dutch (Nederlands) | [User manual](https://cdn.data.geberit.com/documents/966.735.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.009.00.0_05.pdf) |
+| English | [User manual](https://cdn.data.geberit.com/documents/966.732.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.006.00.0_05.pdf) |
+| Finnish (suomi) | [User manual](https://cdn.data.geberit.com/documents/966.739.00.0_10.pdf) |  |
+| French (français) | [User manual](https://cdn.data.geberit.com/documents/966.733.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.008.00.0_05.pdf) |
+| German (Deutsch) | [User manual](https://cdn.data.geberit.com/documents/966.731.00.0_10.pdf) |  |
+| Hungarian (magyar) | [User manual](https://cdn.data.geberit.com/documents/966.745.00.0_10.pdf) |  |
+| Italian (italiano) | [User manual](https://cdn.data.geberit.com/documents/966.734.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.007.00.0_05.pdf) |
+| Norwegian (norsk) | [User manual](https://cdn.data.geberit.com/documents/966.737.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.011.00.0_05.pdf) |
+| Polish (polski) | [User manual](https://cdn.data.geberit.com/documents/966.744.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.014.00.0_05.pdf) |
+| Portuguese (português) | [User manual](https://cdn.data.geberit.com/documents/966.741.00.0_10.pdf) |  |
+| Romanian (română) | [User manual](https://cdn.data.geberit.com/documents/966.750.00.0_10.pdf) |  |
+| Russian (русский) | [User manual](https://cdn.data.geberit.com/documents/966.751.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.016.00.0_05.pdf) |
+| Serbian (srpski) | [User manual](https://cdn.data.geberit.com/documents/966.748.00.0_10.pdf) |  |
+| Slovak (slovenčina) | [User manual](https://cdn.data.geberit.com/documents/966.742.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.013.00.0_05.pdf) |
+| Slovenian (slovenščina) | [User manual](https://cdn.data.geberit.com/documents/966.746.00.0_10.pdf) |  |
+| Spanish (español) | [User manual](https://cdn.data.geberit.com/documents/966.740.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.015.00.0_05.pdf) |
+| Swedish (svenska) | [User manual](https://cdn.data.geberit.com/documents/966.738.00.0_10.pdf) |  |
+| Turkish (Türkçe) | [User manual](https://cdn.data.geberit.com/documents/966.752.00.0_10.pdf) |  |
+
 ## Credits
 
 This app builds directly on the protocol research of
