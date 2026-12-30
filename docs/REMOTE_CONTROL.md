@@ -149,12 +149,13 @@ stops between two questions is never seen. Levels of the visit are read about on
 
 ## The key cards of the bridge
 
-Both are **When** cards and exist only on a bridge device.
+All three are **When** cards and exist only on a bridge device.
 
 | Card | Norwegian | What it gives |
 |---|---|---|
 | A remote control button was pressed<br>`bridge_remote_button_any` | En knapp på fjernkontrollen ble trykket | Tags: the key's name (`button`) and whether it was a long press (`long`) |
 | A specific remote control button was pressed<br>`bridge_remote_button_one` | En bestemt knapp på fjernkontrollen ble trykket | A list with every key below, each also as a long press |
+| A remote control button was pressed twice quickly<br>`bridge_remote_button_double` | En knapp på fjernkontrollen ble trykket to ganger raskt | The same list without the long presses |
 
 The keys in the list. A long press has the same id with `_long` behind it, and the same name
 with "(langt trykk)" in Norwegian.
@@ -201,11 +202,11 @@ Related cards on the bridge:
 
 | Question | Answer | Based on |
 |---|---|---|
-| Two equal presses in a row | Both count. Nothing is filtered out | Code, and a log of the bridge |
-| One short press | One event with firmware 1.38.1. **Two equal events with the release candidate of 1.39.0**: one when the key goes down and one when it is released. The app passes both on, so a Flow can run twice | Firmware source, logs, code. Not yet seen as a Flow that ran twice |
-| A long press | First the ordinary event, then the long one after about 2 seconds, and with the release candidate the ordinary one again on release. A Flow on the short press therefore also starts when the key is held | Firmware source, logs |
+| Two equal presses in a row | Both count. When they are at most a second apart, "pressed twice quickly" starts too, once however many quick presses follow | Code, and a log of the bridge |
+| One short press | One event with firmware 1.38.1. **Two equal events with the release candidate of 1.39.0**: one when the key goes down and one when it is released. The app skips the second one, so a Flow runs once | Firmware source, logs, code. A Flow that ran twice for one press was seen on 30 December 2026, before the app skipped the second event |
+| A long press | First the ordinary event, then the long one after about 2 seconds, and with the release candidate the ordinary one again on release, which the app skips. A Flow on the short press therefore also starts when the key is held | Firmware source, logs |
 | Two keys together | Two separate events, no combination. Two events close to each other do not prove that the keys were down together | Firmware source, logs |
-| App start, reconnect or restart of the bridge | An old press is not repeated as a new one by the two key cards. "Last remote button changed" can come once, late, if another key was pressed while Homey was away | Code; partly simulated in tests |
+| App start, reconnect or restart of the bridge | An old press is not repeated as a new one by the key cards. "Last remote button changed" can come once, late, if another key was pressed while Homey was away | Code; partly simulated in tests |
 | The round key with nobody seated | The tile calls it opening or closing the lid. The key cards still say `shower`. Add the condition "Bruker er / er ikke registrert" to tell the two apart | Code, tests |
 | Does the toilet still do its own thing? | Yes, when the bridge passes the keys on to the toilet, which is its normal way of working | Firmware source, logs |
 
