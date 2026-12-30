@@ -2626,8 +2626,8 @@
               },
               "value": false,
               "hint": {
-                "en": "Automatic flushing of the water system for the profile selected above. Intended to prevent water standing in the shower arm. The factory value on your toilet is off.",
-                "no": "Automatisk gjennomspyling av vannsystemet for profilen som er valgt over. Skal hindre stillestående vann i dusjarmen. Fabrikkverdien på ditt toalett er av."
+                "en": "Automatic flushing of the water system for the profile selected above. Intended to prevent water standing in the shower arm. On a Mera Comfort the factory value is off.",
+                "no": "Automatisk gjennomspyling av vannsystemet for profilen som er valgt over. Skal hindre stillestående vann i dusjarmen. På en Mera Comfort er fabrikkverdien av."
               }
             },
             {
@@ -2639,8 +2639,8 @@
               },
               "value": false,
               "hint": {
-                "en": "Whether the dryer is available in the profile selected above. The factory value is on; you had it switched off in every profile you use.",
-                "no": "Om tørkeren er tilgjengelig i profilen som er valgt over. Fabrikkverdien er på; du hadde den avslått i alle profilene du bruker."
+                "en": "Whether the dryer is available in the profile selected above. The factory value is on.",
+                "no": "Om tørkeren er tilgjengelig i profilen som er valgt over. Fabrikkverdien er på."
               }
             },
             {

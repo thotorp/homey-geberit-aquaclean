@@ -23,14 +23,14 @@ test('device identification splits four fixed-width fields', () => {
   const raw = Buffer.concat([
     fixed('146.21x.xx.1', 12),
     fixed('HB2101EU123456', 20),
-    fixed('21.10.2022', 10),
+    fixed('14.01.2021', 10),
     fixed('AquaClean Mera Comfort', 40)
   ]);
 
   assert.deepEqual(decodeDeviceIdentification(raw), {
     sapNumber: '146.21x.xx.1',
     serialNumber: 'HB2101EU123456',
-    productionDate: '21.10.2022',
+    productionDate: '14.01.2021',
     description: 'AquaClean Mera Comfort'
   });
 });
@@ -48,7 +48,7 @@ test('device identification tolerates a short response', () => {
 });
 
 test('SOC versions decode from the four-byte response', () => {
-  // Captured live: 31 30 12 00.
+  // The answer is four bytes: 31 30 12 00.
   assert.equal(decodeSocVersions(Buffer.from([0x31, 0x30, 0x12, 0x00])), 'RS10.0 TS18');
 });
 
@@ -66,7 +66,7 @@ test('the firmware request is a count byte followed by component ids', () => {
 });
 
 test('firmware versions decode the five-byte component records', () => {
-  // Captured live from a Mera Comfort on 2026-08-13.
+  // The component records in the layout a Mera Comfort answers with.
   const raw = Buffer.from(
     '0c013330ce000330381f0004303825000531313c00063038300007313129000830391f00'
     + '0930371300' + '0a30371200' + '0b30381700' + '0c30371200' + '0e30371b00',

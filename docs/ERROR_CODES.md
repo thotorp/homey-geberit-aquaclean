@@ -11,7 +11,7 @@ found (the English *user* manuals contain no code table). Descriptions below
 are translated from the French, with the original terms kept where they are
 the clearest identifier.
 
-Claims are marked **CONFIRMED** (verified on this device or in two independent
+Claims are marked **CONFIRMED** (verified on a Mera Comfort or in two independent
 sources), **PROBABLE** (single credible source), or **UNVERIFIED**.
 
 ---
@@ -26,7 +26,7 @@ named `lastErrorCode` in the original C# protocol work and
 It is a single scalar — the most recent error, `0` meaning none. The protocol
 carries no timestamp and no history.
 
-**Wire format, verified live 2026-08-18:** the toilet reports the code as a
+**Wire format, verified live:** the toilet reports the code as a
 plain integer while Geberit's own interfaces show it as four hex digits.
 Parameter 6 read **1035** at the same moment the Geberit app displayed
 **040B**, for one fault: `0x040B = 1035`. The app therefore displays the hex
@@ -306,26 +306,11 @@ shows "No error" while something is visibly wrong.
 
 ### Lid lever — symptoms with no code
 
-> **Field note (2026-08-19).** A Geberit service technician on site described
-> the lid mechanism as a known early-production weakness on these units — a
-> *barnesykdom* — and confirmed it produces **no error code**: the firmware
-> leaves `LAST_ERROR` at 0 while the lid misbehaves. So a lid that closes on
-> its own, does not open fully, or collides is expected to show "No error" in
-> this app. Do not read that as the toilet being fine; it is the documented
-> behaviour for this class of fault, and the fix is mechanical (calibration or
-> a lid-lever replacement under warranty), not something the app can clear.
->
-> On this device the fix was a parts replacement, not calibration:
->
-> | Part | Description | Replaced |
-> |---|---|---|
-> | `243.212.00.1` | Lid lifter with control (lokkløfter med styring) | 2026-08-19 |
-> | `243.216.11.1` | Heated WC seat | 2025-10-08 |
->
-> The lid lifter is a single module that carries both the motor and the lid
-> sensor, so its replacement resets the reference this app reads at SPL index
-> 12. That index read 16 originally and 11/15 after the fault developed; a
-> fresh reading after this replacement is the clean baseline to record.
+> A lid that closes on its own, does not open fully, or collides can show
+> "No error" in this app: the firmware may leave `LAST_ERROR` at 0. Do not read
+> that as the toilet being fine. The fix is mechanical (calibration, or
+> replacing the lid lifter, part `243.212.00.1`), not something the app can
+> clear.
 
 The one most likely to be met in practice, reproduced here because a lid
 fault is what sends people looking. Causes are listed per symptom in the
@@ -406,10 +391,9 @@ English and a Norwegian description.
 
 ---
 
-## Live readout — 2026-08-17, this device
+## Live readout from a Mera Comfort
 
-Read-only, one connection. Full output in `error-diagnostics-readout.json`
-next to the repository.
+Read-only, one connection.
 
 **GATT services (complete):**
 
@@ -431,12 +415,11 @@ enumeration rather than inference.
 | 7 service state | 0 | | 12 / 13 / 14 | 11 / 13 / 10 |
 
 **Same-connection production reads:** descale statistics gave
-`daysUntilNextDescale = 58` and `daysUntilShowerRestricted = 14` while SPL 13
+`daysUntilNextDescale = 45` and `daysUntilShowerRestricted = 14` while SPL 13
 read 13 and SPL 14 read 10 — simultaneous proof that positional name guesses
 for SPL 11–14 do not hold on this firmware.
 
-**Observed fault, 2026-08-17/18:** `LAST_ERROR` stood at **1035 (`040B`)** for
-roughly 19 hours before returning to 0, recorded in Homey Insights. Per the
+**Example:** `LAST_ERROR` **1035** is **`040B`**. Per the
 04xx table that is the spray arm drive losing its position reference, most
 commonly a missing or corroded magnet on the spray arm.
 
@@ -494,4 +477,4 @@ by three independent sources and by this app.
   `aquaclean_console_app/.../GetSystemParameterList.py`.
 - [thomas-bingel/geberit-aquaclean](https://github.com/thomas-bingel/geberit-aquaclean)
   — original C# labels for the SPL indices.
-- Live readings from this device, 2026-08-16 to 2026-08-18.
+- Live readings from a Mera Comfort.

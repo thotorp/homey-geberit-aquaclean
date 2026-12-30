@@ -203,7 +203,7 @@ Related cards on the bridge:
 | Question | Answer | Based on |
 |---|---|---|
 | Two equal presses in a row | Both count. When they are at most a second apart, "pressed twice quickly" starts too, once however many quick presses follow | Code, and a log of the bridge |
-| One short press | One event with firmware 1.38.1. **Two equal events with the release candidate of 1.39.0**: one when the key goes down and one when it is released. The app skips the second one, so a Flow runs once | Firmware source, logs, code. A Flow that ran twice for one press was seen on 30 December 2026, before the app skipped the second event |
+| One short press | One event with firmware 1.38.1. **Two equal events with the release candidate of 1.39.0**: one when the key goes down and one when it is released. The app skips the second one, so a Flow runs once | Firmware source, logs, code. A Flow that ran twice for one press was seen before the app skipped the second event |
 | A long press | First the ordinary event, then the long one after about 2 seconds, and with the release candidate the ordinary one again on release, which the app skips. A Flow on the short press therefore also starts when the key is held | Firmware source, logs |
 | Two keys together | Two separate events, no combination. Two events close to each other do not prove that the keys were down together | Firmware source, logs |
 | App start, reconnect or restart of the bridge | An old press is not repeated as a new one by the key cards. "Last remote button changed" can come once, late, if another key was pressed while Homey was away | Code; partly simulated in tests |
@@ -252,7 +252,7 @@ These are commands from Homey. They do not start the key cards.
 |---|---|---|
 | U01 | Plus and minus together on the remote control | Not in the manuals of the Mera Comfort, and never seen in a log. The bridge project describes it for oscillation on the Alba |
 | U02 | Both intensity keys of the side panel together | Nothing found |
-| U03 | Both position arrows during the **Lady shower** | **They work on the one Mera Comfort that was tested**, with the older remote control: on 28 December 2026 the toilet switched oscillation on or off all eight times, and a short press was enough. The toilet switches it off about a second after a Lady shower starts, so press while it runs. The manual describes the arrows for the anal shower only |
+| U03 | Both position arrows during the **Lady shower** | **They work on the one Mera Comfort that was tested**, with the older remote control: the toilet switched oscillation on or off every time, and a short press was enough. The toilet switches it off about a second after a Lady shower starts, so press while it runs. The manual describes the arrows for the anal shower only |
 | U04 | Both position arrows while the dryer runs | Nothing found |
 | U05 | The Temperature key while the dryer runs | Plus and minus set the intensity. Whether a new temperature reaches a dryer that already runs is not known |
 | U06 | Sela | Both the older and the 2024 remote control have a key of their own for oscillation and one for the orientation light [S1 p. 13, S2 p. 10]. No log of one was available |
@@ -267,8 +267,8 @@ These are commands from Homey. They do not start the key cards.
   under its id. The names of the keys are in `tools/bridge-flow-texts.js` (`REMOTE_KEYS`).
 - **Tests** simulate events, not a remote control: `test/bridge-controls.test.js`,
   `test/bridge-flows.test.js`, `test/bridge-tiles.test.js` and `test/device-status.test.js`.
-- **Logs** of the bridge on one Mera Comfort with the older remote control, 22 to 30 December
-  2026, with test builds of the bridge's firmware up to the release candidate of 1.39.0. All 16
+- **Logs** of the bridge on one Mera Comfort with the older remote control,
+  with test builds of the bridge's firmware up to the release candidate of 1.39.0. All 16
   keys of that remote control were seen, short and long. `oscillation`, `orientation_light`,
   `ok`, `temperature`, `home` and `maintenance` were not: that remote control does not have them.
 - **Not tested**: the newer remote control, a Sela, and the resets K04 and K05.
