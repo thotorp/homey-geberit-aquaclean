@@ -117,7 +117,6 @@ App Store:
   <a href="docs/screenshots/iphone-remote.jpg"><img src="docs/screenshots/iphone-remote.jpg" alt="iPhone app: remote control" width="200"></a>
   <a href="docs/screenshots/iphone-maintenance.jpg"><img src="docs/screenshots/iphone-maintenance.jpg" alt="iPhone app: maintenance" width="200"></a>
   <a href="docs/screenshots/iphone-faults.jpg"><img src="docs/screenshots/iphone-faults.jpg" alt="iPhone app: fault codes with cause and measure" width="200"></a>
-  <a href="docs/screenshots/iphone-settings.jpg"><img src="docs/screenshots/iphone-settings.jpg" alt="iPhone app: settings" width="200"></a>
 </p>
 
 The toilet accepts one connection at a time. Switch off the proxy while you use the iPhone app.
