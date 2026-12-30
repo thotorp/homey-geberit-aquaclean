@@ -13,7 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </p>
 
-**[Install](#install)** · **[Screenshots](#screenshots)** · **[Features](#features)** · **[Setup](#setup)** · **[FAQ](#faq)** · **[Protocol](#what-was-learned-about-the-protocol)** · **[Error codes](docs/ERROR_CODES.md)** · **[Development](#development)**
+**[Install](#install)** · **[Screenshots](#screenshots)** · **[Features](#features)** · **[iPhone app](#iphone-app)** · **[Setup](#setup)** · **[FAQ](#faq)** · **[Protocol](#what-was-learned-about-the-protocol)** · **[Error codes](docs/ERROR_CODES.md)** · **[Development](#development)**
 
 Control a **Geberit AquaClean** shower toilet from a Homey Pro over Bluetooth
 LE, through an **ESP32 running ESPHome**. No cloud, no Geberit account, no
@@ -101,6 +101,26 @@ mode). A tile the toilet refuses three times comes off the device page. These fu
 from the source of the project
 [barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp),
 not from a measurement here. See [docs/PROTOCOL.md](docs/PROTOCOL.md).
+
+## iPhone app
+
+I also make a free iPhone app for the same toilets:
+**[Geberit Service (Unofficial)](https://github.com/thotorp/geberit-service-ios)**. It connects
+directly to the toilet over Bluetooth, without Homey or an ESP32. It has a remote control, and shows
+maintenance, stored faults and statistics. You can also start descaling, clean the shower arm, set
+the lid position, change settings, keep a backup of them and make a service report. It is not in the
+App Store:
+[how to install it](https://github.com/thotorp/geberit-service-ios/blob/main/docs/INSTALLATION.md).
+
+<p>
+  <a href="docs/screenshots/iphone-home.jpg"><img src="docs/screenshots/iphone-home.jpg" alt="iPhone app: first page with maintenance data" width="200"></a>
+  <a href="docs/screenshots/iphone-remote.jpg"><img src="docs/screenshots/iphone-remote.jpg" alt="iPhone app: remote control" width="200"></a>
+  <a href="docs/screenshots/iphone-maintenance.jpg"><img src="docs/screenshots/iphone-maintenance.jpg" alt="iPhone app: maintenance" width="200"></a>
+  <a href="docs/screenshots/iphone-faults.jpg"><img src="docs/screenshots/iphone-faults.jpg" alt="iPhone app: fault codes with cause and measure" width="200"></a>
+  <a href="docs/screenshots/iphone-settings.jpg"><img src="docs/screenshots/iphone-settings.jpg" alt="iPhone app: settings" width="200"></a>
+</p>
+
+The toilet accepts one connection at a time. Switch off the proxy while you use the iPhone app.
 
 ## Architecture
 
