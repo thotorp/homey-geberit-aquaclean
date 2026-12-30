@@ -5,14 +5,15 @@ through a small ESP32 board running [ESPHome](https://esphome.io) as a
 Bluetooth proxy, placed near the toilet. This guide takes you from a bare
 board to a working proxy the app can connect to.
 
-> **Just want it working?** The easiest way is to
-> **[flash from your browser](https://thotorp.github.io/homey-geberit-aquaclean/)**:
-> plug in an ESP32 board, press the install button, enter your WiFi. No ESPHome, no Python,
-> no command line (Chrome or Edge only). This page is for people who would
-> rather compile it themselves or want the baked-in configuration.
+There are two ways to put the firmware on the board:
 
-If you already run ESPHome, skip to [The short version](#the-short-version).
-Everyone else, start at [What you need](#what-you-need).
+- **[Option A: From your browser](#option-a-from-your-browser-recommended)** (recommended).
+  The firmware is ready made. Nothing to install, no command line. It takes a few minutes,
+  and Homey can update the board later.
+- **[Option B: Build it yourself](#option-b-build-it-yourself-with-esphome)**. For people who
+  use ESPHome, or want to change the configuration. You update the board yourself.
+
+Start with [What you need](#what-you-need).
 
 ---
 
@@ -26,14 +27,36 @@ Everyone else, start at [What you need](#what-you-need).
   common first mistake: many charging cables have no data wires, and the board
   simply never appears on the computer. If nothing shows up, try another cable
   before anything else.
-- **A computer** (Windows, macOS or Linux) with a web browser.
+- **A computer** (Windows, macOS or Linux). Option A needs **Chrome or Edge**; Safari and
+  Firefox cannot talk to USB devices.
 - **Your 2.4 GHz WiFi name and password.** The ESP32 does not do 5 GHz.
 
 You do **not** need Home Assistant.
 
 ---
 
-## The short version
+## Option A: From your browser (recommended)
+
+1. Open **[the installer page](https://thotorp.github.io/homey-geberit-aquaclean/)** in
+   **Chrome or Edge** on the computer.
+2. Plug the board into the computer with the USB cable.
+3. Press the install button on the page, and choose the port of the board. If no port
+   shows up, see [Troubleshooting](#troubleshooting).
+4. Wait until the installation is finished, and enter your WiFi name and password when
+   the page asks for them.
+5. Move the board to its place near the toilet, on any USB charger.
+
+Then go on to [Enter the proxy in Homey](#enter-the-proxy-in-homey). Later versions are
+installed from Homey: the repair screen of the device, **Firmware update**.
+
+---
+
+## Option B: Build it yourself with ESPHome
+
+Here you compile the configuration yourself, with your WiFi built in. If option A worked,
+you do not need any of this.
+
+### The short version
 
 For people who already have ESPHome:
 
@@ -45,16 +68,14 @@ For people who already have ESPHome:
 
 Everyone else, follow the steps below.
 
----
-
-## Step 1: Install ESPHome
+### Step 1: Install ESPHome
 
 ESPHome is the tool that compiles the configuration and flashes it onto the
 board. This configuration bakes your WiFi details in when it is compiled, so
 this step has to happen once no matter which operating system you use, and no
 matter how you flash later. Pick the section for your computer.
 
-### Windows
+#### Windows
 
 1. Install **Python** from [python.org](https://www.python.org/downloads/). On
    the first screen of the installer, tick **"Add python.exe to PATH"** before
@@ -70,7 +91,7 @@ matter how you flash later. Pick the section for your computer.
    plus "driver", install it, and reboot if asked. If you are not sure which
    one, install CH340 first, it is the more common of the two.
 
-### macOS
+#### macOS
 
 The cleanest path uses [Homebrew](https://brew.sh):
 
@@ -86,21 +107,19 @@ Modern macOS recognises most boards with no driver at all. If a board with a
 **CH340** chip is not detected on an older macOS, install the CH340 driver for
 Mac; **CP210x** boards may need Silicon Labs' driver.
 
-### Prefer not to install anything?
+#### Without installing ESPHome
 
-You can skip installing ESPHome on your own machine two ways:
+You can skip installing ESPHome on your own machine in two ways:
 
 - **Docker:** `docker run` the official `esphome/esphome` image, mounting the
   folder with the configuration. Works the same on Windows and Mac.
 - **Someone else compiles for you:** ESPHome produces a single firmware file
   (`.factory.bin`). Anyone running ESPHome can build it from the configuration
   plus your `secrets.yaml` and send you that file, which you then flash from a
-  browser (see [Step 3](#step-3-flash-the-board-first-time-over-usb)). You
+  browser (see [Step 3](#step-3-flash-the-board-the-first-time-over-usb)). You
   still choose your own WiFi details; they just do the compile.
 
----
-
-## Step 2: Get the configuration and your secrets
+### Step 2: Get the configuration and your secrets
 
 1. Download [`geberit-aquaclean-proxy.yaml`](../esphome/geberit-aquaclean-proxy.yaml)
    into an empty folder.
@@ -128,15 +147,13 @@ You can skip installing ESPHome on your own machine two ways:
 That is the only editing required. Everything else in the file is tuned and
 commented, and is best left alone.
 
----
-
-## Step 3: Flash the board (first time, over USB)
+### Step 3: Flash the board (the first time, over USB)
 
 The first flash always goes over the USB cable. After that the board updates
 itself wirelessly, and the cable is never needed again. There are two ways to
 do the first flash; both start by plugging the board in.
 
-### Option A: The command line (Windows PowerShell or macOS Terminal)
+#### With the command line (Windows PowerShell or macOS Terminal)
 
 From the folder with `geberit-aquaclean-proxy.yaml` and `secrets.yaml`:
 
@@ -155,7 +172,7 @@ Watch the log. When it connects to WiFi and prints an IP address, the proxy is
 running. Stop the log with `Ctrl+C`; the board keeps running on its own. Next
 time you run `esphome run`, pick the OTA option and leave the cable out.
 
-### Option B: The browser (Chrome or Edge, Windows or Mac)
+#### With web.esphome.io (Chrome or Edge)
 
 Good if you would rather click than type. It needs the compiled firmware file
 first, so do this once on the command line (or have someone send you the file):
@@ -175,12 +192,11 @@ ESPHome prints the path to a file ending in `.factory.bin`. Then:
 The browser only does the first USB flash; the WiFi details and every future
 update come from the configuration you compiled, not from the browser.
 
-(Firmware from this app's own web installer can be updated from Homey instead: repair
-screen of the device, **Firmware update**. A build you compiled yourself cannot.)
+A build you compiled yourself cannot be updated from Homey.
 
 ---
 
-## Step 4: Find the proxy's IP address and enter it in Homey
+## Enter the proxy in Homey
 
 The board needs a fixed address so the app can always find it.
 
