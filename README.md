@@ -41,6 +41,17 @@ Click to enlarge.
   <a href="docs/screenshots/device-counters.png"><img src="docs/screenshots/device-counters.png" alt="Durations and usage counters" width="200"></a>
 </p>
 
+The maintenance menus, under Repair on the device, from version 1.17.4. The values are examples:
+
+<p>
+  <a href="docs/screenshots/menu-maintenance.png"><img src="docs/screenshots/menu-maintenance.png" alt="Maintenance: read this first, guides and descaling" width="200"></a>
+  <a href="docs/screenshots/menu-arm-cleaning.png"><img src="docs/screenshots/menu-arm-cleaning.png" alt="Cleaning the shower arm and the dryer arm" width="200"></a>
+  <a href="docs/screenshots/menu-lid.png"><img src="docs/screenshots/menu-lid.png" alt="Maximum lid position" width="200"></a>
+  <a href="docs/screenshots/menu-faults.png"><img src="docs/screenshots/menu-faults.png" alt="Fault codes with causes and measures" width="200"></a>
+  <a href="docs/screenshots/menu-log.png"><img src="docs/screenshots/menu-log.png" alt="The log of the toilet by day" width="200"></a>
+  <a href="docs/screenshots/menu-guides.png"><img src="docs/screenshots/menu-guides.png" alt="Links to the Geberit manuals" width="200"></a>
+</p>
+
 ## Features
 
 - Anal shower, Lady shower and dryer: start, stop and toggle
