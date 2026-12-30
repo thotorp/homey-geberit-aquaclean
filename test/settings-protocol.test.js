@@ -54,18 +54,18 @@ test('the filter status request is the eight-id list the device answers', () => 
   assert.deepEqual([...FILTER_STATUS_PAYLOAD.subarray(9)], [0, 0, 0, 0]);
 });
 
-test('descale statistics decode from a real device response', () => {
-  // Captured from a Mera Comfort on 2026-08-09.
-  const raw = Buffer.from('013e000e0001e08eb969000000000600', 'hex');
+test('descale statistics decode from a 16-byte response', () => {
+  // Example values, in the layout the toilet uses.
+  const raw = Buffer.from('012d000e000100f15365000000000400', 'hex');
   const stats = decodeStatisticsDescale(raw);
 
   assert.equal(stats.unpostedShowerCycles, 1);
-  assert.equal(stats.daysUntilNextDescale, 62);
+  assert.equal(stats.daysUntilNextDescale, 45);
   assert.equal(stats.daysUntilShowerRestricted, 14);
   assert.equal(stats.showerCyclesUntilConfirmation, 1);
-  assert.equal(stats.numberOfDescaleCycles, 6);
+  assert.equal(stats.numberOfDescaleCycles, 4);
   assert.equal(typeof stats.lastDescaleAt, 'number');
-  // The device had never been prompted, which it reports as a zero timestamp.
+  // A device that was never prompted reports a zero timestamp.
   assert.equal(stats.lastDescalePromptAt, null);
 });
 
@@ -82,13 +82,13 @@ test('filter status decodes the five-byte records', () => {
   };
   const raw = Buffer.concat([
     Buffer.from([4]),
-    record(7, 239), record(8, 1773765549), record(9, 0), record(10, 3)
+    record(7, 200), record(8, 1700000000), record(9, 0), record(10, 2)
   ]);
 
   const status = decodeFilterStatus(raw);
-  assert.equal(status.daysUntilFilterChange, 239);
-  assert.equal(status.lastFilterChangeAt, 1773765549);
-  assert.equal(status.filterChangeCount, 3);
+  assert.equal(status.daysUntilFilterChange, 200);
+  assert.equal(status.lastFilterChangeAt, 1700000000);
+  assert.equal(status.filterChangeCount, 2);
   // Nothing scheduled is reported as zero, which is not a timestamp.
   assert.equal(status.nextFilterChangeAt, null);
 });
@@ -98,12 +98,12 @@ test('filter status survives an empty or truncated response', () => {
   assert.equal(decodeFilterStatus(Buffer.alloc(0)).daysUntilFilterChange, null);
 
   // Claims three records but carries one and a half.
-  const truncated = Buffer.from([3, 7, 0xef, 0x00, 0x00, 0x00, 8, 0x01]);
-  assert.equal(decodeFilterStatus(truncated).daysUntilFilterChange, 239);
+  const truncated = Buffer.from([3, 7, 0xc8, 0x00, 0x00, 0x00, 8, 0x01]);
+  assert.equal(decodeFilterStatus(truncated).daysUntilFilterChange, 200);
 });
 
 test('filter status stops at the declared count', () => {
-  const raw = Buffer.from([1, 7, 0xef, 0x00, 0x00, 0x00, 10, 0x03, 0x00, 0x00, 0x00]);
+  const raw = Buffer.from([1, 7, 0xc8, 0x00, 0x00, 0x00, 10, 0x02, 0x00, 0x00, 0x00]);
   const status = decodeFilterStatus(raw);
   assert.deepEqual(Object.keys(status.records), ['7']);
   assert.equal(status.filterChangeCount, null);

@@ -186,7 +186,7 @@ test('the bridge pairing tells a proxy from a bridge whatever project name the p
 
     const drv = driver();
     await assert.rejects(
-      drv._probe({ host: '192.168.1.13', key }, async () => session),
+      drv._probe({ host: '192.168.1.50', key }, async () => session),
       (err) => {
         assert.equal(err.message, translate(drv.homey, 'error.bridge.is_proxy', { name: 'Geberit AquaClean Proxy' }));
         assert.match(err.message, /^Geberit AquaClean Proxy is an ESPHome Bluetooth proxy, not the AquaClean bridge\./);

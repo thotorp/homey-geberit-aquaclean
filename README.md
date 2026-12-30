@@ -53,7 +53,7 @@ Click to enlarge. The screenshots show the ESPHome proxy device type.
 | Toilet models | Developed and verified on a Mera Comfort. Other models are untested | The firmware is validated on a Sela by its author; Mera, Tuma and Cama work through its feature discovery. AquaClean 4000 and Alba are not supported |
 | User recognition by phone or watch, six profiles, welcome light, Apple Home | No | Yes, done by the firmware |
 | Lid and seat calibration from Homey | Yes, in the repair screen | The lid routines of the firmware, in the repair screen, while maintenance is unlocked at the toilet |
-| Run against real hardware with this app | Yes | Once, on a Mera Comfort (2026-12-22) |
+| Run against real hardware with this app | Yes | Once, on a Mera Comfort |
 | Capability ids and Flow cards | `aquaclean_*` | `aqc_*` and `bridge_*` |
 
 If you have a working proxy and are happy with it, there is no need to change. The
@@ -355,7 +355,7 @@ control could not be passed through to the toilet. With the remote control paire
 the bridge, the bridge itself carried out the keys it knows (the anal shower, Lady shower,
 spray intensity and arm position keys were seen to work; it does not know the dryer,
 odor extraction and fourth profile keys). After a restart of the bridge with the
-remote control still paired, the bridge lost the toilet every few seconds for eleven
+remote control still paired, the bridge lost the toilet every few seconds for several
 minutes, until the remote control was unpaired from the bridge again. The bridge did
 connect to the toilet by itself, which is the connection Homey uses.
 
@@ -512,8 +512,8 @@ and fourth profile keys, which it does not know.
 
 On that run the pairing of the remote control also cost the bridge its toilet: after a
 restart of the bridge with the remote control still paired, the bridge lost the toilet
-every few seconds for eleven minutes. What ended it was unpairing the remote control
-from the bridge, and four seconds later the bridge was connected to the toilet again.
+every few seconds for several minutes. What ended it was unpairing the remote control
+from the bridge, and a few seconds later the bridge was connected to the toilet again.
 If the device keeps warning that the bridge has no connection to the toilet after you
 have paired the remote control, press **Forget the remote control** on the repair
 screen **Pairing** (it presses the bridge's own button "Unpair remote control", which
@@ -555,7 +555,7 @@ have are removed once the bridge has listed its functions.
 The firmware is validated by its author on a Sela. This app's bridge driver is built
 from the firmware's source and covered by tests against a simulated bridge, and it has
 had one run on real hardware: a Mera Comfort with a test build of the firmware
-(1.38.0-test3) on a Seeed XIAO ESP32-S3, on 2026-12-22. Pairing in Homey, the
+(1.38.0-test3) on a Seeed XIAO ESP32-S3. Pairing in Homey, the
 encrypted link, the recognition of the firmware's entities, the values and the lid
 command worked. Three things did not: the orientation light cannot be switched on a
 Mera Comfort with this firmware, passing the remote control through the bridge failed

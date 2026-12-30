@@ -79,7 +79,7 @@ test('the repair view sends each calibration step to the device', async () => {
   assert.equal(result.response, 'ok');
 });
 
-// Leaving the routine open cost a real toilet its remote control for several
+// Leaving the routine open can cost the toilet its remote control for several
 // minutes. These three pin the way out.
 test('closing the view mid-calibration finishes the routine on the toilet', async () => {
   const session = fakeSession();
@@ -173,12 +173,12 @@ test('the proxy view can read and write the address', async () => {
   assert.equal(empty.host, '', 'a fresh install has no address to prefill');
   assert.equal(empty.port, 6053, 'the default port is offered');
 
-  await session.handlers.saveProxy({ host: '192.168.10.13', port: 6053 });
-  assert.equal(driver.stored.proxyHost, '192.168.10.13');
+  await session.handlers.saveProxy({ host: '192.168.1.50', port: 6053 });
+  assert.equal(driver.stored.proxyHost, '192.168.1.50');
   assert.equal(driver.stored.proxyPort, 6053);
 
   const filled = await session.handlers.getProxy();
-  assert.equal(filled.host, '192.168.10.13', 'a second pairing prefills what was saved');
+  assert.equal(filled.host, '192.168.1.50', 'a second pairing prefills what was saved');
 });
 
 test('a bad address is refused rather than stored', async () => {
@@ -307,7 +307,7 @@ test('the repair status reports a fault, health and a failed read apart', async 
   })();
 
   const make = (code, refreshFails) => {
-    const caps = { aquaclean_error_code: code, aquaclean_last_status_update: '18. aug, 22:31' };
+    const caps = { aquaclean_error_code: code, aquaclean_last_status_update: '1. jan, 12:00' };
     const device = Object.create(MeraComfortDevice.prototype);
     Object.assign(device, {
       _busy: false,

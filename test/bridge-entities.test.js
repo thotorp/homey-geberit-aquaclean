@@ -328,7 +328,7 @@ test('every day counter derives from a lifetime total and borrows a proxy title'
     // spells "odor" as the firmware does, the proxy "odour".
     assert.deepEqual(app.capabilities[s.cap].title, { ...app.capabilities[s.i18nFrom].title, ...s.title }, s.cap);
   }
-  // The anal shower is called that on both device types (decided 2026-12-23), so its
+  // The anal shower is called that on both device types, so its
   // count is the proxy's "Anal shower today" in every language. The toilet has a
   // "Showers today" of its own (the firmware's shower_count), which is another title.
   const LANGS = ['en', 'no', 'nl', 'de', 'fr', 'it', 'es', 'pl', 'da', 'sv', 'ru', 'ko', 'ar'];
@@ -344,7 +344,7 @@ test('every day counter derives from a lifetime total and borrows a proxy title'
   }
 });
 
-// The names of the two showers, decided by the owner on 2026-12-23: "Anal shower" and
+// The names of the two showers: "Anal shower" and
 // "Lady shower", in Norwegian "Analdusj" and "Damedusj", the same words on both device
 // types. The firmware still calls its entities "Shower" and "Lady shower": the names an
 // entity is matched by (spec.name, lib/bridge-match.json) are not the titles.

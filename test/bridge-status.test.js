@@ -1,8 +1,7 @@
 'use strict';
 
-// The toilet's raw status text (lib/bridge-status.js). The texts are the ones the test
-// bridge sent on the first hardware run (2026-12-22, a Mera Comfort on firmware
-// 1.38.0-test3), copied from the recorded event stream.
+// The toilet's raw status text (lib/bridge-status.js). Example texts in the
+// format firmware 1.38.0-test3 sends for a Mera Comfort.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -15,15 +14,15 @@ const IDLE = '0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0 8:-1 9:-1 10:-1 11:0';
 const SEATED = '0:1 1:0 2:0 3:0 4:0 5:0 6:0 7:0 8:-1 9:-1 10:-1 11:0';
 const SHOWER = '0:1 1:1 2:0 3:0 4:0 5:0 6:0 7:0 8:-1 9:-1 10:-1 11:0';
 const LADY = '0:1 1:0 2:1 3:0 4:0 5:0 6:0 7:0 8:-1 9:-1 10:-1 11:0';
-// 19:30:42 in the log: a fault code in status 6, nobody seated.
-const FAULT = '0:0 1:0 2:0 3:0 4:0 5:0 6:1288 7:0 8:-1 9:-1 10:-1 11:0';
+// A fault code in status 6 (0x0601), nobody seated.
+const FAULT = '0:0 1:0 2:0 3:0 4:0 5:0 6:1537 7:0 8:-1 9:-1 10:-1 11:0';
 
 test('the raw status is twelve index:value pairs, and -1 is a value like any other', () => {
   const idle = parseRawStatus(IDLE);
   assert.equal(idle.size, 12);
   assert.deepEqual([...idle.keys()], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   assert.deepEqual([8, 9, 10].map((i) => idle.get(i)), [-1, -1, -1]);
-  assert.equal(parseRawStatus(FAULT).get(6), 1288);
+  assert.equal(parseRawStatus(FAULT).get(6), 1537);
   assert.equal(parseRawStatus(SHOWER).get(1), 1);
   assert.equal(parseRawStatus(LADY).get(2), 1);
   // Stray whitespace around it is not the firmware's, but harmless.
@@ -33,7 +32,7 @@ test('the raw status is twelve index:value pairs, and -1 is a value like any oth
 });
 
 test('anything that is not a raw status is no status at all', () => {
-  // The sensor's state right after a restart of the bridge was the empty text (19:56:10).
+  // The sensor's state right after a restart of the bridge is the empty text.
   for (const nothing of ['', '   ', null, undefined, 12, {}, [], true]) assert.equal(parseRawStatus(nothing), null, String(nothing));
   for (const bad of ['unknown', '0:0 1', '0:0,1:0', '0=0 1=0', 'a:1', '0:x', '0:1.5', '0:1 1:', '-1:0', '0:1 ok']) {
     assert.equal(parseRawStatus(bad), null, bad);
@@ -65,7 +64,7 @@ test('index 9 says whether the toilet reports its orientation light', () => {
 
 test('statusValue reads one index and never throws', () => {
   const status = parseRawStatus(FAULT);
-  assert.equal(statusValue(status, 6), 1288);
+  assert.equal(statusValue(status, 6), 1537);
   assert.equal(statusValue(status, 12), undefined);
   for (const nothing of [null, undefined, {}, 'text']) assert.equal(statusValue(nothing, 0), undefined);
 });

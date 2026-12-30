@@ -392,7 +392,7 @@ test('the README explains proxy or bridge, sets up both and answers questions ab
     /the toilet refused to pair with the bridge/, /the remote control could\s+not be passed through to the toilet/,
     // The remote control paired with the bridge: what it did, what it cost, and the way out.
     /the bridge itself carried out the keys it knows/,
-    /lost the toilet\s+every few seconds for eleven minutes/, /press \*\*Forget the remote control\*\* on the repair\s+screen \*\*Pairing\*\*/,
+    /lost the toilet\s+every few seconds for several minutes/, /press \*\*Forget the remote control\*\* on the repair\s+screen \*\*Pairing\*\*/,
     /orientation light cannot be switched on a\s+Mera Comfort/, /hung once after\s+moving to another Wi-Fi access point/,
     /Most of the driver has still not been looked\s+at on hardware/,
     /\*\*Proxy: /, /\*\*Bridge: /, // the FAQ covers both

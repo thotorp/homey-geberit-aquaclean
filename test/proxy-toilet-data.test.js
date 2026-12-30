@@ -627,10 +627,10 @@ const settingsSession = overrides => {
   const protocol = {
     getCommonSetting: async id => { order.push(`common ${id}`); return 1; },
     getProfileSetting: async id => { order.push(`profile ${id}`); return 1; },
-    getStatisticsDescale: async () => { order.push('descale'); return { daysUntilNextDescale: 62 }; },
-    getFilterStatus: async () => { order.push('filter'); return { daysUntilFilterChange: 239 }; },
+    getStatisticsDescale: async () => { order.push('descale'); return { daysUntilNextDescale: 45 }; },
+    getFilterStatus: async () => { order.push('filter'); return { daysUntilFilterChange: 200 }; },
     getDeviceIdentification: async () => { order.push('identification'); return { serialNumber: 'X' }; },
-    getInitialOperationDate: async () => '16.11.2022',
+    getInitialOperationDate: async () => '01.03.2021',
     getSocVersions: async () => 'v',
     getFirmwareVersions: async () => ({ main: 'RS30.0' }),
     getSystemState: async () => ({ state: { parameters: { 0: 0 } } }),
@@ -1320,7 +1320,7 @@ test('the mark that holds the odour status back never reaches the stored snapsho
 });
 
 test('the flags that hold unverified readings back are off', () => {
-  // Switched on by hand once the owner has compared the log with the toilet.
+  // Switched on by hand once the log has been compared with the toilet.
   const device = makeDevice();
   assert.equal(P.isSessionOdourActedOn.call(device), false);
   assert.equal(P.isStatisticsTopUpEnabled.call(device), false);

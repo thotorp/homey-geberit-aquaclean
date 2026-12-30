@@ -168,7 +168,7 @@ Two warnings from experience, both now handled by the app:
 - No indicator of the routine itself is known either: nothing the toilet reports
   says whether it is still in it. The repair screen prints system parameter 7
   after every step as `P7`, for the record only. That parameter stayed 0 through
-  the whole diagnostics run, and by the bridge firmware's reading it is the arm
+  the whole routine, and by the bridge firmware's reading it is the arm
   cleaning status (1 shower arm, 2 dryer arm, 3 both not cleaned; see
   [PROTOCOL.md](PROTOCOL.md)), which is how the device page shows it. A `P7 = 3`
   after "Save position" therefore means two arms are due for cleaning, not that

@@ -4,10 +4,10 @@
 // whenever that has a value, and from the firmware's "User detected" sensor only when
 // it has not (drivers/bridge/device.js "who is seated").
 //
-// The sequences marked with a time are what the test bridge sent on the first hardware
-// run (2026-12-22, a Mera Comfort on firmware 1.38.0-test3), in the order and at the
-// seconds of the recorded event stream: there the sensor was on once the bridge had
-// connected to the toilet and read it, while the raw status said nobody was seated.
+// The first four tests follow the order in which a bridge on firmware 1.38.0-test3
+// reports the two for a Mera Comfort: there the sensor is on once the bridge has
+// connected to the toilet and read it, while the raw status says nobody is seated.
+// The times are example values.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -68,7 +68,7 @@ async function live({ options = {}, sessionOptions = {} } = {}) {
 
 const waiting = (dev, ms) => dev.timers.filter((t) => t.live && (ms === undefined ? t.ms === WAIT_MS || t.ms === START_WAIT_MS : t.ms === ms)).length;
 
-test('18:26:08, the start of a session: the sensor says on, the raw status says nobody, and nothing fires', async () => {
+test('the start of a session: the sensor says on, the raw status says nobody, and nothing fires', async () => {
   const { dev, s, sensor, status } = await live();
   s.byCap('aqc_toilet_connected').emit('state', state(true));
   // The sensor reports first, and is not believed while the raw status is still to come.
@@ -93,36 +93,36 @@ test('18:26:08, the start of a session: the sensor says on, the raw status says 
   assert.deepEqual(dev.errors, []);
 });
 
-test('19:26:29 to 19:27:13, two real visits: the raw status starts and ends them, and they are timed', async (t) => {
-  const at = (clock) => Date.parse(`2026-12-22T${clock}Z`);
-  t.mock.timers.enable({ apis: ['Date'], now: at('19:26:00') });
+test('two visits: the raw status starts and ends them, and they are timed', async (t) => {
+  const at = (clock) => Date.parse(`2026-01-01T${clock}Z`);
+  t.mock.timers.enable({ apis: ['Date'], now: at('10:00:00') });
   const { dev, sensor, status } = await live();
   sensor(true); // on since the bridge started, wrongly
   status(IDLE);
   assert.deepEqual(dev.ids(), []);
 
-  t.mock.timers.setTime(at('19:26:29'));
+  t.mock.timers.setTime(at('10:00:20'));
   status(SEATED); // the sensor says nothing: it was on already
   assert.equal(dev.values.aqc_user_present, true);
   assert.deepEqual(dev.ids(), ['bridge_seated_on']);
   // The shower and the Lady shower run: other indexes of the same text change.
-  t.mock.timers.setTime(at('19:26:31'));
+  t.mock.timers.setTime(at('10:00:25'));
   status(rawStatus({ 0: 1, 1: 1 }));
-  t.mock.timers.setTime(at('19:26:38'));
+  t.mock.timers.setTime(at('10:00:40'));
   status(SEATED);
-  t.mock.timers.setTime(at('19:26:46'));
+  t.mock.timers.setTime(at('10:00:50'));
   status(rawStatus({ 0: 1, 2: 1 }));
-  t.mock.timers.setTime(at('19:26:56'));
+  t.mock.timers.setTime(at('10:01:05'));
   status(SEATED);
   assert.deepEqual(dev.ids(), ['bridge_seated_on'], 'the same seat state again is nothing new');
 
-  t.mock.timers.setTime(at('19:27:02'));
+  t.mock.timers.setTime(at('10:01:30'));
   sensor(false);
   status(IDLE);
-  t.mock.timers.setTime(at('19:27:06'));
+  t.mock.timers.setTime(at('10:01:40'));
   sensor(true);
   status(SEATED);
-  t.mock.timers.setTime(at('19:27:13'));
+  t.mock.timers.setTime(at('10:01:52'));
   sensor(false);
   status(IDLE);
   assert.deepEqual(dev.ids(), [
@@ -130,12 +130,12 @@ test('19:26:29 to 19:27:13, two real visits: the raw status starts and ends them
     'bridge_seated_on', 'bridge_seated_off', 'bridge_visit_longer_than',
   ]);
   const visits = dev.fired.filter(([id]) => id === 'bridge_visit_longer_than').map(([, tokens]) => tokens.seconds);
-  assert.deepEqual(visits, [33, 7]);
+  assert.deepEqual(visits, [70, 12]);
   assert.equal(dev.values.aqc_user_present, false);
   assert.equal(waiting(dev), 0, 'with a seat value in the raw status the sensor is never waited for');
 });
 
-test('19:29:28, the sensor goes on by itself while keys are pressed on the remote control: ignored', async () => {
+test('the sensor goes on by itself while keys are pressed on the remote control: ignored', async () => {
   const { dev, sensor, status } = await live();
   sensor(false);
   status(IDLE);
@@ -151,7 +151,7 @@ test('19:29:28, the sensor goes on by itself while keys are pressed on the remot
   assert.match(dev.logs.join('\n'), /presence: the firmware's seat sensor says on while the toilet's raw status says nobody is seated/);
 });
 
-test('20:07:05, the toilet reconnects: the sensor flickers on and off a second before the raw status, and nothing fires', async () => {
+test('the toilet reconnects: the sensor flickers on and off just before the raw status, and nothing fires', async () => {
   const { dev, s, sensor, status } = await live();
   // The bridge had restarted: nothing read from the toilet yet.
   s.byCap('aqc_toilet_connected').emit('state', state(false));
@@ -165,7 +165,7 @@ test('20:07:05, the toilet reconnects: the sensor flickers on and off a second b
   assert.equal(dev.values.aqc_user_present, false);
   assert.match(dev.logs.join('\n'), /presence: the bridge gives no raw status with a seat value; taken from the firmware's seat sensor/);
 
-  // 20:07:02 the toilet is back, 20:07:05 ON and OFF, 20:07:06 the raw status and ON again.
+  // The toilet is back: the sensor says on and off, then the raw status comes, and on again.
   s.byCap('aqc_toilet_connected').emit('state', state(true));
   dev.fired.length = 0; // ("toilet connected" has its own card)
   sensor(true);
@@ -180,7 +180,7 @@ test('20:07:05, the toilet reconnects: the sensor flickers on and off a second b
   assert.equal(dev._sittingSince, null);
   assert.match(dev.logs.join('\n'), /presence: taken from the toilet's raw status/);
 
-  // 20:12:30 someone does sit down; 20:13:27 the sensor follows, 20:13:28 the raw status.
+  // Someone does sit down and gets up: the sensor first, then the raw status.
   status(SEATED);
   assert.deepEqual(dev.ids(), ['bridge_seated_on']);
   sensor(false);

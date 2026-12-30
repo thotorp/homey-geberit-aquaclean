@@ -4,10 +4,10 @@ The "ESP32-S3 bridge" device type was built from the source of the
 bridge firmware of the open source project
 [barloew/geberit-aquaclean-bridge-for-esp](https://github.com/barloew/geberit-aquaclean-bridge-for-esp)
 (the upstream firmware below) and is covered by tests against a simulated bridge. It has had two runs against a real
-board, on 2026-12-22 and 2026-12-23: what they showed is at the end, under
-[Results of the first hardware run](BRIDGE_TEST_PLAN.md#11-results-of-the-first-hardware-run-2026-12-22)
+board: what they showed is at the end, under
+[Results of the first hardware run](BRIDGE_TEST_PLAN.md#11-results-of-the-first-hardware-run)
 and
-[Results of the second hardware run](BRIDGE_TEST_PLAN.md#12-results-of-the-second-hardware-run-2026-12-23).
+[Results of the second hardware run](BRIDGE_TEST_PLAN.md#12-results-of-the-second-hardware-run).
 Most of this list is still open. It is the list of things that only a real bridge and
 a real toilet can confirm, in the order you meet them, each with what the app log or
 the screen should show.
@@ -269,12 +269,12 @@ without the bridge.
 4. **The added lifetime counters** (showers with oscillation, arm cleanings, system
    flushes) show on models that list them and are pruned on models that do not.
 
-## 11. Results of the first hardware run (2026-12-22)
+## 11. Results of the first hardware run
 
 One run so far: a Geberit AquaClean Mera Comfort (toilet firmware RS30 TS206) and a
 Seeed XIAO ESP32-S3 with the firmware author's test build 1.38.0-test3 (English,
-Route: Native API), with this app at version 1.16.0. The bridge's own event stream
-was recorded from 18:26 to 20:16; the times below are from it.
+Route: Native API), with this app at version 1.16.0. What follows is
+from the bridge's own event stream.
 
 What worked:
 
@@ -289,42 +289,39 @@ What did not, or was not as expected:
 
 - **The orientation light cannot be switched** on a Mera Comfort with this firmware.
   The toilet does not report whether the light is lit (status 9 is -1), and the
-  firmware then drops the command: the tile went on at 18:36:22 and fell back at
-  18:36:26.
+  firmware then drops the command: the tile went on and fell back about
+  four seconds later.
 - **"User detected" was wrong.** The firmware's sensor was on while the toilet's raw
-  status said nobody was seated (nearly all the time from 18:26 until the first real
-  visit at 19:26, and again from 20:07:06). The wrong value came with the bridge's read
-  of the toilet, not with the start of the bridge: after the restart at 19:55:33 the
-  sensor was off for as long as the toilet was away, and it went on at 20:07:05, four
-  seconds after "Connected to the toilet" and directly after the log line "Device data
-  proc 55: 01". It did follow real changes of the seat (19:27:02 to 19:27:13).
+  status said nobody was seated. The wrong value came with the bridge's read of the
+  toilet, not with the start of the bridge: after a restart the sensor was off for as
+  long as the toilet was away, and it went on a few seconds after "Connected to the
+  toilet" and directly after the log line "Device data proc 55: 01". It did follow
+  changes of the seat.
 - **Passing the remote control through the bridge did not work.** The toilet refused
-  to pair with the bridge (reason 0x52, seventeen times in a row at 19:35), so every
+  to pair with the bridge (reason 0x52, at every attempt), so every
   key of the remote control was logged with "toilet not reachable as remote control".
   The bridge still connected to the toilet by itself, which is what Homey uses.
-- **The bridge carried out the keys it knows itself.** The remote control was paired
-  with the bridge at 19:21:41. From then on the keys the bridge knows became commands
-  of the bridge: 19:51:08 "Button 02 spray_minus" and "Spray intensity -> 1", 19:51:18
-  "Spray intensity -> 2", 19:51:27 "Spray arm position -> 1". The shower key started
-  the shower at 19:26:30 and the Lady shower key the Lady shower at 19:26:44, with
-  someone seated; with nobody seated both were refused ("only works while someone is
+- **The bridge carried out the keys it knows itself.** Once the remote control was
+  paired with the bridge, the keys the bridge knows became commands of the bridge, such
+  as "Button 02 spray_minus" with "Spray intensity -> 1", and "Spray arm position -> 1".
+  The shower key started the shower and the Lady shower key the Lady shower while the
+  seat was taken; with nobody seated both were refused ("only works while someone is
   seated"). The dryer, odor extraction and fourth profile keys (codes 07, 08 and 0c)
   were logged as "unknown".
-- **With the remote control paired, the bridge lost the toilet after a restart.** After
-  the restart at 19:55:33 the toilet closed the connection during service discovery
-  every few seconds ("GATT server: toilet gone", 188 times from 19:56:17 to 20:06:57),
-  with the bridge's health at "OK". It ended with "Unpair remote control" on the bridge
-  at 20:06:57: the bridge was connected to the toilet at 20:07:01. After the reboot at
-  19:35:51, with the same remote control paired, the bridge had held the toilet (it
-  was connected in every state dump from 19:36:24 to 19:54:59). In Homey the button is
+- **With the remote control paired, the bridge lost the toilet after a restart.** The
+  toilet then closed the connection during service discovery every few seconds ("GATT
+  server: toilet gone") for several minutes, with the bridge's health at "OK". It ended
+  with "Unpair remote control" on the bridge: a few seconds later the bridge was
+  connected to the toilet. After an earlier reboot, with the same remote control paired,
+  the bridge had held the toilet. In Homey the button is
   "Forget the remote control" on the repair screen **Pairing**, which does not need
   the toilet; that was not tried on the hardware.
-- **The bridge can hang after a Wi-Fi roam.** After the roam at 19:51:57 its web
+- **The bridge can hang after a Wi-Fi roam.** After a roam its web
   server answered, but the bridge wrote no more log lines and its native API closed
-  every connection until it was restarted at 19:55:33. Homey told its user to check
+  every connection until it was restarted. Homey told its user to check
   the API key, although the key was right.
-- **The time zone** of the test build was Europe/London, and the bridge sets the
-  toilet's clock from it (the recording shows it doing so 52 times).
+- **The time zone** of the test build was not the local one, and the bridge sets the
+  toilet's clock from it.
 
 What version 1.16.1 changes because of it. None of this has been on the hardware yet:
 
@@ -341,60 +338,53 @@ What version 1.16.1 changes because of it. None of this has been on the hardware
 Everything else in this list was not looked at in that run and is still open. So is
 the firmware in another language than English, and every other toilet model.
 
-## 12. Results of the second hardware run (2026-12-23)
+## 12. Results of the second hardware run
 
-The same Mera Comfort and XIAO ESP32-S3, this time with the app owner's own firmware
-build 1.38.0-mera2: the upstream firmware (its main branch at commit 0773b4a) with changes
-for the Mera Comfort, English, Route: Native API. It was flashed over the air at
-00:47:23, with this app at version 1.16.1. The bridge's own event stream was recorded
-from 00:44; the times below are from it, as far as 03:44. That build is not
-an upstream release, so what it does says nothing about the firmware users install.
+The same Mera Comfort and XIAO ESP32-S3, this time with the firmware build
+1.38.0-mera2: the upstream firmware (its main branch at commit 0773b4a) with changes
+for the Mera Comfort, English, Route: Native API. It was flashed over the air, with this
+app at version 1.16.1. What follows is from the bridge's own event stream. That build is
+not an upstream release, so what it does says nothing about the firmware users install.
 
-Seen in the bridge's recording:
+Seen in the bridge's log:
 
 - **The remote control paired with the bridge** in the first pairing window after the
-  update: window open at 00:51:02, "Remote control ... learned" at 00:52:36, "Pairing
-  done, pairing window closed" at 00:52:37. The bridge then read the remote control's
-  layout by UUID (buttons at 0x0026) and stored it at 00:52:41.
-- **The bridge carried out every key itself, still without pass-through.** All 199 key
-  presses in the recording are logged with "toilet not reachable as remote control".
-  151 of them are followed by "handed to the bridge once, as a command instead of
-  pass-through"; a profile key is carried out on its release (next item), and the arrow
-  keys send nothing.
-- **The keys the upstream 1.38.0 logs as "unknown" have names**: the dryer key (9
-  presses), the odor extraction key (once, at 01:16:01; at 01:16:04 the session's "Odor
-  extraction" went on) and the fourth profile key (6 presses). They arrive in the
-  event entity as "dryer", "odor_extraction" and "profile_4".
+  update: "Remote control ... learned", then "Pairing done, pairing window closed". The
+  bridge then read the remote control's layout by UUID (buttons at 0x0026) and stored it.
+- **The bridge carried out every key itself, still without pass-through.** Every key
+  press is logged with "toilet not reachable as remote control". Most of them are
+  followed by "handed to the bridge once, as a command instead of pass-through"; a
+  profile key is carried out on its release (see below), and the arrow keys send
+  nothing.
+- **The keys the upstream 1.38.0 logs as "unknown" have names**: the dryer key, the odor
+  extraction key (the session's "Odor extraction" went on a few seconds after it) and the
+  fourth profile key. They arrive in the event entity as "dryer", "odor_extraction" and
+  "profile_4".
 - **Profile keys load their profile**: "short press, the bridge loads profile N into the
-  session" 37 times, for all four keys.
-- **The round key moves the lid while the seat is empty**: 27 times "the seat is empty,
+  session", for all four keys.
+- **The round key moves the lid while the seat is empty**: "the seat is empty,
   so the round key opens or closes the lid", and not once "Shower only works while
   someone is seated".
 - **The Mera's remote control reports a held key as a long press**: "Button 0f
-  arrow_down state 1" at 01:29:00 and at 01:29:14, the only two in the recording.
-- **The bridge kept the toilet across a restart with the remote control paired.** It
-  restarted at 01:38:27; "Toilet connected" was on in every state dump after that
-  (01:39:02, 01:39:45), and the reconnection counter read 0 in all fourteen dumps of
-  the recording. On the first run this is where the toilet dropped the bridge every
+  arrow_down state 1".
+- **The bridge kept the toilet across a restart with the remote control paired.**
+  "Toilet connected" was on in every state dump after it, and the reconnection counter
+  stayed at 0. On the first run this is where the toilet dropped the bridge every
   few seconds.
-- **The orientation light takes commands.** At 01:40:36 the firmware logged "the toilet
+- **The orientation light takes commands.** The firmware logged "the toilet
   does not report whether it is lit; toggle sent for "on" without knowing the result".
-  Brightness, colour and activation mode were changed between 01:39:41 and 01:42:32,
+  Brightness, colour and activation mode were changed,
   each acknowledged with its new value. Where the commands came from is not in the
-  recording.
-- **Apple Home.** Switched on at 01:38:24 ("HomeKit started"). Switched off at
-  01:38:26, which restarted the bridge ("HomeKit off, restarting"); what switched it
-  off is not in the recording. On again at 01:43:05, pairing started at 01:43:50,
-  paired at 01:43:59. From 01:44:20 commands from Apple Home arrived (odor extraction,
-  dryer, shower, Lady shower).
-- **Linking a phone**: an iPhone to profile 1 (capture from 01:12:59, "IRK stored" at
-  01:13:12) and an Android phone to profile 2 (from 03:28:38, stored at 03:29:00).
-- **The time zone** select of the bridge read Europe/Oslo in every state dump. That is
-  also this build's default, so the recording cannot tell whether Homey set it.
+  log.
+- **Apple Home.** Switching it on logs "HomeKit started", and switching it off restarts
+  the bridge ("HomeKit off, restarting"). Pairing worked, and commands from Apple Home
+  arrived (odor extraction, dryer, shower, Lady shower).
+- **Linking a phone**: two phones could be linked to separate profiles.
+- **The time zone** select of the bridge read this build's own default in every state
+  dump, so the log cannot tell whether Homey set it.
 - **280 entities** were listed by the bridge.
 
-Reported by the tester from Homey, with nothing in the bridge's recording to check it
-against:
+Seen in Homey, with nothing in the bridge's log to check it against:
 
 - "User detected" followed the seat (section 2, item 7).
 - "Odor extraction running" was on with someone seated (section 3, item 9).
@@ -404,15 +394,15 @@ against:
 
 Not confirmed, or not tried:
 
-- **Pass-through.** No attempt to pair the bridge with the toilet is in the recording,
+- **Pass-through.** No attempt to pair the bridge with the toilet is in the log,
   and no key reached the toilet as a key. So the window for the Geberit Home app, which
   the upstream firmware opens on a long press of + that is passed through, could not be
-  opened. The only two "App connected" lines (00:51:08 and 00:52:06) are the remote
+  opened. The only "App connected" lines are the remote
   control in its pairing window, before the bridge had learned it.
-- **Physical maintenance.** The consent on the bridge's maintenance page was stored at
-  01:26:27, but maintenance was never switched on: the Mera's remote control has no
+- **Physical maintenance.** The consent on the bridge's maintenance page was stored,
+  but maintenance was never switched on: the Mera's remote control has no
   maintenance key, and no entity of the "Physical maintenance" sub-device appears in
-  the recording. Calibrate lid, descaling and the other maintenance functions are
+  the log. Calibrate lid, descaling and the other maintenance functions are
   still untried on hardware (sections 4 and 5).
 - **Storing a profile** with a long press of a profile key: that build does not do it.
 - **The orientation light from Homey.** App 1.16.1 refuses the tile on a toilet that
@@ -440,14 +430,14 @@ Home app", and "Exit maintenance" logs that it pressed the bridge's button. If t
 build names them differently, neither is found, and the app behaves as with the upstream
 firmware.
 
-What version 1.16.4 changes, after the fourth hardware run (2026-12-23, the same Mera
+What version 1.16.4 changes, after the fourth hardware run (the same Mera
 Comfort, firmware 1.38.0-test6). That firmware sends the light's toggle and the toilet did
 not react to it, while "Orientation light activation" switched the light every time, from
 the bridge's web page and from Homey:
 
 - The orientation light tile and its Flow cards follow the activation mode on a toilet
-  that does not report its light (section 3, item 6). Confirmed on the toilet on
-  2026-12-23: the tile turns the light on and off.
+  that does not report its light (section 3, item 6). Confirmed on the
+  toilet: the tile turns the light on and off.
 - The exception for firmware builds whose version ends in "-mera" and a number is gone.
 
 Also seen in that run: the Mera Comfort does not accept the mode "In the dark". It reports

@@ -919,7 +919,7 @@ test('the Pairing view, Geberit Home app: the button of a firmware that has one,
   await page.again();
   assert.deepEqual([page.$('app-open').hidden, page.$('app-remote-only').hidden, page.$('offline').hidden], [true, true, false]);
 
-  // The steps themselves, as the owner asked for them.
+  // The steps themselves.
   const how = fs.readFileSync(path.join(ROOT, 'locales', 'en.json'), 'utf8');
   assert.match(JSON.parse(how).repair.pairing.app_how, /remove the old toilet and add it again.*hold \+ on the remote control.*window of about 60 seconds/);
 });

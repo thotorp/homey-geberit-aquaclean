@@ -21,7 +21,7 @@ const { ODOR_RUNNING_TEXT } = require('../tools/bridge-flow-texts');
 const LANGS = ['en', 'no', 'nl', 'de', 'fr', 'it', 'es', 'pl', 'da', 'sv', 'ru', 'ko', 'ar'];
 const CAP = 'aqc_odor_running';
 const RUN_ON_MS = 120 * 1000;
-const NOW = Date.parse('2026-12-22T19:26:00Z');
+const NOW = Date.parse('2026-01-01T10:00:00Z');
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const card = (id) => CARDS.find((c) => c.id === id);
 const appCard = (id) => [...app.flow.triggers, ...app.flow.conditions, ...app.flow.actions].find((c) => c.id === id);
@@ -83,12 +83,12 @@ test('a visit: on when someone sits down, on for the run-on time after they get 
   assert.equal(runOnTimers(dev), 0);
   assert.equal(BridgeFlows.condition(card('bridge_odor_running_is_on'), { device: dev }), true);
 
-  t.mock.timers.tick(33 * 1000);
+  t.mock.timers.tick(70 * 1000);
   seat(s, false);
   assert.equal(dev.values[CAP], true, 'the fan runs on');
   assert.deepEqual(dev.odor(), ['on']);
   assert.equal(runOnTimers(dev), 1);
-  assert.deepEqual(dev.store.odorRunOn, { until: NOW + 33 * 1000 + RUN_ON_MS });
+  assert.deepEqual(dev.store.odorRunOn, { until: NOW + 70 * 1000 + RUN_ON_MS });
 
   await dev.runTimers(RUN_ON_MS);
   assert.equal(dev.values[CAP], false);
@@ -258,9 +258,9 @@ test('nothing starts when a session does: the sensor on, the raw status nobody, 
   assert.equal(dev.values[CAP], undefined, 'a new capability has no value');
   const s = session();
   await dev._onSession(s);
-  s.byCap('aqc_user_present').emit('state', state(true)); // 18:26:08
-  s.byCap('aqc_odor').emit('state', state(true));          // 18:26:12
-  s.byCap('aqc_raw_status').emit('state', state(rawStatus())); // 18:26:18
+  s.byCap('aqc_user_present').emit('state', state(true));
+  s.byCap('aqc_odor').emit('state', state(true));
+  s.byCap('aqc_raw_status').emit('state', state(rawStatus()));
   await dev.runTimers(5000);
   assert.equal(dev.values[CAP], false);
   assert.deepEqual(dev.fired, []);
@@ -494,10 +494,10 @@ test('the condition answers from what the app worked out, and fails when it cann
 
 // --- 1.16.2: the odor key of the remote control -----------------------------------------------------
 
-// Second hardware run (2026-12-23, a Mera Comfort, the owner's own firmware build
+// Second hardware run (a Mera Comfort, firmware build
 // 1.38.0-mera2): the odor extraction key of the Mera's remote control arrived as the
 // event "odor_extraction" of the "Remote control button" entity, and the bridge carried
-// it out as its odor command (log 01:16:01). The status follows a short press of that
+// it out as its odor command. The status follows a short press of that
 // key exactly as it follows the odor button in Homey.
 const remoteKey = (s, type) => s.byCap('aqc_remote_button').emit('event', type);
 

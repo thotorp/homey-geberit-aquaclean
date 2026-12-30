@@ -245,9 +245,9 @@ test('the port is shown only when it is not the default, and the maintenance pag
   assert.equal(service.maintenanceUrl('aquaclean-a1b2c3.local'), 'http://aquaclean-a1b2c3.local/maintenance');
   assert.equal(service.maintenanceUrl('fe80::1'), 'http://[fe80::1]/maintenance');
   for (const bad of ['', null, 'a b', 'host/path', 'javascript:alert(1)', 'x"onclick', '-x']) assert.equal(service.maintenanceUrl(bad), null, String(bad));
-  assert.equal(service.timeOfDay(Date.UTC(2026, 11, 22, 13, 4, 5), 'Europe/Oslo'), '14:04:05');
+  assert.equal(service.timeOfDay(Date.UTC(2026, 0, 15, 13, 4, 5), 'Europe/Oslo'), '14:04:05');
   assert.equal(service.timeOfDay(null, 'Europe/Oslo'), null);
-  assert.match(service.timeOfDay(Date.UTC(2026, 11, 22, 13, 4, 5), 'Not/AZone'), /^\d\d:\d\d:\d\d$/);
+  assert.match(service.timeOfDay(Date.UTC(2026, 0, 15, 13, 4, 5), 'Not/AZone'), /^\d\d:\d\d:\d\d$/);
 });
 
 // --- the lid routines -----------------------------------------------------------------------
@@ -994,7 +994,7 @@ test('with the setting off the time zone is only changed on request, to Homey\'s
   await assert.rejects(dev.serviceCommand('timezone'), /error\.bridge\.refused/);
 });
 
-// On the first hardware run the test build was on Europe/London in Norway, and the log
+// On the first hardware run the test build was on the wrong time zone, and the log
 // shows "Setting the toilet clock (local time)" after every session of the Geberit app:
 // the toilet's clock an hour off. So the app keeps the two equal, unless told not to.
 test('the bridge\'s time zone is set to Homey\'s when a session starts, once, by default', async () => {

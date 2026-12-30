@@ -2,8 +2,8 @@
 
 // A bridge that answers but turns every connection away before the handshake.
 //
-// On the first hardware run (2026-12-22, firmware 1.38.0-test3 on a XIAO ESP32-S3) the
-// bridge hung after a Wi-Fi roam at 19:51:57: its web server still answered, and the
+// On the first hardware run (firmware 1.38.0-test3 on a XIAO ESP32-S3) the
+// bridge hung after a Wi-Fi roam: its web server still answered, and the
 // native API closed every new connection, from Homey and from a PC alike, with the right
 // key. Homey showed "the bridge closed the connection before it was ready, check the API
 // encryption key", which blamed the one thing that was known to be right.
@@ -100,7 +100,7 @@ test('a device that never had a session is told to check the key; one that had i
   assert.match(dev.store.linkProof.key, /^[0-9a-f]{16}$/);
   assert.ok(!JSON.stringify(dev.store).includes(KEY), 'the key itself is in the settings only');
 
-  // 19:51:57: the session ends, and every attempt after it is turned away.
+  // The session ends, and every attempt after it is turned away.
   link.emit('disconnected');
   for (let attempt = 0; attempt < 3; attempt++) {
     link.emit('error', closed());
@@ -114,7 +114,7 @@ test('a device that never had a session is told to check the key; one that had i
   assert.equal(link.connects, 1);
   // Commands and cards meanwhile fail with that cause.
   await assert.rejects(dev.sendBridgeCommand('aqc_flush', true), /error\.bridge\.hung/);
-  // 19:55:33: the bridge is restarted, and the same link gets its session.
+  // The bridge is restarted, and the same link gets its session.
   link.emit('error', Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }));
   assert.equal(dev.unavailable, 'error.bridge.refused', 'while it restarts');
   link.emit('session', session());

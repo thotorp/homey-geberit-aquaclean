@@ -193,7 +193,7 @@ Home Assistant tracks. Use the firmware's own tools for those.
 ## Testing on real hardware
 
 The app's bridge driver has had one run against a real board: a Mera Comfort with a
-test build of the firmware (1.38.0-test3) on a Seeed XIAO ESP32-S3, on 2026-12-22.
+test build of the firmware (1.38.0-test3) on a Seeed XIAO ESP32-S3.
 Pairing in Homey, the encrypted link, the recognition of the entities, the values and
 the lid command worked. What did not:
 
@@ -206,7 +206,7 @@ the lid command worked. What did not:
   arm position keys were seen to work; it does not know the dryer, odor extraction and
   fourth profile keys).
 - After a restart of the bridge with the remote control still paired, the bridge lost
-  the toilet every few seconds for eleven minutes, until "Unpair remote control" was
+  the toilet every few seconds for several minutes, until "Unpair remote control" was
   pressed on the bridge. In Homey that button is **Forget the remote control** on the
   repair screen **Pairing**.
 - The bridge hung once after moving to another Wi-Fi access point, until it was

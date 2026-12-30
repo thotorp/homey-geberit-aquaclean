@@ -173,7 +173,7 @@ async function device({
 const state = (value) => ({ state: value, missingState: false });
 
 // The toilet's raw status text as the test bridge sent it for a Mera Comfort (first
-// hardware run, 2026-12-22): twelve index:value pairs, 8 to 10 not reported (-1).
+// hardware run): twelve index:value pairs, 8 to 10 not reported (-1).
 // values: { index: value } to set, e.g. { 0: 1 } for someone seated.
 const rawStatus = (values = {}) => {
   const all = [0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, 0];

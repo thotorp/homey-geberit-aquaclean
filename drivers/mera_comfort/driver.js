@@ -109,10 +109,10 @@ class MeraComfortDriver extends Homey.Driver {
     // Command 33 opens a service mode on the toilet and there is no command
     // that merely leaves it: while it is open, user detection stops, odour
     // extraction and system flush stop responding, and the toilet's own remote
-    // is locked out. Observed on a Mera Comfort after the view was closed
-    // without saving; it stayed that way for several minutes and then came
-    // back on its own. What ended it is not known: power was never cut, so
-    // either the mode times out or something the driver sent cleared it.
+    // is locked out. On a Mera Comfort it has lasted for several minutes after
+    // the view was closed without saving, and then ended by itself. What ended
+    // it is not known: either the mode times out or something the driver sent
+    // cleared it.
     //
     // Homey's close button is always there, so the view cannot prevent someone
     // walking away mid-routine. The session tracks it instead and finishes the

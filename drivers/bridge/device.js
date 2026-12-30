@@ -74,7 +74,7 @@ const LIGHT_MODE_CAP = 'aqc_light_activation';
 const LIGHT_MODE_OFF = 'mode_1';
 const LIGHT_MODE_ON = 'mode_2';
 // After the mode switched the light, how long a mode that says the opposite waits: a read
-// that was already under way can report the old mode for a moment (3 s on 2026-12-23).
+// that was already under way can report the old mode for a moment (about 3 s).
 const LIGHT_SETTLE_MS = 5000;
 // How long a value of the firmware's seat sensor waits for the raw status to speak,
 // while the bridge lists a raw status that has not given a seat value: until the raw
@@ -1224,7 +1224,7 @@ class BridgeDevice extends Homey.Device {
   //
   // The bridge's light entity sends the toilet a toggle. A toilet that does not report
   // whether its light is lit (raw status 9 is -1: every Mera Comfort) did not react to it
-  // (third and fourth hardware run, 2026-12-23), and what the entity says there is only
+  // (third and fourth hardware run), and what the entity says there is only
   // what it was last asked for. The activation mode does switch the light on such a
   // toilet. So there the switch in Homey, its Flow cards included, follows the mode: on
   // and off choose the modes On and Off, and it shows on only while the mode is On. In a
@@ -1329,7 +1329,7 @@ class BridgeDevice extends Homey.Device {
   //   - the toilet's raw status, index 0 (lib/bridge-status.js): what the toilet itself
   //     answers, passed on as text;
   //   - the firmware's binary sensor of that name.
-  // They should agree and did not on the first hardware run (2026-12-22, Mera Comfort,
+  // They should agree and did not on the first hardware run (a Mera Comfort,
   // firmware 1.38.0-test3): the sensor was on once the bridge had connected to the
   // toilet and read it, while the raw status said 0 and the seat was empty (after a
   // restart of the bridge it stayed off for as long as the toilet was away), and it went
@@ -1665,9 +1665,9 @@ class BridgeDevice extends Homey.Device {
 
   /**
    * A key of the remote control, as the bridge's event entity reports it. A short press
-   * of the odor extraction key starts or stops the fan (second hardware run, 2026-12-23,
-   * a Mera Comfort with the owner's firmware build 1.38.0-mera2: the bridge carried the
-   * key out as its odor command, log 01:16:01), so the status follows it exactly as it
+   * of the odor extraction key starts or stops the fan (second hardware run,
+   * a Mera Comfort with the firmware build 1.38.0-mera2: the bridge carried the
+   * key out as its odor command), so the status follows it exactly as it
    * follows the odor button in Homey. Not when the bridge is known to have no
    * connection to the toilet: it carries no key out then. A long press
    * ("odor_extraction_long") is another event and changes nothing. Never throws.
@@ -2275,7 +2275,7 @@ class BridgeDevice extends Homey.Device {
    * Keeps the bridge's time zone equal to Homey's, when the device setting for it is on
    * (the default). The bridge sets the toilet's clock from its own time zone after
    * every session of the Geberit app, and the firmware's default is not Homey's: on the
-   * first hardware run the bridge was on Europe/London in Norway, which sets the
+   * first hardware run the bridge was on the wrong time zone, which sets the
    * toilet's clock an hour off. Once per session, when the select has said where it
    * is: set if Homey's zone is one of its options, logged once and left alone if not.
    * Never throws.

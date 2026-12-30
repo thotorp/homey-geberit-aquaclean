@@ -545,8 +545,8 @@ const daysUntilShowerLock = descale => {
   return days <= SHOWER_LOCK_MAX_DAYS ? days : null;
 };
 // System parameter 7. The values are the bridge firmware's reading of it for
-// the Mera family ("arm cleaning status"); on this toilet it has been seen as 0
-// and once as 3, which fits. Anything else shows as unknown, and the raw number
+// the Mera family ("arm cleaning status"); a Mera Comfort has reported 0
+// and 3, which fits. Anything else shows as unknown, and the raw number
 // stays visible in the raw status line.
 const SERVICE_STATES = Object.freeze({
   0: 'ok',
@@ -1417,7 +1417,7 @@ class MeraComfortDevice extends Homey.Device {
     const result = await this.runProtocolOperation({
       // System parameter 7 is read after every step and shown raw ("P7"). It is
       // NOT known to say anything about this routine: it stayed 0 through the
-      // whole lid diagnostics run, and by the bridge firmware's reading it is
+      // whole lid routine, and by the bridge firmware's reading it is
       // the arm cleaning status (see SERVICE_STATES), which is what the device
       // page shows it as. Nothing the toilet reports is known to tell whether
       // it is in the routine, so the value is evidence for the log, no more.
@@ -3308,12 +3308,12 @@ class MeraComfortDevice extends Homey.Device {
     // No seconds: the full string was too wide for the sensor tile in the
     // mobile app and got truncated. The heartbeat is throttled to 15 s
     // anyway, so the second was never meaningful precision.
-    // No year either: this reads "18. aug., 20:32". A status update is from
+    // No year either: this reads "1. jan., 12:00". A status update is from
     // today or it is a sign something is wrong, so the year was four characters
     // spent on the one part of the date nobody reads. The dates in the settings
     // keep theirs -- a descaling really can be from another year.
     // Intl abbreviates the month with a trailing dot, which lands right against
-    // the comma: "18. aug., 20:32". Only that pair is collapsed, so the dot
+    // the comma: "1. jan., 12:00". Only that pair is collapsed, so the dot
     // after the day number stays where it belongs.
     const formatted = this.formatLocalTime(capturedDate, {
       month: 'short',

@@ -674,8 +674,8 @@ test('status heartbeat is throttled while still advancing during healthy polling
   // was truncated in the mobile app's sensor tile. Two heartbeats inside the
   // same minute therefore render identically: correct, and worth pinning so
   // nobody "fixes" it by putting the seconds back.
-  // No year, and the month as a word. Norwegian renders "18. aug, 20:32" and
-  // English "18 Aug, 20:32": the day's ordinal dot belongs in one and not the
+  // No year, and the month as a word. Norwegian renders "1. jan, 12:00" and
+  // English "1 Jan, 12:00": the day's ordinal dot belongs in one and not the
   // other, while the month's abbreviation dot is stripped from both. Same
   // reason as the seconds: every character saved is one the tile keeps.
   assert.match(values[1].value, /^\d{1,2}\.? \p{L}+, \d{2}:\d{2}$/u, values[1].value);
@@ -965,7 +965,7 @@ test('maintenance triggers fire on drops only, connection triggers on real trans
   // A drop fires with previous/current as state; a rise (filter reset) stays quiet.
   const d1 = makeDevice({ aquaclean_days_until_descaling: 20, aquaclean_days_until_filter: 2 });
   await MeraComfortDevice.prototype.applyMaintenance.call(
-    d1, { daysUntilNextDescale: 10 }, { daysUntilFilterChange: 239 },
+    d1, { daysUntilNextDescale: 10 }, { daysUntilFilterChange: 200 },
   );
   assert.deepEqual(fired.map(f => f.id), ['aquaclean_days_until_descaling_below']);
   assert.deepEqual(fired[0].state, { previous: 20, current: 10 });
@@ -1032,10 +1032,10 @@ test('background settings refresh does not extend keep-warm; init cache skips in
     protocol: {
       getCommonSetting: async () => 1,
       getProfileSetting: async () => 1,
-      getStatisticsDescale: async () => { reads.push('descale'); return { daysUntilNextDescale: 62 }; },
-      getFilterStatus: async () => { reads.push('filter'); return { daysUntilFilterChange: 239 }; },
+      getStatisticsDescale: async () => { reads.push('descale'); return { daysUntilNextDescale: 45 }; },
+      getFilterStatus: async () => { reads.push('filter'); return { daysUntilFilterChange: 200 }; },
       getDeviceIdentification: async () => { reads.push('ident'); return { serialNumber: 'X' }; },
-      getInitialOperationDate: async () => { reads.push('opdate'); return '16.11.2022'; },
+      getInitialOperationDate: async () => { reads.push('opdate'); return '01.03.2021'; },
       getSocVersions: async () => { reads.push('soc'); return 'v'; },
       getFirmwareVersions: async () => { reads.push('fw'); return { main: 'RS30.0' }; },
       getSystemState: async () => ({ state: { parameters: { 0: 0 } } })

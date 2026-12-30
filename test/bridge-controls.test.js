@@ -282,8 +282,8 @@ test('the orientation light is an ESPHome light: its state is on or off, and swi
   for (const kind of ['on', 'off', 'is_on', 'turn_on', 'turn_off', 'toggle']) assert.ok(card(`bridge_orientation_light_${kind}`), kind);
 });
 
-// A Mera Comfort never reports whether its light is lit (status 9 is -1), and on the runs
-// of 2026-12-23 it did not react to the light's own command, while the activation mode did
+// A Mera Comfort never reports whether its light is lit (status 9 is -1), and on the
+// hardware runs it did not react to the light's own command, while the activation mode did
 // switch the light. So there the tile and its Flow cards follow that mode.
 const lightAndMode = (s) => s.sent.map((c) => [c.entity === s.byCap('aqc_light_activation') ? 'mode' : 'other', c.fields.state]);
 // A mode reported within 5 s of the last switch waits; this lets that time pass.
@@ -365,7 +365,7 @@ test('the old mode reported for a moment after a switch does not fire the light\
   const fired = () => homey.fired.map((f) => f.id).filter((id) => /orientation_light_(on|off)$/.test(id));
   mode.emit('state', state('On approach'));
   mode.emit('state', state('On'));
-  mode.emit('state', state('On approach')); // as recorded on 2026-12-23 at 21:31:04
+  mode.emit('state', state('On approach')); // a read that was already under way
   const waiting = dev._lightTimer;
   assert.equal(waiting.ms, 5000);
   t.mock.timers.tick(3000);
@@ -1293,7 +1293,7 @@ test('every boolean bridge capability that is logged in Insights says what its t
 
 // --- 1.16.2: the keys only some firmware builds report ------------------------------------------
 
-// Second hardware run (2026-12-23, a Mera Comfort, the owner's own firmware build
+// Second hardware run (a Mera Comfort, firmware build
 // 1.38.0-mera2): the Mera's remote control has a dryer key, an odor extraction key and a
 // fourth profile key, and that firmware reports them as the events "dryer",
 // "odor_extraction" and "profile_4" (and "..._long"). barloew's 1.38.0 lists none of them.
