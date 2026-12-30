@@ -193,6 +193,8 @@ Comfort:
 - [Error codes](docs/ERROR_CODES.md) — every fault code the toilet can report,
   with the cause and the repair measure from Geberit's service manual, plus
   what the app can and cannot see over Bluetooth.
+- [The remote control, the side panel and Flow](docs/REMOTE_CONTROL.md): what each key
+  does, and which Flow cards it can start with the proxy and with the bridge.
 - [The remote's menus](docs/REMOTE_MENU.md) — the everyday menus and the
   service menu behind them: error display, device info, and the seat, lid and
   arm adjustments.
