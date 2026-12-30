@@ -19,7 +19,7 @@ safe system-state parameters. Icons taken from the first one are listed under
 [Icons](#icons).
 
 From the third come the codes and names of the maintenance procedures (descaling, arm
-cleaning, lid calibration), the settings for water hardness and odour extraction after
+cleaning, lid calibration), the settings for water hardness and odor extraction after
 use, the settings for one visit, the toilet's usage counters, the days until the shower is locked, and the meaning of
 the arm cleaning status and the descaling steps. `docs/PROTOCOL.md` says for each of them
 whether it has been confirmed on a toilet.
@@ -131,7 +131,7 @@ will be replaced on request: each icon is a separate, drop-in-replaceable file.
   `oscillating-lady-shower-always.svg` have the figure of `lady-shower.svg` (`ladywash.svg`).
   The double arrow, the clock and the infinity sign are drawn for this app.
 - **Drawn for this app**: `toilet.svg`, the same line drawing as the driver icon,
-  `user-on-toilet.svg`, and `profile1_uses.svg` to `profile4_uses.svg`. Only the outlines of
+  `user-on-toilet.svg`, `fault-log.svg`, and `profile1_uses.svg` to `profile4_uses.svg`. Only the outlines of
   the digits in the last four are from the profile icons in `images/ui/` of
   barloew/geberit-aquaclean-bridge-for-esp (MIT).
 

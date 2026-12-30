@@ -205,7 +205,7 @@ test('a waiting command stops the reading between two questions, and it is taken
 test('the base settings are read with the other settings, whoever is waiting', async () => {
   const device = make({ toilet: { profiles: { 0: { 0: 1 } } } });
   device._idleWaiters.push(() => {});
-  assert.deepEqual(await device._tiles.readBase(device.protocol), { 0: 1, 10: 0 });
+  assert.deepEqual(await device._tiles.readBase(device.protocol), { 0: 1, 1: 0, 9: 0, 10: 0 });
 });
 
 test('a tile the toilet refuses three times comes off, and is back when it answers', async () => {
@@ -604,15 +604,16 @@ test('the page "Users and profiles" names every setting in the language of the H
 const ofModel = device => Object.keys(MODEL_TILES).filter(cap => device.caps.has(cap));
 const FLUSH = 'aqc_flush';
 const SEAT = 'aqc_seat_heating_on';
+const SEAT_ALWAYS = 'aqc_seat_heating_always';
 
 test('flush, seat heating, WC water heating and accessibility mode are there only on a model that has them', async () => {
   const expected = {
-    '146.21x.xx.1': ['aqc_seat_heating_on'], // the Mera Comfort: by its level; no flush without the module
+    '146.21x.xx.1': ['aqc_seat_heating_on', 'aqc_seat_heating_always'], // the Mera Comfort: by its level; no flush without the module
     '146.20x.xx.1': [],
     '146.24x.xx.1': ['aqc_accessibility'],
-    '146.27x.xx.1': ['aqc_seat_heating_on', 'aqc_wc_water_heating'],
-    '146.31x.xx.1': ['aqc_seat_heating_on', 'aqc_wc_water_heating'],
-    '146.07x.xx.1': ['aqc_wc_water_heating'],
+    '146.27x.xx.1': ['aqc_seat_heating_on', 'aqc_seat_heating_always', 'aqc_wc_water_heating', 'aqc_wc_water_heating_always'],
+    '146.31x.xx.1': ['aqc_seat_heating_on', 'aqc_seat_heating_always', 'aqc_wc_water_heating', 'aqc_wc_water_heating_always'],
+    '146.07x.xx.1': ['aqc_wc_water_heating', 'aqc_wc_water_heating_always'],
     '999.99': []
   };
   for (const [article, caps] of Object.entries(expected)) {
@@ -644,20 +645,20 @@ test('the flush button comes with the module, stays while the toilet is silent a
   };
   await device._tiles.start();
   await read();
-  assert.deepEqual(ofModel(device), [FLUSH, SEAT]);
+  assert.deepEqual(ofModel(device), [FLUSH, SEAT, SEAT_ALWAYS]);
   await device.listeners[FLUSH](true);
   assert.deepEqual(device.commands, [FLUSH]);
   device.caps.set('aqc_article', '146.21x.xx.1');
   device._tiles = P.createTiles.call(device);
   await device._tiles.start();
-  assert.deepEqual(ofModel(device), [FLUSH, SEAT], 'kept over a restart');
+  assert.deepEqual(ofModel(device), [FLUSH, SEAT, SEAT_ALWAYS], 'kept over a restart');
   silent = true;
   await read();
-  assert.deepEqual(ofModel(device), [FLUSH, SEAT], 'no answer is no news');
+  assert.deepEqual(ofModel(device), [FLUSH, SEAT, SEAT_ALWAYS], 'no answer is no news');
   silent = false;
   toilet.flushModule = false;
   await read();
-  assert.deepEqual(ofModel(device), [SEAT]);
+  assert.deepEqual(ofModel(device), [SEAT, SEAT_ALWAYS]);
   // A model that cannot have one is not asked.
   const tuma = make({ toilet: { flushModule: true } });
   await P.readModelSettings.call(tuma, tuma.protocol, { identification: { sapNumber: '146.27x.xx.1' } });
@@ -1114,5 +1115,205 @@ test('what runs at the toilet says it in the same words on every tile, and all t
       assert.equal(Object.keys(options.insightsTitleTrue).length, 13, cap);
       assert.match(manifest.capabilities[cap].title.no, / aktiv$/, cap);
     }
+  }
+});
+
+// ---- the two buttons of the anal shower ----------------------------------------------------------
+
+const PLAIN = 'aquaclean_button_anal_shower';
+const OSCILLATING = 'aqc_shower_oscillating';
+
+/** A device whose commands run what comes before them, on a toilet with someone seated. */
+async function seatedDevice(t, oscillation) {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1e12 });
+  const device = make({ toilet: { session: { 1: oscillation } } });
+  const order = [];
+  const write = device.protocol.setSessionSetting;
+  device.protocol.setSessionSetting = async (id, value) => { order.push(`${id}=${value}`); return write(id, value); };
+  device.executeControlCapability = async (id, before) => {
+    if (before) await before(device.protocol);
+    order.push(id);
+  };
+  device.refreshStatus = async () => {};
+  const tiles = device._tiles;
+  await tiles.start();
+  P.registerControlCapabilityListeners.call(device);
+  device.caps.set('aqc_oscillation', oscillation === 1);
+  const state = async (anal, lady = false, sitting = true) => {
+    tiles.followState({ userIsSitting: sitting, ladyShowerIsRunning: lady, analShowerIsRunning: anal });
+    await settle();
+  };
+  await state(false);
+  const took = () => order.splice(0);
+  return { device, tiles, state, took, press: async id => { await device.listeners[id](); await settle(); return took(); } };
+}
+
+test('"Anal shower" starts it without the oscillation, "Oscillating anal shower" with it, and the setting comes back', async t => {
+  const { device, state, took, press } = await seatedDevice(t, 1);
+  assert.deepEqual(await press(PLAIN), ['1=0', PLAIN], 'before the start, so it never oscillates');
+  assert.equal(device.caps.get('aqc_oscillation'), false);
+  await state(true);
+  assert.equal(device.caps.get('aqc_anal_oscillation_active'), false);
+  t.mock.timers.tick(60000); await settle();
+  assert.deepEqual(took(), [], 'nothing while it runs');
+  await state(false);
+  assert.deepEqual(took(), ['1=1'], 'as it was');
+  assert.equal(device.caps.get('aqc_oscillation'), true);
+
+  assert.deepEqual(await press(OSCILLATING), [PLAIN], 'on already');
+  await state(true);
+  assert.equal(device.caps.get('aqc_anal_oscillation_active'), true);
+  assert.deepEqual(await press(OSCILLATING), [PLAIN], 'the same button stops it');
+  await state(false);
+  assert.deepEqual(took(), []);
+});
+
+test('with the setting off it is the other way round, and a plain one that runs gets the oscillation', async t => {
+  const { state, took, press } = await seatedDevice(t, 0);
+  assert.deepEqual(await press(OSCILLATING), ['1=1', PLAIN]);
+  await state(true);
+  await state(false);
+  assert.deepEqual(took(), ['1=0']);
+  assert.deepEqual(await press(PLAIN), [PLAIN]);
+  await state(true);
+  assert.deepEqual(await press(OSCILLATING), ['1=1'], 'not stopped');
+  assert.deepEqual(await press(PLAIN), [PLAIN], 'stopped');
+  // Pressed again while the arm goes in: a new shower, and still the setting from before the first.
+  assert.deepEqual(await press(PLAIN), ['1=0', PLAIN]);
+  await state(false);
+  assert.deepEqual(took(), []);
+});
+
+test('the Stop button counts as a stop as well', async t => {
+  const { state, press } = await seatedDevice(t, 1);
+  await press(OSCILLATING);
+  await state(true);
+  await press('aquaclean_button_stop');
+  assert.deepEqual(await press(PLAIN), ['1=0', PLAIN], 'a new one, without');
+});
+
+test('a shower that does not start gets the setting back, and one chosen by hand is left', async t => {
+  const { device, state, took, press } = await seatedDevice(t, 1);
+  await press(PLAIN);
+  t.mock.timers.tick(15000); await settle();
+  assert.deepEqual(took(), ['1=1']);
+  await press(PLAIN);
+  await state(true);
+  await device.listeners.aqc_oscillation(false);
+  took();
+  await state(false);
+  assert.deepEqual(took(), [], 'switched off in Homey meanwhile');
+});
+
+test('whoever leaves during the shower leaves nothing for the next visit', async t => {
+  const { state, took, press } = await seatedDevice(t, 1);
+  await press(PLAIN);
+  await state(true);
+  await state(false, false, false);
+  t.mock.timers.tick(60000); await settle();
+  assert.deepEqual(took(), []);
+});
+
+test('a Lady shower in between: the setting comes back after it, so it does not oscillate', async t => {
+  const { state, took, press } = await seatedDevice(t, 1);
+  await press(PLAIN);
+  await state(true);
+  await state(false, true);
+  assert.deepEqual(took(), []);
+  await state(false, false);
+  assert.deepEqual(took(), ['1=1']);
+  // Started during one: written when it runs, for the toilet switches it off for the Lady shower.
+  await state(false, true);
+  assert.deepEqual(await press(PLAIN), [PLAIN]);
+  await state(true, false);
+  t.mock.timers.tick(1500); await settle();
+  assert.deepEqual(took(), ['1=0']);
+  await state(false, false);
+  assert.deepEqual(took(), ['1=1']);
+});
+
+test('a toilet that declines the oscillation starts the shower all the same', async t => {
+  const { device, state, press } = await seatedDevice(t, 0);
+  device.protocol.setSessionSetting = async () => { throw refusal(); };
+  assert.deepEqual(await press(OSCILLATING), [PLAIN]);
+  await state(true);
+  await state(false);
+  device.protocol.getSessionSetting = async () => { throw refusal(); };
+  assert.deepEqual(await press(PLAIN), [PLAIN]);
+  assert.deepEqual(device.errors, []);
+});
+
+test('what comes before a command is in its connection, and is done over when the connection is lost', async () => {
+  const device = Object.create(P);
+  const steps = [];
+  let losses = 1;
+  const protocol = {
+    executeCommand: async code => { steps.push(`command ${code}`); return {}; },
+    getSystemState: async () => { throw new Error('no state'); }
+  };
+  Object.assign(device, {
+    homey: { __: key => key, setTimeout: fn => { fn(); return 1; }, clearTimeout: () => {} },
+    _idleWaiters: [], _controlRequestsWaiting: 0,
+    log: () => {}, error: () => {},
+    ensureProtocolSession: async () => { steps.push('connect'); return { protocol, ready: false }; },
+    closeProtocolSession: async () => {},
+    storeOperationResult: async () => {}, applyOptimisticCommandState: async () => {},
+    setConnectionState: async () => {}, setConnectionError: async () => {}, setAvailable: async () => {},
+    getSetting: () => 0
+  });
+  await P.executeControlCapability.call(device, PLAIN, async given => {
+    assert.equal(given, protocol);
+    steps.push('before');
+    if (losses) { losses -= 1; throw lost(); }
+  });
+  assert.deepEqual(steps, ['connect', 'before', 'connect', 'before', 'command 0'], 'and the command is sent once');
+});
+
+// ---- the "Always" switches that came with them -----------------------------------------------------
+
+test('always dryer and always oscillating anal shower write everything, and show the base settings', async () => {
+  const device = make({ toilet: { profiles: { 0: {}, 1: {} } } });
+  await device._tiles.start();
+  for (const [cap, id, session] of [['aqc_dryer_always', 9, 'aqc_dryer'], ['aqc_oscillation_always', 1, 'aqc_oscillation']]) {
+    device.sent.length = 0;
+    await device.listeners[cap](true);
+    assert.deepEqual(device.sent, [['profile', 0, id, 1], ['profile', 1, id, 1], ['session', id, 1]], cap);
+    assert.deepEqual([device.caps.get(cap), device.caps.get(session)], [true, true], cap);
+  }
+  await device._tiles.showBase({ 9: 0 });
+  assert.deepEqual([device.caps.get('aqc_dryer_always'), device.caps.get('aqc_oscillation_always')], [false, true]);
+});
+
+test('always seat heating by the level: off is 0 everywhere, and on gives each profile its own level back', async () => {
+  const profiles = { 0: { 7: 3 }, 1: { 7: 5 }, 2: { 7: 0 }, 3: { 7: 1 } };
+  const device = make({ toilet: { profiles, session: { 7: 5 } } });
+  device.caps.set('aqc_article', '146.21x.xx.1');
+  await device._tiles.start();
+  await device._tiles.showBase(await device._tiles.readBase(device.protocol));
+  assert.equal(device.caps.get(SEAT_ALWAYS), true);
+  await device.listeners[SEAT_ALWAYS](false);
+  assert.deepEqual(Object.values(profiles).map(p => p[7]), [0, 0, 0, 0]);
+  assert.equal(device.session[7], 0);
+  assert.deepEqual([device.caps.get(SEAT_ALWAYS), device.caps.get(SEAT)], [false, false]);
+  // Off once more: the levels are not forgotten.
+  await device.listeners[SEAT_ALWAYS](false);
+  await device.listeners[SEAT_ALWAYS](true);
+  assert.deepEqual(Object.values(profiles).map(p => p[7]), [3, 5, 3, 1], 'one that had none gets that of the base settings');
+  assert.ok(device.session[7] > 0);
+  assert.deepEqual([device.caps.get(SEAT_ALWAYS), device.caps.get(SEAT)], [true, true]);
+  assert.deepEqual(device.errors, []);
+});
+
+test('always seat heating and WC water heating on a model with switches of its own for them', async () => {
+  const device = make({ toilet: { profiles: { 0: {}, 1: {} } } });
+  device.caps.set('aqc_article', '146.27x.xx.1');
+  await device._tiles.start();
+  for (const cap of [SEAT_ALWAYS, 'aqc_wc_water_heating_always']) {
+    device.sent.length = 0;
+    await device.listeners[cap](true);
+    assert.equal(device.sent.length, 3, cap);
+    assert.equal(new Set(device.sent.map(row => row.at(-2))).size, 1, cap);
+    assert.ok(device.sent.every(row => row.at(-1) === 1), cap);
+    assert.equal(device.caps.get(cap), true, cap);
   }
 });

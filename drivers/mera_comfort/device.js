@@ -18,10 +18,15 @@ const { resolveDeviceProxyConfig, isValidHost } = require('../../lib/proxy-confi
 const { EsphomeApiClient } = require('../../lib/esphome-api');
 const { FirmwareUpdater, isUpdating } = require('../../lib/firmware-update');
 const armCleaning = require('../../lib/arm-cleaning');
+const { ArmSteps } = require('../../lib/arm-steps');
+const { putInOrder, finishMove } = require('../../lib/capability-order');
+const { ToiletLogKeeper, readToiletLog, presentToiletLog } = require('../../lib/toilet-log');
+const { watchFaults } = require('../../lib/fault-watch');
 const { climb } = require('../../lib/chip-temperature');
 const { STORED_SETTINGS, settingLabel } = require('../../lib/profile-settings');
 const {
   BUTTON_ORDER,
+  SWITCH_ORDER,
   CAPABILITY_ICON_VERSION,
   ProxyTiles,
   SHARED_CAPABILITIES,
@@ -488,6 +493,12 @@ const SITTING_DURATION_CAPABILITY = 'measure_aquaclean_sitting_duration';
 // How long the proxy gets to restart after a firmware update before it is asked again.
 const PROXY_RESTART_MS = 5000;
 const SIGNAL_STRENGTH_CAPABILITY = 'aquaclean_signal_strength';
+// Store: the values of switches that are being moved, and the seat heating level each profile
+// had when "Always seat heating" was switched off ({ [profile]: level }).
+const MOVING_SWITCHES_KEY = 'movingSwitches';
+const SEAT_LEVELS_KEY = 'seatLevels';
+// How often the stored position of the lid is asked for before the view does without it.
+const LID_ASKS = 3;
 // Re-created once when CAPABILITY_ICON_VERSION (tiles.js) goes up.
 const REDEFINED_CAPABILITIES = Object.freeze(['aquaclean_connection_state']);
 // Usage counters. Occurrences are tallied here from the off->on transitions,
@@ -540,6 +551,10 @@ const USAGE_STATISTIC_COUNTERS = Object.freeze({
 });
 const STATISTICS_INTERVAL_MS = 60 * 60 * 1000;
 const STATISTICS_RETRY_INTERVAL_MS = 5 * 60 * 1000;
+// The toilet's own list of faults: once an hour, and this long after a visit, when the arms
+// are home again.
+const FAULT_LOG_INTERVAL_MS = 60 * 60 * 1000;
+const FAULT_LOG_AFTER_VISIT_MS = 30 * 1000;
 // A lifetime counter of a household toilet. Anything above this is not a
 // counter, whatever the four bytes were.
 const STATISTICS_MAX_COUNTER = 10 * 1000 * 1000;
@@ -589,7 +604,7 @@ const APPENDED_CAPABILITIES = Object.freeze([
 // These may stand anywhere, so their place is no reason for a rebuild: the chip
 // temperature comes and goes with the proxy's firmware, and a tile of tiles.js comes
 // off when the toilet does not have it.
-// The buttons have an order of their own, see orderButtons.
+// The buttons and the switches have an order of their own, see orderButtons.
 const UNORDERED_CAPABILITIES = new Set([
   CHIP_TEMPERATURE_CAPABILITY, ...SHARED_CAPABILITIES, ...CONTROL_BUTTONS, STATUS_REFRESH_CAPABILITY
 ]);
@@ -901,6 +916,7 @@ class MeraComfortDevice extends Homey.Device {
     this._lastStatisticsReadAt = 0;
     this._lastStatisticsAttemptAt = 0;
     this._statisticsDue = true;
+    this._faultLogDueAt = 0; // the first quiet poll
     this._statisticsLogged = false;
     this._optionalReads = null;
     this._optionalReadsThrew = new Map();
@@ -1062,24 +1078,12 @@ class MeraComfortDevice extends Homey.Device {
     await this.setStoreValue('capabilityOrderAttempt', signature);
   }
 
-  // Homey shows the buttons in the order the device got them. Only the buttons are taken off
-  // and put back, from the first one that is out of place: they have no value and no Insights.
-  // One that could not be put back comes at the next start (ensureCapabilities).
+  // The buttons and the switches have an order of their own. One that could not be put back
+  // comes at the next start (ensureCapabilities), and so does the value it had.
   async orderButtons() {
-    if (typeof this.removeCapability !== 'function') return;
-    const wanted = BUTTON_ORDER.filter(capabilityId => this.hasCapability(capabilityId));
-    const current = this.getCapabilities().filter(capabilityId => wanted.includes(capabilityId));
-    const wrong = wanted.findIndex((capabilityId, index) => capabilityId !== current[index]);
-    if (wrong < 0) return;
-    this.log('Putting the AquaClean buttons in order', { buttons: wanted });
-    for (const capabilityId of wanted.slice(wrong)) {
-      try {
-        await this.removeCapability(capabilityId);
-        await this.addCapability(capabilityId);
-      } catch (error) {
-        this.error('Could not move an AquaClean button', { capabilityId, message: error.message });
-      }
-    }
+    await putInOrder(this, BUTTON_ORDER);
+    await finishMove(this, MOVING_SWITCHES_KEY);
+    await putInOrder(this, SWITCH_ORDER, { keep: MOVING_SWITCHES_KEY });
   }
 
   // Homey snapshots a capability's icon and title when the capability is added
@@ -1373,7 +1377,13 @@ class MeraComfortDevice extends Homey.Device {
     for (const capabilityId of CONTROL_BUTTONS) {
       if (!this.hasCapability(capabilityId)) continue;
       this.registerCapabilityListener(capabilityId, async () => {
+        // Starts it without the oscillation: tiles.js, "the two buttons of the anal shower".
+        if (capabilityId === 'aquaclean_button_anal_shower' && this._tiles) {
+          await this._tiles.pressAnal(false);
+          return;
+        }
         await this.executeControlCapability(capabilityId);
+        if (capabilityId === 'aquaclean_button_stop' && this._tiles) this._tiles.stopPressed();
       });
     }
   }
@@ -1409,8 +1419,10 @@ class MeraComfortDevice extends Homey.Device {
     await this.executeControlCapability(fn.button);
   }
 
-  async executeControlCapability(capabilityId) {
-    const command = CONTROL_CAPABILITY_COMMANDS[capabilityId];
+  /** before: work in the same connection just ahead of the command, given the protocol. */
+  async executeControlCapability(capabilityId, before = null) {
+    const known = CONTROL_CAPABILITY_COMMANDS[capabilityId];
+    const command = known && before ? { ...known, before } : known;
     if (!command) {
       throw new Error(`Unsupported AquaClean control: ${capabilityId}`);
     }
@@ -1599,8 +1611,16 @@ class MeraComfortDevice extends Homey.Device {
         // and saving may safely be sent again over a new connection.
         if (step === 'up' || step === 'down') sending();
         // From here on the toilet may be in the routine, whether or not its answer arrives.
-        if (step === 'start') this._lidRoutine = { at: Date.now(), sure: false };
+        if (step === 'start') {
+          this._lidRoutine = { at: Date.now(), sure: false };
+          this._lidSteps = 0;
+        }
         const response = await protocol.executeCommand(code);
+        if (step === 'save') this._lidStored = null;
+        if (step === 'start' || step === 'save') {
+          this._lidAsks = LID_ASKS;
+          await this.readStoredLid(protocol);
+        }
         let serviceState = null;
         try {
           ({ state: { serviceState = null } = {} } = await protocol.getSystemState([7]));
@@ -1615,6 +1635,8 @@ class MeraComfortDevice extends Homey.Device {
       // refused save is not enough to say so, but the second is: otherwise all maintenance
       // would stay locked long after the toilet has left the routine by itself.
       const refused = error && (error.code === 'AQUACLEAN_PROCEDURE' || error.aquacleanDefinitive === true);
+      // It may have moved or not: from here on nobody knows where it is.
+      if (!refused && (step === 'up' || step === 'down')) this._lidSteps = null;
       if (refused && step === 'start') this._lidRoutine = null;
       if (refused && step === 'save' && this._lidRoutine) {
         this._lidRoutine = this._lidRoutine.sure ? { ...this._lidRoutine, sure: false } : null;
@@ -1623,10 +1645,40 @@ class MeraComfortDevice extends Homey.Device {
     });
     if (step === 'save') this._lidRoutine = null;
     else this._lidRoutine = { at: Date.now(), sure: true };
+    if (this._lidSteps !== null && (step === 'up' || step === 'down')) {
+      // At either end the toilet stays where it is, so a press there is not counted.
+      const steps = this._lidSteps + (step === 'up' ? 1 : -1);
+      const at = Number.isInteger(this._lidStored) ? this._lidStored + steps : null;
+      if (at === null || (at >= 0 && at <= 19)) this._lidSteps = steps;
+    }
 
     const { response = null, serviceState = null } = result || {};
     this.log('AquaClean lid calibration acknowledged', { step, code, response, serviceState });
     return { step, code, response, serviceState };
+  }
+
+  /**
+   * The maximum position of the lid for the view "Maintenance": `stored` as the toilet tells
+   * it, `now` that with every accepted step since the start. The toilet does not tell the
+   * second one. null: not known.
+   */
+  lidPosition() {
+    const stored = Number.isInteger(this._lidStored) ? this._lidStored : null;
+    const known = stored !== null && Number.isInteger(this._lidSteps);
+    return { stored, now: known && this.lidRoutineOpen() ? Math.min(19, Math.max(0, stored + this._lidSteps)) : null };
+  }
+
+  /** Never throws: a toilet without a motorised lid may not know the question. */
+  async readStoredLid(protocol) {
+    this._lidAsks -= 1;
+    try {
+      this._lidStored = await protocol.getStoredLidPosition();
+      this._lidAsks = 0;
+    } catch (error) {
+      // Not asked over and over when the toilet has said no.
+      if (error && error.code === 'AQUACLEAN_PROCEDURE') this._lidAsks = 0;
+      this.error('Reading the stored position of the lid failed', error && error.message);
+    }
   }
 
   /** Whether the adjustment of the maximum lid position is open, or may be. The toilet leaves it by itself in time. */
@@ -1662,6 +1714,8 @@ class MeraComfortDevice extends Homey.Device {
     this.assertNoProxyUpdate();
     this._maintenanceAt = Date.now();
     this.log('AquaClean maintenance step', { step, code });
+    const armCode = this.armCode();
+    let commandSent = false;
     const response = await this.runProtocolOperation({
       task: async (protocol, sending) => {
         if (MAINTENANCE_NEEDS_EMPTY_SEAT.includes(step)) {
@@ -1670,9 +1724,20 @@ class MeraComfortDevice extends Homey.Device {
         // "Continue" and "next" go on to another step each time they arrive, so
         // none of these is sent again when the link drops after it.
         sending();
-        return protocol.executeCommand(code);
+        commandSent = true;
+        return protocol.executeCommand(code).catch(error => {
+          // Refused: nothing moved.
+          if (error && error.code === 'AQUACLEAN_PROCEDURE') commandSent = false;
+          throw error;
+        });
       },
       taskLabel: `maintenance ${step}`
+    }).finally(() => {
+      // Also when the answer was lost: the arms may have moved.
+      if (commandSent && step.startsWith('arm_')) {
+        this._armPressedAt = Date.now();
+        this.armSteps().pressed(step, armCode);
+      }
     });
     this.log('AquaClean maintenance step acknowledged', { step, code, response });
     if (step === 'filter_reset' || step.startsWith('descaling_')) {
@@ -1744,6 +1809,16 @@ class MeraComfortDevice extends Homey.Device {
         this.error('Could not refresh the status for the maintenance view', error.message);
       }
     }
+    // Once each time the view is opened (its first question comes without `refresh`): it
+    // changes by a save only, which may have been done from another app meanwhile.
+    if (!refresh) this._lidAsks = LID_ASKS;
+    else if (reached && this._lidAsks > 0) {
+      await this.runProtocolOperation({
+        task: protocol => this.readStoredLid(protocol),
+        taskLabel: 'stored lid position',
+        keepWarm: true
+      }).catch(error => this.error('Reading the stored position of the lid failed', error && error.message));
+    }
     const value = capabilityId => (this.hasCapability(capabilityId)
       ? this.getCapabilityValue(capabilityId)
       : null);
@@ -1759,8 +1834,25 @@ class MeraComfortDevice extends Homey.Device {
       },
       armCleaning: this.enumTitle(SERVICE_STATE_CAPABILITY),
       armCleaned: this.lastArmCleaning(),
-      filterDays: days('aquaclean_days_until_filter')
+      // A status read before the last press says nothing about where the arms are now.
+      arm: this.armSteps().look((this._armReadAt || 0) > (this._armPressedAt || 0) ? this.armCode() : null, { dryer: this.hasCapability('aqc_dryer') }),
+      filterDays: days('aquaclean_days_until_filter'),
+      lid: this.lidPosition()
     };
+  }
+
+  /** Where the arm cleaning is that was started from the maintenance view. */
+  armSteps() {
+    if (!this._armSteps) this._armSteps = new ArmSteps();
+    return this._armSteps;
+  }
+
+  /** The arm cleaning status as the number the toilet gives it; null while it is not known. */
+  armCode() {
+    if (!this.hasCapability(SERVICE_STATE_CAPABILITY)) return null;
+    const state = this.getCapabilityValue(SERVICE_STATE_CAPABILITY);
+    const code = Object.keys(SERVICE_STATES).find(key => SERVICE_STATES[key] === state);
+    return code === undefined ? null : Number(code);
   }
 
   /** The value of an enum tile in words, as the tile shows it; null without one. */
@@ -2019,7 +2111,8 @@ class MeraComfortDevice extends Homey.Device {
   // One switch in the base settings, in every profile the toilet has and for the visit
   // in progress: what "Always" means. The base settings decide whether it was done.
   async writeProfileSwitchEverywhere(settingId, on) {
-    const entry = PROFILE_CONFIG_SETTINGS[settingId];
+    // Two switches only some models have are no part of the page "Users and profiles".
+    const entry = PROFILE_CONFIG_SETTINGS[settingId] || { setting: SESSION_LEVEL_SETTINGS[settingId], kind: 'checkbox' };
     const wireValue = on ? 1 : 0;
     this.log('Writing an AquaClean switch to every profile', { settingId, on });
     await runConfigWrite(this, settingId, entry, {
@@ -2047,6 +2140,60 @@ class MeraComfortDevice extends Homey.Device {
       this._tiles.sessionChanged();
     }
     await this.noteSettingSaved(settingId, Boolean(on));
+  }
+
+  // "Always seat heating" on a toilet that has a level and no switch: off is level 0, and on
+  // gives every profile that is at 0 the level it had. The levels are kept before the first
+  // write, so none is lost when the connection is.
+  async writeSeatHeatingEverywhere(on, sessionKey, unknownLevel) {
+    const entry = PROFILE_CONFIG_SETTINGS.profile_seat_heat;
+    const { id } = entry.setting;
+    this.log('Writing the AquaClean seat heating to every profile', { on });
+    const shown = {};
+    await runConfigWrite(this, 'profile_seat_heat', entry, {
+      taskLabel: 'seat heating everywhere',
+      task: async protocol => {
+        const now = { 0: await protocol.getProfileSetting(id, 0) };
+        for (const profileId of EDITABLE_PROFILE_IDS.slice(1)) {
+          const read = await tryOptionalRead(protocol, () => protocol.getProfileSetting(id, profileId));
+          if (read.ok) now[profileId] = read.value;
+        }
+        const kept = { ...this.getStoreValue(SEAT_LEVELS_KEY) };
+        if (!on) {
+          for (const [profileId, level] of Object.entries(now)) if (level > 0) kept[profileId] = level;
+          await this.setStoreValue(SEAT_LEVELS_KEY, kept);
+        }
+        const last = this.getStoreValue(sessionKey) || unknownLevel;
+        const base = on ? now[0] || kept[0] || last : 0;
+        if (now[0] !== base) {
+          await protocol.setProfileSetting(id, base, 0);
+          const stored = await protocol.getProfileSetting(id, 0);
+          if (stored !== base) {
+            throw definitive(new Error(translate(this.homey, 'error.not_kept_profile', { stored, profile: 0, value: base })));
+          }
+        }
+        shown.base = base;
+        for (const profileId of EDITABLE_PROFILE_IDS.slice(1)) {
+          if (now[profileId] === undefined) continue; // the toilet does not have this one
+          const level = on ? now[profileId] || kept[profileId] || base : 0;
+          if (level === now[profileId]) continue;
+          const written = await tryOptionalRead(protocol, () => protocol.setProfileSetting(id, level, profileId));
+          if (!written.ok) this.log('The AquaClean did not take the seat heating for a profile', { profileId, message: written.error.message });
+        }
+        const visit = await tryOptionalRead(protocol, () => protocol.getSessionSetting(id, { timeoutMs: OPTIONAL_READ_TIMEOUT_MS }));
+        const level = on ? (visit.ok && visit.value) || last : 0;
+        if (visit.ok && visit.value === level) return;
+        const written = await tryOptionalRead(protocol, () => protocol.setSessionSetting(id, level));
+        if (written.ok) shown.visit = level;
+        else this.log('The AquaClean did not take the seat heating for this visit', { message: written.error.message });
+      }
+    });
+    if (this._tiles) {
+      await this._tiles.showBase({ [id]: shown.base });
+      if (shown.visit !== undefined) await this._tiles.showSession({ [id]: shown.visit });
+      this._tiles.sessionChanged();
+    }
+    await this.noteSettingSaved('profile_seat_heating_on', Boolean(on));
   }
 
   /** Whether this device has the tiles for an oscillating Lady shower. */
@@ -2329,11 +2476,90 @@ class MeraComfortDevice extends Homey.Device {
     };
   }
 
+  // The faults and descalings the toilet has stored, for the repair view "Fault codes
+  // and log" (lib/toilet-log.js). Only reads.
+  async getToiletLog({ refresh = true } = {}) {
+    let raw;
+    try {
+      raw = await this.toiletLog().get({ refresh });
+    } catch (error) {
+      this.error('Could not read the faults the toilet has stored', error.message);
+      throw this.userFacingError(error);
+    }
+    return presentToiletLog(raw, {
+      language: this._language,
+      timeZone: this._timeZone,
+      model: this.getSetting('info_model') || null,
+      firmware: this.getSetting('info_firmware') || null
+    });
+  }
+
+  toiletLog() {
+    if (!this._toiletLog) {
+      this._toiletLog = new ToiletLogKeeper(async () => {
+        const raw = await this.runProtocolOperation({
+          keepWarm: !this._faultLogInBackground,
+          task: protocol => readToiletLog(
+            async (procedure, args) => (await protocol.request({
+              context: 0x01, procedure, args: Buffer.from(args)
+            })).result,
+            { optional: async read => (await tryOptionalRead(protocol, read)).value ?? null }
+          ),
+          taskLabel: 'read the stored faults'
+        });
+        if (raw) await this.noteFaults(raw);
+        return raw;
+      });
+    }
+    return this._toiletLog;
+  }
+
+  /** The tile, the timeline and the Flow card for what is new in the list. */
+  async noteFaults(raw) {
+    this._faultLogDueAt = Date.now() + FAULT_LOG_INTERVAL_MS;
+    await watchFaults(this, raw, {
+      language: this._language,
+      timeZone: this._timeZone,
+      serial: this.getSetting('info_serial_number') || null,
+      fire: tokens => this.homey.flow.getDeviceTriggerCard('aquaclean_new_log_fault').trigger(this, tokens, {})
+    }).catch(error => this.error('Could not look for new faults in the log', error.message));
+  }
+
+  isFaultLogDue() {
+    return !this.isToiletInUse()
+      && Date.now() >= this._faultLogDueAt
+      && this.isOptionalReadEnabled('fault_log');
+  }
+
+  /** The list in the background, in place of one poll. A toilet without it is soon left alone. */
+  async refreshFaultLog() {
+    this._faultLogDueAt = Date.now() + STATISTICS_RETRY_INTERVAL_MS;
+    this._faultLogInBackground = true;
+    try {
+      await this.toiletLog().get();
+      this.clearOptionalReadThrew('fault_log');
+      await this.noteOptionalRead('fault_log', true);
+    } catch (error) {
+      if (isToiletRefusal(error) && error.code !== 'AQUACLEAN_TIMEOUT') {
+        await this.noteOptionalRead('fault_log', false, error);
+        return;
+      }
+      // Silence may be the connection: the next ordinary poll says which.
+      if (!isRefreshPreemptedError(error)) this.markOptionalReadThrew('fault_log', error);
+      throw error;
+    } finally {
+      this._faultLogInBackground = false;
+    }
+  }
+
   async executeStatusRefresh() {
     this.log('Manual AquaClean status refresh requested');
     try {
       if (this._busy) await this.waitForIdle();
       await this.refreshStatus({ keepWarm: true });
+      // The counters too, in the next poll with nobody on the toilet.
+      this._statisticsDue = true;
+      this._lastStatisticsAttemptAt = 0;
     } catch (error) {
       this.error('Manual AquaClean status refresh failed', error);
       throw this.userFacingError(error);
@@ -2363,6 +2589,8 @@ class MeraComfortDevice extends Homey.Device {
         await this._tiles.refreshSession();
       } else if (this.isUsageStatisticsDue()) {
         await this.refreshUsageStatistics();
+      } else if (!unsettled && this.isFaultLogDue()) {
+        await this.refreshFaultLog();
       } else {
         ordinary = true;
         const result = this.isFullStatusDue()
@@ -2856,6 +3084,7 @@ class MeraComfortDevice extends Homey.Device {
           let state = null;
 
           if (command) {
+            if (command.before) await command.before(session.protocol);
             commandAttempted = true;
             commandResponse = await session.protocol.executeCommand(command.code);
             try {
@@ -3782,6 +4011,7 @@ class MeraComfortDevice extends Homey.Device {
         await this.setStatusCapabilityValue(capabilityId, value);
       }
     }
+    if (SERVICE_STATE_CAPABILITY in values) this._armReadAt = Date.now();
     await this.applyAutomaticOdourState(
       state.userIsSitting,
       previousUserSitting,
@@ -3961,6 +4191,7 @@ class MeraComfortDevice extends Homey.Device {
     await this.setCapabilityValue(capabilityId, value);
     if (capabilityId === 'aquaclean_user_sitting') {
       await this.trackSittingDuration(previousValue, value);
+      if (previousValue && !value) this._faultLogDueAt = Date.now() + FAULT_LOG_AFTER_VISIT_MS;
     }
     await this.recordUsage(capabilityId, previousValue, value);
     if (previousValue === null || previousValue === undefined) return;

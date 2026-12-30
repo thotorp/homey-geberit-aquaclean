@@ -135,18 +135,50 @@
       "refresh": "Kontrollera igen",
       "reset": "Återanslut",
       "resetting": "Återansluter…",
-      "note": "Toaletten rapporterar bara det senaste felet, utan historik. Homey registrerar varje förändring under Insikter.",
+      "note": "Rutan överst visar felet som toaletten rapporterar just nu. Tidigare fel finns under \"Felkoder och logg\".",
       "descaling": "Avkalkningsstatus",
       "arm_cleaning": "Armrengöringsstatus",
       "arm_cleaned": "Senaste armrengöring",
       "connected_ok": "Ansluten, inget fel",
       "connected_ok_what": "Homey har kontakt med toaletten, och den rapporterar inget fel.",
-      "proxy_buttons_how": "Kontrollera igen läser statusen från toaletten på nytt. Återanslut startar om anslutningen om kontakten är borta.",
+      "proxy_buttons_how": "\"Kontrollera igen\" läser statusen från toaletten på nytt. \"Återanslut\" startar om anslutningen om kontakten är borta.",
       "read_info": "Läs enhetsinformation nu",
       "restart_proxy": "Starta om Bluetooth-proxyn",
       "restart_proxy_how": "Startar om ESP32:n. Hjälper när proxyn har hängt sig, men inte mot en svag signal: under −85 dBm är det placeringen som behöver ändras. Anslutningen är borta i ungefär en halv minut.",
       "clear_cache": "Rensa Bluetooth-cache",
       "clear_cache_how": "Ber proxyn glömma vad den cachat om toalettens Bluetooth-tjänster. På firmware som flashats från webbinstallationsprogrammet är detta en fullständig fabriksåterställning: den raderar också det WiFi som proxyn fått via WiFi-konfigureringen, så proxyn faller av nätverket tills du återansluter den via USB, eller från firmware 1.3 med en telefon på dess eget nätverk, AquaClean Proxy Setup. Appen gör aldrig detta på eget bevåg. Prova Starta om Bluetooth-proxyn först; använd detta bara när en omstart inte hjälper."
+    },
+    "fault_log": {
+      "title": "Felkoder och logg",
+      "stored": "Fel som toaletten har lagrat",
+      "latest": "Senaste: {{what}}",
+      "tab_faults": "Felkoder",
+      "tab_log": "Logg",
+      "warning_title": "För felsökning, mest för tekniker",
+      "warning": "Öppna inte toaletten själv. Det finns 230 V inuti. Reparationer är ett jobb för Geberit service, och ingrepp kan påverka garantin. Du använder informationen på egen risk. Appen är inte gjord av Geberit.",
+      "reading": "Läser listan från toaletten…",
+      "failed": "Kunde inte läsa listan från toaletten.",
+      "empty": "Toaletten har inte lagrat några fel.",
+      "once": "1 gång, {{when}}",
+      "times": "{{count}} gånger, senast {{when}}",
+      "times_undated": "Antal gånger: {{count}}",
+      "cause": "Möjlig orsak",
+      "measures": "Åtgärder i Geberits servicehandbok",
+      "total": "Fel som toaletten har lagrat: {{count}}",
+      "descaled": "Avkalkningen slutförd",
+      "undated": "Utan tidpunkt",
+      "clock_ahead": "Toalettens klocka går {{minutes}} min före. Tiderna är korrigerade.",
+      "clock_behind": "Toalettens klocka går {{minutes}} min efter. Tiderna är korrigerade.",
+      "clock_unknown": "Tiderna kommer från toalettens egen klocka, som kan gå fel.",
+      "reload": "Läs in igen",
+      "share_fault": "Dela det här felet",
+      "share_list": "Dela hela listan",
+      "share_log": "Dela loggen",
+      "copy_fault": "Kopiera det här felet",
+      "copy_list": "Kopiera hela listan",
+      "copy_log": "Kopiera loggen",
+      "copied": "Kopierat",
+      "copy_failed": "Kunde inte kopiera"
     },
     "facts": {
       "signal": "Bluetooth-signal",
@@ -181,6 +213,10 @@
       "shower_unlock": "Lås upp dusch",
       "arm_start": "Starta armrengöring",
       "arm_next": "Armrengöring nästa steg",
+      "arm_swap": "Kör in duscharmen och ut torkarmen",
+      "arm_dryer_in": "Klart: kör in torkarmen",
+      "arm_shower_in": "Klart: kör in duscharmen",
+      "arm_finished": "Klart. Armarna ska vara inne.",
       "filter_reset": "Filter bytt",
       "descaling_days": "Dagar till avkalkning",
       "descaling_left": "Avkalkning återstår",
@@ -211,15 +247,19 @@
       "angle_title": "Maximalt lockläge",
       "angle_how": "Ställer bara in lockets övre gräns: hur långt det öppnas, ett steg i taget. Enligt Geberits bruksanvisning gör du detta när locket tar i väggen. Ställ in det så att locket går fritt från väggen men ändå står kvar öppet av sig självt.",
       "angle_start": "Starta justeringen",
+      "angle_wait": "Vänta tills locket har stängts och öppnats igen innan du trycker på \"Höj\" eller \"Sänk\".",
       "angle_up": "Höj",
       "angle_down": "Sänk",
-      "angle_started": "Justeringen har startat. Använd Höj och Sänk och spara sedan.",
+      "angle_started": "Justeringen har startat. Använd \"Höj\" och \"Sänk\" och spara sedan.",
       "calibrate_title": "Kalibrering av locket",
       "calibrate_remote": "Med fjärrkontrollen till en Mera Comfort: öppna underhållsmenyn på baksidan, håll in damdusch och luktutsug samtidigt i 2 sekunder tills displayen visar \"Service\" och välj kalibrering av locket. Då måste fjärrkontrollens display fungera.",
       "calibrate_before": "Innan du startar: kontrollera att designkåpan sitter rätt och att inget ligger på locket eller är i vägen för det. Håll sedan avstånd: locket kan röra sig av sig självt.",
       "calibrate_after": "Efteråt: toaletten meddelar inte när den är klar. Vänta tills locket har stått stilla en stund och öppna och stäng det sedan en gång för att kontrollera. Om locket höjs långsamt och blir stående rakt upp ska du enligt Geberits bruksanvisning kontrollera designkåpan och stänga av toaletten med nätströmbrytaren i 30 sekunder.",
       "calibrate": "Kalibrera locket nu",
-      "calibrate_confirm": "Starta kalibreringen av locket nu? Locket kan röra sig av sig självt."
+      "calibrate_confirm": "Starta kalibreringen av locket nu? Locket kan röra sig av sig självt.",
+      "stored": "Sparad",
+      "calculated": "Beräknad nu",
+      "calculated_how": "Toaletten anger bara den sparade positionen. Appen räknar ut den andra från dina tryck, från 0 till 19."
     },
     "firmware": {
       "title": "Uppdatera firmware",
@@ -269,7 +309,18 @@
       "auto_soon": "Så snart som möjligt",
       "auto_hint": "Homey söker efter en nyare version varje timme, eller en gång per dygn vid den tid du väljer, och installerar den när toaletten inte används. Du får en avisering efteråt. Om du går tillbaka till en tidigare version stängs detta av. När detta är av får du bara en avisering när det finns en ny version.",
       "auto_done": "AquaClean-proxyn har uppdaterats till firmware {{version}}.",
-      "news": "Ny firmware {{version}} till AquaClean-proxyn. Öppna enhetsinställningarna, välj Reparera och sedan Uppdatera firmware."
+      "news": "Ny firmware {{version}} till AquaClean-proxyn. Öppna enhetsinställningarna, välj \"Reparera\" och sedan \"Uppdatera firmware\"."
+    },
+    "nav": {
+      "maintenance": "Gå till underhåll",
+      "status": "Gå tillbaka till status"
+    },
+    "guides": {
+      "title": "Handböcker",
+      "use": "Bruksanvisning",
+      "maintenance": "Underhållshandbok",
+      "parts": "Reservdelar",
+      "web": "Öppnar Geberits egna sidor på webben. Om det inte finns någon utgåva på ditt språk öppnas den engelska."
     },
     "users": {
       "title": "Användare och profiler",
@@ -287,6 +338,9 @@
     "proxy_title": "ESPHome Bluetooth-proxy",
     "proxy_hint": "Appen når toaletten genom en ESP32 som kör ESPHome med bluetooth_proxy, inte genom Homeys egen Bluetooth. Enklast är webbinstallationsprogrammet på thotorp.github.io/homey-geberit-aquaclean (ingen ESPHome, ingen kommandorad); avancerade användare kan i stället flasha ESPHome-konfigurationen från GitHub. Ange sedan proxyns adress nedan: dess IP eller geberit-aquaclean-proxy.local. Använd en fast IP eller en DHCP-reservation så att den inte ändras.",
     "saved": "Sparat."
+  },
+  "timeline": {
+    "new_fault": "{{device}}: nytt fel i loggen. {{fault}}"
   },
   "warning": {
     "lady_oscillation": "Geberit varnar: I vissa fall kan oscillering under damduschen leda till att bakterier sprids från analområdet.",

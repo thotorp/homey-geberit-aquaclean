@@ -22,13 +22,29 @@ sources), **PROBABLE** (single credible source), or **UNVERIFIED**.
 
 ## LAST_ERROR: how the code reaches Homey
 
-**CONFIRMED.** The one error datum the device exposes over BLE is *system
+**CONFIRMED.** The fault the toilet reports right now is *system
 parameter 6* of `GetSystemParameterList` (procedure `0x0D`, context `0x01`),
 named `lastErrorCode` in the original C# protocol work and
 `AC_STATUS_LAST_ERROR` in the jens62 register enumeration.
 
-It is a single scalar: the most recent error, `0` meaning none. The protocol
-carries no timestamp and no history.
+It is a single scalar: the current error, `0` meaning none, without a timestamp.
+A fault that comes and goes between two readings is not seen there. Such faults
+are in the list below.
+
+### The faults the toilet has stored
+
+**CONFIRMED** on a Mera Comfort. The toilet also keeps a list of
+earlier faults, with the time of each. The repair view **Fault codes and log** reads
+it (`lib/toilet-log.js`). In context `0x01`, all of them read only:
+
+| Procedure | Arguments | Answer |
+|---|---|---|
+| `0x4D` | page | per fault the time (LE32, seconds since 1970) and the code (LE16); then one byte, not 0 on the last page |
+| `0x4C` | `00`, page | per completed descaling the time (LE32); then two bytes, the first not 0 on the last page |
+| `0x57` | `0x13` | `0x13`, then the toilet's clock (LE32). **UNVERIFIED** that every model answers it |
+
+The times follow the toilet's own clock, which can be wrong. When the toilet tells
+what its clock says, the view corrects them.
 
 **Wire format:** the toilet reports the code as a plain integer while
 Geberit's own interfaces show it as four hex digits. A parameter 6 value of
@@ -64,7 +80,7 @@ without exhaustive fault-finding):
 | Range | Module | Scope |
 |---|---|---|
 | 01xx | Main control | Bus communication, remote/app pairing, fault memory, firmware update |
-| 03xx | Odour extraction | Fan control |
+| 03xx | Odor extraction | Fan control |
 | 04xx | Shower unit | Spray arm drive, multi-way valve, position monitoring |
 | 05xx | Lid lever ¹ | Lid drive and lid position monitoring |
 | 06xx | Dryer module | Fan, dryer heating, temperature regulation |
@@ -107,14 +123,14 @@ the remote, and command 37 has nothing to actuate.
 | `010F` | 230 V AC: continuous overcurrent | Control defective | Replace the functional module. |
 | `0110` | 230 V AC: brief overcurrent | Control defective | Switch off. Disconnect the 230 V bus cable from the control and switch on. If it recurs, replace the unit/module. |
 | `0111` | 230 V AC: current interrupted | Control defective | As `0110`. |
-| `0128`–`0133` | *Controller not found*: odour extraction, shower unit, lid lever, dryer module, hot water, seat heating, lateral panel, user detection, proximity sensor, orientation light, dryer assembly, instantaneous heater | Faulty plug connection · Cable break · Control defective | Check the wiring. Replace the component. |
+| `0128`–`0133` | *Controller not found*: odor extraction, shower unit, lid lever, dryer module, hot water, seat heating, lateral panel, user detection, proximity sensor, orientation light, dryer assembly, instantaneous heater | Faulty plug connection · Cable break · Control defective | Check the wiring. Replace the component. |
 | `0134`–`0139` | *No feedback*: shower unit, lid lever, hot water, user detection, proximity sensor, dryer assembly | Faulty plug connection · Cable break · Control defective | Check the wiring. Replace the component. |
 | `013A` | Descaling process failed | Error during the descaling process | Restart the device. Wait for the rinse. Run descaling again without descaling agent. |
 
 `0136` (hot water, no feedback) additionally lists **no water supply** → check
 the water supply, and **fill level sensor scaled/dirty** → clean or replace.
 
-## 03xx: Odour extraction
+## 03xx: Odor extraction
 
 6 codes: `0300`, `0301`, `0308`, `0309`, `030A` generic, plus:
 
@@ -298,7 +314,7 @@ reference, and both fail the same way when it corrodes.
 ## Faults without an error code
 
 The manual carries eight further sections (*"Défauts sans code erreur"*) for
-symptoms the firmware does not encode: odour extraction, shower unit, lid
+symptoms the firmware does not encode: odor extraction, shower unit, lid
 lever, hot water production, seat heating, side control panel, orientation
 light and dryer assembly. These are diagnosed by symptom, not by code, and are
 therefore **invisible to this app**: a lid that misbehaves without tripping
@@ -376,19 +392,12 @@ For the other seven sections, consult the manual directly.
 
 ## Historical error storage
 
-**CONFIRMED absent over BLE.** A dedicated search of the complete jens62
-corpus (protocol documents, both mock servers built from real-device
-captures, the console app and the Home Assistant integration) found no
-procedure, register or behaviour resembling an error history, fault memory,
-event log or per-error timestamps in the Mera protocol.
+The toilet keeps its own list, and it can be read over Bluetooth: see
+[The faults the toilet has stored](#the-faults-the-toilet-has-stored). The open source
+projects this app builds on do not have those requests.
 
-The main control's scope in Tableau 7 does list *"Mémoire des défauts"* (fault
-memory), so the device keeps one internally, but it is reachable through
-Geberit's ServiceApp, not through this BLE interface.
-
-Consequence: **the only error history available is the one Homey records
-itself**, from the moment app version 1.7.1 first observed a value. Homey
-cannot backfill faults it never saw.
+Homey also records every change of the current fault itself, in Insights, from the moment
+the app first saw a value.
 
 ## What the app records
 
@@ -405,6 +414,11 @@ cannot backfill faults it never saw.
 - Flow triggers `aquaclean_error_occurred` and `aquaclean_error_cleared` carry
   the code, the hex form and the description as tokens. "Cleared" describes
   the fault that went away, not the zero that replaced it.
+- The toilet's own list is read after every visit and once an hour
+  (`lib/fault-watch.js`). The tile `aqc_last_log_fault` shows its newest entry. Each
+  entry that was not there at the reading before gives a line in Homey's timeline and
+  runs the Flow trigger `aquaclean_new_log_fault`, with the time as a fourth token. The
+  first reading tells of nothing.
 - Unknown codes stay visible as their hex value with a quote-this-to-service
   hint. Nothing maps an unknown value to "no error".
 
@@ -465,12 +479,14 @@ The register catalogue also contains a full lid-lifter telemetry block:
 position (1008), setpoint (32594), angle (32570), motor current (32569), motor
 voltage (32572), angle limits (1058–1060), exactly what one would want for a
 failing lid sensor, and all of it unreachable here. Over BLE on this model a
-lid fault can only surface as a non-zero LAST_ERROR in the 05xx range.
+lid fault can only surface as a code in the 05xx range, as LAST_ERROR or in the
+toilet's stored list.
 
 ## Reading the toilet's own fault report
 
-There is a manufacturer path that reads far more than the single `LAST_ERROR`
-this app can see: the **Geberit Service app** ("Geberit Service", iOS App Store
+This app reads the current fault and the faults and descalings
+[the toilet has stored](#the-faults-the-toilet-has-stored). A manufacturer path reads
+more than that: the **Geberit Service app** ("Geberit Service", iOS App Store
 id `1015277447`, Android `com.geberit.acmeraserviceapp`). It connects to the
 same shower toilet over Bluetooth and reads out a full on-site report (fault
 history, counters and diagnostics) and can install firmware.
@@ -478,9 +494,8 @@ history, counters and diagnostics) and can install firmware.
 It is **not usable by an owner.** Sign-in requires a Geberit ID that Geberit
 must activate for a trained service technician; registering an account does not
 grant access, and there is no local bypass: the toilet answers a token issued
-by Geberit's server, not the app itself. The practical way to benefit from it
-is to ask the attending technician to show the report on screen and note the
-codes, which can then be looked up in the tables above.
+by Geberit's server, not the app itself. For what this app does not show, ask the
+attending technician to show the report on screen.
 
 ## System parameter mapping
 

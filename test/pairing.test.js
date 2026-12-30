@@ -69,6 +69,7 @@ function lidDevice(sent, code = 0) {
   let open = false;
   return {
     lidRoutineOpen: () => open,
+    lidPosition: () => ({ stored: 10, now: open ? 10 : null }),
     runLidCalibrationStep: async step => {
       sent.push(step);
       if (step === 'start') open = true;
@@ -443,7 +444,7 @@ test('the repair status reports a fault, health and a failed read apart', async 
 
 test('the repair views exist and the status view comes first', () => {
   const views = driverManifest.repair.map(view => view.id);
-  assert.deepEqual(views, ['error_status', 'users', 'calibrate_lid', 'firmware'],
+  assert.deepEqual(views, ['error_status', 'users', 'calibrate_lid', 'firmware', 'fault_log', 'guides'],
     'the fault status is the reason repair gets opened, so it opens on it');
   for (const id of views) {
     assert.ok(
@@ -476,7 +477,7 @@ const offered = async (driver) => {
 test('the pairing offers the proxy board Homey has found, and nothing that is not one', async () => {
   const others = [
     board('10.0.0.14', { project_name: PROXY_PROJECT.replace('geberit_aquaclean', 'linak_bed'), friendly_name: 'LINAK Bed Proxy' }, 'linak-bed-proxy'),
-    board('10.0.0.30', { project_name: 'geberit.aquaclean', friendly_name: 'Geberit AquaClean Bridge' }, 'aquaclean-db4044'),
+    board('10.0.0.30', { project_name: 'geberit.aquaclean', friendly_name: 'Geberit AquaClean Bridge' }, 'aquaclean-ddeeff'),
     board('10.0.0.31', {}, 'geberit-aquaclean'),
     board('', PROXY_TXT),
     board('fe80::1', PROXY_TXT),
@@ -571,7 +572,7 @@ test('the address page fills in the board that was found, and leaves what the us
 
 test('the proxy status says that the toilet is connected only when it was just read', () => {
   const box = (result) => {
-    const { $ } = runView('repair/error_status.html', { getErrorStatus: () => result });
+    const { $ } = runView('repair/error_status.html', { getErrorStatus: () => result, getToiletLog: () => null });
     return [$('status').className, $('code').textContent, $('what').textContent];
   };
   const status = locale.repair.status;
@@ -592,4 +593,21 @@ test('the address page does not change an address the user has tested', () => {
   page.timers.shift()();
   assert.equal(page.$('host').value, '10.0.0.9');
   assert.equal(page.timers.length, 0, 'and stops asking');
+});
+
+test('every repair page has a way back to the status, and says so', () => {
+  const root = path.join(__dirname, '..');
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
+  for (const driver of ['mera_comfort']) {
+    for (const { id } of manifest.drivers.find((d) => d.id === driver).repair) {
+      const html = fs.readFileSync(path.join(root, 'drivers', driver, 'repair', `${id}.html`), 'utf8');
+      const buttons = [...html.matchAll(/<button id="([^"]+)"[^>]*data-i18n="repair\.nav\.status"/g)].map((m) => m[1]);
+      if (id === 'error_status') { assert.deepEqual(buttons, []); continue; }
+      assert.equal(buttons.length, 1, `${driver}/${id}`);
+      // The views look their elements up by the full id or without its "aqx-".
+      const name = buttons[0].replace(/^aq[a-z]-/, '(?:aq[a-z]-)?');
+      assert.match(html, new RegExp(`\\('${name}'\\)\\.addEventListener\\('click', \\(\\) => Homey\\.showView\\('error_status'\\)\\)`), `${driver}/${id}`);
+      assert.ok(!/<button[^>]*data-i18n="repair\.status\.title"/.test(html), `${driver}/${id}: a button that only says "Status"`);
+    }
+  }
 });

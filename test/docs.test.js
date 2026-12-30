@@ -308,14 +308,16 @@ test('the changelog begins with the version of the app, short, in 13 languages, 
   const changelog = json('.homeychangelog.json');
   assert.equal(app.version, pkg.version);
   assert.equal(json('package-lock.json').version, app.version);
-  assert.deepEqual(Object.keys(changelog).slice(0, 2), [app.version, '1.17.2'], 'the newest entry comes first');
+  assert.deepEqual(Object.keys(changelog).slice(0, 2), [app.version, '1.17.3'], 'the newest entry comes first');
   const latest = changelog[app.version];
   assert.deepEqual(Object.keys(latest), LANGS);
   assert.equal(new Set(Object.values(latest)).size, LANGS.length, 'every language has its own text');
   for (const lang of LANGS) {
-    assert.ok(latest[lang].length < 1300, `${lang}: short (${latest[lang].length} characters)`);
-    // It names the page as the app shows it.
-    assert.ok(latest[lang].includes(text(lang, 'repair.lid.title')), `${lang}: ${text(lang, 'repair.lid.title')}`);
+    assert.ok(latest[lang].length < 1650, `${lang}: short (${latest[lang].length} characters)`);
+    // It names the pages as the app shows them.
+    for (const page of ['lid', 'users', 'fault_log', 'guides']) {
+      assert.ok(latest[lang].includes(text(lang, `repair.${page}.title`)), `${lang}: ${text(lang, `repair.${page}.title`)}`);
+    }
     assert.match(latest[lang], /Wi-?Fi|WLAN/i, lang);
   }
 });

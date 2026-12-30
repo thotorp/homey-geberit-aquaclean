@@ -68,8 +68,14 @@ The maintenance menus, under Repair on the device, from version 1.17.4. The valu
   **Users and profiles**<br>
   **Geberit warns:** In certain cases, oscillation during the Lady shower may cause
   bacteria to spread from the anal area.
+- Two buttons for the anal shower: "Anal shower" starts it without oscillation and
+  "Oscillating anal shower" with it. The setting for oscillation is put back when the shower
+  has ended. The remote control and the Flow cards follow the setting
+- Dryer, odor extraction, oscillation, seat heating and system flush each have a switch for
+  this session and one that says "Always", which also writes the base settings and the profiles
 - Seat heating on and off, orientation light, automatic lid, sensor range and water
-  hardness as tiles on the device
+  hardness as tiles on the device. A Mera Comfort has only a level for the seat heating, so
+  there off is level 0 and on is the last level that was not 0
 - Flush, WC water heating and accessibility mode, only on models that have them
 - Maintenance: days until descaling, until the shower is locked and until the
   filter change, a filter reset, water hardness and the odor extraction run-on
@@ -81,6 +87,11 @@ The maintenance menus, under Repair on the device, from version 1.17.4. The valu
 - A repair screen showing the current fault, signal strength and device details,
   and a [Maintenance](#maintenance) screen: descaling, arm cleaning, filter,
   maximum lid position, lid calibration and demo mode
+- **Fault codes and log** in the repair screen: the faults the toilet has stored itself, with
+  time, possible causes and the measures in Geberit's service manual, to share with service.
+  A new one also shows on the tile **Last fault in the log** and in Homey's timeline, and starts
+  the Flow card **New fault in the log**
+- **Guides** in the repair screen: links to Geberit's own manuals for your toilet
 - [Firmware updates](#firmware-updates) of the ESP32 from the repair screen
 - Automatic recovery when the Bluetooth link wedges
 
@@ -193,7 +204,8 @@ know:
 - While the screen is open Homey keeps its connection, so the remote control does not work.
 - The date of the last arm cleaning is also on a tile. The app reads the toilet's counter once
   an hour, and soon after a step you press here. The Flow card for it works the same way.
-- The toilet does not tell the maximum lid position, so no number is shown: watch the lid.
+- The toilet tells the stored maximum lid position. While you adjust it, the app works out where
+  it is now from your presses, from 0 to 19: watch the lid.
 
 The maximum lid position, the lid calibration and the arm cleaning have been run this way on a Mera Comfort.
 The codes of the other commands come from the project
@@ -258,6 +270,8 @@ ESP32 talks to the toilet over Bluetooth. These are the times something goes onl
   and also by itself: once a day to tell you of a newer version, or as often as
   you choose if you have switched on automatic updates. GitHub sees your IP address, as it
   does with any download.
+- **The links under Guides.** They open Geberit's pages in your own browser when you press
+  them. The app itself sends nothing.
 - **The proxy, from its own web page.** It looks on the same GitHub page when you press
   **Check for Update** there, and fetches the firmware from it if you then press
   **Install**. From version 1.3 your browser also reads the list of versions there when you

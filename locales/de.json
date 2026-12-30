@@ -135,18 +135,50 @@
       "refresh": "Erneut prüfen",
       "reset": "Neu verbinden",
       "resetting": "Verbinde neu…",
-      "note": "Die Toilette meldet nur die neueste Störung, ohne Verlauf. Homey zeichnet jede Änderung unter Insights auf.",
+      "note": "Das Feld oben zeigt die Störung, die die Toilette gerade meldet. Frühere Störungen stehen unter „Fehlercodes und Protokoll“.",
       "descaling": "Entkalkungsstatus",
       "arm_cleaning": "Status Armreinigung",
       "arm_cleaned": "Letzte Armreinigung",
       "connected_ok": "Verbunden, kein Fehler",
       "connected_ok_what": "Homey hat Kontakt zur Toilette, und sie meldet keine Störung.",
-      "proxy_buttons_how": "Erneut prüfen liest den Status erneut von der Toilette. Neu verbinden baut die Verbindung neu auf, wenn der Kontakt verloren ist.",
+      "proxy_buttons_how": "„Erneut prüfen“ liest den Status erneut von der Toilette. „Neu verbinden“ baut die Verbindung neu auf, wenn der Kontakt verloren ist.",
       "read_info": "Geräteinformationen jetzt auslesen",
       "restart_proxy": "Bluetooth-Proxy neu starten",
       "restart_proxy_how": "Startet den ESP32 neu. Hilft, wenn sich der Proxy verklemmt hat, aber nicht gegen ein schwaches Signal: Unter −85 dBm muss die Platzierung geändert werden. Die Verbindung ist etwa eine halbe Minute lang weg.",
       "clear_cache": "Bluetooth-Cache leeren",
       "clear_cache_how": "Bittet den Proxy, das Zwischengespeicherte über die Bluetooth-Dienste der Toilette zu vergessen. Auf über den Browser-Installer geflashter Firmware ist dies ein vollständiger Werksreset: Es löscht auch das WiFi, das dem Proxy über die WiFi-Einrichtung gegeben wurde, sodass der Proxy aus dem Netzwerk verschwindet, bis du ihn über USB neu verbindest, oder ab Firmware 1.3 mit einem Handy über sein eigenes Netz, AquaClean Proxy Setup. Die App macht dies niemals von selbst. Bevorzuge zuerst Bluetooth-Proxy neu starten; verwende dies nur, wenn ein Neustart nicht hilft."
+    },
+    "fault_log": {
+      "title": "Fehlercodes und Protokoll",
+      "stored": "Von der Toilette gespeicherte Störungen",
+      "latest": "Letzte: {{what}}",
+      "tab_faults": "Fehlercodes",
+      "tab_log": "Protokoll",
+      "warning_title": "Zur Fehlersuche, vor allem für Techniker",
+      "warning": "Öffne die Toilette nicht selbst. Im Inneren liegen 230 V an. Reparaturen sind Sache des Geberit-Service, und Eingriffe können die Garantie beeinträchtigen. Du nutzt diese Informationen auf eigenes Risiko. Die App stammt nicht von Geberit.",
+      "reading": "Lese die Liste von der Toilette…",
+      "failed": "Die Liste konnte nicht von der Toilette gelesen werden.",
+      "empty": "Die Toilette hat keine Störungen gespeichert.",
+      "once": "Einmal, {{when}}",
+      "times": "{{count}} Mal, zuletzt {{when}}",
+      "times_undated": "Anzahl: {{count}}",
+      "cause": "Mögliche Ursache",
+      "measures": "Maßnahmen im Servicehandbuch von Geberit",
+      "total": "Von der Toilette gespeicherte Störungen: {{count}}",
+      "descaled": "Entkalkung abgeschlossen",
+      "undated": "Ohne Zeitangabe",
+      "clock_ahead": "Die Uhr der Toilette geht {{minutes}} Minuten vor. Die Zeiten sind korrigiert.",
+      "clock_behind": "Die Uhr der Toilette geht {{minutes}} Minuten nach. Die Zeiten sind korrigiert.",
+      "clock_unknown": "Die Zeiten stammen von der Uhr der Toilette, die falsch gehen kann.",
+      "reload": "Erneut lesen",
+      "share_fault": "Diese Störung teilen",
+      "share_list": "Ganze Liste teilen",
+      "share_log": "Protokoll teilen",
+      "copy_fault": "Diese Störung kopieren",
+      "copy_list": "Ganze Liste kopieren",
+      "copy_log": "Protokoll kopieren",
+      "copied": "Kopiert",
+      "copy_failed": "Kopieren fehlgeschlagen"
     },
     "facts": {
       "signal": "Bluetooth-Signal",
@@ -181,6 +213,10 @@
       "shower_unlock": "Dusche freigeben",
       "arm_start": "Armreinigung starten",
       "arm_next": "Nächster Schritt Arm",
+      "arm_swap": "Duscharm einfahren und Trocknerarm ausfahren",
+      "arm_dryer_in": "Fertig: Trocknerarm einfahren",
+      "arm_shower_in": "Fertig: Duscharm einfahren",
+      "arm_finished": "Fertig. Die Arme sollten eingefahren sein.",
       "filter_reset": "Filter ersetzt",
       "descaling_days": "Tage bis zur Entkalkung",
       "descaling_left": "Restzeit Entkalkung",
@@ -211,6 +247,7 @@
       "angle_title": "Maximale Deckelposition",
       "angle_how": "Stellt nur die obere Grenze des Deckels ein: wie weit er öffnet, Schritt für Schritt. Laut Bedienungsanleitung von Geberit ist das nötig, wenn der Deckel die Wand berührt. Stelle ihn so ein, dass er die Wand nicht berührt und trotzdem von selbst offen stehen bleibt.",
       "angle_start": "Einstellung starten",
+      "angle_wait": "Warte, bis sich der Deckel geschlossen und wieder geöffnet hat, bevor du „Anheben“ oder „Absenken“ drückst.",
       "angle_up": "Anheben",
       "angle_down": "Absenken",
       "angle_started": "Einstellung gestartet. Nutze „Anheben“ und „Absenken“ und speichere dann.",
@@ -219,7 +256,10 @@
       "calibrate_before": "Vor dem Start: Prüfe, ob die Designabdeckung richtig sitzt und nichts auf dem Deckel oder im Weg liegt. Halte dann Abstand: Der Deckel kann sich von selbst bewegen.",
       "calibrate_after": "Danach: Das WC meldet nicht, wann es fertig ist. Warte, bis der Deckel eine Weile stillsteht, und öffne und schließe ihn dann einmal zur Kontrolle. Hebt er sich langsam und bleibt senkrecht stehen, soll man laut Bedienungsanleitung von Geberit den Sitz der Designabdeckung prüfen und das WC am Netzschalter 30 Sekunden ausschalten.",
       "calibrate": "Deckel jetzt kalibrieren",
-      "calibrate_confirm": "Kalibrierung des Deckels jetzt starten? Der Deckel kann sich von selbst bewegen."
+      "calibrate_confirm": "Kalibrierung des Deckels jetzt starten? Der Deckel kann sich von selbst bewegen.",
+      "stored": "Gespeichert",
+      "calculated": "Jetzt berechnet",
+      "calculated_how": "Die Toilette meldet nur die gespeicherte Position. Die andere berechnet die App aus deinen Tastendrücken, von 0 bis 19."
     },
     "firmware": {
       "title": "Firmware aktualisieren",
@@ -269,7 +309,18 @@
       "auto_soon": "So bald wie möglich",
       "auto_hint": "Homey sucht jede Stunde oder einmal täglich zur gewählten Zeit nach einer neueren Version und installiert sie, wenn das WC nicht benutzt wird. Danach bekommst du eine Benachrichtigung. Gehst du zu einer früheren Version zurück, wird dies ausgeschaltet. Ist dies ausgeschaltet, bekommst du nur eine Benachrichtigung, wenn es eine neue Version gibt.",
       "auto_done": "Der AquaClean-Proxy wurde auf Firmware {{version}} aktualisiert.",
-      "news": "Neue Firmware {{version}} für den AquaClean-Proxy. Öffne die Geräteeinstellungen, wähle Reparieren und dann Firmware aktualisieren."
+      "news": "Neue Firmware {{version}} für den AquaClean-Proxy. Öffne die Geräteeinstellungen, wähle „Reparieren“ und dann „Firmware aktualisieren“."
+    },
+    "nav": {
+      "maintenance": "Zur Wartung",
+      "status": "Zurück zum Status"
+    },
+    "guides": {
+      "title": "Anleitungen",
+      "use": "Bedienungsanleitung",
+      "maintenance": "Wartungsanleitung",
+      "parts": "Ersatzteile",
+      "web": "Öffnet die Webseiten von Geberit. Gibt es keine Ausgabe in deiner Sprache, wird die englische geöffnet."
     },
     "users": {
       "title": "Benutzer und Profile",
@@ -287,6 +338,9 @@
     "proxy_title": "ESPHome-Bluetooth-Proxy",
     "proxy_hint": "Die App erreicht die Toilette über einen ESP32, auf dem ESPHome mit bluetooth_proxy läuft, nicht über Homeys eigenes Bluetooth. Am einfachsten geht es mit dem Browser-Installer unter thotorp.github.io/homey-geberit-aquaclean (kein ESPHome, keine Kommandozeile); Fortgeschrittene können stattdessen die ESPHome-Konfiguration von GitHub flashen. Gib dann unten die Adresse des Proxys ein: seine IP oder geberit-aquaclean-proxy.local. Verwende eine feste IP oder eine DHCP-Reservierung, damit sie sich nicht ändert.",
     "saved": "Gespeichert."
+  },
+  "timeline": {
+    "new_fault": "{{device}}: neue Störung im Protokoll. {{fault}}"
   },
   "warning": {
     "lady_oscillation": "Geberit warnt: In bestimmten Fällen kann die Oszillation während der Ladydusche dazu führen, dass Keime aus dem Analbereich verbreitet werden.",

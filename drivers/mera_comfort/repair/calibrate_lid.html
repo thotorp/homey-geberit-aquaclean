@@ -34,6 +34,8 @@
                 background: transparent; color: inherit; }
   .aqm button.primary { background: #0072BA; border-color: #0072BA; color: #fff; }
   .aqm button[disabled] { opacity: 0.4; cursor: default; }
+  .aqm button.to-guides { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 14px; }
+  .aqm .to-guides svg { width: 22px; height: 22px; flex: none; }
   .aqm .nudge { display: flex; gap: 10px; }
   .aqm .nudge button { flex: 1 1 0; width: auto; min-width: 0; }
   .aqm .facts { margin: 0 0 4px; font-size: 0.88em; }
@@ -65,6 +67,11 @@
   </div>
   <p class="small" data-i18n="repair.maintenance.holds_link">While this screen is open, Homey keeps its connection to the toilet, and the remote control does not work. It works again a little while after you close the screen.</p>
 
+  <button id="aqm-to-guides" class="to-guides">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v13.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2zM12 6.5V20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <span data-i18n="repair.guides.title">Guides</span>
+  </button>
+
   <div class="label" data-i18n="repair.maintenance.descaling_title">Descaling</div>
   <dl class="facts">
     <div><dt data-i18n="repair.status.descaling">Descaling status</dt><dd id="aqm-descaling">-</dd></div>
@@ -90,6 +97,7 @@
   <p class="small" data-i18n="repair.maintenance.arm_how">Moves the shower arm and the dryer arm out so you can clean them. Press the next step when you are done with one.</p>
   <button id="aqm-arm-start" class="primary" disabled data-i18n="repair.maintenance.arm_start">Start arm cleaning</button>
   <button id="aqm-arm-next" style="margin-top:10px" disabled data-i18n="repair.maintenance.arm_next">Arm cleaning next step</button>
+  <p id="aqm-arm-finished" class="small" hidden data-i18n="repair.maintenance.arm_finished">Finished. The arms should be in.</p>
 
   <div class="label" data-i18n="repair.maintenance.filter_title">Filter</div>
   <dl class="facts">
@@ -104,7 +112,13 @@
   <p class="small" data-i18n="repair.calibrate.warning">Starting this puts the toilet into a service mode: normal operation stops and its own remote is locked out until the routine finishes. Close this screen and the app finishes it for you, keeping the position currently shown.</p>
   <div class="step-label" data-i18n="repair.calibrate.step1">Step 1: start</div>
   <button id="aqm-start" class="primary" disabled data-i18n="repair.lid.angle_start">Start the adjustment</button>
+  <dl class="facts" id="aqm-position">
+    <div><dt data-i18n="repair.lid.stored">Stored</dt><dd id="aqm-stored">-</dd></div>
+    <div id="aqm-now-row" hidden><dt data-i18n="repair.lid.calculated">Calculated now</dt><dd id="aqm-now">-</dd></div>
+  </dl>
+  <p id="aqm-now-how" class="small" hidden data-i18n="repair.lid.calculated_how">The toilet only tells the stored position. The app works out the other one from your presses, from 0 to 19.</p>
   <div class="step-label" data-i18n="repair.calibrate.step2">Step 2: adjust while watching the lid</div>
+  <p class="small" data-i18n="repair.lid.angle_wait">Wait until the lid has closed and opened again before you press "Raise" or "Lower".</p>
   <div class="nudge">
     <button id="aqm-up" disabled data-i18n="repair.lid.angle_up">Raise</button>
     <button id="aqm-down" disabled data-i18n="repair.lid.angle_down">Lower</button>
@@ -129,7 +143,7 @@
   <button id="aqm-demo-toggle" disabled data-i18n="repair.maintenance.demo_on">Switch demo mode on</button>
   </div>
 
-  <button id="aqm-to-status" style="margin-top:20px" data-i18n="repair.status.title">Status</button>
+  <button id="aqm-to-status" style="margin-top:20px" data-i18n="repair.nav.status">Back to status</button>
   <div id="aqm-log"></div>
 </div>
 
@@ -138,9 +152,13 @@
   (function () {
   const FALLBACK = {
     'repair.lid.title': 'Maintenance',
-    'repair.lid.angle_started': 'Adjustment started. Use Raise and Lower, then save.',
+    'repair.lid.angle_started': 'Adjustment started. Use "Raise" and "Lower", then save.',
     'repair.lid.calibrate_confirm': 'Start the lid calibration now? The lid can move by itself.',
     'repair.maintenance.calibrate_started': 'Calibration started. The toilet does not say when it is finished: wait until the lid has been still for a while, then open and close it once.',
+    'repair.maintenance.arm_next': 'Arm cleaning next step',
+    'repair.maintenance.arm_swap': 'Move the shower arm in and the dryer arm out',
+    'repair.maintenance.arm_dryer_in': 'Finish: move the dryer arm in',
+    'repair.maintenance.arm_shower_in': 'Finish: move the shower arm in',
     'repair.maintenance.accepted': 'The toilet has accepted the command. Watch the toilet and the status here.',
     'repair.maintenance.descaling_confirm': 'Start descaling now? The shower can stay locked until descaling is completed.',
     'repair.maintenance.unlock_how': 'Unlocking the shower does not descale the toilet. Use it only when descaling follows soon.',
@@ -205,6 +223,8 @@
     calibrate: 'repair.lid.calibrate_confirm'
   };
   const DONE = { start: 'repair.lid.angle_started', save: 'repair.calibrate.saved', calibrate: 'repair.maintenance.calibrate_started' };
+  // What "next" does, by the step the arm cleaning is at (lib/arm-steps.js).
+  const ARM_NEXT = { swap: 'repair.maintenance.arm_swap', dryer_in: 'repair.maintenance.arm_dryer_in', shower_in: 'repair.maintenance.arm_shower_in' };
   const idOf = (step) => step.replace(/_/g, '-');
 
   function write(line, bad) {
@@ -238,10 +258,19 @@
       $('descaling-left').textContent = descaling.minutesLeft ? descaling.minutesLeft + ' ' + t('repair.maintenance.minutes') : '-';
       $('arms').textContent = state.armCleaning || '-';
       $('arm-cleaned').textContent = state.armCleaned || t('repair.setup.unknown');
+      // The button says what the next press does. While the arms move it keeps its name.
+      const arm = state.arm || {};
+      if (!arm.moving) $('arm-next').textContent = t(ARM_NEXT[arm.step] || 'repair.maintenance.arm_next');
+      $('arm-finished').hidden = !arm.finished;
       $('filter-days').textContent = days(state.filterDays);
+      const lid = state.lid || {};
+      const number = (n) => (Number.isInteger(n) ? String(n) : '-');
+      $('stored').textContent = number(lid.stored);
+      $('now-row').hidden = $('now-how').hidden = !open;
+      $('now').textContent = number(lid.now);
     }
     // The toilet does one thing at a time: none of these while the maximum position is open.
-    for (const step of PROCEDURES) $(idOf(step)).disabled = busy || !state || open;
+    for (const step of PROCEDURES) $(idOf(step)).disabled = busy || !state || open || Boolean(state.arm && state.arm.moving && step.startsWith('arm_'));
     $('start').disabled = busy || !state || open;
     $('demo').textContent = demo === null ? (demoAnswers ? t('repair.setup.unknown') : '-') : onOff(demo);
     $('demo-toggle').textContent = t(demoGoesOff() ? 'repair.maintenance.demo_off' : 'repair.maintenance.demo_on');
@@ -262,7 +291,7 @@
       if (gone()) return;
       write(label + ': ' + t(DONE[step] || 'repair.maintenance.accepted'));
       if (!lid) render(result);
-      else render({ ...state, open: step !== 'save' });
+      else render({ ...state, open: step !== 'save', lid: (result && result.lid) || state.lid });
     }).catch((error) => {
       busy = false;
       if (gone()) return;
@@ -308,6 +337,7 @@
   }
   $('demo-toggle').addEventListener('click', () => (demoGoesOff() ? switchDemo(false) : ask(t('repair.maintenance.demo_confirm'), () => switchDemo(true))));
   $('to-status').addEventListener('click', () => Homey.showView('error_status'));
+  $('to-guides').addEventListener('click', () => Homey.showView('guides'));
 
   // What is known shows at once, then what the toilet says. One question at a time.
   let asking = false;

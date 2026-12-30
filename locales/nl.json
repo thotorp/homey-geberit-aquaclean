@@ -135,18 +135,50 @@
       "refresh": "Opnieuw controleren",
       "reset": "Opnieuw verbinden",
       "resetting": "Opnieuw verbinden…",
-      "note": "Het toilet meldt alleen de meest recente storing, zonder geschiedenis. Homey registreert elke wijziging onder Inzichten.",
+      "note": "Het vak bovenaan toont de storing die het toilet op dit moment meldt. Eerdere storingen staan onder \"Storingscodes en logboek\".",
       "descaling": "Ontkalkstatus",
       "arm_cleaning": "Status armreiniging",
       "arm_cleaned": "Laatste armreiniging",
       "connected_ok": "Verbonden, geen fout",
       "connected_ok_what": "Homey heeft contact met het toilet, en het meldt geen storing.",
-      "proxy_buttons_how": "Opnieuw controleren leest de status opnieuw van het toilet. Opnieuw verbinden start de verbinding opnieuw als het contact weg is.",
+      "proxy_buttons_how": "\"Opnieuw controleren\" leest de status opnieuw van het toilet. \"Opnieuw verbinden\" start de verbinding opnieuw als het contact weg is.",
       "read_info": "Apparaatinformatie nu lezen",
       "restart_proxy": "Bluetooth-proxy opnieuw opstarten",
       "restart_proxy_how": "Herstart de ESP32. Helpt wanneer de proxy is vastgelopen, maar niet tegen een zwak signaal: onder −85 dBm moet de plaatsing veranderen. De verbinding is ongeveer een halve minuut weg.",
       "clear_cache": "Bluetooth-cache wissen",
       "clear_cache_how": "Vraagt de proxy te vergeten wat hij over de Bluetooth-services van het toilet in de cache had. Op firmware die met de browserinstaller is geflasht, is dit een volledige fabrieksreset: het wist ook de WiFi die de proxy via WiFi-setup kreeg, zodat de proxy van het netwerk valt tot je hem opnieuw via USB verbindt, of vanaf firmware 1.3 met een telefoon op zijn eigen netwerk, AquaClean Proxy Setup. De app doet dit nooit uit zichzelf. Gebruik liever eerst Bluetooth-proxy opnieuw opstarten; gebruik dit alleen wanneer opnieuw opstarten niet helpt."
+    },
+    "fault_log": {
+      "title": "Storingscodes en logboek",
+      "stored": "Storingen die het toilet heeft opgeslagen",
+      "latest": "Laatste: {{what}}",
+      "tab_faults": "Storingscodes",
+      "tab_log": "Logboek",
+      "warning_title": "Voor het zoeken naar storingen, vooral voor technici",
+      "warning": "Open het toilet niet zelf. Binnenin staat 230 V. Reparaties zijn werk voor de Geberit-service, en ingrepen kunnen gevolgen hebben voor de garantie. Je gebruikt deze informatie op eigen risico. De app is niet door Geberit gemaakt.",
+      "reading": "De lijst van het toilet lezen…",
+      "failed": "Kon de lijst niet van het toilet lezen.",
+      "empty": "Het toilet heeft geen storingen opgeslagen.",
+      "once": "Eén keer, {{when}}",
+      "times": "{{count}} keer, voor het laatst {{when}}",
+      "times_undated": "Aantal keren: {{count}}",
+      "cause": "Mogelijke oorzaak",
+      "measures": "Maatregelen in de servicehandleiding van Geberit",
+      "total": "Storingen die het toilet heeft opgeslagen: {{count}}",
+      "descaled": "Ontkalken voltooid",
+      "undated": "Zonder tijdstip",
+      "clock_ahead": "De klok van het toilet loopt {{minutes}} minuten voor. De tijden zijn gecorrigeerd.",
+      "clock_behind": "De klok van het toilet loopt {{minutes}} minuten achter. De tijden zijn gecorrigeerd.",
+      "clock_unknown": "De tijden komen van de eigen klok van het toilet, en die kan verkeerd staan.",
+      "reload": "Opnieuw lezen",
+      "share_fault": "Deze storing delen",
+      "share_list": "Hele lijst delen",
+      "share_log": "Logboek delen",
+      "copy_fault": "Deze storing kopiëren",
+      "copy_list": "Hele lijst kopiëren",
+      "copy_log": "Logboek kopiëren",
+      "copied": "Gekopieerd",
+      "copy_failed": "Kopiëren mislukt"
     },
     "facts": {
       "signal": "Bluetooth-signaal",
@@ -181,6 +213,10 @@
       "shower_unlock": "Douche ontgrendelen",
       "arm_start": "Armreiniging starten",
       "arm_next": "Volgende stap arm",
+      "arm_swap": "Douchearm inschuiven en drogerarm uitschuiven",
+      "arm_dryer_in": "Klaar: drogerarm inschuiven",
+      "arm_shower_in": "Klaar: douchearm inschuiven",
+      "arm_finished": "Klaar. De armen moeten nu binnen zijn.",
       "filter_reset": "Filter vervangen",
       "descaling_days": "Dagen tot ontkalken",
       "descaling_left": "Resttijd ontkalken",
@@ -211,15 +247,19 @@
       "angle_title": "Maximale dekselstand",
       "angle_how": "Stelt alleen de bovengrens van het deksel in: hoe ver het opengaat, stap voor stap. Volgens de gebruiksaanwijzing van Geberit doe je dit wanneer het deksel de muur raakt. Stel het zo in dat het deksel vrij van de muur blijft en toch vanzelf open blijft staan.",
       "angle_start": "Instelling starten",
+      "angle_wait": "Wacht tot het deksel is gesloten en weer is geopend voordat je op \"Omhoog\" of \"Omlaag\" drukt.",
       "angle_up": "Omhoog",
       "angle_down": "Omlaag",
-      "angle_started": "Instelling gestart. Gebruik Omhoog en Omlaag en sla daarna op.",
+      "angle_started": "Instelling gestart. Gebruik \"Omhoog\" en \"Omlaag\" en sla daarna op.",
       "calibrate_title": "Kalibratie van het deksel",
       "calibrate_remote": "Met de afstandsbediening van een Mera Comfort: open het onderhoudsmenu op de achterkant, houd Ladydouche en geurafzuiging samen 2 seconden ingedrukt tot het display \"Service\" toont, en kies de kalibratie van het deksel. Hiervoor moet het display van de afstandsbediening werken.",
       "calibrate_before": "Voordat je begint: controleer of de designafdekking goed zit en of er niets op het deksel of in de weg ligt. Houd daarna afstand: het deksel kan uit zichzelf bewegen.",
       "calibrate_after": "Daarna: het toilet meldt niet wanneer het klaar is. Wacht tot het deksel een tijdje stilstaat en open en sluit het dan één keer ter controle. Komt het langzaam omhoog en blijft het rechtop staan, dan moet je volgens de gebruiksaanwijzing van Geberit de designafdekking controleren en het toilet 30 seconden uitschakelen met de netschakelaar.",
       "calibrate": "Deksel nu kalibreren",
-      "calibrate_confirm": "De kalibratie van het deksel nu starten? Het deksel kan uit zichzelf bewegen."
+      "calibrate_confirm": "De kalibratie van het deksel nu starten? Het deksel kan uit zichzelf bewegen.",
+      "stored": "Opgeslagen",
+      "calculated": "Nu berekend",
+      "calculated_how": "Het toilet geeft alleen de opgeslagen positie door. De app berekent de andere uit je drukken op de knoppen, van 0 tot 19."
     },
     "firmware": {
       "title": "Firmware bijwerken",
@@ -269,7 +309,18 @@
       "auto_soon": "Zo snel mogelijk",
       "auto_hint": "Homey zoekt elk uur naar een nieuwere versie, of eens per dag op het gekozen tijdstip, en installeert die als het toilet niet in gebruik is. Daarna krijg je een melding. Ga je terug naar een eerdere versie, dan wordt dit uitgeschakeld. Staat dit uit, dan krijg je alleen een melding als er een nieuwe versie is.",
       "auto_done": "De AquaClean-proxy is bijgewerkt naar firmware {{version}}.",
-      "news": "Nieuwe firmware {{version}} voor de AquaClean-proxy. Open de apparaatinstellingen, kies Repareren en daarna Firmware bijwerken."
+      "news": "Nieuwe firmware {{version}} voor de AquaClean-proxy. Open de apparaatinstellingen, kies \"Repareren\" en daarna \"Firmware bijwerken\"."
+    },
+    "nav": {
+      "maintenance": "Naar onderhoud",
+      "status": "Terug naar status"
+    },
+    "guides": {
+      "title": "Handleidingen",
+      "use": "Gebruiksaanwijzing",
+      "maintenance": "Onderhoudshandleiding",
+      "parts": "Reserveonderdelen",
+      "web": "Opent de eigen webpagina's van Geberit. Is er geen uitgave in jouw taal, dan wordt de Engelse geopend."
     },
     "users": {
       "title": "Gebruikers en profielen",
@@ -287,6 +338,9 @@
     "proxy_title": "ESPHome Bluetooth-proxy",
     "proxy_hint": "De app bereikt het toilet via een ESP32 waarop ESPHome met bluetooth_proxy draait, niet via de eigen Bluetooth van Homey. Het eenvoudigst is de browserinstaller op thotorp.github.io/homey-geberit-aquaclean (geen ESPHome, geen opdrachtregel); gevorderde gebruikers kunnen in plaats daarvan de ESPHome-config vanaf GitHub flashen. Voer daarna hieronder het adres van de proxy in: het IP-adres of geberit-aquaclean-proxy.local. Gebruik een vast IP-adres of een DHCP-reservering, zodat het niet verandert.",
     "saved": "Opgeslagen."
+  },
+  "timeline": {
+    "new_fault": "{{device}}: nieuwe storing in het logboek. {{fault}}"
   },
   "warning": {
     "lady_oscillation": "Geberit waarschuwt: in bepaalde gevallen kan oscillatie tijdens de ladydouche ertoe leiden dat bacteriën vanuit het anale gebied worden verspreid.",

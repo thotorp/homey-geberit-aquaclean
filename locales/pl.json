@@ -135,18 +135,50 @@
       "refresh": "Sprawdź ponownie",
       "reset": "Połącz ponownie",
       "resetting": "Ponowne łączenie…",
-      "note": "Toaleta zgłasza tylko najnowszą usterkę, bez historii. Homey rejestruje każdą zmianę w sekcji Insights.",
+      "note": "Pole u góry pokazuje usterkę, którą toaleta zgłasza w tej chwili. Wcześniejsze usterki znajdziesz w sekcji „Kody usterek i dziennik”.",
       "descaling": "Status odkamieniania",
       "arm_cleaning": "Czyszczenie ramienia",
       "arm_cleaned": "Ostatnie czyszczenie ramion",
       "connected_ok": "Połączono, brak błędu",
       "connected_ok_what": "Homey ma kontakt z toaletą, a ona nie zgłasza żadnej usterki.",
-      "proxy_buttons_how": "Sprawdź ponownie: jeszcze raz odczytuje stan z toalety. Połącz ponownie: nawiązuje połączenie od nowa, jeśli kontakt został utracony.",
+      "proxy_buttons_how": "„Sprawdź ponownie”: jeszcze raz odczytuje stan z toalety. „Połącz ponownie”: nawiązuje połączenie od nowa, jeśli kontakt został utracony.",
       "read_info": "Odczytaj informacje o urządzeniu teraz",
       "restart_proxy": "Zrestartuj proxy Bluetooth",
       "restart_proxy_how": "Restartuje ESP32. Pomaga, gdy proxy się zawiesiło, ale nie na słaby sygnał: poniżej −85 dBm trzeba zmienić rozmieszczenie. Połączenie zniknie na około pół minuty.",
       "clear_cache": "Wyczyść pamięć podręczną Bluetooth",
       "clear_cache_how": "Prosi proxy, aby zapomniało to, co zapisało w pamięci podręcznej o usługach Bluetooth toalety. Na firmware wgranym z instalatora przeglądarkowego jest to pełne przywrócenie ustawień fabrycznych: usuwa również WiFi, które proxy otrzymało podczas konfiguracji WiFi, więc proxy zniknie z sieci, dopóki nie połączysz go ponownie przez USB lub, od firmware 1.3, telefonem przez jego własną sieć AquaClean Proxy Setup. Aplikacja nigdy nie robi tego samodzielnie. Najpierw użyj Zrestartuj proxy Bluetooth; stosuj to tylko wtedy, gdy restart nie pomaga."
+    },
+    "fault_log": {
+      "title": "Kody usterek i dziennik",
+      "stored": "Usterki zapisane przez toaletę",
+      "latest": "Ostatnia: {{what}}",
+      "tab_faults": "Kody usterek",
+      "tab_log": "Dziennik",
+      "warning_title": "Do diagnostyki, głównie dla techników",
+      "warning": "Nie otwieraj toalety samodzielnie. W środku jest napięcie 230 V. Naprawy to zadanie dla serwisu Geberit, a ingerencja może wpłynąć na gwarancję. Korzystasz z tych informacji na własne ryzyko. Aplikacja nie jest dziełem Geberit.",
+      "reading": "Odczytywanie listy z toalety…",
+      "failed": "Nie udało się odczytać listy z toalety.",
+      "empty": "Toaleta nie zapisała żadnych usterek.",
+      "once": "1 raz, {{when}}",
+      "times": "Liczba wystąpień: {{count}}, ostatnio: {{when}}",
+      "times_undated": "Liczba wystąpień: {{count}}",
+      "cause": "Możliwa przyczyna",
+      "measures": "Działania według instrukcji serwisowej Geberit",
+      "total": "Usterki zapisane przez toaletę: {{count}}",
+      "descaled": "Odkamienianie zakończone",
+      "undated": "Bez daty i godziny",
+      "clock_ahead": "Zegar toalety spieszy się o {{minutes}} min. Podane godziny są skorygowane.",
+      "clock_behind": "Zegar toalety spóźnia się o {{minutes}} min. Podane godziny są skorygowane.",
+      "clock_unknown": "Godziny pochodzą z zegara toalety, który może wskazywać zły czas.",
+      "reload": "Odczytaj ponownie",
+      "share_fault": "Udostępnij tę usterkę",
+      "share_list": "Udostępnij całą listę",
+      "share_log": "Udostępnij dziennik",
+      "copy_fault": "Kopiuj tę usterkę",
+      "copy_list": "Kopiuj całą listę",
+      "copy_log": "Kopiuj dziennik",
+      "copied": "Skopiowano",
+      "copy_failed": "Nie udało się skopiować"
     },
     "facts": {
       "signal": "Sygnał Bluetooth",
@@ -181,6 +213,10 @@
       "shower_unlock": "Odblokuj prysznic",
       "arm_start": "Rozpocznij czyszczenie ramienia",
       "arm_next": "Ramię: następny krok",
+      "arm_swap": "Wsuń ramię prysznica i wysuń ramię suszarki",
+      "arm_dryer_in": "Koniec: wsuń ramię suszarki",
+      "arm_shower_in": "Koniec: wsuń ramię prysznica",
+      "arm_finished": "Gotowe. Ramiona powinny być schowane.",
       "filter_reset": "Filtr wymieniony",
       "descaling_days": "Dni do odkamieniania",
       "descaling_left": "Czas odkamieniania",
@@ -211,6 +247,7 @@
       "angle_title": "Maksymalna pozycja pokrywy",
       "angle_how": "Ustawia tylko górną granicę pokrywy: jak daleko się otwiera, krok po kroku. Według instrukcji obsługi Geberit należy to zrobić, gdy pokrywa dotyka ściany. Ustaw ją tak, aby nie dotykała ściany, a mimo to sama pozostawała otwarta.",
       "angle_start": "Rozpocznij regulację",
+      "angle_wait": "Poczekaj, aż pokrywa się zamknie i ponownie otworzy, zanim naciśniesz „Podnieś” lub „Opuść”.",
       "angle_up": "Podnieś",
       "angle_down": "Opuść",
       "angle_started": "Regulacja rozpoczęta. Użyj przycisków „Podnieś” i „Opuść”, a potem zapisz.",
@@ -219,7 +256,10 @@
       "calibrate_before": "Zanim zaczniesz: sprawdź, czy osłona designerska jest dobrze osadzona i czy nic nie leży na pokrywie ani na jej drodze. Potem zachowaj odstęp: pokrywa może się sama poruszać.",
       "calibrate_after": "Potem: toaleta nie zgłasza zakończenia. Poczekaj, aż pokrywa przez chwilę będzie nieruchoma, a potem otwórz ją i zamknij raz dla sprawdzenia. Jeśli unosi się powoli i zatrzymuje w pionie, instrukcja obsługi Geberit zaleca sprawdzić osłonę designerską i wyłączyć toaletę wyłącznikiem sieciowym na 30 sekund.",
       "calibrate": "Kalibruj pokrywę",
-      "calibrate_confirm": "Rozpocząć teraz kalibrację pokrywy? Pokrywa może się sama poruszać."
+      "calibrate_confirm": "Rozpocząć teraz kalibrację pokrywy? Pokrywa może się sama poruszać.",
+      "stored": "Zapisana",
+      "calculated": "Obliczona teraz",
+      "calculated_how": "Toaleta podaje tylko zapisaną pozycję. Drugą aplikacja oblicza na podstawie naciśnięć, od 0 do 19."
     },
     "firmware": {
       "title": "Aktualizacja firmware'u",
@@ -269,7 +309,18 @@
       "auto_soon": "Jak najszybciej",
       "auto_hint": "Homey szuka nowszej wersji co godzinę albo raz dziennie o wybranej porze i instaluje ją, gdy toaleta nie jest używana. Potem dostajesz powiadomienie. Jeśli wrócisz do wcześniejszej wersji, opcja zostanie wyłączona. Gdy opcja jest wyłączona, dostajesz tylko powiadomienie o nowej wersji.",
       "auto_done": "Proxy AquaClean zaktualizowano do firmware {{version}}.",
-      "news": "Nowy firmware {{version}} dla proxy AquaClean. Otwórz ustawienia urządzenia, wybierz Napraw, a potem Aktualizacja firmware'u."
+      "news": "Nowy firmware {{version}} dla proxy AquaClean. Otwórz ustawienia urządzenia, wybierz „Napraw”, a potem „Aktualizacja firmware'u”."
+    },
+    "nav": {
+      "maintenance": "Przejdź do konserwacji",
+      "status": "Wróć do statusu"
+    },
+    "guides": {
+      "title": "Instrukcje",
+      "use": "Instrukcja obsługi",
+      "maintenance": "Instrukcja konserwacji",
+      "parts": "Części zamienne",
+      "web": "Otwiera strony internetowe Geberit. Jeśli nie ma wydania w Twoim języku, otworzy się angielskie."
     },
     "users": {
       "title": "Użytkownicy i profile",
@@ -287,6 +338,9 @@
     "proxy_title": "Proxy Bluetooth ESPHome",
     "proxy_hint": "Aplikacja łączy się z toaletą przez ESP32 z ESPHome i bluetooth_proxy, a nie przez Bluetooth samego Homey. Najprościej użyć instalatora przeglądarkowego na thotorp.github.io/homey-geberit-aquaclean (bez ESPHome, bez wiersza poleceń); zaawansowani użytkownicy mogą zamiast tego wgrać konfigurację ESPHome z GitHub. Następnie wpisz poniżej adres proxy: jego IP lub geberit-aquaclean-proxy.local. Użyj stałego IP lub rezerwacji DHCP, aby adres się nie zmieniał.",
     "saved": "Zapisano."
+  },
+  "timeline": {
+    "new_fault": "{{device}}: nowa usterka w dzienniku. {{fault}}"
   },
   "warning": {
     "lady_oscillation": "Geberit ostrzega: w pewnych przypadkach oscylacja podczas prysznica damskiego może powodować przenoszenie bakterii z okolicy odbytu.",

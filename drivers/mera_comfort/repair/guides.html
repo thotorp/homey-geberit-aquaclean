@@ -1,0 +1,98 @@
+<!--
+  "Guides": links to Geberit's own manuals and spare parts, for the model and in the language
+  of the app (lib/manuals.js). Nothing of Geberit's is in the app itself.
+
+  English text sits in the markup so a failing translation call degrades to readable English.
+-->
+<style>
+  .aqg { padding: 0 24px 24px; line-height: 1.5; }
+  .aqg .icon { text-align: center; color: #0072BA; margin: 0 0 14px; }
+  .aqg .icon svg { width: 52px; height: 52px; }
+  .aqg .list { border: 1px solid rgba(128,128,128,0.3); border-radius: 10px; overflow: hidden; }
+  .aqg button { width: 100%; box-sizing: border-box; padding: 12px; font-size: 0.95em; border-radius: 6px;
+                border: 1px solid rgba(128,128,128,0.4); background: transparent; color: inherit; cursor: pointer; }
+  .aqg #aqg-to-status { margin-top: 10px; }
+  .aqg .list button { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+                      padding: 14px 16px; text-align: start; border: 0; border-radius: 0; }
+  .aqg .list button + button { border-top: 1px solid rgba(128,128,128,0.3); }
+  .aqg .list svg { width: 18px; height: 18px; flex: none; opacity: 0.5; }
+  .aqg .small { font-size: 0.85em; opacity: 0.75; margin: 10px 4px 20px; }
+  .aqg .bad { color: #c0392b; opacity: 1; }
+</style>
+
+<div class="aqg">
+  <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v13.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2zM12 6.5V20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+  <div class="list" id="aqg-list"></div>
+  <p class="small" id="aqg-note" data-i18n="repair.guides.web">Opens Geberit's own pages on the web. If there is no edition in your language, the English one opens.</p>
+  <button id="aqg-to-maintenance" data-i18n="repair.nav.maintenance">Go to maintenance</button>
+  <button id="aqg-to-status" data-i18n="repair.nav.status">Back to status</button>
+</div>
+
+<script type="application/javascript">
+  // Wrapped in an IIFE because repair views share one JS scope.
+  (function () {
+  const FALLBACK = {
+    'repair.guides.title': 'Guides',
+    'repair.guides.use': 'User manual',
+    'repair.guides.maintenance': 'Maintenance manual',
+    'repair.guides.parts': 'Spare parts',
+    'repair.setup.failed': 'Failed'
+  };
+
+  // A missing key comes back as the key itself.
+  function t(key) {
+    try {
+      const text = Homey.__(key);
+      if (text && text !== key) return text;
+    } catch (error) { /* fall through */ }
+    return FALLBACK[key] || key;
+  }
+
+  for (const element of document.querySelectorAll('.aqg [data-i18n]')) {
+    const key = element.getAttribute('data-i18n');
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) element.textContent = value;
+    } catch (error) { /* keep the markup */ }
+  }
+  try { Homey.setTitle(t('repair.guides.title')); } catch (error) { /* Homey's own header */ }
+
+  const list = document.getElementById('aqg-list');
+  const note = document.getElementById('aqg-note');
+  const SVG = 'http://www.w3.org/2000/svg';
+
+  // An arrow out of a box: this leaves the app.
+  function arrow() {
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    const path = document.createElementNS(SVG, 'path');
+    path.setAttribute('d', 'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  Homey.emit('getGuides', {}, (error, guides) => {
+    if (!document.body.contains(list)) return;
+    if (error || !guides) {
+      note.className = 'small bad';
+      note.textContent = t('repair.setup.failed') + (error ? ': ' + (error.message || error) : '');
+      return;
+    }
+    for (const guide of guides) {
+      const button = document.createElement('button');
+      const title = document.createElement('span');
+      title.textContent = t('repair.guides.' + guide.id);
+      button.appendChild(title);
+      button.appendChild(arrow());
+      // The pairing and repair front-end has no openURL: this is the documented way.
+      button.addEventListener('click', () => Homey.popup(guide.url));
+      list.appendChild(button);
+    }
+  });
+  document.getElementById('aqg-to-maintenance').addEventListener('click', () => Homey.showView('calibrate_lid'));
+  document.getElementById('aqg-to-status').addEventListener('click', () => Homey.showView('error_status'));
+  })();
+</script>

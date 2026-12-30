@@ -75,7 +75,7 @@ It is absent from the user manual, which is why it looks hidden.
 
 1. Go to the **`[Care and maintenance]`** main menu with the `<left>` /
    `<right>` arrows on the rear of the remote.
-2. **Hold the `<Lady shower>` and `<Odour extraction>` buttons together for
+2. **Hold the `<Lady shower>` and `<Odor extraction>` buttons together for
    2 seconds.** The display changes to **`Service`**.
 3. Step through the items with `<up>` / `<down>`.
 
@@ -163,8 +163,9 @@ Two warnings from experience, both now handled by the app:
   operation stops and its own remote is locked out. Closing the repair screen
   without saving used to leave it there; the app now finishes the routine on
   the way out.
-- The toilet reports no lid position over Bluetooth, so neither the app nor
-  anything else can read the angle back. Watch the lid, not a screen. System
+- The toilet does not report where the lid is now. It tells the stored maximum
+  position (parameter 12, 0 to 19). The app shows that and works out the step you
+  are at from your presses, so watch the lid, not a screen. System
   parameter `0x68`, named after the stored position, is refused with status
   `0x80` by a Mera Comfort.
 - No indicator of the routine itself is known either: nothing the toilet reports

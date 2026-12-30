@@ -18,6 +18,8 @@ const { translate } = require('../../lib/i18n');
 const { PROFILE_SETTINGS, STATISTIC_COUNTERS } = require('../../lib/aquaclean-protocol');
 
 const LADY_BUTTON = 'aqc_lady_shower_oscillating';
+const ANAL_BUTTON = 'aqc_shower_oscillating';
+const PLAIN_ANAL_BUTTON = 'aquaclean_button_anal_shower';
 const LADY_SESSION = 'aqc_lady_oscillation_session';
 const LADY_ALWAYS = 'aqc_lady_oscillation';
 const LADY_OSCILLATES = 'aqc_lady_oscillation_active';
@@ -47,15 +49,22 @@ const SEAT_SWITCH = 'aqc_seat_heating_on';
 const SEAT_LEVEL = 'aqc_seat_heating';
 const SEAT_BY_LEVEL = ['146.21'];
 const SEAT_LEVEL_STORE_KEY = 'seatLevel';
+const SEAT_ALWAYS = 'aqc_seat_heating_always';
+const WATER_ALWAYS = 'aqc_wc_water_heating_always';
+const { TILE: LOG_FAULT } = require('../../lib/fault-watch');
 const ODOUR = 'aqc_odor';
 const SEAT_LEVEL_UNKNOWN = 3;
 const MODEL_TILES = Object.freeze({
   [FLUSH]: { models: ['146.20', '146.21', '146.22', '146.24', '146.29'], module: true },
   [SEAT_SWITCH]: { models: [...TUMA_COMFORT, ...SEAT_BY_LEVEL] },
+  [SEAT_ALWAYS]: { models: [...TUMA_COMFORT, ...SEAT_BY_LEVEL] },
   aqc_wc_water_heating: { models: [...TUMA_COMFORT, ...TUMA_CLASSIC] },
+  [WATER_ALWAYS]: { models: [...TUMA_COMFORT, ...TUMA_CLASSIC] },
   aqc_accessibility: { models: ['146.24'] }
 });
 const FLUSH_MODULE_STORE_KEY = 'flushModule';
+const DRYER_ALWAYS = 'aqc_dryer_always';
+const OSCILLATION_ALWAYS = 'aqc_oscillation_always';
 
 // Common setting 3: 0 off, 1 on, 2 when someone approaches.
 const LIGHT_MODE_OFF = 0;
@@ -98,9 +107,14 @@ const CONFIG_TILES = Object.freeze({
 
 // "Always": the toilet has no switch for it. The tile shows the base settings, which the
 // toilet goes back to after every visit, and writes every profile and the visit as well.
+// `level`: what stands for the switch on a toilet with a level and no switch (seatByLevel).
 const ALWAYS_TILES = Object.freeze({
   aquaclean_odour_always: { id: 'profile_odour_extraction', setting: PROFILE_SETTINGS.ODOUR_EXTRACTION },
-  aqc_preflush_always: { id: 'profile_system_flush', setting: PROFILE_SETTINGS.SYSTEM_FLUSH }
+  aqc_preflush_always: { id: 'profile_system_flush', setting: PROFILE_SETTINGS.SYSTEM_FLUSH },
+  [DRYER_ALWAYS]: { id: 'profile_dryer_state', setting: PROFILE_SETTINGS.DRYER_STATE },
+  [OSCILLATION_ALWAYS]: { id: 'profile_oscillation', setting: PROFILE_SETTINGS.OSCILLATOR_STATE },
+  [SEAT_ALWAYS]: { id: 'profile_seat_heating_on', setting: PROFILE_SETTINGS.SEAT_HEATING, level: PROFILE_SETTINGS.WC_SEAT_HEAT },
+  [WATER_ALWAYS]: { id: 'profile_wc_water_heating', setting: PROFILE_SETTINGS.WC_WATER_HEATING }
 });
 
 // The toilet's own counters (procedure 0x49). The five the app already reads come first
@@ -156,15 +170,16 @@ const SHARED_CAPABILITIES = Object.freeze([
   'aqc_stat_uptime', 'aqc_stat_run_time',
   'aqc_descaling_count', 'aqc_last_descaling', 'aqc_showers_until_unlock',
   'aqc_model', 'aqc_firmware', 'aqc_serial', 'aqc_article', 'aqc_production_date', 'aqc_commissioning_date',
-  ...Object.keys(MODEL_TILES),
-  LADY_OSCILLATES, ANAL_OSCILLATES
+  ...Object.keys(MODEL_TILES).filter(cap => cap !== SEAT_ALWAYS && cap !== WATER_ALWAYS),
+  LADY_OSCILLATES, ANAL_OSCILLATES,
+  ANAL_BUTTON, DRYER_ALWAYS, OSCILLATION_ALWAYS, SEAT_ALWAYS, WATER_ALWAYS,
+  LOG_FAULT
 ]);
 
 // The sensors on the device page, two to a row: what happens now, today, the connection, what
 // needs doing, how long, how often, and the toilet itself last. A new device gets them in this
 // order. The manifest keeps its own, since another order there would take every tile
-// off each device that has the app, and put it back. The bridge device type has the same
-// (TILE_ORDER in lib/bridge-entities.js of the version that has it).
+// off each device that has the app, and put it back.
 const TILE_ORDER = Object.freeze([
   'aquaclean_user_sitting', 'aquaclean_odour_extraction_running',
   'aquaclean_anal_shower_running', 'aquaclean_lady_shower_running',
@@ -197,7 +212,8 @@ const TILE_ORDER = Object.freeze([
   'aqc_serial', 'aqc_firmware',
   'aqc_production_date', 'aqc_commissioning_date',
   'aquaclean_last_status_update', 'aquaclean_last_setting_write',
-  'aquaclean_connection_error', 'aquaclean_chip_temperature'
+  'aquaclean_connection_error', LOG_FAULT,
+  'aquaclean_chip_temperature'
 ]);
 
 /** Capabilities in the order of the manifest, as the order a device is to show them in. */
@@ -209,14 +225,29 @@ function displayOrder(capabilities) {
   return [...capabilities.slice(0, first), ...tiles, ...capabilities.slice(first).filter(rest)];
 }
 
-// The buttons on the device page, two to a row: Anal shower and Dryer, Lady shower and
-// Oscillating Lady shower, the lid and Stop. Not the order of the manifest, which has to
-// stay as it is: a new order there would rebuild every tile.
+// The buttons on the device page, two to a row: the two showers, the same two oscillating,
+// Dryer and Stop, the lid and Refresh. Not the order of the manifest, which has to stay as
+// it is: a new order there would rebuild every tile.
 const BUTTON_ORDER = Object.freeze([
-  'aquaclean_button_anal_shower', 'aquaclean_button_dryer',
-  'aquaclean_button_lady_shower', 'aqc_lady_shower_oscillating',
-  'aquaclean_button_lid', 'aquaclean_button_stop',
-  'aqc_flush', 'aquaclean_button_refresh_status'
+  PLAIN_ANAL_BUTTON, 'aquaclean_button_lady_shower',
+  ANAL_BUTTON, LADY_BUTTON,
+  'aquaclean_button_dryer', 'aquaclean_button_stop',
+  'aquaclean_button_lid', 'aquaclean_button_refresh_status',
+  'aqc_flush'
+]);
+
+// The switches, in the list Homey has of them: each "this session" with its "always", and
+// then the toilet's own.
+const SWITCH_ORDER = Object.freeze([
+  'aqc_dryer', DRYER_ALWAYS,
+  ODOUR, 'aquaclean_odour_always',
+  LIGHT, 'aqc_odor_run_on',
+  OSCILLATION, OSCILLATION_ALWAYS,
+  LADY_SESSION, LADY_ALWAYS,
+  SEAT_SWITCH, SEAT_ALWAYS,
+  'aqc_wc_water_heating', WATER_ALWAYS,
+  'aqc_preflush', 'aqc_preflush_always',
+  'aqc_lid_auto_open', 'aqc_lid_auto_close', 'aqc_accessibility'
 ]);
 
 // Capabilities whose definition changed after devices were already paired. Bump the version
@@ -225,8 +256,10 @@ const CAPABILITY_ICON_VERSION = 2;
 
 /** The order a new device gets its capabilities in, so that its first start moves nothing. */
 function pairingOrder(capabilities) {
-  const buttons = BUTTON_ORDER.filter(cap => capabilities.includes(cap));
-  return displayOrder(capabilities).map(cap => (BUTTON_ORDER.includes(cap) ? buttons.shift() : cap));
+  return [BUTTON_ORDER, SWITCH_ORDER].reduce((list, order) => {
+    const own = order.filter(cap => capabilities.includes(cap));
+    return list.map(cap => (order.includes(cap) ? own.shift() : cap));
+  }, displayOrder(capabilities));
 }
 
 // What the toilet counts from 0 and the remote control, the tiles and the Flow cards from 1.
@@ -269,6 +302,9 @@ const LADY_TRIES = 2;
 const OSCILLATION_READ_MS = 5000;
 // The button "Oscillating Lady shower": the start it asked for is seen within this time.
 const LADY_ONCE_MS = 15 * 1000;
+// The same for the two buttons of the anal shower: after this the toilet is asked whether it
+// runs, and the oscillation is put back if it does not.
+const ANAL_START_MS = 15 * 1000;
 // Homey shows a warning again each time the device is opened, and does not tell the app that
 // it was swiped away: long enough to read, and no longer.
 const WARNING_MS = 20 * 1000;
@@ -306,6 +342,10 @@ class ProxyTiles {
     this.oscillationReadAt = 0; // when the toilet was last asked whether the shower oscillates
     this.ladyOnceAt = 0;
     this.lady = null; // { before, tries, written, timer, ask } while a Lady shower is followed
+    // { before, on, started, check, ended, timer } while a shower started with one of the two
+    // buttons for the anal shower is followed, and whether one of them is stopping it
+    this.anal = null;
+    this.analStopping = false;
     this.profileCounts = null; // how often each profile was chosen, as last read
     this.profilesInUse = ALL_PROFILES; // those it can be: one when it is known
     this.visitEnded = false; // the counts have not been read since
@@ -412,16 +452,19 @@ class ProxyTiles {
     await this.fitToModel();
     for (const cap of SHARED_CAPABILITIES) this.listen(cap);
     await this.showSeat(this.value(SEAT_LEVEL));
-    // A visit may have ended while the app was not running: see followState.
+    // A visit may have ended while the app was not running: see followState. A switch that could
+    // not get its value back when it was moved has it waiting in the store (lib/capability-order.js).
+    const waiting = (typeof this.device.getStoreValue === 'function' && this.device.getStoreValue('movingSwitches')) || {};
     for (const cap of [LADY_SESSION, LADY_ALWAYS]) {
       const value = this.value(cap);
-      if (value === null || value === undefined) await this.show(cap, false);
+      if (value === null || value === undefined) await this.show(cap, waiting[cap] === true);
     }
   }
 
   stop() {
     this.stopped = true;
     this.dropLady();
+    this.dropAnal();
     if (this.warningTimer) this.device.homey.clearTimeout(this.warningTimer);
     this.warningTimer = null;
   }
@@ -436,15 +479,24 @@ class ProxyTiles {
 
   setterOf(cap) {
     if (cap === LADY_BUTTON) return () => this.pressLady();
+    if (cap === ANAL_BUTTON) return () => this.pressAnal(true);
     if (cap === FLUSH) return () => this.device.executeControlCapability(FLUSH);
     if (cap === LADY_SESSION || cap === LADY_ALWAYS) return on => this.switchLady(cap, on);
     if (cap === LIGHT) return on => this.device.writeConfigSetting('light_mode', on ? LIGHT_MODE_ON : LIGHT_MODE_OFF);
-    if (ALWAYS_TILES[cap]) return on => this.device.writeProfileSwitchEverywhere(ALWAYS_TILES[cap].id, on);
+    if (ALWAYS_TILES[cap]) {
+      return on => {
+        if (cap === OSCILLATION_ALWAYS) this.dropAnal();
+        if (cap === SEAT_ALWAYS && this.seatByLevel()) return this.device.writeSeatHeatingEverywhere(on, SEAT_LEVEL_STORE_KEY, SEAT_LEVEL_UNKNOWN);
+        return this.device.writeProfileSwitchEverywhere(ALWAYS_TILES[cap].id, on);
+      };
+    }
     const session = SESSION_TILES[cap];
     if (session) {
       return value => {
         // Switched off by hand while a Lady shower has it: left off.
         if (cap === OSCILLATION && !value) this.dropLady();
+        // Chosen by hand: nothing to put back after the anal shower.
+        if (cap === OSCILLATION) this.dropAnal();
         if (cap === SEAT_SWITCH && this.seatByLevel()) return this.switchSeat(value);
         const written = this.device.writeSessionSetting(session.id, this.toWire(session, value));
         return cap === OSCILLATION ? written.then(() => this.showOscillates(value)) : written;
@@ -609,14 +661,20 @@ class ProxyTiles {
     await this.device.setStoreValue(LADY_PROFILES_STORE_KEY, { ...this.ladyProfiles(), [profile]: on });
   }
 
-  /** What the two "Always" tiles show: { [setting id]: wire value } of the base settings. */
+  /** The base setting an "Always" tile shows, and what is asked of the toilet for it. */
+  baseSettingOf({ setting, level }) {
+    return level && this.seatByLevel() ? level : setting;
+  }
+
+  /** What the "Always" tiles show: { [setting id]: wire value } of the base settings. */
   async readBase(protocol) {
     const values = {};
-    await this.ask(protocol, Object.values(ALWAYS_TILES).map(({ setting }) => ({
+    const settings = Object.entries(ALWAYS_TILES).filter(([cap]) => this.modelHas(cap)).map(([, tile]) => this.baseSettingOf(tile));
+    await this.ask(protocol, settings.map(setting => ({
       name: `base_${setting.id}`,
       ask: async () => this.within(setting, await protocol.getProfileSetting(setting.id, 0)),
       take: value => { values[setting.id] = value; }
-    // Part of the settings read, which is hours from the next one: two short questions.
+    // Part of the settings read, which is hours from the next one: a few short questions.
     })), { yields: false });
     return values;
   }
@@ -670,8 +728,9 @@ class ProxyTiles {
   }
 
   async showBase(values) {
-    for (const [cap, { setting }] of Object.entries(ALWAYS_TILES)) {
-      if (values[setting.id] !== undefined) await this.show(cap, values[setting.id] !== 0);
+    for (const [cap, tile] of Object.entries(ALWAYS_TILES)) {
+      const { id } = this.baseSettingOf(tile);
+      if (values[id] !== undefined) await this.show(cap, values[id] !== 0);
     }
   }
 
@@ -782,6 +841,8 @@ class ProxyTiles {
       const oscillates = this.value(OSCILLATION);
       // The toilet leaves the oscillation as it is when this shower starts.
       if (typeof oscillates === 'boolean' && (started || !this.analRunning)) this.show(ANAL_OSCILLATES, started && oscillates);
+      if (started) this.analStarted();
+      else if (!this.analRunning) this.analEnded();
     }
   }
 
@@ -839,6 +900,7 @@ class ProxyTiles {
     // so the next shower does not oscillate for someone who has it off.
     if (lady && lady.written && lady.before === false) this.writeOscillation(false);
     else if (lady && lady.written) this.sessionChanged();
+    if (this.anal && this.anal.ended) this.restoreAnal();
   }
 
   /** ask: only if the profile in use wants it, which the toilet is asked when it is time. */
@@ -924,6 +986,127 @@ class ProxyTiles {
     }
   }
 
+  // ---- the two buttons of the anal shower ----------------------------------------------------
+  //
+  // "Anal shower" starts it without the oscillation and "Oscillating anal shower" with it,
+  // whatever the switch says. The toilet leaves the oscillation as it is when this shower
+  // starts, so it is written just before, and put back when the shower has ended. The remote
+  // control and the Flow cards start it as the switch says.
+
+  /** Start and stop buttons, both. One that runs without the oscillation gets it from the second. */
+  async pressAnal(on) {
+    const { device } = this;
+    if (this.analRunning && !this.analStopping) {
+      if (on && this.value(OSCILLATION) === false) {
+        this.followAnal(true, false);
+        await this.writeOscillation(true, () => this.analRunning === true);
+        return;
+      }
+      await device.executeControlCapability(PLAIN_ANAL_BUTTON);
+      this.analStopping = this.analRunning === true;
+      return;
+    }
+    this.analStopping = false;
+    if (!device.isOptionalReadEnabled(READ_NAMES[OSCILLATION])) {
+      await device.executeControlCapability(PLAIN_ANAL_BUTTON); // a toilet without the oscillation
+      return;
+    }
+    if (this.ladyRunning) {
+      // The toilet has its own hands on the oscillation until the Lady shower has ended.
+      this.followAnal(on, undefined, true);
+      await device.executeControlCapability(PLAIN_ANAL_BUTTON);
+      return;
+    }
+    await device.executeControlCapability(PLAIN_ANAL_BUTTON, protocol => this.prepareAnal(protocol, on));
+  }
+
+  /** In the connection of the command, before it. A toilet that declines gets the command all the same. */
+  async prepareAnal(protocol, on) {
+    const { setting } = SESSION_TILES[OSCILLATION];
+    const now = await this.tryOptionalRead(protocol,
+      () => protocol.getSessionSetting(setting.id, { timeoutMs: this.timeoutMs }));
+    if (!now.ok || (now.value !== 0 && now.value !== 1)) return;
+    this.followAnal(on, now.value === 1);
+    if ((now.value === 1) !== on) {
+      const written = await this.tryOptionalRead(protocol, () => protocol.setSessionSetting(setting.id, on ? 1 : 0));
+      if (!written.ok) return;
+    }
+    await this.show(OSCILLATION, on);
+  }
+
+  /** The Stop button: the shower is reported until the arm is in, and a press before that starts a new one. */
+  stopPressed() {
+    this.analStopping = this.analRunning === true;
+  }
+
+  /** check: what the oscillation was is not known yet, and it is written once the shower runs. */
+  followAnal(on, before, check = false) {
+    const { anal } = this;
+    this.dropAnal();
+    this.anal = {
+      on, check, before: anal && !anal.check ? anal.before : before, started: this.analRunning === true, ended: false, timer: null
+    };
+    if (!this.anal.started) this.anal.timer = this.device.homey.setTimeout(() => this.analNotSeen(), ANAL_START_MS);
+  }
+
+  dropAnal() {
+    if (this.anal && this.anal.timer) this.device.homey.clearTimeout(this.anal.timer);
+    this.anal = null;
+  }
+
+  analStarted() {
+    const { anal } = this;
+    if (!anal) return;
+    anal.started = true;
+    if (anal.timer) this.device.homey.clearTimeout(anal.timer);
+    anal.timer = anal.check ? this.device.homey.setTimeout(() => this.checkAnal(), LADY_DELAY_MS) : null;
+  }
+
+  async checkAnal() {
+    const { anal } = this;
+    if (!anal) return;
+    anal.timer = null;
+    const { setting } = SESSION_TILES[OSCILLATION];
+    await this.writeOscillation(anal.on, () => this.anal === anal && this.analRunning === true, async protocol => {
+      const now = await this.tryOptionalRead(protocol,
+        () => protocol.getSessionSetting(setting.id, { timeoutMs: this.timeoutMs }));
+      if (now.ok) Object.assign(anal, { before: now.value === 1, check: false });
+      return now.ok;
+    });
+  }
+
+  analEnded() {
+    this.analStopping = false;
+    const { anal } = this;
+    if (!anal || !anal.started) return;
+    // Whoever it was has left: the toilet has the next visit's own values ready.
+    if (this.seated === false) this.dropAnal();
+    // Written during a Lady shower it would oscillate: when that has ended (ladyEnded).
+    else if (this.ladyRunning) anal.ended = true;
+    else this.restoreAnal();
+  }
+
+  /** Nobody was seated, or the toilet did not start for another reason. */
+  async analNotSeen() {
+    const { anal } = this;
+    if (!anal) return;
+    anal.timer = null;
+    try {
+      await this.device.refreshStatus();
+    } catch (error) {
+      this.device.log('Could not ask whether the shower started', errorText(error));
+    }
+    if (this.anal === anal && !anal.started) this.restoreAnal();
+  }
+
+  restoreAnal() {
+    const { anal } = this;
+    this.dropAnal();
+    if (anal && typeof anal.before === 'boolean' && anal.before !== anal.on) {
+      this.writeOscillation(anal.before, () => !this.anal && !this.ladyRunning);
+    }
+  }
+
   async switchLady(cap, on) {
     if (cap === LADY_ALWAYS) { if (on) this.warn(); else this.clearWarning(); }
     if (!this.ladyRunning) return;
@@ -964,6 +1147,7 @@ module.exports = {
   displayOrder,
   pairingOrder,
   BUTTON_ORDER,
+  SWITCH_ORDER,
   CAPABILITY_ICON_VERSION,
   wireLevel,
   shownLevel,

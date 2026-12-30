@@ -250,7 +250,7 @@ test('every boolean capability that is logged in Insights names its two states i
     }
     checked += 1;
   }
-  assert.ok(checked >= 5, `booleans checked: ${checked}`);
+  assert.ok(checked >= 9, `booleans checked: ${checked}`);
 });
 
 test('every fault text, changelog entry, store paragraph and pending message is translated, in its own script, without dashes', () => {

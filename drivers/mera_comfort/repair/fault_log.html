@@ -1,0 +1,283 @@
+<!--
+  "Fault codes and log": what the toilet has stored itself (lib/toilet-log.js).
+
+  The first tab has each fault once, with how often it happened, possible causes and what
+  the service manual does about them. The second has everything by date. Both can be
+  shared; where the phone's own share menu is not to be had inside Homey, the same button
+  copies the text instead.
+
+  English text sits in the markup so a failing translation call degrades to readable
+  English rather than a blank screen. All that comes from the toilet is written as text.
+-->
+<style>
+  .aql { padding: 0 24px 24px; line-height: 1.45; }
+  .aql [hidden] { display: none !important; }
+  .aql button { width: 100%; box-sizing: border-box; padding: 12px; margin-top: 10px; font-size: 0.95em;
+                border-radius: 6px; border: 1px solid rgba(128,128,128,0.4); background: transparent;
+                color: inherit; cursor: pointer; }
+  .aql button.primary, .aql .tabs button.on { background: #0072BA; border-color: #0072BA; color: #fff; }
+  .aql button[disabled] { opacity: 0.4; cursor: default; }
+  .aql button.to-guides { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 24px; }
+  .aql .to-guides svg { width: 22px; height: 22px; flex: none; }
+  .aql .tabs { display: flex; margin: 4px 0 12px; }
+  .aql .tabs button { flex: 1 1 0; margin: 0; border-color: #0072BA; border-radius: 0; }
+  /* Homey paints every button in a repair view grey: without this nobody sees which tab is chosen. */
+  .aql .tabs button { background: #fff !important; color: #0072BA !important; border: 1px solid #0072BA !important; }
+  .aql .tabs button.on { background: #0072BA !important; color: #fff !important; }
+  .aql .tabs button:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
+  .aql .tabs button:last-child { border-start-end-radius: 6px; border-end-end-radius: 6px; }
+  .aql .warning { padding: 10px 13px; margin-bottom: 14px; font-size: 0.85em; border-radius: 8px;
+                  border: 1px solid #e0a030; background: rgba(224,160,48,0.12); }
+  .aql .warning b { display: block; }
+  .aql .hex { color: #c0392b; font-weight: 600; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .aql .small { font-size: 0.82em; opacity: 0.7; }
+  .aql .bad { color: #c0392b; opacity: 1; }
+  .aql details { border-bottom: 1px solid rgba(128,128,128,0.3); padding: 10px 0; }
+  .aql summary { display: flex; gap: 12px; align-items: center; cursor: pointer; list-style: none; }
+  .aql summary::-webkit-details-marker { display: none; }
+  .aql summary > span:nth-child(2) { flex: 1 1 0; min-width: 0; }
+  .aql summary .small { display: block; }
+  .aql summary::after { content: '\25BE'; color: #0072BA; }
+  .aql details[open] summary::after { content: '\25B4'; }
+  .aql .help { margin-top: 10px; padding: 12px; border-radius: 8px; background: rgba(128,128,128,0.1); font-size: 0.9em; }
+  .aql .help b { display: block; margin-top: 8px; }
+  .aql .help b:first-child { margin-top: 0; }
+  .aql .day { font-weight: 600; margin: 14px 0 6px; }
+  .aql .entry { display: flex; gap: 12px; padding: 9px 12px; font-size: 0.9em;
+                border: 1px solid rgba(128,128,128,0.3); border-bottom-width: 0; }
+  .aql .entry:last-child { border-bottom-width: 1px; }
+  .aql .entry > :first-child { opacity: 0.7; min-width: 3em; }
+  .aql .entry > :nth-child(2) { min-width: 2.8em; }
+  .aql .entry > :last-child { flex: 1 1 0; min-width: 0; }
+</style>
+
+<div class="aql">
+  <div class="tabs">
+    <button id="aql-tab-faults" class="on" data-i18n="repair.fault_log.tab_faults">Fault codes</button>
+    <button id="aql-tab-log" data-i18n="repair.fault_log.tab_log">Log</button>
+  </div>
+  <div class="warning">
+    <b data-i18n="repair.fault_log.warning_title">For troubleshooting, mostly for technicians</b>
+    <span data-i18n="repair.fault_log.warning">Do not open the toilet yourself. There is 230 V inside. Repairs are a job for Geberit service, and tampering can affect the warranty. You use this information at your own risk. The app is not made by Geberit.</span>
+  </div>
+  <p id="aql-state" data-i18n="repair.fault_log.reading">Reading the list from the toilet…</p>
+  <div id="aql-faults"></div>
+  <div id="aql-days" hidden></div>
+  <p id="aql-total" class="small" hidden></p>
+  <p id="aql-clock" class="small" hidden></p>
+  <button id="aql-reload" data-i18n="repair.fault_log.reload">Read again</button>
+  <button id="aql-share" class="primary" hidden></button>
+  <button id="aql-log-guides" class="to-guides">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v13.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2zM12 6.5V20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <span data-i18n="repair.guides.title">Guides</span>
+  </button>
+  <button id="aql-log-back" data-i18n="repair.nav.status">Back to status</button>
+</div>
+
+<script type="application/javascript">
+  // Wrapped in an IIFE because repair views share one JS scope: the other views declare
+  // the same helper names, and a second top-level declaration would throw.
+  (function () {
+  const FALLBACK = {
+    'repair.fault_log.title': 'Fault codes and log',
+    'repair.fault_log.reading': 'Reading the list from the toilet…',
+    'repair.fault_log.failed': 'Could not read the list from the toilet.',
+    'repair.fault_log.empty': 'The toilet has not stored any faults.',
+    'repair.fault_log.once': 'Once, {{when}}',
+    'repair.fault_log.times': '{{count}} times, last {{when}}',
+    'repair.fault_log.times_undated': 'Number of times: {{count}}',
+    'repair.fault_log.cause': 'Possible cause',
+    'repair.fault_log.measures': 'Measures in Geberit\'s service manual',
+    'repair.fault_log.total': 'Faults the toilet has stored: {{count}}',
+    'repair.fault_log.descaled': 'Descaling completed',
+    'repair.fault_log.undated': 'Without a time',
+    'repair.fault_log.clock_ahead': 'The toilet\'s clock is {{minutes}} minutes ahead. The times are corrected.',
+    'repair.fault_log.clock_behind': 'The toilet\'s clock is {{minutes}} minutes behind. The times are corrected.',
+    'repair.fault_log.clock_unknown': 'The times come from the toilet\'s own clock, which may be wrong.',
+    'repair.fault_log.share_fault': 'Share this fault',
+    'repair.fault_log.share_list': 'Share the whole list',
+    'repair.fault_log.share_log': 'Share the log',
+    'repair.fault_log.copy_fault': 'Copy this fault',
+    'repair.fault_log.copy_list': 'Copy the whole list',
+    'repair.fault_log.copy_log': 'Copy the log',
+    'repair.fault_log.copied': 'Copied',
+    'repair.fault_log.copy_failed': 'Could not copy'
+  };
+
+  // A missing key comes back as the key itself.
+  function t(key, values) {
+    let text = null;
+    try {
+      const own = Homey.__(key);
+      if (own && own !== key) text = own;
+    } catch (error) { /* fall through */ }
+    text = text || FALLBACK[key] || key;
+    for (const name of Object.keys(values || {})) text = text.replace('{{' + name + '}}', values[name]);
+    return text;
+  }
+
+  for (const element of document.querySelectorAll('.aql [data-i18n]')) {
+    const key = element.getAttribute('data-i18n');
+    try {
+      const value = Homey.__(key);
+      if (value && value !== key) element.textContent = value;
+    } catch (error) { /* keep the markup */ }
+  }
+  try { Homey.setTitle(t('repair.fault_log.title')); } catch (error) { /* Homey's own header */ }
+
+  const $ = (id) => document.getElementById('aql-' + id);
+  const stateEl = $('state');
+  const gone = () => !document.body.contains(stateEl);
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  let log = null;
+  let tab = 'faults';
+
+  function make(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined && text !== null) element.textContent = text;
+    return element;
+  }
+
+  // ---- as text ----
+
+  const timesOf = (fault) => {
+    if (!fault.last) return t('repair.fault_log.times_undated', { count: fault.count });
+    return fault.count === 1 ? t('repair.fault_log.once', { when: fault.last })
+      : t('repair.fault_log.times', { count: fault.count, when: fault.last });
+  };
+  const clockOf = () => {
+    if (log.clockMinutes === null) return t('repair.fault_log.clock_unknown');
+    if (!log.clockMinutes) return '';
+    return t(log.clockMinutes > 0 ? 'repair.fault_log.clock_ahead' : 'repair.fault_log.clock_behind',
+      { minutes: Math.abs(log.clockMinutes) });
+  };
+  const headOf = () => ['Geberit AquaClean', log.model, log.firmware].filter(Boolean).join(', ') + '\n' + log.readAt;
+  // One cause with its measure on a line.
+  const faultText = (fault) => [fault.hex + ' ' + fault.text, timesOf(fault)]
+    .concat(fault.help.map((item) => '- ' + item.cause + ': ' + item.action)).join('\n');
+  const listText = () => [headOf()].concat(log.faults.map(faultText), clockOf() || []).join('\n\n');
+  const logText = () => [headOf()].concat(log.days.map((day) => [day.day || t('repair.fault_log.undated')]
+    .concat(day.entries.map((entry) => [entry.time, entry.hex, entry.text || t('repair.fault_log.descaled')]
+      .filter(Boolean).join(' '))).join('\n')), clockOf() || []).join('\n\n');
+
+  // ---- sharing ----
+
+  function copy(text) {
+    let seen = false;
+    const onCopy = (event) => { event.clipboardData.setData('text/plain', text); event.preventDefault(); seen = true; };
+    document.addEventListener('copy', onCopy);
+    let copied = false;
+    try { copied = document.execCommand('copy') && seen; } catch (error) { /* the other way below */ }
+    document.removeEventListener('copy', onCopy);
+    if (copied) return Promise.resolve();
+    try { return navigator.clipboard.writeText(text); } catch (error) { return Promise.reject(error); }
+  }
+
+  function hand(button, what, text) {
+    const label = () => t('repair.fault_log.' + (canShare && !button.copies ? 'share_' : 'copy_') + what);
+    const say = (key) => {
+      if (gone()) return;
+      button.textContent = t(key);
+      setTimeout(() => { if (!gone()) button.textContent = label(); }, 2000);
+    };
+    button.textContent = label();
+    button.onclick = () => {
+      const byCopy = () => copy(text()).then(() => say('repair.fault_log.copied'), () => say('repair.fault_log.copy_failed'));
+      if (!canShare || button.copies) { byCopy(); return; }
+      navigator.share({ text: text() }).catch((error) => {
+        if (error && error.name === 'AbortError') return; // the user closed the share menu
+        button.copies = true;
+        byCopy();
+      });
+    };
+  }
+
+  // ---- on the page ----
+
+  function faultRow(fault) {
+    const row = make('details');
+    const summary = make('summary');
+    const words = make('span', '', fault.text);
+    words.appendChild(make('span', 'small', timesOf(fault)));
+    summary.appendChild(make('span', 'hex', fault.hex));
+    summary.appendChild(words);
+    row.appendChild(summary);
+    const help = make('div', 'help');
+    const several = fault.help.length > 1;
+    if (fault.help.length) {
+      help.appendChild(make('b', '', t('repair.fault_log.cause')));
+      fault.help.forEach((item, i) => help.appendChild(make('div', '', (several ? (i + 1) + '. ' : '') + item.cause)));
+      help.appendChild(make('b', '', t('repair.fault_log.measures')));
+      fault.help.forEach((item, i) => help.appendChild(make('div', '', (several ? (i + 1) + '. ' : '') + item.action)));
+    }
+    const button = make('button');
+    hand(button, 'fault', () => headOf() + '\n\n' + faultText(fault));
+    help.appendChild(button);
+    row.appendChild(help);
+    return row;
+  }
+
+  function dayBlock(day) {
+    const block = make('div');
+    block.appendChild(make('div', 'day', day.day || t('repair.fault_log.undated')));
+    const list = make('div');
+    for (const entry of day.entries) {
+      const row = make('div', 'entry');
+      row.appendChild(make('span', '', entry.time || ''));
+      row.appendChild(make('span', entry.hex ? 'hex' : '', entry.hex || '\u2713'));
+      row.appendChild(make('span', '', entry.text || t('repair.fault_log.descaled')));
+      list.appendChild(row);
+    }
+    block.appendChild(list);
+    return block;
+  }
+
+  function show() {
+    $('tab-faults').className = tab === 'faults' ? 'on' : '';
+    $('tab-log').className = tab === 'log' ? 'on' : '';
+    $('faults').hidden = tab !== 'faults';
+    $('days').hidden = tab !== 'log';
+    if (!log) return;
+    const any = tab === 'faults' ? log.faults.length : log.days.length;
+    stateEl.hidden = Boolean(any);
+    if (!any) { stateEl.className = ''; stateEl.textContent = t('repair.fault_log.empty'); }
+    $('total').hidden = tab !== 'faults' || !any;
+    $('total').textContent = t('repair.fault_log.total', { count: log.total });
+    $('clock').hidden = !any || !clockOf();
+    $('clock').textContent = clockOf();
+    $('share').hidden = !any;
+    hand($('share'), tab === 'faults' ? 'list' : 'log', tab === 'faults' ? listText : logText);
+  }
+
+  function load(refresh) {
+    $('reload').disabled = true;
+    stateEl.hidden = false;
+    stateEl.className = '';
+    stateEl.textContent = t('repair.fault_log.reading');
+    Homey.emit('getToiletLog', { refresh: refresh }, (error, result) => {
+      if (gone()) return;
+      $('reload').disabled = false;
+      if (error || !result) {
+        // What was read before stays on the page.
+        stateEl.className = 'bad';
+        stateEl.textContent = t('repair.fault_log.failed') + (error ? ' ' + (error.message || error) : '');
+        return;
+      }
+      log = result;
+      $('faults').textContent = '';
+      $('days').textContent = '';
+      for (const fault of log.faults) $('faults').appendChild(faultRow(fault));
+      for (const day of log.days) $('days').appendChild(dayBlock(day));
+      show();
+    });
+  }
+
+  $('tab-faults').addEventListener('click', () => { tab = 'faults'; show(); });
+  $('tab-log').addEventListener('click', () => { tab = 'log'; show(); });
+  $('reload').addEventListener('click', () => load(true));
+  $('log-guides').addEventListener('click', () => Homey.showView('guides'));
+  $('log-back').addEventListener('click', () => Homey.showView('error_status'));
+  load(false);
+  })();
+</script>

@@ -31,7 +31,7 @@ flowchart TB
     subgraph mains230["Mains 230 V AC loads"]
         dryerheat["Dryer<br/>fan · PTC heating · thermostat"]
         seatheat["WC seat heating ¹<br/>foil · thermostat · temp sensor"]
-        odour["Odour extraction<br/>fan"]
+        odour["Odor extraction<br/>fan"]
         light["Orientation light ¹<br/>brightness sensor"]
         hotwater["Hot water preparation<br/>reservoirs · pumps · level sensors"]
         heater["Instantaneous water heater<br/>flow · temp sensors"]
@@ -73,7 +73,9 @@ watching which index answered.
 | 6 | **Last error** | See [ERROR_CODES.md](ERROR_CODES.md) |
 | 7 | Service state | Normally 0; 3 has been seen, and cleared by itself. The bridge firmware of the project barloew/geberit-aquaclean-bridge-for-esp reads it as the arm cleaning status (1 shower arm, 2 dryer arm, 3 both not cleaned), which fits, and the app shows it that way |
 | 8–10 | - | **Rejected with status `0x80`** on this device |
-| 11–14 | Unknown | Readable, values 0 / 11 / 13 / 10, meaning not established |
+| 11 | Probably the connected modules | Read 0, not confirmed |
+| 12 | Stored maximum lid position | 0 to 19. Rose from 10 to 11 when the position was saved one step higher |
+| 13, 14 | Probably the stored positions of the shower arm and the dryer arm | Read 13 and 10, not confirmed |
 
 Both showers and the dryer answered **two seconds after** the command, which
 fits the parameter being set when the function actually starts rather than
@@ -113,7 +115,8 @@ Reported by Flachzange against this same firmware in
 with `[0,1,2,3,4,5,6,7,12,13]` as the request that triggers it.
 
 This app asks for `[0,1,2,3,4,5,6,7]` (eight) and `[0,1,2,3]` for the live
-poll, so it stays inside the first frame and has never provoked this. That is
+poll, so it stays inside the first frame and has never provoked this. The page
+**Maintenance** asks for `[11,12,13,14]` in a request of its own. That is
 worth stating explicitly, because the obvious way to add a parameter is to
 append it to the existing list, and that is exactly the change that breaks it.
 Read anything past index 7 in a **separate request**.
@@ -133,8 +136,7 @@ index 13 "days until next descale". It is not: `GetStatisticsDescale` returned
 are absent on this device, positional alignment past index 7 does not hold.
 Do not map these by position.
 
-An earlier hypothesis that index 12 tracked lid position is **withdrawn**:
-see below.
+Index 12 is the stored maximum position of the lid, not where the lid is now: see below.
 
 ---
 
@@ -262,10 +264,10 @@ them.
 
 | Request | Payload | Answer | Used for |
 |---|---|---|---|
-| `0x49` statistics counter | `[index]` | little-endian uint32, index not echoed | Lifetime counters: 3 shower, 6 lady shower, 12 dryer, 13 odour extraction, 17 arm cleanings (seen to go up after a cleaning on a Mera Comfort), 18 users |
-| `0x07` session setting | `[setting_id]` | little-endian uint16 | Setting 0: is odour extraction switched on for this visit |
+| `0x49` statistics counter | `[index]` | little-endian uint32, index not echoed | Lifetime counters: 3 shower, 6 lady shower, 12 dryer, 13 odor extraction, 17 arm cleanings (seen to go up after a cleaning on a Mera Comfort), 18 users |
+| `0x07` session setting | `[setting_id]` | little-endian uint16 | Setting 0: is odor extraction switched on for this visit |
 | `0x51` / `0x52` / `0x0B` common setting 0 | as the other common settings | 0 soft, 1 medium, 2 hard | Water hardness |
-| `0x51` / `0x52` / `0x0B` common setting 5 | as the other common settings | 0 off, 1 on | Odour extraction run-on |
+| `0x51` / `0x52` / `0x0B` common setting 5 | as the other common settings | 0 off, 1 on | Odor extraction run-on |
 | `0x51` / `0x52` / `0x0B` common setting 9 | as the other common settings | 0 off, 1 on | Demo mode, at the bottom of the Maintenance repair view. A Mera Comfort has answered 0; not yet switched on from the app |
 
 The counters are read once an hour while nobody is using the toilet, in a
@@ -293,10 +295,10 @@ comes off.
    usage counters read from the toilet" with the five values and their raw
    bytes, and the device settings show them under Device information. Do the
    numbers look like a lifetime of use, and does each one go up by exactly one
-   per visit, shower, dryer run and odour extraction? If the log instead says
+   per visit, shower, dryer run and odor extraction? If the log instead says
    the toilet "did not answer an optional request" for `statistics`, this
    model does not have them and nothing else changes.
-2. **Odour switch of the visit.** The odour status follows it: at sit-down it
+2. **Odor switch of the visit.** The odor status follows it: at sit-down it
    waits for the answer, stays off for a visit that has it off, and follows a
    later change in the same visit. The log line "AquaClean odour extraction for
    this visit" comes twice per visit, `reading: at sit-down` and `later in the

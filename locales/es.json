@@ -135,18 +135,50 @@
       "refresh": "Comprobar de nuevo",
       "reset": "Reconectar",
       "resetting": "Reconectando…",
-      "note": "El inodoro informa solo del fallo más reciente, sin historial. Homey registra cada cambio en Insights.",
+      "note": "El recuadro de arriba muestra el fallo del que informa el inodoro en este momento. Los fallos anteriores están en \"Códigos de fallo y registro\".",
       "descaling": "Estado descalcificación",
       "arm_cleaning": "Estado limpieza brazo",
       "arm_cleaned": "Última limpieza de los brazos",
       "connected_ok": "Conectado, sin errores",
       "connected_ok_what": "Homey está en contacto con el inodoro, que no informa de ningún fallo.",
-      "proxy_buttons_how": "Comprobar de nuevo vuelve a leer el estado del inodoro. Reconectar reinicia la conexión si se ha perdido el contacto.",
+      "proxy_buttons_how": "\"Comprobar de nuevo\" vuelve a leer el estado del inodoro. \"Reconectar\" reinicia la conexión si se ha perdido el contacto.",
       "read_info": "Leer la información del dispositivo ahora",
       "restart_proxy": "Reiniciar el proxy Bluetooth",
       "restart_proxy_how": "Reinicia el ESP32. Ayuda cuando el proxy se ha bloqueado, pero no contra una señal débil: por debajo de −85 dBm es la ubicación lo que hay que cambiar. La conexión se pierde durante medio minuto aproximadamente.",
       "clear_cache": "Borrar la caché de Bluetooth",
       "clear_cache_how": "Pide al proxy que olvide lo que había guardado en caché sobre los servicios Bluetooth del inodoro. En el firmware flasheado desde el instalador del navegador, esto es un restablecimiento de fábrica completo: también borra el WiFi que se le dio al proxy mediante la configuración WiFi, así que el proxy se cae de la red hasta que lo reconectes por USB o, desde el firmware 1.3, con un teléfono en su propia red, AquaClean Proxy Setup. La app nunca hace esto por sí sola. Prefiere primero Reiniciar el proxy Bluetooth; usa esto solo cuando reiniciar no ayude."
+    },
+    "fault_log": {
+      "title": "Códigos de fallo y registro",
+      "stored": "Fallos guardados por el inodoro",
+      "latest": "Último: {{what}}",
+      "tab_faults": "Códigos de fallo",
+      "tab_log": "Registro",
+      "warning_title": "Para buscar averías, sobre todo para técnicos",
+      "warning": "No abras el inodoro por tu cuenta. Dentro hay 230 V. Las reparaciones son tarea del servicio técnico de Geberit, y cualquier manipulación puede afectar a la garantía. Usas esta información bajo tu propia responsabilidad. La app no está hecha por Geberit.",
+      "reading": "Leyendo la lista del inodoro…",
+      "failed": "No se pudo leer la lista del inodoro.",
+      "empty": "El inodoro no ha guardado ningún fallo.",
+      "once": "Una vez, {{when}}",
+      "times": "{{count}} veces, última: {{when}}",
+      "times_undated": "Número de veces: {{count}}",
+      "cause": "Posible causa",
+      "measures": "Medidas según el manual de servicio de Geberit",
+      "total": "Fallos guardados por el inodoro: {{count}}",
+      "descaled": "Descalcificación completada",
+      "undated": "Sin fecha ni hora",
+      "clock_ahead": "El reloj del inodoro va {{minutes}} minutos adelantado. Las horas mostradas ya están corregidas.",
+      "clock_behind": "El reloj del inodoro va {{minutes}} minutos atrasado. Las horas mostradas ya están corregidas.",
+      "clock_unknown": "Las horas son las del reloj del inodoro, que puede no estar en hora.",
+      "reload": "Leer de nuevo",
+      "share_fault": "Compartir este fallo",
+      "share_list": "Compartir toda la lista",
+      "share_log": "Compartir el registro",
+      "copy_fault": "Copiar este fallo",
+      "copy_list": "Copiar toda la lista",
+      "copy_log": "Copiar el registro",
+      "copied": "Copiado",
+      "copy_failed": "No se pudo copiar"
     },
     "facts": {
       "signal": "Señal Bluetooth",
@@ -181,6 +213,10 @@
       "shower_unlock": "Desbloquear ducha",
       "arm_start": "Iniciar limpieza del brazo",
       "arm_next": "Brazo: siguiente paso",
+      "arm_swap": "Meter el brazo de la ducha y sacar el brazo del secador",
+      "arm_dryer_in": "Terminar: meter el brazo del secador",
+      "arm_shower_in": "Terminar: meter el brazo de la ducha",
+      "arm_finished": "Terminado. Los brazos deberían estar dentro.",
       "filter_reset": "Filtro sustituido",
       "descaling_days": "Descalcificación en",
       "descaling_left": "Tiempo descalcificación",
@@ -211,15 +247,19 @@
       "angle_title": "Posición máxima de la tapa",
       "angle_how": "Ajusta solo el límite superior de la tapa: cuánto se abre, paso a paso. El manual de uso de Geberit indica hacerlo cuando la tapa toca la pared. Ajústala para que no toque la pared y aun así se mantenga abierta sola.",
       "angle_start": "Iniciar el ajuste",
+      "angle_wait": "Espera a que la tapa se haya cerrado y vuelto a abrir antes de pulsar \"Subir\" o \"Bajar\".",
       "angle_up": "Subir",
       "angle_down": "Bajar",
-      "angle_started": "Ajuste iniciado. Usa Subir y Bajar y después guarda.",
+      "angle_started": "Ajuste iniciado. Usa \"Subir\" y \"Bajar\" y después guarda.",
       "calibrate_title": "Calibración de la tapa",
       "calibrate_remote": "Con el mando de una Mera Comfort: abre el menú de mantenimiento de la parte trasera, mantén pulsadas a la vez la ducha femenina y la aspiración de olores durante 2 segundos hasta que la pantalla muestre \"Service\" y elige la calibración de la tapa. Para ello debe funcionar la pantalla del mando.",
       "calibrate_before": "Antes de empezar: comprueba que la cubierta de diseño esté bien colocada y que no haya nada sobre la tapa ni en su recorrido. Después mantente alejado: la tapa puede moverse sola.",
       "calibrate_after": "Después: el inodoro no avisa cuando termina. Espera a que la tapa lleve un rato quieta y ábrela y ciérrala una vez para comprobarla. Si sube despacio y se queda en vertical, el manual de uso de Geberit indica revisar la cubierta de diseño y apagar el inodoro con el interruptor de red durante 30 segundos.",
       "calibrate": "Calibrar la tapa ahora",
-      "calibrate_confirm": "¿Iniciar ahora la calibración de la tapa? La tapa puede moverse sola."
+      "calibrate_confirm": "¿Iniciar ahora la calibración de la tapa? La tapa puede moverse sola.",
+      "stored": "Guardada",
+      "calculated": "Calculada ahora",
+      "calculated_how": "El inodoro solo indica la posición guardada. La app calcula la otra a partir de tus pulsaciones, de 0 a 19."
     },
     "firmware": {
       "title": "Actualizar firmware",
@@ -269,7 +309,18 @@
       "auto_soon": "Lo antes posible",
       "auto_hint": "Homey busca una versión más reciente cada hora, o una vez al día a la hora que elijas, y la instala cuando el inodoro no se está usando. Después recibes una notificación. Si vuelves a una versión anterior, esto se desactiva. Si está desactivado, solo recibes una notificación cuando hay una versión nueva.",
       "auto_done": "El proxy AquaClean se ha actualizado al firmware {{version}}.",
-      "news": "Nuevo firmware {{version}} para el proxy AquaClean. Abre los ajustes del dispositivo, elige Reparar y después Actualizar firmware."
+      "news": "Nuevo firmware {{version}} para el proxy AquaClean. Abre los ajustes del dispositivo, elige \"Reparar\" y después \"Actualizar firmware\"."
+    },
+    "nav": {
+      "maintenance": "Ir a mantenimiento",
+      "status": "Volver al estado"
+    },
+    "guides": {
+      "title": "Guías",
+      "use": "Instrucciones de uso",
+      "maintenance": "Manual de mantenimiento",
+      "parts": "Piezas de repuesto",
+      "web": "Abre las páginas web de Geberit. Si no hay una edición en tu idioma, se abre la inglesa."
     },
     "users": {
       "title": "Usuarios y perfiles",
@@ -287,6 +338,9 @@
     "proxy_title": "Proxy Bluetooth ESPHome",
     "proxy_hint": "La app llega al inodoro a través de un ESP32 que ejecuta ESPHome con bluetooth_proxy, no a través del Bluetooth de Homey. Lo más fácil es el instalador del navegador en thotorp.github.io/homey-geberit-aquaclean (sin ESPHome ni línea de comandos); los usuarios avanzados pueden flashear la configuración de ESPHome desde GitHub. Después introduce abajo la dirección del proxy: su IP o geberit-aquaclean-proxy.local. Usa una IP fija o una reserva DHCP para que no cambie.",
     "saved": "Guardado."
+  },
+  "timeline": {
+    "new_fault": "{{device}}: nuevo fallo en el registro. {{fault}}"
   },
   "warning": {
     "lady_oscillation": "Geberit advierte: en algunos casos, la oscilación durante la ducha femenina puede propagar gérmenes desde la zona anal.",

@@ -135,18 +135,50 @@
       "refresh": "Check again",
       "reset": "Reconnect",
       "resetting": "Reconnecting…",
-      "note": "The toilet reports only the most recent fault, with no history. Homey records every change under Insights.",
+      "note": "The box at the top shows the fault the toilet reports right now. Earlier faults are under \"Fault codes and log\".",
       "descaling": "Descaling status",
       "arm_cleaning": "Arm cleaning status",
       "arm_cleaned": "Last arm cleaning",
       "connected_ok": "Connected, no error",
       "connected_ok_what": "Homey is in contact with the toilet, and it reports no fault.",
-      "proxy_buttons_how": "Check again reads the status from the toilet again. Reconnect starts the connection over if contact is lost.",
+      "proxy_buttons_how": "\"Check again\" reads the status from the toilet again. \"Reconnect\" starts the connection over if contact is lost.",
       "read_info": "Read device information now",
       "restart_proxy": "Restart Bluetooth proxy",
       "restart_proxy_how": "Reboots the ESP32. Helps when the proxy has wedged, but not against a weak signal: below −85 dBm it is placement that needs changing. The connection is gone for about half a minute.",
       "clear_cache": "Clear Bluetooth cache",
       "clear_cache_how": "Asks the proxy to forget what it cached about the toilet Bluetooth services. On firmware flashed from the browser installer this is a full factory reset: it also erases the WiFi the proxy was given over WiFi setup, so the proxy drops off the network until you reconnect it over USB, or, from firmware 1.3, with a phone on its own network, AquaClean Proxy Setup. The app never does this on its own. Prefer Restart Bluetooth proxy first; use this only when restarting does not help."
+    },
+    "fault_log": {
+      "title": "Fault codes and log",
+      "stored": "Faults the toilet has stored",
+      "latest": "Latest: {{what}}",
+      "tab_faults": "Fault codes",
+      "tab_log": "Log",
+      "warning_title": "For troubleshooting, mostly for technicians",
+      "warning": "Do not open the toilet yourself. There is 230 V inside. Repairs are a job for Geberit service, and tampering can affect the warranty. You use this information at your own risk. The app is not made by Geberit.",
+      "reading": "Reading the list from the toilet…",
+      "failed": "Could not read the list from the toilet.",
+      "empty": "The toilet has not stored any faults.",
+      "once": "Once, {{when}}",
+      "times": "{{count}} times, last {{when}}",
+      "times_undated": "Number of times: {{count}}",
+      "cause": "Possible cause",
+      "measures": "Measures in Geberit's service manual",
+      "total": "Faults the toilet has stored: {{count}}",
+      "descaled": "Descaling completed",
+      "undated": "Without a time",
+      "clock_ahead": "The toilet's clock is {{minutes}} minutes ahead. The times are corrected.",
+      "clock_behind": "The toilet's clock is {{minutes}} minutes behind. The times are corrected.",
+      "clock_unknown": "The times come from the toilet's own clock, which may be wrong.",
+      "reload": "Read again",
+      "share_fault": "Share this fault",
+      "share_list": "Share the whole list",
+      "share_log": "Share the log",
+      "copy_fault": "Copy this fault",
+      "copy_list": "Copy the whole list",
+      "copy_log": "Copy the log",
+      "copied": "Copied",
+      "copy_failed": "Could not copy"
     },
     "facts": {
       "signal": "Bluetooth signal",
@@ -181,6 +213,10 @@
       "shower_unlock": "Unlock shower",
       "arm_start": "Start arm cleaning",
       "arm_next": "Arm cleaning next step",
+      "arm_swap": "Move the shower arm in and the dryer arm out",
+      "arm_dryer_in": "Finish: move the dryer arm in",
+      "arm_shower_in": "Finish: move the shower arm in",
+      "arm_finished": "Finished. The arms should be in.",
       "filter_reset": "Filter replaced",
       "descaling_days": "Days until descaling",
       "descaling_left": "Descaling time left",
@@ -211,15 +247,19 @@
       "angle_title": "Maximum lid position",
       "angle_how": "Sets only the upper limit of the lid: how far it opens, one step at a time. Geberit's user manual says to do this when the lid touches the wall. Set it so that the lid clears the wall and still stays open by itself.",
       "angle_start": "Start the adjustment",
+      "angle_wait": "Wait until the lid has closed and opened again before you press \"Raise\" or \"Lower\".",
       "angle_up": "Raise",
       "angle_down": "Lower",
-      "angle_started": "Adjustment started. Use Raise and Lower, then save.",
+      "angle_started": "Adjustment started. Use \"Raise\" and \"Lower\", then save.",
       "calibrate_title": "Calibration of the lid",
       "calibrate_remote": "With the remote control of a Mera Comfort: open the care and maintenance menu on its back, hold Lady shower and odor extraction together for 2 seconds until the display shows \"Service\", and choose the calibration of the lid. This needs a working display on the remote control.",
       "calibrate_before": "Before you start: check that the design cover sits correctly and that nothing lies on the lid or in its way. Then keep clear: the lid can move by itself.",
       "calibrate_after": "Afterwards: the toilet does not report when it is finished. Wait until the lid has been still for a while, then open and close it once to check. If it rises slowly and stops upright, Geberit's user manual says to check the design cover and to switch the toilet off at its mains switch for 30 seconds.",
       "calibrate": "Calibrate the lid",
-      "calibrate_confirm": "Start the lid calibration now? The lid can move by itself."
+      "calibrate_confirm": "Start the lid calibration now? The lid can move by itself.",
+      "stored": "Stored",
+      "calculated": "Calculated now",
+      "calculated_how": "The toilet only tells the stored position. The app works out the other one from your presses, from 0 to 19."
     },
     "firmware": {
       "title": "Firmware update",
@@ -269,7 +309,18 @@
       "auto_soon": "As soon as possible",
       "auto_hint": "Homey looks for a newer version every hour, or once a day at the time you choose, and installs it when the toilet is not in use. You get a notification afterwards. If you go back to an earlier version, this is switched off. While this is off, you only get a notification when there is a new version.",
       "auto_done": "The AquaClean proxy has been updated to firmware {{version}}.",
-      "news": "New firmware {{version}} for the AquaClean proxy. Open the device settings, choose Repair and then Firmware update."
+      "news": "New firmware {{version}} for the AquaClean proxy. Open the device settings, choose \"Repair\" and then \"Firmware update\"."
+    },
+    "nav": {
+      "maintenance": "Go to maintenance",
+      "status": "Back to status"
+    },
+    "guides": {
+      "title": "Guides",
+      "use": "User manual",
+      "maintenance": "Maintenance manual",
+      "parts": "Spare parts",
+      "web": "Opens Geberit's own pages on the web. If there is no edition in your language, the English one opens."
     },
     "users": {
       "title": "Users and profiles",
@@ -287,6 +338,9 @@
     "proxy_title": "ESPHome Bluetooth proxy",
     "proxy_hint": "The app reaches the toilet through an ESP32 running ESPHome with bluetooth_proxy, not through Homey's own Bluetooth. The easiest way to set one up is the browser installer at thotorp.github.io/homey-geberit-aquaclean (no ESPHome, no command line); advanced users can flash the ESPHome config from GitHub instead. Then enter the proxy's address below: its IP, or geberit-aquaclean-proxy.local. Use a fixed IP or a DHCP reservation so it does not move.",
     "saved": "Saved."
+  },
+  "timeline": {
+    "new_fault": "{{device}}: new fault in the log. {{fault}}"
   },
   "warning": {
     "lady_oscillation": "Geberit warns: In certain cases, oscillation during the Lady shower may cause bacteria to spread from the anal area.",

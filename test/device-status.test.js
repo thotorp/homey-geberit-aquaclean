@@ -1183,11 +1183,9 @@ test('a command that may already have been carried out says so', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Error-code history. The toilet exposes exactly one error datum over BLE:
-// SPL parameter 6, AC_STATUS_LAST_ERROR: no error history, no per-subsystem
-// registers (those are Alba-protocol DpIds, absent on a Mera Comfort). So the
-// only history that will ever exist is the one Homey records itself, and that
-// history is only as truthful as these rules:
+// Error-code history in Insights. It follows the fault the toilet reports right now:
+// SPL parameter 6, AC_STATUS_LAST_ERROR. (What the toilet has stored itself is another
+// reading, lib/toilet-log.js.) It is only as truthful as these rules:
 //
 //   - only a read that carried parameter 6 may change the value
 //   - zero is a valid reading, not a gap
@@ -1470,6 +1468,7 @@ test('every manifest capability is reachable by the add lists', () => {
     alignCapabilityOrderToManifest:
       MeraComfortDevice.prototype.alignCapabilityOrderToManifest,
     orderButtons: MeraComfortDevice.prototype.orderButtons,
+    getCapabilityValue: () => null,
     getStoreValue: () => undefined,
     setStoreValue: async () => {},
     log: () => {},

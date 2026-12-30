@@ -72,6 +72,9 @@
     <div class="label" data-i18n="repair.firmware.earlier">Earlier versions</div>
     <div id="aqf-versions"></div>
   </div>
+
+  <!-- Leaving does not stop an update: it runs in the app. -->
+  <button id="aqf-back" style="margin-top:24px" data-i18n="repair.nav.status">Back to status</button>
 </div>
 
 <script type="application/javascript">
@@ -183,6 +186,7 @@
   }
   $('auto-on').addEventListener('change', chooseAuto);
   $('auto-hour').addEventListener('change', chooseAuto);
+  $('back').addEventListener('click', () => Homey.showView('error_status'));
 
   let shown = null;
   function render(result) {

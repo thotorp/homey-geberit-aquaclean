@@ -7,6 +7,8 @@ const {
 } = require('../../lib/proxy-config');
 const { localizedProxyError } = require('../../lib/proxy-errors');
 const { CAPABILITY_ICON_VERSION, pairingOrder } = require('./tiles');
+const { guidesFor } = require('../../lib/manuals');
+const { languageOf } = require('../../lib/languages');
 const { PROXY_PROJECT } = require('../../lib/firmware-update');
 const api = require('../../api');
 
@@ -140,6 +142,12 @@ class MeraComfortDriver extends Homey.Driver {
     session.setHandler('getErrorStatus', async ({ refresh = true } = {}) =>
       device.getErrorStatus({ refresh }));
 
+    // The view "Fault codes and log": what the toilet has stored itself.
+    session.setHandler('getToiletLog', async ({ refresh = true } = {}) => device.getToiletLog({ refresh }));
+
+    // The view "Guides": links to Geberit's own manuals.
+    session.setHandler('getGuides', async () => guidesFor(device.getCapabilityValue('aqc_article'), languageOf(this.homey)));
+
     // What a user means by "restart the app": drop the BLE session and the
     // proxy client, clear the backoff, and start over. An app cannot restart
     // itself through the SDK, but this is the part a restart actually fixes:
@@ -231,7 +239,8 @@ class MeraComfortDriver extends Homey.Driver {
         step: result.step,
         code: result.code,
         response: result.response,
-        serviceState: result.serviceState
+        serviceState: result.serviceState,
+        lid: device.lidPosition()
       };
     });
 

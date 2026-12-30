@@ -529,5 +529,5 @@ test('a failed lid calibration step reaches the repair view in the language of t
   const dropped = await session.handlers.calibrationStep({ step: 'raise' }).then(() => null, (err) => err);
   assert.equal(dropped.message, no.unreachable);
   assert.ok(logged.some((line) => line.includes('timed out after 8000 ms')), 'the technical detail goes to the log');
-  assert.deepEqual(await session.handlers.calibrationStep({ step: 'lower' }), { step: 'lower', code: 1, response: null, serviceState: 0 });
+  assert.deepEqual(await session.handlers.calibrationStep({ step: 'lower' }), { step: 'lower', code: 1, response: null, serviceState: 0, lid: { stored: null, now: null } });
 });

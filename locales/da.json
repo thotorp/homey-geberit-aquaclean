@@ -135,18 +135,50 @@
       "refresh": "Tjek igen",
       "reset": "Genopret forbindelse",
       "resetting": "Genopretter forbindelse…",
-      "note": "Toilettet rapporterer kun den seneste fejl, uden historik. Homey registrerer hver ændring under Insights.",
+      "note": "Feltet øverst viser den fejl, toilettet rapporterer lige nu. Tidligere fejl står under \"Fejlkoder og log\".",
       "descaling": "Afkalkningsstatus",
       "arm_cleaning": "Armrengøringsstatus",
       "arm_cleaned": "Sidste armrengøring",
       "connected_ok": "Forbundet, ingen fejl",
       "connected_ok_what": "Homey har kontakt med toilettet, og det rapporterer ingen fejl.",
-      "proxy_buttons_how": "Tjek igen læser status fra toilettet igen. Genopret forbindelse starter forbindelsen forfra, hvis kontakten er væk.",
+      "proxy_buttons_how": "\"Tjek igen\" læser status fra toilettet igen. \"Genopret forbindelse\" starter forbindelsen forfra, hvis kontakten er væk.",
       "read_info": "Læs enhedsoplysninger nu",
       "restart_proxy": "Genstart Bluetooth-proxy",
       "restart_proxy_how": "Genstarter ESP32'en. Hjælper, når proxyen er gået i stå, men ikke mod et svagt signal: under −85 dBm er det placeringen, der skal ændres. Forbindelsen er væk i cirka et halvt minut.",
       "clear_cache": "Ryd Bluetooth-cache",
       "clear_cache_how": "Beder proxyen om at glemme, hvad den havde cachet om toilettets Bluetooth-tjenester. På firmware flashet fra browserinstallationsprogrammet er dette en fuld fabriksnulstilling: den sletter også det WiFi, proxyen fik via WiFi-opsætning, så proxyen falder af netværket, indtil du tilslutter den igen via USB, eller fra firmware 1.3 med en telefon på dens eget netværk, AquaClean Proxy Setup. Appen gør aldrig dette af sig selv. Foretræk Genstart Bluetooth-proxy først; brug kun denne, når en genstart ikke hjælper."
+    },
+    "fault_log": {
+      "title": "Fejlkoder og log",
+      "stored": "Fejl, som toilettet har gemt",
+      "latest": "Seneste: {{what}}",
+      "tab_faults": "Fejlkoder",
+      "tab_log": "Log",
+      "warning_title": "Til fejlfinding, mest for teknikere",
+      "warning": "Åbn ikke toilettet selv. Der er 230 V indeni. Reparationer er en opgave for Geberit-service, og indgreb kan påvirke garantien. Du bruger oplysningerne på eget ansvar. Appen er ikke lavet af Geberit.",
+      "reading": "Læser listen fra toilettet…",
+      "failed": "Kunne ikke læse listen fra toilettet.",
+      "empty": "Toilettet har ikke gemt nogen fejl.",
+      "once": "Én gang, {{when}}",
+      "times": "{{count}} gange, senest {{when}}",
+      "times_undated": "Antal gange: {{count}}",
+      "cause": "Mulig årsag",
+      "measures": "Tiltag i Geberits servicehåndbog",
+      "total": "Fejl, som toilettet har gemt: {{count}}",
+      "descaled": "Afkalkning gennemført",
+      "undated": "Uden tidspunkt",
+      "clock_ahead": "Toilettets ur går {{minutes}} minutter foran. Tiderne er rettet.",
+      "clock_behind": "Toilettets ur går {{minutes}} minutter bagud. Tiderne er rettet.",
+      "clock_unknown": "Tiderne kommer fra toilettets eget ur, som kan gå forkert.",
+      "reload": "Læs igen",
+      "share_fault": "Del denne fejl",
+      "share_list": "Del hele listen",
+      "share_log": "Del loggen",
+      "copy_fault": "Kopiér denne fejl",
+      "copy_list": "Kopiér hele listen",
+      "copy_log": "Kopiér loggen",
+      "copied": "Kopieret",
+      "copy_failed": "Kunne ikke kopiere"
     },
     "facts": {
       "signal": "Bluetooth-signal",
@@ -181,6 +213,10 @@
       "shower_unlock": "Lås douche op",
       "arm_start": "Start armrengøring",
       "arm_next": "Armrengøring næste trin",
+      "arm_swap": "Kør douchearmen ind og tørrerarmen ud",
+      "arm_dryer_in": "Færdig: kør tørrerarmen ind",
+      "arm_shower_in": "Færdig: kør douchearmen ind",
+      "arm_finished": "Færdig. Armene skulle være inde.",
       "filter_reset": "Filter udskiftet",
       "descaling_days": "Dage til afkalkning",
       "descaling_left": "Resterende afkalkning",
@@ -211,15 +247,19 @@
       "angle_title": "Maksimal lågposition",
       "angle_how": "Indstiller kun lågets øvre grænse: hvor langt det åbner, ét trin ad gangen. Geberits brugsanvisning siger, at det skal gøres, når låget rører væggen. Indstil det, så låget går fri af væggen, men stadig bliver stående åbent af sig selv.",
       "angle_start": "Start justeringen",
+      "angle_wait": "Vent, til låget har lukket sig og åbnet sig igen, før du trykker på \"Hæv\" eller \"Sænk\".",
       "angle_up": "Hæv",
       "angle_down": "Sænk",
-      "angle_started": "Justeringen er startet. Brug Hæv og Sænk, og gem derefter.",
+      "angle_started": "Justeringen er startet. Brug \"Hæv\" og \"Sænk\", og gem derefter.",
       "calibrate_title": "Kalibrering af låget",
       "calibrate_remote": "Med fjernbetjeningen til en Mera Comfort: åbn vedligeholdelsesmenuen på bagsiden, hold Ladydouche og lugtudsugning nede samtidig i 2 sekunder, til displayet viser \"Service\", og vælg kalibrering af låget. Det kræver, at displayet på fjernbetjeningen virker.",
       "calibrate_before": "Før du starter: kontrollér, at designdækslet sidder rigtigt, og at intet ligger på låget eller er i vejen for det. Hold derefter afstand: låget kan bevæge sig af sig selv.",
       "calibrate_after": "Bagefter: toilettet melder ikke, når det er færdigt. Vent, til låget har stået stille et stykke tid, og åbn og luk det så én gang for at kontrollere. Hvis låget hæver sig langsomt og bliver stående lodret, siger Geberits brugsanvisning, at du skal kontrollere designdækslet og slukke toilettet på netafbryderen i 30 sekunder.",
       "calibrate": "Kalibrer låget nu",
-      "calibrate_confirm": "Start kalibreringen af låget nu? Låget kan bevæge sig af sig selv."
+      "calibrate_confirm": "Start kalibreringen af låget nu? Låget kan bevæge sig af sig selv.",
+      "stored": "Gemt",
+      "calculated": "Beregnet nu",
+      "calculated_how": "Toilettet oplyser kun den gemte position. Appen beregner den anden ud fra dine tryk, fra 0 til 19."
     },
     "firmware": {
       "title": "Opdater firmware",
@@ -269,7 +309,18 @@
       "auto_soon": "Så snart som muligt",
       "auto_hint": "Homey søger efter en nyere version hver time eller én gang i døgnet på det valgte tidspunkt og installerer den, når toilettet ikke er i brug. Du får en notifikation bagefter. Går du tilbage til en tidligere version, slås dette fra. Når dette er slået fra, får du kun en notifikation, når der er en ny version.",
       "auto_done": "AquaClean-proxyen er opdateret til firmware {{version}}.",
-      "news": "Ny firmware {{version}} til AquaClean-proxyen. Åbn enhedsindstillingerne, vælg Reparer og derefter Opdater firmware."
+      "news": "Ny firmware {{version}} til AquaClean-proxyen. Åbn enhedsindstillingerne, vælg \"Reparer\" og derefter \"Opdater firmware\"."
+    },
+    "nav": {
+      "maintenance": "Gå til vedligeholdelse",
+      "status": "Gå tilbage til status"
+    },
+    "guides": {
+      "title": "Vejledninger",
+      "use": "Brugsanvisning",
+      "maintenance": "Vedligeholdelsesvejledning",
+      "parts": "Reservedele",
+      "web": "Åbner Geberits egne sider på nettet. Hvis der ikke er en udgave på dit sprog, åbnes den engelske."
     },
     "users": {
       "title": "Brugere og profiler",
@@ -287,6 +338,9 @@
     "proxy_title": "ESPHome Bluetooth-proxy",
     "proxy_hint": "Appen når toilettet gennem en ESP32, der kører ESPHome med bluetooth_proxy, ikke gennem Homeys egen Bluetooth. Det nemmeste er browserinstallationsprogrammet på thotorp.github.io/homey-geberit-aquaclean (ingen ESPHome, ingen kommandolinje); avancerede brugere kan i stedet flashe ESPHome-konfigurationen fra GitHub. Angiv derefter proxyens adresse nedenfor: dens IP eller geberit-aquaclean-proxy.local. Brug en fast IP eller en DHCP-reservation, så den ikke flytter sig.",
     "saved": "Gemt."
+  },
+  "timeline": {
+    "new_fault": "{{device}}: ny fejl i loggen. {{fault}}"
   },
   "warning": {
     "lady_oscillation": "Geberit advarer: I visse tilfælde kan oscillering under ladydouchen medføre, at der spredes bakterier fra analområdet.",

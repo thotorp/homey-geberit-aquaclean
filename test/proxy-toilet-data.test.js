@@ -24,7 +24,7 @@ Module._load = function loadWithHomeyMock(request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 const MeraComfortDevice = require('../drivers/mera_comfort/device');
-const { SHARED_CAPABILITIES, MODEL_TILES } = require('../drivers/mera_comfort/tiles');
+const { SHARED_CAPABILITIES, MODEL_TILES, SWITCH_ORDER } = require('../drivers/mera_comfort/tiles');
 const GeberitAquaCleanApp = require('../app');
 Module._load = originalLoad;
 
@@ -458,11 +458,11 @@ test('the new capabilities are appended to the manifest, nothing before them mov
 
 // Two to a row on the device page; the manifest keeps its own order (see above).
 const BUTTONS = [
-  'aquaclean_button_anal_shower', 'aquaclean_button_dryer', 'aquaclean_button_lady_shower', 'aqc_lady_shower_oscillating',
-  'aquaclean_button_lid', 'aquaclean_button_stop', 'aquaclean_button_refresh_status'
+  'aquaclean_button_anal_shower', 'aquaclean_button_lady_shower', 'aqc_shower_oscillating', 'aqc_lady_shower_oscillating',
+  'aquaclean_button_dryer', 'aquaclean_button_stop', 'aquaclean_button_lid', 'aquaclean_button_refresh_status'
 ];
 
-test('a paired device gains the new capabilities, and nothing but its buttons is moved', async () => {
+test('a paired device gains the new capabilities, and nothing but its buttons and switches is moved', async () => {
   const order = [...CAPABILITIES_BEFORE];
   // Were on every device until the version that brought the shared tiles and switches.
   const RETIRED = ['aquaclean_button_odour_extraction', 'aquaclean_button_odour_run_on', 'aquaclean_raw_status'];
@@ -484,14 +484,18 @@ test('a paired device gains the new capabilities, and nothing but its buttons is
 
   await P.ensureCapabilities.call(device);
 
-  assert.deepEqual(removed, [...RETIRED, ...BUTTONS.slice(1)], 'more removals are the start of a rebuild, and a rebuild deletes Insights');
+  // Those in the order they should have already are left alone.
+  const switches = SWITCH_ORDER.filter(id => !MODEL_TILES[id]);
+  assert.deepEqual(removed, [...RETIRED, ...BUTTONS.slice(2), ...switches.slice(1)], 'more removals are the start of a rebuild, and a rebuild deletes Insights');
   for (const id of BUTTONS) assert.equal(appJson.capabilities[id].getable, false, `${id} has a value, so it can have Insights`);
   // The chip temperature comes when the proxy reports one.
   assert.deepEqual(order, [
-    BUTTONS[0],
-    ...driver.capabilities.filter(id => id !== 'aquaclean_chip_temperature' && !MODEL_TILES[id] && !BUTTONS.includes(id)),
-    ...BUTTONS.slice(1)
-  ], 'the tiles end up in manifest order by themselves, the buttons in their own');
+    ...BUTTONS.slice(0, 2),
+    ...driver.capabilities.filter(id => id !== 'aquaclean_chip_temperature' && !MODEL_TILES[id] && !BUTTONS.includes(id)
+      && !switches.slice(1).includes(id)),
+    ...BUTTONS.slice(2),
+    ...switches.slice(1)
+  ], 'the tiles end up in manifest order by themselves, the buttons and the switches in their own');
   assert.equal(stored.capabilityOrderAttempt, undefined, 'no rebuild was needed, so none was recorded');
 
   // Nor does the next start put the two buttons back only to take them off again, or move any.
@@ -502,8 +506,8 @@ test('a paired device gains the new capabilities, and nothing but its buttons is
   assert.deepEqual([added, removed], [[], []]);
 });
 
-test('the flush button of other models stands before the status button, and a button that fails to come back is no crash', async () => {
-  const order = [...BUTTONS, 'aqc_flush', 'alarm_problem'];
+test('the flush button of other models stands last, and a button that fails to come back is no crash', async () => {
+  const order = ['aqc_flush', ...BUTTONS, 'alarm_problem'];
   const device = makeDevice();
   const errors = [];
   Object.assign(device, {
@@ -514,7 +518,7 @@ test('the flush button of other models stands before the status button, and a bu
     error: (...args) => errors.push(args)
   });
   await P.orderButtons.call(device);
-  assert.deepEqual(order, [...BUTTONS.slice(0, 6), 'alarm_problem', 'aqc_flush', BUTTONS[6]]);
+  assert.deepEqual(order, ['alarm_problem', ...BUTTONS, 'aqc_flush']);
   assert.deepEqual(errors, []);
 
   order.reverse();
@@ -523,7 +527,7 @@ test('the flush button of other models stands before the status button, and a bu
     order.push(id);
   };
   await P.orderButtons.call(device);
-  assert.deepEqual(order.filter(id => id !== 'alarm_problem'), [...BUTTONS.slice(0, 5), 'aqc_flush', BUTTONS[6]]);
+  assert.deepEqual(order.filter(id => id !== 'alarm_problem'), [...BUTTONS.filter(id => id !== 'aquaclean_button_stop'), 'aqc_flush']);
   assert.equal(errors.length, 1);
 });
 
@@ -762,7 +766,7 @@ test('the two newer settings are read last, and all of them land on their tiles'
   assert.equal(device.caps.get('aqc_light_activation'), 'mode_2');
   assert.equal(device.caps.get('aqc_orientation_light'), true, 'on while the mode is On');
   assert.equal(device.caps.get('aqc_preflush_always'), true, 'the base settings');
-  assert.deepEqual(order.filter(item => item.startsWith('profile')), ['profile 0', 'profile 10'], 'nothing else of a profile');
+  assert.deepEqual(order.filter(item => item.startsWith('profile')), ['profile 0', 'profile 10', 'profile 9', 'profile 1'], 'nothing else of a profile');
   assert.equal(device.settings.water_hardness, undefined, 'the settings page has them no more');
 });
 
@@ -916,6 +920,10 @@ test('a setting that cannot be written because the toilet is out of reach says s
     const refreshed = await P.executeStatusRefresh.call(device).then(() => null, error => error);
     assert.equal(refreshed.message, key);
   }
+  // "Refresh status" has the next poll read the counters as well.
+  const well = { log() {}, error() {}, _busy: false, refreshStatus: async () => {}, _statisticsDue: false, _lastStatisticsAttemptAt: Date.now() };
+  await P.executeStatusRefresh.call(well);
+  assert.deepEqual([well._statisticsDue, well._lastStatisticsAttemptAt], [true, 0]);
   // Where "was not found" comes from: the scan for the toilet marks its own words.
   const source = fs.readFileSync(path.join(ROOT, 'drivers', 'mera_comfort', 'device.js'), 'utf8');
   for (const key of ['error.not_found', 'error.multiple_found', 'error.deleted', 'error.unknown_setting']) {
@@ -1723,6 +1731,16 @@ test('the slower reads replace a live poll while idle, and never run during a vi
   // An hour since the counters were read: they go first.
   device._lastStatisticsReadAt = now - (60 * 60 * 1000);
   assert.equal(await pollOnce(device), 'statistics');
+
+  // The toilet's own list of faults: when it is time, unless the toilet has none.
+  device._statisticsDue = false;
+  device._lastStatisticsReadAt = now;
+  device._lastFullStatusAt = now;
+  device._faultLogDueAt = now + 1000;
+  assert.equal(await pollOnce(device), 'live');
+  device.refreshFaultLog = async () => { device.polls.push('faults'); };
+  device._faultLogDueAt = now;
+  assert.equal(await pollOnce(device), 'faults');
 
   // Someone sits down. Whatever is due waits: the live poll is all that runs.
   device.caps.set('aquaclean_user_sitting', true);
@@ -3010,7 +3028,8 @@ test('the maintenance overview reads the tiles, in words', async () => {
   });
   assert.deepEqual(await device.getMaintenance(), {
     reached: true, seated: false,
-    descaling: { status: 'Pågår', days: 90, minutesLeft: 12 }, armCleaning: 'Dusj- og tørkerarm ikke rengjort', armCleaned: null, filterDays: 200
+    descaling: { status: 'Pågår', days: 90, minutesLeft: 12 }, armCleaning: 'Dusj- og tørkerarm ikke rengjort', armCleaned: null, arm: { step: null, moving: false, finished: false }, filterDays: 200,
+    lid: { stored: null, now: null }
   });
   assert.equal(refreshed, 0);
   values.aquaclean_descaling_time_left = 0;
@@ -3022,4 +3041,140 @@ test('the maintenance overview reads the tiles, in words', async () => {
   assert.equal(second.reached, false);
   values.aquaclean_user_sitting = true;
   assert.equal((await device.getMaintenance()).seated, true);
+});
+
+// ---- the position of the lid ---------------------------------------------------------------
+
+/** A device on a toilet whose stored position `toilet.lid` has; `asked` counts the questions. */
+function lidDevice({ lid = 10, refuse = null } = {}) {
+  const toilet = { lid, position: lid, asked: 0, refuse };
+  const protocol = {
+    getSystemState: async ids => ({ state: ids.length === 1 ? { serviceState: 0 } : { userIsSitting: false } }),
+    executeCommand: async code => {
+      if (toilet.drop) { toilet.drop = false; throw Object.assign(new Error('lost'), { code: 'BLE' }); }
+      if (code === 35) toilet.position += 1;
+      if (code === 36) toilet.position -= 1;
+      if (code === 34) toilet.lid = toilet.position;
+      return {};
+    },
+    getStoredLidPosition: async () => {
+      toilet.asked += 1;
+      if (toilet.refuse) throw Object.assign(new Error('no'), { code: toilet.refuse });
+      return toilet.lid;
+    }
+  };
+  const device = Object.assign(Object.create(P), {
+    _language: 'no', log: () => {}, error: () => {},
+    hasCapability: () => false, getCapabilityValue: () => null,
+    refreshStatus: async () => {}, assertNoProxyUpdate: () => {},
+    runProtocolOperation: async ({ task }) => task(protocol, () => {})
+  });
+  return { device, toilet, lid: async refresh => (await device.getMaintenance({ refresh })).lid };
+}
+
+test('the lid: the stored position, and what it is now by the steps, read again when saved', async () => {
+  const { device, toilet, lid } = lidDevice();
+  await lid(false);
+  assert.deepEqual(await lid(true), { stored: 10, now: null });
+  await lid(true);
+  assert.equal(toilet.asked, 1, 'once each time the view is opened');
+  await device.runLidCalibrationStep('start');
+  assert.deepEqual(device.lidPosition(), { stored: 10, now: 10 });
+  await device.runLidCalibrationStep('up');
+  await device.runLidCalibrationStep('up');
+  await device.runLidCalibrationStep('down');
+  assert.deepEqual(await lid(true), { stored: 10, now: 11 });
+  await device.runLidCalibrationStep('save');
+  assert.deepEqual(device.lidPosition(), { stored: 11, now: null });
+  // Changed from another app: the next opening shows it.
+  toilet.lid = 14;
+  await lid(false);
+  assert.deepEqual(await lid(true), { stored: 14, now: null });
+});
+
+test('the lid: a press at the end of the range is not counted', async () => {
+  const { device, toilet } = lidDevice();
+  toilet.lid = 18;
+  await device.runLidCalibrationStep('start');
+  for (const step of ['up', 'up', 'up']) await device.runLidCalibrationStep(step);
+  assert.deepEqual(device.lidPosition(), { stored: 18, now: 19 });
+  await device.runLidCalibrationStep('down');
+  assert.deepEqual(device.lidPosition(), { stored: 18, now: 18 });
+});
+
+test('the lid: nothing is made up when a step got lost, or when the toilet does not tell', async () => {
+  const { device, toilet } = lidDevice();
+  await device.runLidCalibrationStep('start');
+  toilet.drop = true;
+  await assert.rejects(device.runLidCalibrationStep('up'));
+  assert.deepEqual(device.lidPosition(), { stored: 10, now: null });
+  await device.runLidCalibrationStep('up');
+  assert.equal(device.lidPosition().now, null, 'until the next start');
+  for (const [refuse, times] of [['AQUACLEAN_PROCEDURE', 1], ['TIMEOUT', 3]]) {
+    const silent = lidDevice({ refuse });
+    await silent.lid(false);
+    for (let i = 0; i < 6; i += 1) assert.deepEqual(await silent.lid(true), { stored: null, now: null });
+    assert.equal(silent.toilet.asked, times, refuse);
+  }
+});
+
+test('the lid: the question of the stored position, and what counts as an answer', async () => {
+  const ask = async position => {
+    const toilet = makeToilet(() => {
+      const result = Buffer.alloc(21);
+      result[0] = 4;
+      [0, position, 13, 10].forEach((value, i) => result.writeUInt32LE(value, 2 + i * 5));
+      return { result };
+    });
+    return [await toilet.protocol.getStoredLidPosition(), toilet.requests];
+  };
+  const [position, requests] = await ask(11);
+  assert.equal(position, 11);
+  assert.equal(requests.length, 1);
+  assert.equal((await ask(0))[0], 0);
+  assert.equal((await ask(0xffffffff))[0], null, 'a toilet that does not have one');
+});
+
+test('the proxy follows the arm cleaning by the status of the toilet', async () => {
+  const { device } = procedureDevice();
+  device.serviceState = 'ok';
+  device.hasCapability = () => true;
+  const value = device.getCapabilityValue;
+  device.getCapabilityValue = capabilityId => (capabilityId === 'aquaclean_service_state' ? device.serviceState : value.call(device, capabilityId));
+  for (const name of ['armSteps', 'armCode']) device[name] = P[name];
+  const look = () => device.armSteps().look(device.armCode());
+  await P.runMaintenanceStep.call(device, 'arm_start');
+  assert.equal(look().moving, true);
+  device.serviceState = 'both';
+  assert.equal(look().step, 'swap');
+  await P.runMaintenanceStep.call(device, 'arm_next');
+  device.serviceState = 'dryer_arm';
+  assert.equal(look().step, 'dryer_in');
+  device.serviceState = 'unknown';
+  assert.equal(device.armCode(), null);
+  await P.runMaintenanceStep.call(device, 'arm_next');
+  device.serviceState = 'ok';
+  assert.equal(look().finished, true, 'one status that could not be read does not lose the place');
+});
+
+test('the name of the next arm step never comes from a status older than the press', async () => {
+  for (const drop of [false, true]) {
+    const { device, en } = procedureDevice({ drop });
+    const values = { aquaclean_service_state: 'both' };
+    device.hasCapability = id => id in values;
+    device.getCapabilityValue = id => values[id];
+    device.refreshStatus = async () => { throw new Error('away'); };
+    for (const name of ['armSteps', 'armCode', 'enumTitle', 'lidPosition', 'lastArmCleaning', 'getMaintenance']) device[name] = P[name];
+    const press = P.runMaintenanceStep.call(device, 'arm_next');
+    if (drop) await assert.rejects(press, { message: en.repair.maintenance.unsure });
+    else await press;
+    assert.equal((await device.getMaintenance()).arm.moving, true, 'locked at first, also when the answer was lost');
+    device.armSteps()._at -= 9000;
+    assert.deepEqual((await device.getMaintenance()).arm, { step: null, moving: false, finished: false }, 'then the general name');
+    device._armReadAt = Date.now() + 1;
+    values.aquaclean_service_state = 'dryer_arm';
+    assert.equal((await device.getMaintenance()).arm.step, 'shower_in', 'this device has no dryer tile');
+    values.aqc_dryer = true;
+    assert.equal((await device.getMaintenance()).arm.step, 'dryer_in');
+  }
 });

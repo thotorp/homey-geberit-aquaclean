@@ -135,18 +135,50 @@
       "refresh": "Vérifier à nouveau",
       "reset": "Reconnecter",
       "resetting": "Reconnexion…",
-      "note": "Les toilettes ne signalent que la panne la plus récente, sans historique. Homey enregistre chaque changement dans Insights.",
+      "note": "L'encadré du haut montre la panne que les toilettes signalent en ce moment. Les pannes précédentes se trouvent sous « Codes de panne et journal ».",
       "descaling": "État du détartrage",
       "arm_cleaning": "État nettoyage du bras",
       "arm_cleaned": "Dernier nettoyage des bras",
       "connected_ok": "Connecté, aucune erreur",
       "connected_ok_what": "Homey est en contact avec les toilettes, et elles ne signalent aucune panne.",
-      "proxy_buttons_how": "Vérifier à nouveau relit l'état des toilettes. Reconnecter relance la connexion si le contact est perdu.",
+      "proxy_buttons_how": "« Vérifier à nouveau » relit l'état des toilettes. « Reconnecter » relance la connexion si le contact est perdu.",
       "read_info": "Lire les informations de l'appareil maintenant",
       "restart_proxy": "Redémarrer le proxy Bluetooth",
       "restart_proxy_how": "Redémarre l'ESP32. Utile lorsque le proxy est bloqué, mais pas contre un signal faible : en dessous de −85 dBm, c'est le placement qu'il faut changer. La connexion est perdue pendant environ une demi-minute.",
       "clear_cache": "Vider le cache Bluetooth",
       "clear_cache_how": "Demande au proxy d'oublier ce qu'il avait mis en cache sur les services Bluetooth des toilettes. Sur un firmware flashé depuis l'installateur de navigateur, c'est une réinitialisation d'usine complète : cela efface aussi le WiFi que le proxy avait reçu lors de la configuration WiFi, de sorte que le proxy disparaît du réseau jusqu'à ce que vous le reconnectiez via USB ou, à partir du firmware 1.3, avec un téléphone sur son propre réseau, AquaClean Proxy Setup. L'application ne fait jamais cela d'elle-même. Préférez d'abord Redémarrer le proxy Bluetooth ; n'utilisez ceci que lorsque le redémarrage ne suffit pas."
+    },
+    "fault_log": {
+      "title": "Codes de panne et journal",
+      "stored": "Pannes enregistrées par les toilettes",
+      "latest": "Dernière : {{what}}",
+      "tab_faults": "Codes de panne",
+      "tab_log": "Journal",
+      "warning_title": "Pour le dépannage, surtout pour les techniciens",
+      "warning": "N'ouvrez pas les toilettes vous-même. Il y a du 230 V à l'intérieur. Les réparations relèvent du service Geberit, et toute intervention peut avoir une incidence sur la garantie. Vous utilisez ces informations à vos propres risques. L'application n'est pas conçue par Geberit.",
+      "reading": "Récupération de la liste depuis les toilettes…",
+      "failed": "Impossible de récupérer la liste depuis les toilettes.",
+      "empty": "Les toilettes n'ont enregistré aucune panne.",
+      "once": "Une fois, {{when}}",
+      "times": "{{count}} fois, dernière : {{when}}",
+      "times_undated": "Nombre de fois : {{count}}",
+      "cause": "Cause possible",
+      "measures": "Mesures selon le manuel de service Geberit",
+      "total": "Pannes enregistrées par les toilettes : {{count}}",
+      "descaled": "Détartrage terminé",
+      "undated": "Sans date ni heure",
+      "clock_ahead": "L'horloge des toilettes avance de {{minutes}} minutes. Les heures affichées sont corrigées.",
+      "clock_behind": "L'horloge des toilettes retarde de {{minutes}} minutes. Les heures affichées sont corrigées.",
+      "clock_unknown": "Les heures proviennent de l'horloge des toilettes, qui peut être mal réglée.",
+      "reload": "Lire à nouveau",
+      "share_fault": "Partager cette panne",
+      "share_list": "Partager toute la liste",
+      "share_log": "Partager le journal",
+      "copy_fault": "Copier cette panne",
+      "copy_list": "Copier toute la liste",
+      "copy_log": "Copier le journal",
+      "copied": "Copié",
+      "copy_failed": "Copie impossible"
     },
     "facts": {
       "signal": "Signal Bluetooth",
@@ -181,6 +213,10 @@
       "shower_unlock": "Déverrouiller la douchette",
       "arm_start": "Démarrer le nettoyage du bras",
       "arm_next": "Bras : étape suivante",
+      "arm_swap": "Rentrer le bras de douche et sortir le bras de séchage",
+      "arm_dryer_in": "Terminer : rentrer le bras de séchage",
+      "arm_shower_in": "Terminer : rentrer le bras de douche",
+      "arm_finished": "Terminé. Les bras devraient être rentrés.",
       "filter_reset": "Filtre remplacé",
       "descaling_days": "Jours avant détartrage",
       "descaling_left": "Détartrage restant",
@@ -211,15 +247,19 @@
       "angle_title": "Position maximale de l'abattant",
       "angle_how": "Règle uniquement la limite haute de l'abattant : jusqu'où il s'ouvre, un cran à la fois. Selon le mode d'emploi Geberit, à faire lorsque l'abattant touche le mur. Réglez-le pour qu'il ne touche pas le mur tout en restant ouvert de lui-même.",
       "angle_start": "Démarrer le réglage",
+      "angle_wait": "Attendez que l'abattant se soit fermé puis rouvert avant d'appuyer sur « Monter » ou « Descendre ».",
       "angle_up": "Monter",
       "angle_down": "Descendre",
-      "angle_started": "Réglage démarré. Utilisez Monter et Descendre, puis enregistrez.",
+      "angle_started": "Réglage démarré. Utilisez « Monter » et « Descendre », puis enregistrez.",
       "calibrate_title": "Calibrage de l'abattant",
       "calibrate_remote": "Avec la télécommande d'une Mera Comfort : ouvrez le menu d'entretien au dos, maintenez ensemble la douchette féminine et l'extraction des odeurs pendant 2 secondes jusqu'à ce que l'écran affiche « Service », puis choisissez le calibrage de l'abattant. L'écran de la télécommande doit fonctionner.",
       "calibrate_before": "Avant de commencer : vérifiez que le cache design est bien en place et que rien ne se trouve sur l'abattant ni sur sa course. Puis restez à l'écart : l'abattant peut bouger tout seul.",
       "calibrate_after": "Ensuite : les toilettes ne signalent pas la fin. Attendez que l'abattant soit immobile depuis un moment, puis ouvrez-le et fermez-le une fois pour vérifier. S'il se lève lentement et s'arrête à la verticale, le mode d'emploi Geberit demande de vérifier le cache design et d'éteindre les toilettes à l'interrupteur principal pendant 30 secondes.",
       "calibrate": "Calibrer l'abattant maintenant",
-      "calibrate_confirm": "Démarrer le calibrage de l'abattant maintenant ? L'abattant peut bouger tout seul."
+      "calibrate_confirm": "Démarrer le calibrage de l'abattant maintenant ? L'abattant peut bouger tout seul.",
+      "stored": "Enregistrée",
+      "calculated": "Calculée maintenant",
+      "calculated_how": "Les toilettes n'indiquent que la position enregistrée. L'application calcule l'autre d'après vos appuis, de 0 à 19."
     },
     "firmware": {
       "title": "Mise à jour du firmware",
@@ -269,7 +309,18 @@
       "auto_soon": "Dès que possible",
       "auto_hint": "Homey cherche une version plus récente toutes les heures, ou une fois par jour à l'heure choisie, et l'installe quand le WC n'est pas utilisé. Vous recevez ensuite une notification. Si vous revenez à une version précédente, cette option est désactivée. Si cette option est désactivée, vous recevez seulement une notification quand une nouvelle version existe.",
       "auto_done": "Le proxy AquaClean a été mis à jour vers le firmware {{version}}.",
-      "news": "Nouveau firmware {{version}} pour le proxy AquaClean. Ouvrez les réglages de l'appareil, choisissez Réparer, puis Mise à jour du firmware."
+      "news": "Nouveau firmware {{version}} pour le proxy AquaClean. Ouvrez les réglages de l'appareil, choisissez « Réparer », puis « Mise à jour du firmware »."
+    },
+    "nav": {
+      "maintenance": "Aller à l'entretien",
+      "status": "Retour à l'état"
+    },
+    "guides": {
+      "title": "Guides",
+      "use": "Mode d'emploi",
+      "maintenance": "Manuel d'entretien",
+      "parts": "Pièces de rechange",
+      "web": "Ouvre les pages web de Geberit. S'il n'existe pas d'édition dans votre langue, la version anglaise s'ouvre."
     },
     "users": {
       "title": "Utilisateurs et profils",
@@ -287,6 +338,9 @@
     "proxy_title": "Proxy Bluetooth ESPHome",
     "proxy_hint": "L'application atteint les toilettes via un ESP32 exécutant ESPHome avec bluetooth_proxy, et non via le Bluetooth de Homey. Le plus simple est l'installateur de navigateur sur thotorp.github.io/homey-geberit-aquaclean (pas d'ESPHome, pas de ligne de commande) ; les utilisateurs avancés peuvent flasher la configuration ESPHome depuis GitHub. Saisissez ensuite l'adresse du proxy ci-dessous : son IP ou geberit-aquaclean-proxy.local. Utilisez une IP fixe ou une réservation DHCP pour qu'elle ne change pas.",
     "saved": "Enregistré."
+  },
+  "timeline": {
+    "new_fault": "{{device}} : nouvelle panne dans le journal. {{fault}}"
   },
   "warning": {
     "lady_oscillation": "Geberit avertit : dans certains cas, l'oscillation pendant la douchette féminine peut propager des germes depuis la zone anale.",
