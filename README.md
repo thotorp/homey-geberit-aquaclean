@@ -54,7 +54,9 @@ Click to enlarge.
 - Switches and sliders for the visit in progress, which change that visit only, the way
   the remote control's buttons do, without touching a profile
 - An oscillating Lady shower, for once, for the visit, always, or per profile on the page
-  **Users and profiles**
+  **Users and profiles**<br>
+  **Geberit warns:** In certain cases, oscillation during the Lady shower may cause
+  bacteria to spread from the anal area.
 - Seat heating on and off, orientation light, automatic lid, sensor range and water
   hardness as tiles on the device
 - Flush, WC water heating and accessibility mode, only on models that have them
