@@ -314,14 +314,20 @@ Comfort:
 
 ## Geberit's own manuals
 
-The PDF files are on Geberit's server, and the links open them there.
+Open the menu of your toilet. The PDF files are on Geberit's server, and the links open them
+there.
 
-- **User manual**, AquaClean Mera Comfort: how to use, clean and descale the toilet.
-- **Maintenance manual**, AquaClean Mera (Classic and Comfort): repair, replacing parts and
-  the error codes. It is written for service technicians. Switch off the power before
-  opening the toilet.
+- **User manual**: how to use, clean and descale the toilet.
+- **Maintenance manual**: repair, replacing parts and the error codes. It is written for
+  service technicians. Switch off the power before opening the toilet. Mera Comfort and Mera
+  Classic share one. I have not found one for the Tuma Comfort.
 
-| Language | Use | Maintenance and repair |
+The app has only been tested on a Mera Comfort. The other toilets are here for their manuals.
+
+<details>
+<summary><b>AquaClean Mera Comfort</b></summary>
+
+| Language | User manual | Maintenance manual |
 | --- | --- | --- |
 | Bulgarian (български) | [User manual](https://cdn.data.geberit.com/documents/966.749.00.0_10.pdf) |  |
 | Chinese (中文) | [User manual](https://cdn.data.geberit.com/documents/966.753.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.017.00.0_05.pdf) |
@@ -332,7 +338,7 @@ The PDF files are on Geberit's server, and the links open them there.
 | English | [User manual](https://cdn.data.geberit.com/documents/966.732.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.006.00.0_05.pdf) |
 | Finnish (suomi) | [User manual](https://cdn.data.geberit.com/documents/966.739.00.0_10.pdf) |  |
 | French (français) | [User manual](https://cdn.data.geberit.com/documents/966.733.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.008.00.0_05.pdf) |
-| German (Deutsch) | [User manual](https://cdn.data.geberit.com/documents/966.731.00.0_10.pdf) |  |
+| German (Deutsch) | [User manual](https://cdn.data.geberit.com/documents/966.731.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/966.826.00.0_05.pdf) |
 | Hungarian (magyar) | [User manual](https://cdn.data.geberit.com/documents/966.745.00.0_10.pdf) |  |
 | Italian (italiano) | [User manual](https://cdn.data.geberit.com/documents/966.734.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.007.00.0_05.pdf) |
 | Norwegian (norsk) | [User manual](https://cdn.data.geberit.com/documents/966.737.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.011.00.0_05.pdf) |
@@ -346,6 +352,132 @@ The PDF files are on Geberit's server, and the links open them there.
 | Spanish (español) | [User manual](https://cdn.data.geberit.com/documents/966.740.00.0_10.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.015.00.0_05.pdf) |
 | Swedish (svenska) | [User manual](https://cdn.data.geberit.com/documents/966.738.00.0_10.pdf) |  |
 | Turkish (Türkçe) | [User manual](https://cdn.data.geberit.com/documents/966.752.00.0_10.pdf) |  |
+
+</details>
+
+<details>
+<summary><b>AquaClean Mera Classic</b></summary>
+
+| Language | User manual, wall-hung | User manual, floor-standing | Maintenance manual |
+| --- | --- | --- | --- |
+| Bulgarian (български) | [User manual](https://cdn.data.geberit.com/documents/967.033.00.0_10.pdf) |  |  |
+| Chinese (中文) | [User manual](https://cdn.data.geberit.com/documents/967.037.00.0_10.pdf) |  | [Maintenance manual](https://cdn.data.geberit.com/documents/967.017.00.0_05.pdf) |
+| Croatian (hrvatski) | [User manual](https://cdn.data.geberit.com/documents/967.031.00.0_10.pdf) |  |  |
+| Czech (čeština) | [User manual](https://cdn.data.geberit.com/documents/966.990.00.0_10.pdf) |  | [Maintenance manual](https://cdn.data.geberit.com/documents/967.012.00.0_05.pdf) |
+| Danish (dansk) | [User manual](https://cdn.data.geberit.com/documents/967.025.00.0_10.pdf) | [User manual](https://cdn.data.geberit.com/documents/968.552.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.010.00.0_05.pdf) |
+| Dutch (Nederlands) | [User manual](https://cdn.data.geberit.com/documents/966.986.00.0_10.pdf) | [User manual](https://cdn.data.geberit.com/documents/968.551.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.009.00.0_05.pdf) |
+| English | [User manual](https://cdn.data.geberit.com/documents/966.983.00.0_10.pdf) | [User manual](https://cdn.data.geberit.com/documents/968.548.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.006.00.0_05.pdf) |
+| Finnish (suomi) | [User manual](https://cdn.data.geberit.com/documents/967.028.00.0_10.pdf) | [User manual](https://cdn.data.geberit.com/documents/968.555.00.0_07.pdf) |  |
+| French (français) | [User manual](https://cdn.data.geberit.com/documents/966.984.00.0_10.pdf) | [User manual](https://cdn.data.geberit.com/documents/968.549.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.008.00.0_05.pdf) |
+| German (Deutsch) | [User manual](https://cdn.data.geberit.com/documents/966.982.00.0_10.pdf) | [User manual](https://cdn.data.geberit.com/documents/968.547.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/966.826.00.0_05.pdf) |
+| Hungarian (magyar) | [User manual](https://cdn.data.geberit.com/documents/967.029.00.0_10.pdf) |  |  |
+| Italian (italiano) | [User manual](https://cdn.data.geberit.com/documents/966.985.00.0_10.pdf) | [User manual](https://cdn.data.geberit.com/documents/968.550.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.007.00.0_05.pdf) |
+| Norwegian (norsk) | [User manual](https://cdn.data.geberit.com/documents/967.026.00.0_10.pdf) | [User manual](https://cdn.data.geberit.com/documents/968.553.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/967.011.00.0_05.pdf) |
+| Polish (polski) | [User manual](https://cdn.data.geberit.com/documents/966.991.00.0_10.pdf) |  | [Maintenance manual](https://cdn.data.geberit.com/documents/967.014.00.0_05.pdf) |
+| Portuguese (português) | [User manual](https://cdn.data.geberit.com/documents/966.988.00.0_10.pdf) |  |  |
+| Romanian (română) | [User manual](https://cdn.data.geberit.com/documents/967.034.00.0_10.pdf) |  |  |
+| Russian (русский) | [User manual](https://cdn.data.geberit.com/documents/967.035.00.0_10.pdf) |  | [Maintenance manual](https://cdn.data.geberit.com/documents/967.016.00.0_05.pdf) |
+| Serbian (srpski) | [User manual](https://cdn.data.geberit.com/documents/967.032.00.0_10.pdf) |  |  |
+| Slovak (slovenčina) | [User manual](https://cdn.data.geberit.com/documents/966.989.00.0_10.pdf) |  | [Maintenance manual](https://cdn.data.geberit.com/documents/967.013.00.0_05.pdf) |
+| Slovenian (slovenščina) | [User manual](https://cdn.data.geberit.com/documents/967.030.00.0_10.pdf) |  |  |
+| Spanish (español) | [User manual](https://cdn.data.geberit.com/documents/966.987.00.0_10.pdf) |  | [Maintenance manual](https://cdn.data.geberit.com/documents/967.015.00.0_05.pdf) |
+| Swedish (svenska) | [User manual](https://cdn.data.geberit.com/documents/967.027.00.0_10.pdf) | [User manual](https://cdn.data.geberit.com/documents/968.554.00.0_07.pdf) |  |
+| Turkish (Türkçe) | [User manual](https://cdn.data.geberit.com/documents/967.036.00.0_10.pdf) |  |  |
+
+</details>
+
+<details>
+<summary><b>AquaClean Sela</b></summary>
+
+| Language | User manual | Maintenance manual |
+| --- | --- | --- |
+| Bulgarian (български) | [User manual](https://cdn.data.geberit.com/documents/968.698.00.0_08.pdf) |  |
+| Chinese (中文) | [User manual](https://cdn.data.geberit.com/documents/968.702.00.0_08.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.539.00.0_03.pdf) |
+| Croatian (hrvatski) | [User manual](https://cdn.data.geberit.com/documents/968.696.00.0_08.pdf) |  |
+| Czech (čeština) | [User manual](https://cdn.data.geberit.com/documents/968.692.00.0_08.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.534.00.0_03.pdf) |
+| Danish (dansk) | [User manual](https://cdn.data.geberit.com/documents/968.685.00.0_08.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.532.00.0_03.pdf) |
+| Dutch (Nederlands) | [User manual](https://cdn.data.geberit.com/documents/968.684.00.0_09.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.531.00.0_03.pdf) |
+| English | [User manual](https://cdn.data.geberit.com/documents/968.681.00.0_09.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.528.00.0_03.pdf) |
+| Finnish (suomi) | [User manual](https://cdn.data.geberit.com/documents/968.688.00.0_08.pdf) |  |
+| French (français) | [User manual](https://cdn.data.geberit.com/documents/968.682.00.0_09.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.530.00.0_03.pdf) |
+| German (Deutsch) | [User manual](https://cdn.data.geberit.com/documents/968.337.00.0_08.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.527.00.0_03.pdf) |
+| Hungarian (magyar) | [User manual](https://cdn.data.geberit.com/documents/968.694.00.0_08.pdf) |  |
+| Italian (italiano) | [User manual](https://cdn.data.geberit.com/documents/968.683.00.0_09.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.529.00.0_03.pdf) |
+| Norwegian (norsk) | [User manual](https://cdn.data.geberit.com/documents/968.686.00.0_08.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.533.00.0_03.pdf) |
+| Polish (polski) | [User manual](https://cdn.data.geberit.com/documents/968.693.00.0_08.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.536.00.0_03.pdf) |
+| Portuguese (português) | [User manual](https://cdn.data.geberit.com/documents/968.690.00.0_08.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.540.00.0_03.pdf) |
+| Romanian (română) | [User manual](https://cdn.data.geberit.com/documents/968.699.00.0_08.pdf) |  |
+| Russian (русский) | [User manual](https://cdn.data.geberit.com/documents/968.700.00.0_08.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.538.00.0_03.pdf) |
+| Serbian (srpski) | [User manual](https://cdn.data.geberit.com/documents/968.697.00.0_08.pdf) |  |
+| Slovak (slovenčina) | [User manual](https://cdn.data.geberit.com/documents/968.691.00.0_08.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.535.00.0_03.pdf) |
+| Slovenian (slovenščina) | [User manual](https://cdn.data.geberit.com/documents/968.695.00.0_08.pdf) |  |
+| Spanish (español) | [User manual](https://cdn.data.geberit.com/documents/968.689.00.0_08.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.537.00.0_03.pdf) |
+| Swedish (svenska) | [User manual](https://cdn.data.geberit.com/documents/968.687.00.0_08.pdf) |  |
+| Turkish (Türkçe) | [User manual](https://cdn.data.geberit.com/documents/968.701.00.0_08.pdf) |  |
+
+</details>
+
+<details>
+<summary><b>AquaClean Tuma Comfort</b></summary>
+
+| Language | User manual |
+| --- | --- |
+| Bulgarian (български) | [User manual](https://cdn.data.geberit.com/documents/967.274.00.0_08.pdf) |
+| Chinese (中文) | [User manual](https://cdn.data.geberit.com/documents/967.278.00.0_08.pdf) |
+| Croatian (hrvatski) | [User manual](https://cdn.data.geberit.com/documents/967.272.00.0_08.pdf) |
+| Czech (čeština) | [User manual](https://cdn.data.geberit.com/documents/967.269.00.0_08.pdf) |
+| Danish (dansk) | [User manual](https://cdn.data.geberit.com/documents/967.262.00.0_08.pdf) |
+| Dutch (Nederlands) | [User manual](https://cdn.data.geberit.com/documents/967.261.00.0_08.pdf) |
+| English | [User manual](https://cdn.data.geberit.com/documents/967.258.00.0_08.pdf) |
+| Finnish (suomi) | [User manual](https://cdn.data.geberit.com/documents/967.265.00.0_08.pdf) |
+| French (français) | [User manual](https://cdn.data.geberit.com/documents/967.259.00.0_08.pdf) |
+| German (Deutsch) | [User manual](https://cdn.data.geberit.com/documents/967.257.00.0_08.pdf) |
+| Hungarian (magyar) | [User manual](https://cdn.data.geberit.com/documents/967.270.00.0_08.pdf) |
+| Italian (italiano) | [User manual](https://cdn.data.geberit.com/documents/967.260.00.0_08.pdf) |
+| Norwegian (norsk) | [User manual](https://cdn.data.geberit.com/documents/967.263.00.0_08.pdf) |
+| Polish (polski) | [User manual](https://cdn.data.geberit.com/documents/967.302.00.0_08.pdf) |
+| Portuguese (português) | [User manual](https://cdn.data.geberit.com/documents/967.267.00.0_08.pdf) |
+| Romanian (română) | [User manual](https://cdn.data.geberit.com/documents/967.275.00.0_08.pdf) |
+| Russian (русский) | [User manual](https://cdn.data.geberit.com/documents/967.276.00.0_08.pdf) |
+| Serbian (srpski) | [User manual](https://cdn.data.geberit.com/documents/967.273.00.0_08.pdf) |
+| Slovak (slovenčina) | [User manual](https://cdn.data.geberit.com/documents/967.268.00.0_08.pdf) |
+| Slovenian (slovenščina) | [User manual](https://cdn.data.geberit.com/documents/967.271.00.0_08.pdf) |
+| Spanish (español) | [User manual](https://cdn.data.geberit.com/documents/967.266.00.0_08.pdf) |
+| Swedish (svenska) | [User manual](https://cdn.data.geberit.com/documents/967.264.00.0_08.pdf) |
+| Turkish (Türkçe) | [User manual](https://cdn.data.geberit.com/documents/967.277.00.0_08.pdf) |
+
+</details>
+
+<details>
+<summary><b>AquaClean Tuma Classic</b></summary>
+
+| Language | User manual | Maintenance manual |
+| --- | --- | --- |
+| Bulgarian (български) | [User manual](https://cdn.data.geberit.com/documents/967.229.00.0_07.pdf) |  |
+| Chinese (中文) | [User manual](https://cdn.data.geberit.com/documents/967.233.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.515.00.0_03.pdf) |
+| Croatian (hrvatski) | [User manual](https://cdn.data.geberit.com/documents/967.227.00.0_07.pdf) |  |
+| Czech (čeština) | [User manual](https://cdn.data.geberit.com/documents/967.223.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.510.00.0_03.pdf) |
+| Danish (dansk) | [User manual](https://cdn.data.geberit.com/documents/967.216.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.508.00.0_03.pdf) |
+| Dutch (Nederlands) | [User manual](https://cdn.data.geberit.com/documents/967.215.00.0_08.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.507.00.0_03.pdf) |
+| English | [User manual](https://cdn.data.geberit.com/documents/967.212.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.504.00.0_03.pdf) |
+| Finnish (suomi) | [User manual](https://cdn.data.geberit.com/documents/967.219.00.0_07.pdf) |  |
+| French (français) | [User manual](https://cdn.data.geberit.com/documents/967.213.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.505.00.0_03.pdf) |
+| German (Deutsch) | [User manual](https://cdn.data.geberit.com/documents/967.211.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.503.00.0_03.pdf) |
+| Hungarian (magyar) | [User manual](https://cdn.data.geberit.com/documents/967.225.00.0_07.pdf) |  |
+| Italian (italiano) | [User manual](https://cdn.data.geberit.com/documents/967.214.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.506.00.0_03.pdf) |
+| Norwegian (norsk) | [User manual](https://cdn.data.geberit.com/documents/967.217.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.509.00.0_03.pdf) |
+| Polish (polski) | [User manual](https://cdn.data.geberit.com/documents/967.224.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.512.00.0_03.pdf) |
+| Portuguese (português) | [User manual](https://cdn.data.geberit.com/documents/967.221.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.516.00.0_03.pdf) |
+| Romanian (română) | [User manual](https://cdn.data.geberit.com/documents/967.230.00.0_07.pdf) |  |
+| Russian (русский) | [User manual](https://cdn.data.geberit.com/documents/967.231.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.514.00.0_03.pdf) |
+| Serbian (srpski) | [User manual](https://cdn.data.geberit.com/documents/967.228.00.0_07.pdf) |  |
+| Slovak (slovenčina) | [User manual](https://cdn.data.geberit.com/documents/967.222.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.511.00.0_03.pdf) |
+| Slovenian (slovenščina) | [User manual](https://cdn.data.geberit.com/documents/967.226.00.0_07.pdf) |  |
+| Spanish (español) | [User manual](https://cdn.data.geberit.com/documents/967.220.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.513.00.0_03.pdf) |
+| Swedish (svenska) | [User manual](https://cdn.data.geberit.com/documents/967.218.00.0_07.pdf) | [Maintenance manual](https://cdn.data.geberit.com/documents/968.649.00.0_03.pdf) |
+| Turkish (Türkçe) | [User manual](https://cdn.data.geberit.com/documents/967.232.00.0_07.pdf) |  |
+
+</details>
 
 ## Credits
 
