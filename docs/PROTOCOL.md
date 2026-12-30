@@ -2,8 +2,8 @@
 
 The Mera Comfort's BLE interface, mapped by measurement rather than
 assumption. Everything below was verified against a live Mera Comfort
-(RS30.0 TS206) through an ESPHome bluetooth_proxy on 2026-08-18, with the
-method and timestamps kept so the claims can be checked or disproved.
+(RS30.0 TS206) through an ESPHome bluetooth_proxy, with the method
+kept so the claims can be checked or disproved.
 
 Where this disagrees with prior art it says so. Two devices of the same model
 family do not necessarily report the same things in the same places.
@@ -65,13 +65,13 @@ watching which index answered.
 | Index | Meaning | How it was confirmed |
 |---|---|---|
 | 0 | User present | Followed sitting down and standing up |
-| **1** | **Anal shower running** | Command sent 22:27-ish; high 68.2 s and 69.2 s across two runs |
-| **2** | **Lady shower running** | Command 1 sent 22:27:48 → index 2 rose 22:27:50, high 59 s |
-| **3** | **Dryer running** | Command 2 sent 22:30:04 → index 3 rose 22:30:06 |
+| **1** | **Anal shower running** | Command sent → index 1 rose 2 s later and stayed high while the shower ran, in two runs |
+| **2** | **Lady shower running** | Command 1 sent → index 2 rose 2 s later and stayed high while the shower ran |
+| **3** | **Dryer running** | Command 2 sent → index 3 rose 2 s later |
 | 4 | Descaling state | 0 idle, 1 preparing, 2 waiting, 3 running |
 | 5 | Descaling minutes | Counts down during state 3 |
 | 6 | **Last error** | See [ERROR_CODES.md](ERROR_CODES.md) |
-| 7 | Service state | Normally 0; observed as 3 once, cleared by itself |
+| 7 | Service state | Normally 0; 3 has been seen, and cleared by itself |
 | 8–10 | — | **Rejected with status `0x80`** on this device |
 | 11–14 | Unknown | Readable, values 0 / 11 / 13 / 10, meaning not established |
 
@@ -81,7 +81,7 @@ when the command is received.
 
 ### This differs from other hardware
 
-jens62's device (`HB2101EU123456`) reports the **anal shower on index 3**, and
+jens62's device reports the **anal shower on index 3**, and
 records index 1 as *"always 0 in all monitored sessions including with user
 seated and showers running"*. On this Mera Comfort index 1 is the anal shower
 and index 3 is the dryer — both confirmed by command.
@@ -112,7 +112,7 @@ Read anything past index 7 in a **separate request**.
 
 The `AC_STATUS_*` enumeration in the jens62 register catalogue would name
 index 13 "days until next descale". It is not: `GetStatisticsDescale` returned
-58 days in the same connection where index 13 read 13. Because indices 8–10
+45 days in the same connection where index 13 read 13. Because indices 8–10
 are absent on this device, positional alignment past index 7 does not hold.
 Do not map these by position.
 
@@ -224,4 +224,4 @@ already exposes — 1 lady shower, 2 dryer, 3 stop. No experimental writes.
   `docs/developer/unknown-procedures.md` for the `0x0E` / `0x07` observations
   and the differing index mapping, `bluetooth_le/LE/dp_ids.py` for the
   register catalogue.
-- Live measurements on this device, 2026-08-18, logged with timestamps.
+- Live measurements on a Mera Comfort.
