@@ -314,6 +314,25 @@ shows "No error" while something is visibly wrong.
 > that as the toilet being fine. The fix is mechanical (calibration, or
 > replacing the lid lifter, part `243.212.00.1`), not something the app can
 > clear.
+>
+> **Field note (2026-08-19).** A Geberit service technician on site described
+> the lid mechanism as a known early-production weakness on these units, and
+> confirmed that it produces **no error code**. The unit in question is a Mera
+> Comfort produced on 2022-10-21 and put into operation on 2022-11-16. The fix
+> was a parts replacement, not calibration:
+>
+> | Part | Description | Replaced |
+> |---|---|---|
+> | `243.212.00.1` | Lid lifter with control | 2026-08-19 |
+> | `243.216.11.1` | Heated WC seat | 2025-10-08 |
+>
+> The lid lifter is a single module that carries both the motor and the lid
+> sensor, so replacing it resets the reference this app reads at SPL index 12.
+> That index read 16 originally and 11/15 after the fault developed.
+>
+> The owner has also noticed a water leak on the same unit while the shower is
+> in use. The cause has not been recorded here, and no link to the lid fault is
+> implied.
 
 The one most likely to be met in practice, reproduced here because a lid
 fault is what sends people looking. Causes are listed per symptom in the
