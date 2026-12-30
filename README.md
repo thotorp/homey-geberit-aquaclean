@@ -35,9 +35,10 @@ In the Homey App Store: <https://homey.app/a/com.thomastorp.geberit-aquaclean/>
 Click to enlarge.
 
 <p>
-  <a href="docs/screenshots/device-controls.jpg"><img src="docs/screenshots/device-controls.jpg" alt="Device controls" width="250"></a>
-  <a href="docs/screenshots/device-status.jpg"><img src="docs/screenshots/device-status.jpg" alt="Live status" width="250"></a>
-  <a href="docs/screenshots/insights.jpg"><img src="docs/screenshots/insights.jpg" alt="Insights" width="250"></a>
+  <a href="docs/screenshots/device-controls.png"><img src="docs/screenshots/device-controls.png" alt="Buttons" width="200"></a>
+  <a href="docs/screenshots/device-status.png"><img src="docs/screenshots/device-status.png" alt="Live status" width="200"></a>
+  <a href="docs/screenshots/device-maintenance.png"><img src="docs/screenshots/device-maintenance.png" alt="Faults, descaling, filter and arm cleaning" width="200"></a>
+  <a href="docs/screenshots/device-counters.png"><img src="docs/screenshots/device-counters.png" alt="Durations and usage counters" width="200"></a>
 </p>
 
 ## Features
