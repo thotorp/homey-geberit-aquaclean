@@ -42,6 +42,13 @@
   .aql .help { margin-top: 10px; padding: 12px; border-radius: 8px; background: rgba(128,128,128,0.1); font-size: 0.9em; }
   .aql .help b { display: block; margin-top: 8px; }
   .aql .help b:first-child { margin-top: 0; }
+  .aql .time { padding: 10px 13px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); }
+  .aql .time p { margin: 0; }
+  .aql .time label { font-weight: 600; }
+  .aql .time .set { display: flex; gap: 8px; margin: 8px 0; }
+  .aql .time .set input, .aql .time .set button { flex: 1 1 0; min-width: 0; height: 42px; box-sizing: border-box; margin: 0; padding: 0; }
+  .aql .time .set input { font: inherit; text-align: center; color: inherit; border: 1px solid #0072BA; border-radius: 6px; background: transparent; }
+  .aql .time .set button { font-size: 1.2em; }
   .aql .day { font-weight: 600; margin: 14px 0 6px; }
   .aql .entry { display: flex; gap: 12px; padding: 9px 12px; font-size: 0.9em;
                 border: 1px solid rgba(128,128,128,0.3); border-bottom-width: 0; }
@@ -62,6 +69,17 @@
   </div>
   <p id="aql-state" data-i18n="repair.fault_log.reading">Reading the list from the toilet…</p>
   <div id="aql-faults"></div>
+  <div id="aql-time" class="time" hidden>
+    <div id="aql-time-row">
+      <label id="aql-time-text" for="aql-time-number"></label>
+      <div class="set">
+        <button id="aql-time-less">&minus;</button>
+        <input id="aql-time-number" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off">
+        <button id="aql-time-more">+</button>
+      </div>
+    </div>
+    <p id="aql-time-state" class="small"></p>
+  </div>
   <div id="aql-days" hidden></div>
   <p id="aql-total" class="small" hidden></p>
   <p id="aql-clock" class="small" hidden></p>
@@ -94,6 +112,13 @@
     'repair.fault_log.clock_ahead': 'The toilet\'s clock is {{minutes}} minutes ahead. The times are corrected.',
     'repair.fault_log.clock_behind': 'The toilet\'s clock is {{minutes}} minutes behind. The times are corrected.',
     'repair.fault_log.clock_unknown': 'The times come from the toilet\'s own clock, which may be wrong.',
+    'repair.fault_log.clock_waiting': 'The toilet and Homey have separate clocks. The times are corrected automatically after the next new fault.',
+    'repair.fault_log.clock_own': 'You can also set the clock yourself.',
+    'repair.fault_log.clock_failed': 'Homey could not work out the difference from the last fault. Set the clock yourself under Log, or wait for the next new fault.',
+    'repair.fault_log.clock_manual': 'You have set the clock yourself. Homey takes over when it can work out the difference.',
+    'repair.fault_log.clock_right': 'The toilet\'s clock is right.',
+    'repair.fault_log.clock_row_ahead': 'The clock is ahead by {{minutes}} min',
+    'repair.fault_log.clock_row_behind': 'The clock is behind by {{minutes}} min',
     'repair.fault_log.share_fault': 'Share this fault',
     'repair.fault_log.share_list': 'Share the whole list',
     'repair.fault_log.share_log': 'Share the log',
@@ -146,12 +171,16 @@
     return fault.count === 1 ? t('repair.fault_log.once', { when: fault.last })
       : t('repair.fault_log.times', { count: fault.count, when: fault.last });
   };
+  // Worked out by the app or told by the toilet: said as a fact. Set by the owner: too.
   const clockOf = () => {
     if (log.clockMinutes === null) return t('repair.fault_log.clock_unknown');
-    if (!log.clockMinutes) return '';
+    if (!log.clockMinutes) return log.clockState === 'owner' ? '' : t('repair.fault_log.clock_right');
     return t(log.clockMinutes > 0 ? 'repair.fault_log.clock_ahead' : 'repair.fault_log.clock_behind',
       { minutes: Math.abs(log.clockMinutes) });
   };
+  const STATES = { waiting: 'clock_waiting', failed: 'clock_failed', owner: 'clock_manual' };
+  // The same on the page, with what happens next.
+  const clockState = () => (STATES[log.clockState] ? t('repair.fault_log.' + STATES[log.clockState]) : clockOf());
   const headOf = () => ['Geberit AquaClean', log.model, log.firmware].filter(Boolean).join(', ') + '\n' + log.readAt;
   // One cause with its measure on a line.
   const faultText = (fault) => [fault.hex + ' ' + fault.text, timesOf(fault)]
@@ -244,10 +273,92 @@
     if (!any) { stateEl.className = ''; stateEl.textContent = t('repair.fault_log.empty'); }
     $('total').hidden = tab !== 'faults' || !any;
     $('total').textContent = t('repair.fault_log.total', { count: log.total });
-    $('clock').hidden = !any || !clockOf();
-    $('clock').textContent = clockOf();
+    $('clock').hidden = !any || tab !== 'faults' || !clockState();
+    $('clock').textContent = clockState();
+    showClock(any);
     $('share').hidden = !any;
     hand($('share'), tab === 'faults' ? 'list' : 'log', tab === 'faults' ? listText : logText);
+  }
+
+  // The clock on the tab "Log": how it stands, and minus and plus until the app knows.
+  let minutes = 0;
+  let sending = null;
+  let wish = null; // set here, and not answered yet
+
+  function showClock(any) {
+    $('time').hidden = !any || tab !== 'log';
+    $('time-row').hidden = !STATES[log.clockState];
+    $('time-text').textContent = t(minutes < 0 ? 'repair.fault_log.clock_row_behind' : 'repair.fault_log.clock_row_ahead',
+      { minutes: Math.abs(minutes) });
+    const number = $('time-number');
+    // What is being typed is left alone: an emptied field is not a zero yet.
+    if (document.activeElement !== number) number.value = String(Math.abs(minutes));
+    $('time-state').textContent = clockState()
+      + (log.clockState === 'waiting' ? ' ' + t('repair.fault_log.clock_own') : '');
+  }
+
+  function step(by) {
+    $('time-number').blur();
+    set(minutes + by);
+  }
+
+  // Typed: the way the clock is wrong stays, ahead unless minus has gone below zero.
+  function typed() {
+    const digits = $('time-number').value.replace(/\D/g, '');
+    if (digits) { set((minutes < 0 ? -1 : 1) * Number(digits)); return; }
+    // Emptied: the digits that stood there on the way are not a number to keep.
+    if (sending) { clearTimeout(sending); sending = null; wish = null; }
+  }
+
+  // Left without a new number: back to what the app has.
+  function left() {
+    if (!sending && wish === null) minutes = log.clockMinutes || 0;
+    showClock(true);
+  }
+
+  function set(wanted) {
+    minutes = Math.max(-720, Math.min(720, wanted));
+    wish = minutes;
+    showClock(true);
+    if (sending) clearTimeout(sending);
+    sending = setTimeout(() => {
+      sending = null;
+      const sent = minutes;
+      Homey.emit('setToiletClock', { minutes: sent }, (error, result) => {
+        if (gone() || sending || wish !== sent) return; // a newer one is on its way
+        wish = null;
+        if (result && !error) { take(result); return; }
+        minutes = log.clockMinutes || 0;
+        show();
+        failed(error);
+      });
+    }, 600);
+  }
+
+  // One minute for a tap; held down it goes on.
+  function hold(button, by) {
+    let timer = null;
+    const stop = () => { clearTimeout(timer); timer = null; };
+    const again = (wait) => { timer = setTimeout(() => { if (gone()) return; step(by); again(90); }, wait); };
+    button.addEventListener('pointerdown', () => { stop(); step(by); again(500); });
+    for (const end of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(end, stop);
+    button.addEventListener('contextmenu', (event) => event.preventDefault());
+  }
+
+  function failed(error) {
+    stateEl.hidden = false;
+    stateEl.className = 'bad';
+    stateEl.textContent = t('repair.fault_log.failed') + (error ? ' ' + (error.message || error) : '');
+  }
+
+  function take(result) {
+    log = result;
+    minutes = wish === null ? log.clockMinutes || 0 : wish;
+    $('faults').textContent = '';
+    $('days').textContent = '';
+    for (const fault of log.faults) $('faults').appendChild(faultRow(fault));
+    for (const day of log.days) $('days').appendChild(dayBlock(day));
+    show();
   }
 
   function load(refresh) {
@@ -260,21 +371,21 @@
       $('reload').disabled = false;
       if (error || !result) {
         // What was read before stays on the page.
-        stateEl.className = 'bad';
-        stateEl.textContent = t('repair.fault_log.failed') + (error ? ' ' + (error.message || error) : '');
+        failed(error);
         return;
       }
-      log = result;
-      $('faults').textContent = '';
-      $('days').textContent = '';
-      for (const fault of log.faults) $('faults').appendChild(faultRow(fault));
-      for (const day of log.days) $('days').appendChild(dayBlock(day));
-      show();
+      take(result);
     });
   }
 
   $('tab-faults').addEventListener('click', () => { tab = 'faults'; show(); });
   $('tab-log').addEventListener('click', () => { tab = 'log'; show(); });
+  $('time-number').addEventListener('focus', () => $('time-number').select());
+  $('time-number').addEventListener('input', typed);
+  $('time-number').addEventListener('blur', () => { if (log) left(); });
+  $('time-number').addEventListener('keydown', (event) => { if (event.key === 'Enter') $('time-number').blur(); });
+  hold($('time-less'), -1);
+  hold($('time-more'), 1);
   $('reload').addEventListener('click', () => load(true));
   $('log-guides').addEventListener('click', () => Homey.showView('guides'));
   $('log-back').addEventListener('click', () => Homey.showView('error_status'));

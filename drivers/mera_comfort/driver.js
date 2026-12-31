@@ -144,6 +144,7 @@ class MeraComfortDriver extends Homey.Driver {
 
     // The view "Fault codes and log": what the toilet has stored itself.
     session.setHandler('getToiletLog', async ({ refresh = true } = {}) => device.getToiletLog({ refresh }));
+    session.setHandler('setToiletClock', async (data) => device.setToiletClock(data || {}));
 
     // The view "Guides": links to Geberit's own manuals.
     session.setHandler('getGuides', async () => guidesFor(device.getCapabilityValue('aqc_article'), languageOf(this.homey)));

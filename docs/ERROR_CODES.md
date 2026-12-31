@@ -41,10 +41,14 @@ it (`lib/toilet-log.js`). In context `0x01`, all of them read only:
 |---|---|---|
 | `0x4D` | page | per fault the time (LE32, seconds since 1970) and the code (LE16); then one byte, not 0 on the last page |
 | `0x4C` | `00`, page | per completed descaling the time (LE32); then two bytes, the first not 0 on the last page |
-| `0x57` | `0x13` | `0x13`, then the toilet's clock (LE32). **UNVERIFIED** that every model answers it |
+| `0x57` | `0x13` | `0x13`, then the toilet's clock (LE32). A Mera Comfort did not answer it |
+| `0x59` | `01 13` | asked when `0x57` gives nothing: `01`, `0x13`, then the clock (LE32). A Mera Comfort gave no usable answer |
 
 The times follow the toilet's own clock, which can be wrong. When the toilet tells
-what its clock says, the view corrects them.
+what its clock says, the view corrects them. When it does not, the app works out the
+difference itself (`lib/toilet-clock.js`): a fault of the shower comes within seconds
+of the end of a shower, so the first new fault after one tells how wrong the clock is.
+Until then the owner can set the minutes on the tab "Log".
 
 **Wire format:** the toilet reports the code as a plain integer while
 Geberit's own interfaces show it as four hex digits. A parameter 6 value of

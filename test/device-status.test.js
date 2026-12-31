@@ -448,6 +448,7 @@ test('anal shower status changes update Homey and fire the matching Flow trigger
     getCapabilityValue: capabilityId => values.get(capabilityId),
     setCapabilityValue: async (capabilityId, value) => values.set(capabilityId, value),
     recordUsage: MeraComfortDevice.prototype.recordUsage,
+    toiletClock: MeraComfortDevice.prototype.toiletClock,
     homey: {
       flow: {
         getDeviceTriggerCard: triggerId => ({

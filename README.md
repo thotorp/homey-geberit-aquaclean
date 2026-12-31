@@ -41,7 +41,7 @@ Click to enlarge.
   <a href="docs/screenshots/device-counters.png"><img src="docs/screenshots/device-counters.png" alt="Durations and usage counters" width="200"></a>
 </p>
 
-The maintenance menus, under Repair on the device, from version 1.17.4. The values are examples:
+The maintenance menus, under Repair on the device, from version 1.17.5. The values are examples:
 
 <p>
   <a href="docs/screenshots/menu-maintenance.png"><img src="docs/screenshots/menu-maintenance.png" alt="Maintenance: read this first, guides and descaling" width="200"></a>
@@ -89,6 +89,8 @@ The maintenance menus, under Repair on the device, from version 1.17.4. The valu
   maximum lid position, lid calibration and demo mode
 - **Fault codes and log** in the repair screen: the faults the toilet has stored itself, with
   time, possible causes and the measures in Geberit's service manual, to share with service.
+  The times are corrected when the toilet's own clock is wrong: the app works out the difference
+  after a shower that gives a new fault, or you set the minutes yourself.
   A new one also shows on the tile **Last fault in the log** and in Homey's timeline, and starts
   the Flow card **New fault in the log**
 - **Guides** in the repair screen: links to Geberit's own manuals for your toilet

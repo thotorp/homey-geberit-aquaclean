@@ -22,6 +22,7 @@ const { ArmSteps } = require('../../lib/arm-steps');
 const { putInOrder, finishMove } = require('../../lib/capability-order');
 const { ToiletLogKeeper, readToiletLog, presentToiletLog } = require('../../lib/toilet-log');
 const { watchFaults } = require('../../lib/fault-watch');
+const { ToiletClock, SHOWER, DRYER } = require('../../lib/toilet-clock');
 const { climb } = require('../../lib/chip-temperature');
 const { STORED_SETTINGS, settingLabel } = require('../../lib/profile-settings');
 const {
@@ -555,6 +556,12 @@ const STATISTICS_RETRY_INTERVAL_MS = 5 * 60 * 1000;
 // are home again.
 const FAULT_LOG_INTERVAL_MS = 60 * 60 * 1000;
 const FAULT_LOG_AFTER_VISIT_MS = 30 * 1000;
+// What the toilet's faults are compared with, to know how wrong its clock is.
+const RUNS = {
+  aquaclean_anal_shower_running: SHOWER,
+  aquaclean_lady_shower_running: SHOWER,
+  aquaclean_dryer_running: DRYER
+};
 // A lifetime counter of a household toilet. Anything above this is not a
 // counter, whatever the four bytes were.
 const STATISTICS_MAX_COUNTER = 10 * 1000 * 1000;
@@ -2478,10 +2485,10 @@ class MeraComfortDevice extends Homey.Device {
 
   // The faults and descalings the toilet has stored, for the repair view "Fault codes
   // and log" (lib/toilet-log.js). Only reads.
-  async getToiletLog({ refresh = true } = {}) {
+  async getToiletLog({ refresh = true, keepMs } = {}) {
     let raw;
     try {
-      raw = await this.toiletLog().get({ refresh });
+      raw = await this.toiletLog().get({ refresh, keepMs });
     } catch (error) {
       this.error('Could not read the faults the toilet has stored', error.message);
       throw this.userFacingError(error);
@@ -2490,8 +2497,21 @@ class MeraComfortDevice extends Homey.Device {
       language: this._language,
       timeZone: this._timeZone,
       model: this.getSetting('info_model') || null,
-      firmware: this.getSetting('info_firmware') || null
+      firmware: this.getSetting('info_firmware') || null,
+      clock: this.toiletClock()
     });
+  }
+
+  /** How wrong the toilet's clock is, from the showers seen here (lib/toilet-clock.js). */
+  toiletClock() {
+    if (!this._toiletClock) this._toiletClock = new ToiletClock(this);
+    return this._toiletClock;
+  }
+
+  /** The owner sets how far ahead the toilet's clock is. Only the times shown change. */
+  async setToiletClock({ minutes } = {}) {
+    await this.toiletClock().set(minutes);
+    return this.getToiletLog({ refresh: false, keepMs: Infinity });
   }
 
   toiletLog() {
@@ -2521,6 +2541,7 @@ class MeraComfortDevice extends Homey.Device {
       language: this._language,
       timeZone: this._timeZone,
       serial: this.getSetting('info_serial_number') || null,
+      clock: this.toiletClock(),
       fire: tokens => this.homey.flow.getDeviceTriggerCard('aquaclean_new_log_fault').trigger(this, tokens, {})
     }).catch(error => this.error('Could not look for new faults in the log', error.message));
   }
@@ -2576,6 +2597,8 @@ class MeraComfortDevice extends Homey.Device {
       return;
     }
     if (!this.isSessionReady() && Date.now() < this._nextReconnectAt) return;
+    // Asked this seldom, a whole visit can go by unseen.
+    if (pollInterval > 60 * 1000 && this._toiletClock) this._toiletClock.lost();
 
     let ordinary = false;
     try {
@@ -4193,6 +4216,7 @@ class MeraComfortDevice extends Homey.Device {
       await this.trackSittingDuration(previousValue, value);
       if (previousValue && !value) this._faultLogDueAt = Date.now() + FAULT_LOG_AFTER_VISIT_MS;
     }
+    if (RUNS[capabilityId]) this.toiletClock().onRun(RUNS[capabilityId], Boolean(value));
     await this.recordUsage(capabilityId, previousValue, value);
     if (previousValue === null || previousValue === undefined) return;
 
@@ -4237,6 +4261,7 @@ class MeraComfortDevice extends Homey.Device {
 
   async handleRefreshFailure(label, error) {
     this.error(label, error);
+    if (this._toiletClock) this._toiletClock.lost(); // a shower may be missed, or its end seen late
     this._reconnectFailures += 1;
     const reconnectDelay = Math.min(
       RECONNECT_DELAY_MIN_MS * (2 ** (this._reconnectFailures - 1)),

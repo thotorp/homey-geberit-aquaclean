@@ -134,7 +134,10 @@ test('the changelog has every version in English and Norwegian, and whole langua
       assert.ok(LANGUAGES.includes(language), `${version}: ${language} is not a language of Homey`);
       const text = entry[language];
       assert.ok(typeof text === 'string' && text.trim() === text && text, `${version} ${language}: a text`);
-      assert.ok(!/[\r\t]/.test(text) && !/[^\n]\n[^\n]|\n{3}/.test(text), `${version} ${language}: whole paragraphs, an empty line between`);
+      assert.ok(!/[\r\t]/.test(text) && !/\n{3}/.test(text), `${version} ${language}: whole paragraphs`);
+      // Homey shows an empty line as two: from 1.17.5 there is one line break between paragraphs.
+      if (version === versions[0]) assert.ok(!/\n\n/.test(text), `${version} ${language}: no empty line`);
+      else assert.ok(!/[^\n]\n[^\n]/.test(text), `${version} ${language}: an empty line between paragraphs`);
       assert.ok(!/\{\{|\}\}/.test(text), `${version} ${language}: no placeholder`);
       if (language === 'en') continue;
       // A translation of a paragraph is a paragraph of about that size.

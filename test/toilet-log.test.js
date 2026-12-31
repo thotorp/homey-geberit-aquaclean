@@ -42,7 +42,7 @@ const optional = (fn) => fn().catch(() => null);
 const readAll = (answers) => log.readToiletLog(asker(answers).ask, { optional, now: () => NOW });
 const show = (raw, more) => log.presentToiletLog(raw, { language: 'en', timeZone: 'Europe/Oslo', now: NOW, ...more });
 
-test('every page is read until the last one says so, and nothing but these three procedures', async () => {
+test('every page is read until the last one says so, and nothing but these procedures', async () => {
   const { asked, ask } = asker(PAGES);
   const raw = await log.readToiletLog(ask, { optional, now: () => NOW });
   assert.deepEqual(asked, ['4d:0', '4d:1', '4c:0,0', '57:19']);
@@ -82,6 +82,11 @@ test('faults are grouped, dated in the user\'s language and corrected for the to
   // Without the clock the times are the toilet's own, and the view is told so.
   const uncorrected = show(await readAll({ ...PAGES, '57:19': null }), { language: 'no' });
   assert.deepEqual([uncorrected.newest.last, uncorrected.clockMinutes], ['i går 11:10', null]);
+  // Asked for as a list when the first request gives nothing.
+  const listed = asker({ ...PAGES, '57:19': null, '59:1,19': Buffer.concat([Buffer.from([1]), PAGES['57:19'], Buffer.alloc(5)]) });
+  assert.equal((await log.readToiletLog(listed.ask, { optional, now: () => NOW })).ahead, AHEAD * 1000);
+  assert.deepEqual(listed.asked.slice(-2), ['57:19', '59:1,19']);
+  assert.equal((await readAll({ ...PAGES, '57:19': null, '59:1,19': Buffer.from([0]) })).ahead, null);
   // A Tuma Classic counts seconds in use: no time rather than 1970.
   const counted = show(await readAll({ '4d:0': Buffer.concat([fault(4000, 0x040b), Buffer.from([1])]) }));
   assert.deepEqual([counted.faults[0].last, counted.days[0].day, counted.days[0].entries[0].time], [null, null, null]);
@@ -120,7 +125,7 @@ test('every fault code has causes and measures, in all thirteen languages', () =
 });
 
 /** Runs the page in a small stand-in for a browser. */
-function page({ answer, share, copy = true }) {
+function page({ answer, share, copy = true, timers = [] }) {
   const html = read('drivers/mera_comfort/repair/fault_log.html');
   const make = (tag) => ({
     tag, children: [], own: '', hidden: false, className: '', on: {},
@@ -128,6 +133,7 @@ function page({ answer, share, copy = true }) {
     set textContent(text) { this.own = String(text); this.children = []; },
     appendChild(child) { this.children.push(child); },
     addEventListener(type, fn) { this.on[type] = fn; },
+    blur() {}, select() {},
   });
   const elements = new Map([...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => [id, make('div')]));
   const listeners = {};
@@ -145,7 +151,8 @@ function page({ answer, share, copy = true }) {
       },
     },
     navigator: share ? { share } : {},
-    setTimeout: () => 0,
+    setTimeout: (fn, ms) => timers.push({ fn, ms }),
+    clearTimeout: (id) => { if (id) timers[id - 1] = null; },
     Homey: {
       __: (key) => key.split('.').reduce((node, part) => node && node[part], json('locales/no.json')) || key,
       setTitle() {},
@@ -198,10 +205,68 @@ test('the page says so when nothing is stored, and when it could not be read', a
   assert.equal(failed.$('reload').disabled, false);
 });
 
+test('the clock on the tab "Log": how it stands, and minus and plus until the app knows', () => {
+  const reading = { faults: log.decodeFaults(PAGES['4d:0']).events, descalings: [], ahead: null, readAt: NOW };
+  const store = {};
+  const { ToiletClock } = require('../lib/toilet-clock');
+  const clock = new ToiletClock({ getStoreValue: (key) => store[key], setStoreValue: async (key, value) => { store[key] = value; } });
+  const timers = [];
+  const p = page({ answer: () => show(reading, { language: 'no', clock }), timers });
+  assert.match(p.$('clock').textContent, /hver sin klokke/);
+  assert.equal(p.$('time').hidden, true, 'not on the first tab');
+  p.$('tab-log').on.click();
+  assert.deepEqual([p.$('time').hidden, p.$('time-row').hidden, p.$('clock').hidden], [false, false, true]);
+  const sentence = () => p.$('time-text').textContent;
+  assert.equal(sentence(), 'Klokken går 0 min foran');
+  assert.match(p.$('time-state').textContent, /neste nye feil\. Du kan også stille klokken selv\.$/);
+  // Held down: one at once, then more; sent once it rests.
+  const fire = (ms) => { const at = timers.findIndex((timer) => timer && timer.ms === ms); const { fn } = timers[at]; timers[at] = null; fn(); };
+  p.$('time-more').on.pointerdown();
+  fire(500); fire(90);
+  p.$('time-more').on.pointerup();
+  assert.equal(sentence(), 'Klokken går 3 min foran');
+  clock.set(3);
+  fire(600);
+  assert.deepEqual(p.emitted.slice(1), [['setToiletClock', { minutes: 3 }]]);
+  assert.match(p.$('time-state').textContent, /^Du har stilt klokken selv/);
+  assert.equal(timers.filter((timer) => timer && timer.ms !== 2000).length, 0);
+  for (let i = 0; i < 4; i += 1) { p.$('time-less').on.pointerdown(); p.$('time-less').on.pointerup(); }
+  assert.equal(sentence(), 'Klokken går 1 min etter');
+  assert.equal(p.$('time-number').value, '1');
+  // Typed: the direction stays. An emptied field sends nothing, and left so it goes back.
+  const type = (value) => { p.$('time-number').value = value; p.$('time-number').on.input(); };
+  type('40');
+  assert.equal(sentence(), 'Klokken går 40 min etter');
+  type('');
+  assert.equal(timers.some((timer) => timer && timer.ms === 600), false, 'the digits on the way are not kept');
+  type('40');
+  assert.equal(sentence(), 'Klokken går 40 min etter');
+  type('');
+  p.$('time-number').on.blur();
+  assert.equal(sentence(), 'Klokken går 3 min foran');
+  for (let i = 0; i < 4; i += 1) { p.$('time-less').on.pointerdown(); p.$('time-less').on.pointerup(); }
+  type('40');
+  // A reading that answers meanwhile does not take the wish away.
+  p.$('reload').on.click();
+  assert.equal(sentence(), 'Klokken går 40 min etter');
+  fire(600);
+  assert.deepEqual(p.emitted.at(-1), ['setToiletClock', { minutes: -40 }]);
+  assert.equal(sentence(), 'Klokken går 3 min foran', 'the page follows what the app answered');
+  type('25x');
+  assert.equal(sentence(), 'Klokken går 25 min foran');
+  fire(600);
+  // Worked out: no more to set.
+  store.toiletClock = { ahead: AHEAD * 1000, by: 'homey' };
+  p.$('reload').on.click();
+  assert.deepEqual([p.$('time').hidden, p.$('time-row').hidden], [false, true]);
+  assert.equal(p.$('time-state').textContent, 'Toalettets klokke går 10 minutter foran. Tidene er rettet.');
+});
+
 test('the page is reached from the status', () => {
   for (const id of ['mera_comfort']) {
     assert.ok(json('app.json').drivers.find((d) => d.id === id).repair.some((view) => view.id === 'fault_log'));
     assert.match(read(`drivers/${id}/repair/error_status.html`), /showView\('fault_log'\)/);
     assert.match(read(`drivers/${id}/driver.js`), /setHandler\('getToiletLog'/);
+    assert.match(read(`drivers/${id}/driver.js`), /setHandler\('setToiletClock'/);
   }
 });
