@@ -255,19 +255,19 @@
     "ar": "أُزيل إجراء Flow الخاص بالشطف: المرحاض يؤكد استلام الأمر، لكن لا أثر ملحوظ له على Mera Comfort. صياغة أوضح لإعداد استمرار شفط الروائح."
   },
   "1.0.3": {
-    "en": "New store images: the AquaClean product photography, used with permission from Geberit.",
-    "no": "Nye butikkbilder: AquaClean-produktbilder, brukt med tillatelse fra Geberit.",
-    "nl": "Nieuwe afbeeldingen in de App Store: de productfoto's van de AquaClean, gebruikt met toestemming van Geberit.",
-    "de": "Neue Store-Bilder: die AquaClean-Produktfotos, verwendet mit Genehmigung von Geberit.",
-    "fr": "Nouvelles images pour la boutique : les photos produit de l'AquaClean, utilisées avec l'autorisation de Geberit.",
-    "it": "Nuove immagini per lo store: le foto di prodotto AquaClean, usate con il permesso di Geberit.",
-    "es": "Nuevas imágenes de la tienda: las fotografías de producto del AquaClean, usadas con permiso de Geberit.",
-    "pl": "Nowe obrazy w sklepie: zdjęcia produktowe AquaClean, użyte za zgodą Geberit.",
-    "da": "Nye butiksbilleder: AquaClean-produktfotos, brugt med tilladelse fra Geberit.",
-    "sv": "Nya butiksbilder: produktbilderna av AquaClean, använda med tillstånd från Geberit.",
-    "ru": "Новые изображения для магазина: фотографии AquaClean, используемые с разрешения Geberit.",
-    "ko": "새 스토어 이미지: Geberit의 허가를 받아 사용하는 AquaClean 제품 사진입니다.",
-    "ar": "صور جديدة للمتجر: صور منتجات AquaClean، مستخدمة بإذن من Geberit."
+    "en": "New store images: the AquaClean product photography.",
+    "no": "Nye butikkbilder: AquaClean-produktbilder.",
+    "nl": "Nieuwe afbeeldingen in de App Store: de productfoto's van de AquaClean.",
+    "de": "Neue Store-Bilder: die AquaClean-Produktfotos.",
+    "fr": "Nouvelles images pour la boutique : les photos produit de l'AquaClean.",
+    "it": "Nuove immagini per lo store: le foto di prodotto AquaClean.",
+    "es": "Nuevas imágenes de la tienda: las fotografías de producto del AquaClean.",
+    "pl": "Nowe obrazy w sklepie: zdjęcia produktowe AquaClean.",
+    "da": "Nye butiksbilleder: AquaClean-produktfotos.",
+    "sv": "Nya butiksbilder: produktbilderna av AquaClean.",
+    "ru": "Новые изображения для магазина: фотографии AquaClean.",
+    "ko": "새 스토어 이미지: AquaClean 제품 사진입니다.",
+    "ar": "صور جديدة للمتجر: صور منتجات AquaClean."
   },
   "1.1.0": {
     "en": "Flow actions that start and stop each function instead of toggling it, so a Flow run twice leaves the toilet where you asked. New Flow cards for the dryer, odour extraction, reachability and fault codes. All messages now follow Homey’s language, and pairing explains the Bluetooth proxy up front. The app icon is now the Geberit logo, and the driver keeps the toilet glyph of its own.",
