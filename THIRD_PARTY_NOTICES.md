@@ -41,9 +41,9 @@ The ESPHome proxy device type uses none of them: its ESPHome native API client
 
 ## Product photography
 
-The app and driver store images are Geberit product photography, used with
-permission from Geberit AG. Copyright remains with Geberit AG; they are not
-covered by this project's MIT licence and may not be reused from here.
+The app and driver store images are Geberit product photography. Copyright
+remains with Geberit AG; they are not covered by this project's MIT licence and may
+not be reused from here.
 
 The images of the Bridge driver are the same photograph with a badge in the lower left
 corner that shows a microcontroller chip, so the two device types can be told apart in

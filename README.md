@@ -631,8 +631,8 @@ it.
 
 The remaining capability icons are Material Design Icons by Pictogrammers (Apache
 License 2.0). The two driver icons are this project's own drawings, the app icon is
-the Geberit logo, and the store images are Geberit product photography used with
-permission. The app bundles one runtime dependency,
+the Geberit logo, and the store images are Geberit product photography.
+The app bundles one runtime dependency,
 [`@2colors/esphome-native-api`](https://github.com/twocolors/esphome-native-api)
 (MIT, with the packages npm installs for it), used only by the bridge driver.
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) has the full attribution, file by
