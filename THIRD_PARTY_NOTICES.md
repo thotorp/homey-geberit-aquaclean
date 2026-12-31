@@ -33,9 +33,9 @@ project's own.
 
 ## Product photography
 
-The app and driver store images are Geberit product photography, used with
-permission from Geberit AG. Copyright remains with Geberit AG; they are not
-covered by this project's MIT licence and may not be reused from here.
+The app and driver store images are Geberit product photography. Copyright
+remains with Geberit AG; they are not covered by this project's MIT licence and may
+not be reused from here.
 
 Everything else in this project (code, icons, diagrams) is covered by the
 licences described below.
